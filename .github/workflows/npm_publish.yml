@@ -35,6 +35,9 @@ jobs:
       - name: Strict declaration type-check
         run: npm run type-check:declarations
 
+      - name: Package budgets and published files
+        run: npm run check:package
+
       - name: Publish to npm
         run: npm publish --access=public --ignore-scripts
         env:
