@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
-import RdsCompAreaChart from './rds-comp-chart-area';
+import RdsCompAreaChart, { type lineprops } from './rds-comp-chart-area';
 
 jest.mock('./rds-comp-chart-area.scss', () => ({}));
 
@@ -443,7 +443,8 @@ describe('RdsCompAreaChart', () => {
     it('renders with numeric labels', () => {
       const numericLabels = [1, 2, 3, 4, 5];
       render(
-        <RdsCompAreaChart {...defaultProps} labels={numericLabels} />
+        // Intentionally invalid: labels are typed as string[]
+        <RdsCompAreaChart {...defaultProps} labels={numericLabels as unknown as lineprops['labels']} />
       );
       expect(RdsCompAreaChart).toBeDefined();
     });
@@ -655,7 +656,8 @@ describe('RdsCompAreaChart', () => {
 
     it('handles null options gracefully', () => {
       const { container } = render(
-        <RdsCompAreaChart {...defaultProps} options={null} />
+        // Intentionally invalid: options does not accept null
+        <RdsCompAreaChart {...defaultProps} options={null as unknown as lineprops['options']} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
@@ -730,7 +732,8 @@ describe('RdsCompAreaChart', () => {
         },
       ];
       render(
-        <RdsCompAreaChart {...defaultProps} dataSets={stringDataSet} />
+        // Intentionally invalid: dataset values are typed as numbers
+        <RdsCompAreaChart {...defaultProps} dataSets={stringDataSet as unknown as lineprops['dataSets']} />
       );
       expect(RdsCompAreaChart).toBeDefined();
     });

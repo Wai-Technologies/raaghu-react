@@ -1,7 +1,9 @@
 import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
-import RdsCompBubbleChart from './rds-comp-chart-bubble';
+import RdsCompBubbleChart, { type RdsCompBubbleChartProps } from './rds-comp-chart-bubble';
+
+type BubbleOptions = RdsCompBubbleChartProps['options'];
 
 jest.mock('./rds-comp-chart-bubble.scss', () => ({}));
 
@@ -617,7 +619,8 @@ describe('RdsCompBubbleChart', () => {
 
     it('handles null options gracefully', () => {
       const { container } = render(
-        <RdsCompBubbleChart {...defaultProps} options={null} />
+        // Intentionally invalid input: null is not a valid options value.
+        <RdsCompBubbleChart {...defaultProps} options={null as unknown as BubbleOptions} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
@@ -784,7 +787,7 @@ describe('RdsCompBubbleChart', () => {
 
   describe('Plugin Configuration', () => {
     it('processes options with plugins', () => {
-      const optionsWithPlugins = {
+      const optionsWithPlugins: BubbleOptions = {
         responsive: true,
         plugins: {
           legend: {

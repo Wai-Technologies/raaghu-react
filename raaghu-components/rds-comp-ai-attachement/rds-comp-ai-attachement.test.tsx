@@ -148,7 +148,7 @@ describe('RdsCompAiAttachement', () => {
           {...defaultProps}
           showBadge={true}
           badgeLabel="NEW"
-          badgeColor="red"
+          badgeColor="error"
         />
       );
       expect(screen.getByTestId('rds-badge')).toBeInTheDocument();

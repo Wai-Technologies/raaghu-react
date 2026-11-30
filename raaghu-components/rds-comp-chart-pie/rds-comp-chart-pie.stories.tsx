@@ -1,5 +1,6 @@
 
-import RdsCompPieChart from "./rds-comp-chart-pie";
+import RdsCompPieChart, { type RdsCompPieProps } from "./rds-comp-chart-pie";
+import type { DoughnutAnimationOptions, DoughnutControllerChartOptions } from "chart.js";
 import { Meta, StoryObj } from "@storybook/react-vite";
 const meta: Meta = {
     title: 'Components/Charts/Pie Chart',
@@ -22,38 +23,45 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj<typeof RdsCompPieChart>;
 
+// The component's options prop uses the generic Chart.js options type, which leaves out
+// the pie-specific options (circumference, animateRotate/animateScale) used by this story.
+type PieChartOptions = NonNullable<RdsCompPieProps["options"]> &
+    Partial<Pick<DoughnutControllerChartOptions, "circumference">> & {
+        animation?: Partial<Pick<DoughnutAnimationOptions, "animateRotate" | "animateScale">>;
+    };
+
+const defaultOptions: PieChartOptions = {
+    circumference: 360,
+    maintainAspectRatio: false,
+    animation: {
+        animateRotate: false,
+        animateScale: true,
+    },
+    responsive: true,
+    plugins: {
+        legend: {
+            position: "top",
+            labels: {
+                pointStyleWidth: 13,
+                usePointStyle: true,
+                boxWidth: 10,
+                boxHeight: 10,
+                padding: 30,
+            },
+        },
+        title: {
+            display: true,
+            text: "Pie Chart",
+        },
+    },
+};
+
 export const Default: Story = {
     args: {
         id: "chart pie",
         radius: 100,
         labels: ["Red", "Orange", "Yellow", "Green", "Blue"],
-        options: {
-            circumference: 360,
-            maintainAspectRatio: false,
-            animation: {
-                animateRotate: false,
-                animateScale: true,
-            },
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: "top",
-                    pointStyle: "line",
-                    labels: {
-                        pointStyleWidth: 13,
-                        usePointStyle: true,
-                        boxWidth: 10,
-                        boxHeight: 10,
-                        padding: 30,
-                        height: 5,
-                    },
-                },
-                title: {
-                    display: true,
-                    text: "Pie Chart",
-                },
-            },
-        },
+        options: defaultOptions,
         dataSets: [
             {
                 label: "Dataset1",

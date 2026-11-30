@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
-import RdsCompLineChart from './rds-comp-chart-line';
+import RdsCompLineChart, { type RdsCompLineProps } from './rds-comp-chart-line';
 
 jest.mock('./rds-comp-chart-line.scss', () => ({}));
 
@@ -572,14 +572,16 @@ describe('RdsCompLineChart', () => {
         },
       ];
       const { container } = render(
-        <RdsCompLineChart {...defaultProps} dataSets={stringDataset} />
+        // Intentionally invalid: dataset values are typed as numbers
+        <RdsCompLineChart {...defaultProps} dataSets={stringDataset as unknown as RdsCompLineProps['dataSets']} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
 
     it('handles null options gracefully', () => {
       const { container } = render(
-        <RdsCompLineChart {...defaultProps} options={null} />
+        // Intentionally invalid: options is typed as non-nullable
+        <RdsCompLineChart {...defaultProps} options={null as unknown as RdsCompLineProps['options']} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });

@@ -1,9 +1,10 @@
-import { forwardRef, isValidElement, cloneElement, type ReactNode, type MouseEvent } from 'react';
+import { isValidElement, cloneElement, type ReactNode, type MouseEvent } from 'react';
 import { Alert as MuiAlert, type AlertProps, type AlertColor } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import clsx from 'clsx';
 import RdsButton from '../rds-button/rds-button';
 import { warnDeprecatedProp } from '../shared/utils/deprecation';
+import { forwardRefWithIndexSignature } from '../shared/utils/forward-ref';
 import './rds-alert.scss';
 
 export interface RdsAlertProps extends Omit<AlertProps, 'component' | 'content' | 'color'> {
@@ -36,10 +37,26 @@ export interface RdsAlertProps extends Omit<AlertProps, 'component' | 'content' 
   onLinkClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   onSecondaryClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   onPrimaryClick?: (event: MouseEvent<HTMLButtonElement>) => void;
+  /** @deprecated Use `content.icon`. */
+  showIcon?: boolean;
+  /** @deprecated Use `content.title`. */
+  showTitle?: boolean;
+  /** @deprecated Use `content.description`. */
+  showDescription?: boolean;
+  /** @deprecated Use `content.multiline`. */
+  multiline?: boolean;
+  /** @deprecated Use `actions.link`. */
+  showLink?: boolean;
+  /** @deprecated Use `actions.secondary`. */
+  showSecondary?: boolean;
+  /** @deprecated Use `actions.primary`. */
+  showPrimary?: boolean;
+  /** @deprecated Use `actions.visibility`. */
+  showButtons?: boolean;
   [key: string]: unknown;
 }
 
-const RdsAlert = forwardRef<HTMLDivElement, RdsAlertProps>(function RdsAlert({
+const RdsAlert = forwardRefWithIndexSignature<HTMLDivElement, RdsAlertProps>(function RdsAlert({
   description,
   children,
   color,

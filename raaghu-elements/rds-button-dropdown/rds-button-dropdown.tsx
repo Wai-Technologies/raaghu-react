@@ -1,5 +1,4 @@
-import { forwardRef, useState, type ReactNode, type MouseEvent } from 'react';
-import type { SxProps, Theme } from '@mui/material/styles';
+import { useState, type ReactNode, type MouseEvent } from 'react';
 import clsx from 'clsx';
 import './rds-button-dropdown.scss';
 import RdsButton from '../rds-button/rds-button';
@@ -9,7 +8,8 @@ import RdsCheckbox from '../rds-checkbox/rds-checkbox';
 import RdsRadio from '../rds-radio/rds-radio';
 import RdsAvatar from '../rds-avatar/rds-avatar';
 import RdsSearch from '../rds-search/rds-search';
-import type { RdsStylingProps } from '../shared/utils/styling-props';
+import { mergeSx, styleToSx, type RdsStylingProps } from '../shared/utils/styling-props';
+import { forwardRefWithIndexSignature } from '../shared/utils/forward-ref';
 
 /** Dropdown menu min-width per button size (medium keeps the original 176px). */
 const MENU_MIN_WIDTH: Record<'small' | 'medium' | 'large', number> = {
@@ -55,10 +55,20 @@ export interface RdsButtonDropdownProps extends RdsStylingProps {
   className?: string;
   /** Extra class for the dropdown menu paper (rendered in a portal). */
   menuClassName?: string;
+  /** @deprecated Use `ui.search`. */
+  showSearch?: boolean;
+  /** @deprecated Use `ui.avatar`. */
+  showUserAvatar?: boolean;
+  /** @deprecated Use `ui.selection`. */
+  showRadio?: boolean;
+  /** @deprecated Use `ui.leftIcon`. */
+  isShowLeftIcon?: boolean;
+  /** @deprecated Use `ui.rightIcon`. */
+  isShowRightIcon?: boolean;
   [key: string]: unknown;
 }
 
-const RdsButtonDropdown = forwardRef<HTMLButtonElement, RdsButtonDropdownProps>(function RdsButtonDropdown({
+const RdsButtonDropdown = forwardRefWithIndexSignature<HTMLButtonElement, RdsButtonDropdownProps>(function RdsButtonDropdown({
   buttonText = 'Button',
   options,
   multiSelect = false,
@@ -174,7 +184,7 @@ const RdsButtonDropdown = forwardRef<HTMLButtonElement, RdsButtonDropdownProps>(
             styleType === 'outline' && 'rds-button-dropdown--outline',
           )}
           textCase="uppercase"
-          sx={inlineStyle ? ({ ...inlineStyle, ...(sx as object) } as SxProps<Theme>) : sx}
+          sx={mergeSx(styleToSx(inlineStyle), sx)}
       />
       <RdsMenu
         open={isDropdownOpen}

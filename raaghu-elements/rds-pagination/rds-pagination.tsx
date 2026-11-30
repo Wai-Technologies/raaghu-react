@@ -103,9 +103,9 @@ const RdsPagination = React.forwardRef<HTMLDivElement, RdsPaginationProps>(funct
   const shouldShowManualInput = showManualInput || 
     (styleConfig.showManualInputControl && showManualInput !== false);
   return (
-    <Box ref={ref} className={joinClassNames(`rds-pagination-wrapper ${styleConfig.styleClass || ''}${disabled ? ' rds-pagination-wrapper--disabled' : ''}`, className)} sx={sx} style={style} aria-disabled={disabled || undefined}>
+    <Box ref={ref} className={`rds-pagination-wrapper ${styleConfig.styleClass || ''}${disabled ? ' rds-pagination-wrapper--disabled' : ''}`} aria-disabled={disabled || undefined}>
       {styleConfig.showPagination && (
-      <MuiPagination  className="rds-pagination"  count={totalPagesCalc}  page={currentPageNumber}  onChange={handleChange}  showFirstButton={showFirstBtn}  showLastButton={showLastBtn}    variant={styleConfig.variant}    shape={styleConfig.shape}    size={styleConfig.size}    siblingCount={finalSiblingCount}    boundaryCount={finalBoundaryCount}  disabled={disabled}  {...props}
+      <MuiPagination  className={joinClassNames('rds-pagination', className)}  sx={sx}  style={style}  count={totalPagesCalc}  page={currentPageNumber}  onChange={handleChange}  showFirstButton={showFirstBtn}  showLastButton={showLastBtn}    variant={styleConfig.variant}    shape={styleConfig.shape}    size={styleConfig.size}    siblingCount={finalSiblingCount}    boundaryCount={finalBoundaryCount}  disabled={disabled}  {...props}
       />
       )}
       {styleConfig.showPrevNext && (

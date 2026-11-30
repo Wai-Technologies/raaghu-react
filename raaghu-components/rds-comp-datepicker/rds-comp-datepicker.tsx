@@ -1,4 +1,5 @@
-import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { forwardRefWithIndexSignature } from "../../raaghu-elements/shared/utils/forward-ref";
 import clsx from 'clsx';
 import Box from "@mui/material/Box";
 import DatePicker from "react-datepicker";
@@ -23,7 +24,7 @@ import {
 
 const SafeDatePicker = DatePicker;
 
-const RdsDatepicker = forwardRef<HTMLDivElement, RdsCompDatepickerProps>(function RdsDatepicker({
+const RdsDatepicker = forwardRefWithIndexSignature<HTMLDivElement, RdsCompDatepickerProps>(function RdsDatepicker({
     selectedDate,
     dateForEdit,
     titleText,

@@ -408,7 +408,7 @@ describe('RdsPaper', () => {
   
     });
     it('has no axe accessibility violations', async () => {
-      const { container } = render(<RdsPaper />);
+      const { container } = render(<RdsPaper>Content</RdsPaper>);
       const results = await axe(container);
       expect(results).toHaveNoViolations();
     });

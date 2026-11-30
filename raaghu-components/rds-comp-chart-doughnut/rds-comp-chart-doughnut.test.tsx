@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
-import RdsCompDoughnutChart from './rds-comp-chart-doughnut';
+import RdsCompDoughnutChart, { type RdsCompDoughnutProps } from './rds-comp-chart-doughnut';
 
 jest.mock('./rds-comp-chart-doughnut.scss', () => ({}));
 
@@ -113,7 +113,7 @@ describe('RdsCompDoughnutChart', () => {
     });
 
     it('passes options to chart', () => {
-      const customOptions = {
+      const customOptions: RdsCompDoughnutProps['options'] = {
         responsive: true,
         maintainAspectRatio: true,
         plugins: {
@@ -578,7 +578,8 @@ describe('RdsCompDoughnutChart', () => {
 
     it('handles null options gracefully', () => {
       const { container } = render(
-        <RdsCompDoughnutChart {...defaultProps} options={null} />
+        // Intentionally invalid: options is typed as non-nullable
+        <RdsCompDoughnutChart {...defaultProps} options={null as unknown as RdsCompDoughnutProps['options']} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
@@ -736,7 +737,7 @@ describe('RdsCompDoughnutChart', () => {
 
   describe('Plugin Configuration', () => {
     it('processes options with plugins', () => {
-      const optionsWithPlugins = {
+      const optionsWithPlugins: RdsCompDoughnutProps['options'] = {
         responsive: true,
         plugins: {
           legend: {

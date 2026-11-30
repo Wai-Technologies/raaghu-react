@@ -7,7 +7,7 @@ import Typography from '@mui/material/Typography';
 import { mergeSx } from '../shared/utils/styling-props';
 import './rds-autocomplete.scss';
 
-export interface RdsAutocompleteProps<T> extends Omit<AutocompleteProps<T, boolean, false, false>, 'renderInput'> {
+export interface RdsAutocompleteProps<T> extends Omit<AutocompleteProps<T, boolean, false, false>, 'renderInput' | 'ref'> {
   label?: string;
   showTitle?: boolean;
   placeholder?: string;

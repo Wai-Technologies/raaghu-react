@@ -2,7 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
-import RdsFileUploader from './rds-file-uploader';
+import RdsFileUploader, { type RdsFileUploaderProps } from './rds-file-uploader';
 
 jest.mock('./rds-file-uploader.scss', () => ({}));
 

@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
-import RdsCompPolarAreaChart from './rds-comp-chart-polar-area';
+import RdsCompPolarAreaChart, { type RdsCompPolarAreaChartProps } from './rds-comp-chart-polar-area';
 
 jest.mock('chart.js/auto', () => {
   return jest.fn().mockImplementation((ctx, config) => {
@@ -97,7 +97,7 @@ describe('RdsCompPolarAreaChart', () => {
     });
 
     it('passes options to chart', () => {
-      const customOptions = {
+      const customOptions: RdsCompPolarAreaChartProps['options'] = {
         responsive: true,
         maintainAspectRatio: true,
         plugins: {
@@ -533,7 +533,8 @@ describe('RdsCompPolarAreaChart', () => {
 
     it('handles null options gracefully', () => {
       const { container } = render(
-        <RdsCompPolarAreaChart {...defaultProps} options={null} />
+        // Intentionally invalid: options is typed as non-nullable
+        <RdsCompPolarAreaChart {...defaultProps} options={null as unknown as RdsCompPolarAreaChartProps['options']} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
@@ -683,7 +684,7 @@ describe('RdsCompPolarAreaChart', () => {
 
   describe('Plugin Configuration', () => {
     it('processes options with plugins', () => {
-      const optionsWithPlugins = {
+      const optionsWithPlugins: RdsCompPolarAreaChartProps['options'] = {
         responsive: true,
         plugins: {
           legend: {

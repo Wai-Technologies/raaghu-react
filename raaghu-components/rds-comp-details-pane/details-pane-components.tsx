@@ -159,7 +159,7 @@ export const HistoryFavoritesTabs = ({
   handleDeleteOlderHistoryItem,
   favouriteCardTitle = 'Create a Login page for signing up with a discount offer. It should have a field for the user\'s email and a "Get Discount" button.',
   favouriteCardImage = placeholderLoginPage,
-}) => {
+}: HistoryFavoriteTabsProps) => {
   const [selectedIndexes, setSelectedIndexes] = useState<number[]>([]);
   const resolvedHistoryItems = historyItems ?? EMPTY_HISTORY_ITEMS;
   const resolvedOlderHistoryItems = olderHistoryItems ?? EMPTY_HISTORY_ITEMS;
@@ -340,7 +340,7 @@ export const RealEstateContent = ({
   estateTitle,
   estateDescription,
   carouselImages
-}) => {
+}: RealEstateContentProps) => {
   const resolvedCarouselImages = carouselImages ?? EMPTY_CAROUSEL_IMAGES;
   const badges = REAL_ESTATE_BADGES;
 
@@ -547,7 +547,7 @@ export const ToolbarContent = ({
   initialTab = 'icon_font',
   figmaIconSrc,
   storybookIconSrc
-}) => {
+}: ToolbarContentProps) => {
   const [toolbarState, setToolbarState] = useState({
     activeToolbarTab: initialTab,
     selectedFontSize: 16,
@@ -999,7 +999,7 @@ const THUMBNAIL_ACCORDION_ITEMS = [
 
 export const ThumbnailViewContent = ({
   thumbnailButtonName
-}) => {
+}: ThumbnailViewContentProps) => {
   const accordionItems = THUMBNAIL_ACCORDION_ITEMS;
 
   return (

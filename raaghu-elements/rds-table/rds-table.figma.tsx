@@ -31,7 +31,7 @@ figma.connect(
       type: 'text'
     },
     {
-      format: (value: string) => (
+      format: (value: unknown) => (
           <div className="rds-table__content-row">
             <RdsBadge
               badgeContent="Badge"
@@ -75,7 +75,7 @@ figma.connect(
       type: 'text'
     },
     {
-    format: (value: string) => (
+    format: (value: unknown) => (
             <RdsAvatar
               alt="User Avatar"
               subText="Developer"
@@ -104,7 +104,7 @@ figma.connect(
       type: 'text'
     },
     {
-    format: (value: string) => (
+    format: (value: unknown) => (
           <div className="rds-table__progress-container">
               <RdsProgress
               color="primary"
@@ -113,7 +113,7 @@ figma.connect(
               style="line"
               variant="determinate"
             />
-            <span>{value}</span>
+            <span>{value as React.ReactNode}</span>
         </div>
         ),
       id: 'progressBar1',
@@ -126,9 +126,9 @@ figma.connect(
       label: 'Text',
       minWidth: 180,
       type: 'text' as const,
-      format: (value: string) => (
+      format: (value: unknown) => (
           <div className="rds-table__content-row">
-            <span>{value}</span>
+            <span>{value as React.ReactNode}</span>
             <RdsBadge
               badgeContent="Pending"
               color="secondary"
@@ -149,7 +149,7 @@ figma.connect(
     },
     {
       align: 'center',
-      format: (value: string) => (
+      format: (value: unknown) => (
           <RdsIconButton color="error">
              <DeleteIcon />
           </RdsIconButton>
@@ -160,7 +160,7 @@ figma.connect(
       type: 'text'
     },
     {
-        format: (value: string) => (
+        format: (value: unknown) => (
           <div className="rds-table__content-row">
             <RdsBadge
               badgeContent="Pending"
@@ -177,7 +177,7 @@ figma.connect(
               colorVariant="secondary"
               style={{ marginLeft: 4 }}
             />
-            <span>{value}</span>
+            <span>{value as React.ReactNode}</span>
           </div>
         ),
       id: 'text6',

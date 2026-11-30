@@ -26,26 +26,50 @@ figma.connect(
           {
             backgroundColor: ["rgba(255, 99, 132)"],
             borderColor: ["red"],
-            data: [90, 97, 20, 30, 40, 50, 60, 70],
+            data: [
+              { x: 10, y: 90, r: 10 },
+              { x: 20, y: 97, r: 10 },
+              { x: 30, y: 20, r: 10 },
+              { x: 40, y: 30, r: 10 },
+              { x: 50, y: 40, r: 10 },
+              { x: 60, y: 50, r: 10 },
+              { x: 70, y: 60, r: 10 },
+              { x: 80, y: 70, r: 10 },
+            ],
             label: "Dataset 1",
           },
           {
             backgroundColor: ["rgba(255, 206, 86)"],
             borderColor: ["orange"],
-            data: [90, 80, 70, 60, 50, 40, 30, 90, 98],
+            data: [
+              { x: 10, y: 90, r: 10 },
+              { x: 20, y: 80, r: 10 },
+              { x: 30, y: 70, r: 10 },
+              { x: 40, y: 60, r: 10 },
+              { x: 50, y: 50, r: 10 },
+              { x: 60, y: 40, r: 10 },
+              { x: 70, y: 30, r: 10 },
+              { x: 80, y: 90, r: 10 },
+              { x: 90, y: 98, r: 10 },
+            ],
             label: "Dataset 2",
           },
         ]}
         id="bubblecha"
-        labels={[10, 20, 30, 40, 50, 60, 70, 80, 90, 100]}
+        labels={["10", "20", "30", "40", "50", "60", "70", "80", "90", "100"]}
         options={{
+          elements: {
+            point: {
+              pointStyle: "triangle",
+              radius: 10,
+            },
+          },
           maintainAspectRatio: false,
           plugins: {
             legend: {
               labels: {
                 usePointStyle: true,
               },
-              pointStyle: "line",
               position: "top",
             },
             title: {
@@ -56,8 +80,6 @@ figma.connect(
               usePointStyle: true,
             },
           },
-          pointStyle: "triangle",
-          radius: 10,
           responsive: true,
           scales: {
             x: {
@@ -81,11 +103,10 @@ figma.connect(
                 drawTicks: true,
                 lineWidth: 1,
                 offset: false,
-                tickColor: () => {},
+                tickColor: "rgba(0,0,0,0.1)",
                 tickLength: 8,
-                tickWidth: () => {},
+                tickWidth: 1,
               },
-              id: "x",
               offset: false,
               position: "bottom",
               reverse: false,
@@ -95,7 +116,6 @@ figma.connect(
                 autoSkipPadding: 3,
                 backdropColor: "rgba(255, 255, 255, 0.75)",
                 backdropPadding: 2,
-                callback: () => {},
                 color: "#666",
                 crossAlign: "near",
                 display: true,
@@ -103,7 +123,6 @@ figma.connect(
                 major: {},
                 maxRotation: 50,
                 minRotation: 0,
-                minor: {},
                 mirror: false,
                 padding: 3,
                 showLabelBackdrop: false,
@@ -142,11 +161,10 @@ figma.connect(
                 drawTicks: true,
                 lineWidth: 1,
                 offset: false,
-                tickColor: () => {},
+                tickColor: "rgba(0,0,0,0.1)",
                 tickLength: 8,
-                tickWidth: () => {},
+                tickWidth: 1,
               },
-              id: "y",
               offset: false,
               position: "left",
               reverse: false,
@@ -156,7 +174,6 @@ figma.connect(
                 autoSkipPadding: 3,
                 backdropColor: "rgba(255, 255, 255, 0.75)",
                 backdropPadding: 2,
-                callback: () => {},
                 color: "#666",
                 crossAlign: "near",
                 display: true,
@@ -164,7 +181,6 @@ figma.connect(
                 major: {},
                 maxRotation: 50,
                 minRotation: 0,
-                minor: {},
                 mirror: false,
                 padding: 3,
                 showLabelBackdrop: false,

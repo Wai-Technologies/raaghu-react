@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
-import RdsCompRadarChart from './rds-comp-chart-radar';
+import RdsCompRadarChart, { type RdsCompRadarProps } from './rds-comp-chart-radar';
 
 jest.mock('chart.js/auto', () => {
   return jest.fn().mockImplementation((ctx, config) => {
@@ -98,7 +98,7 @@ describe('RdsCompRadarChart', () => {
     });
 
     it('passes options to chart', () => {
-      const customOptions = {
+      const customOptions: RdsCompRadarProps['options'] = {
         responsive: true,
         maintainAspectRatio: true,
         plugins: {
@@ -595,7 +595,8 @@ describe('RdsCompRadarChart', () => {
 
     it('handles null options gracefully', () => {
       const { container } = render(
-        <RdsCompRadarChart {...defaultProps} options={null} />
+        // Intentionally invalid: options is typed as non-nullable
+        <RdsCompRadarChart {...defaultProps} options={null as unknown as RdsCompRadarProps['options']} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
@@ -609,7 +610,8 @@ describe('RdsCompRadarChart', () => {
 
     it('handles undefined options', () => {
       const { container } = render(
-        <RdsCompRadarChart {...defaultProps} options={undefined} />
+        // Intentionally invalid: options is a required prop
+        <RdsCompRadarChart {...defaultProps} options={undefined as unknown as RdsCompRadarProps['options']} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
@@ -711,7 +713,7 @@ describe('RdsCompRadarChart', () => {
 
   describe('Plugin Configuration', () => {
     it('processes options with plugins', () => {
-      const optionsWithPlugins = {
+      const optionsWithPlugins: RdsCompRadarProps['options'] = {
         responsive: true,
         plugins: {
           legend: {
@@ -748,7 +750,7 @@ describe('RdsCompRadarChart', () => {
     });
 
     it('handles custom legend configuration', () => {
-      const customLegendOptions = {
+      const customLegendOptions: RdsCompRadarProps['options'] = {
         responsive: true,
         plugins: {
           legend: {

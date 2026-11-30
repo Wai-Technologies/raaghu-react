@@ -12,7 +12,7 @@ import {
 import { warnDeprecatedProp } from '../shared/utils/deprecation';
 import './rds-banner.scss';
 
-export interface RdsBannerProps extends Omit<AlertProps, 'severity' | 'onClose' | 'color'> {
+export interface RdsBannerProps extends Omit<AlertProps, 'severity' | 'onClose' | 'color' | 'ref'> {
   description?: string;
   /** Semantic color of the banner. @default 'info' */
   color?: AlertProps['severity'];

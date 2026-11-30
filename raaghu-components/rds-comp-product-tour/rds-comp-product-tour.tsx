@@ -18,11 +18,12 @@ import {
 } from './product-tour-helpers';
 import './rds-comp-product-tour.scss';
 import { joinClassNames } from '../../raaghu-elements/shared/utils/styling-props';
+import { forwardRefWithIndexSignature } from '../../raaghu-elements/shared/utils/forward-ref';
 
 const EMPTY_TOUR_SLIDES: RdsCompProductTourProps['slides'] = [];
 const EMPTY_TAB_TITLES: string[] = [];
 
-const RdsCompProductTour = React.forwardRef<HTMLDivElement, RdsCompProductTourProps>(function RdsCompProductTour({
+const RdsCompProductTour = forwardRefWithIndexSignature<HTMLDivElement, RdsCompProductTourProps>(function RdsCompProductTour({
     state = "Image",
     topLeft = false,
     topRight = false,

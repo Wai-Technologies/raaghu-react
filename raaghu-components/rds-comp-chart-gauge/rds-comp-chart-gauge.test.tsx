@@ -1,7 +1,9 @@
 import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
-import RdsCompGaugeChart from './rds-comp-chart-gauge';
+import RdsCompGaugeChart, { type RdsCompGaugeProps } from './rds-comp-chart-gauge';
+
+type GaugeOptions = RdsCompGaugeProps['options'];
 
 jest.mock('./rds-comp-chart-gauge.scss', () => ({}));
 
@@ -110,7 +112,7 @@ describe('RdsCompGaugeChart', () => {
     });
 
     it('passes options to chart', () => {
-      const customOptions = {
+      const customOptions: GaugeOptions = {
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
@@ -582,7 +584,8 @@ describe('RdsCompGaugeChart', () => {
 
     it('handles null options gracefully', () => {
       const { container } = render(
-        <RdsCompGaugeChart {...defaultProps} options={null} />
+        // Intentionally invalid input: null is not a valid options value.
+        <RdsCompGaugeChart {...defaultProps} options={null as unknown as GaugeOptions} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
@@ -749,7 +752,7 @@ describe('RdsCompGaugeChart', () => {
     });
 
     it('processes options with plugins', () => {
-      const optionsWithPlugins = {
+      const optionsWithPlugins: GaugeOptions = {
         responsive: true,
         plugins: {
           legend: {

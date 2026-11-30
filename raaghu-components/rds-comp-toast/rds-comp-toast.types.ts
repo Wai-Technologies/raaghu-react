@@ -61,5 +61,13 @@ export interface RdsCompToastProps extends RdsStylingProps {
   action?: ReactNode;
   open?: boolean;
   onClose?: (event: SyntheticEvent | null, reason: 'closeClick' | 'timeout') => void;
+  /** @deprecated Use `chrome.header`. */
+  showHeader?: boolean;
+  /** @deprecated Use `chrome.leading`. */
+  showLeading?: boolean;
+  /** @deprecated Use `chrome.dismiss`. */
+  showDismiss?: boolean;
+  /** @deprecated Use `chrome.subText`. */
+  showSubText?: boolean;
   [key: string]: unknown;
 }

@@ -937,8 +937,8 @@ describe('RdsCompStackedChart', () => {
     it('handles custom bar percentage settings', () => {
       const customOptions = {
         responsive: true,
-        scales: {
-          x: {
+        datasets: {
+          bar: {
             categoryPercentage: 0.5,
             barPercentage: 0.5,
           },
@@ -953,8 +953,8 @@ describe('RdsCompStackedChart', () => {
     it('handles category percentage configuration', () => {
       const categoryOptions = {
         responsive: true,
-        scales: {
-          x: {
+        datasets: {
+          bar: {
             categoryPercentage: 0.9,
           },
         },

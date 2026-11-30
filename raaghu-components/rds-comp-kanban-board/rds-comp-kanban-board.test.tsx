@@ -112,8 +112,6 @@ const mockBoardData: boardInfo[] = [
         ticketQuestion: 'Sample Question 1',
         ticketDate: '15 Feb 2024',
         SubcardId: 1,
-        assignedToName: 'John Doe',
-        assignedTo: 'john.doe',
         badge: 'New',
         actions: [{ key: 'Edit', value: 'edit' }],
       },
@@ -821,6 +819,7 @@ describe('RdsCompKanbanBoard', () => {
         subCards: [
           {
             ticketId: `TKT${i}01`,
+            ticketPriority: 'High',
             ticketQuestion: `Question ${i}`,
             ticketDate: '15 Feb 2024',
             SubcardId: i * 10 + 1,
@@ -909,6 +908,7 @@ describe('RdsCompKanbanBoard', () => {
           subCards: [
             {
               ticketId: 'TKT001',
+              ticketPriority: 'High',
               ticketQuestion: 'Question',
               ticketDate: '15 Feb 2024',
               SubcardId: 1,

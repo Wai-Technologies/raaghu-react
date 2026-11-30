@@ -24,3 +24,29 @@ export const joinClassNames = (...names: Array<string | false | null | undefined
 /** Merges `sx` values (objects, arrays or functions) into one `sx` array. */
 export const mergeSx = (...items: Array<SxProps<Theme> | false | null | undefined>): SxProps<Theme> =>
   items.flatMap((item) => (!item ? [] : Array.isArray(item) ? item : [item])) as SxProps<Theme>;
+
+// CSS properties whose numeric values have no unit (same list React uses for `style`).
+const UNITLESS_STYLE_KEYS = new Set([
+  'animationIterationCount', 'aspectRatio', 'borderImageOutset', 'borderImageSlice', 'borderImageWidth',
+  'columnCount', 'columns', 'fillOpacity', 'flex', 'flexGrow', 'flexShrink', 'floodOpacity', 'fontWeight',
+  'gridArea', 'gridColumn', 'gridColumnEnd', 'gridColumnStart', 'gridRow', 'gridRowEnd', 'gridRowStart',
+  'lineClamp', 'lineHeight', 'opacity', 'order', 'orphans', 'scale', 'stopOpacity', 'strokeDasharray',
+  'strokeDashoffset', 'strokeMiterlimit', 'strokeOpacity', 'strokeWidth', 'tabSize', 'widows', 'zIndex', 'zoom',
+]);
+
+/**
+ * Converts an inline `style` object to an `sx` object that renders the same way.
+ * Inside `sx`, MUI treats numbers as theme units (`margin: 8` becomes `theme.spacing(8)`,
+ * `width: 0.5` becomes 50%), so numeric values get `px` here, as React does for `style`.
+ * Use it only where `style` cannot be passed through as `style`.
+ */
+export const styleToSx = (style?: CSSProperties): SxProps<Theme> | undefined => {
+  if (!style) return undefined;
+  const sx: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(style)) {
+    sx[key] = typeof value === 'number' && value !== 0 && !UNITLESS_STYLE_KEYS.has(key) && !key.startsWith('--')
+      ? `${value}px`
+      : value;
+  }
+  return sx as SxProps<Theme>;
+};

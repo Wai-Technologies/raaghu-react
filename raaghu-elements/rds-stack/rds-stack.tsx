@@ -26,9 +26,9 @@ const RdsStack = React.forwardRef<HTMLDivElement, RdsStackProps>(function RdsSta
   const directionValues: string[] = typeof rawDirection === 'string'
     ? [rawDirection]
     : Array.isArray(rawDirection)
-      ? rawDirection.filter((v): v is string => typeof v === 'string')
+      ? (rawDirection as unknown[]).filter((v): v is string => typeof v === 'string')
       : rawDirection && typeof rawDirection === 'object'
-        ? Object.values(rawDirection).filter((v): v is string => typeof v === 'string')
+        ? Object.values(rawDirection as Record<string, unknown>).filter((v): v is string => typeof v === 'string')
         : [];
   const hasRowDirection = directionValues.some((v) => v.includes('row'));
 

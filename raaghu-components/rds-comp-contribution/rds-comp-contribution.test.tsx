@@ -104,7 +104,7 @@ describe('RdsCompContribution', () => {
       const { container } = render(
         <RdsCompContribution {...defaultProps} />
       );
-      const panels = container.querySelectorAll('.rds-comp-contribution__panel');
+      const panels = container.querySelectorAll<SVGElement>('.rds-comp-contribution__panel');
       expect(panels.length).toBeGreaterThan(0);
     });
 
@@ -112,7 +112,7 @@ describe('RdsCompContribution', () => {
       const { container } = render(
         <RdsCompContribution {...defaultProps} />
       );
-      const panels = container.querySelectorAll('.rds-comp-contribution__panel');
+      const panels = container.querySelectorAll<SVGElement>('.rds-comp-contribution__panel');
       panels.forEach(panel => {
         const dateAttr = panel.dataset.date;
         expect(dateAttr).toBeTruthy();
@@ -123,7 +123,7 @@ describe('RdsCompContribution', () => {
       const { container } = render(
         <RdsCompContribution {...defaultProps} />
       );
-      const panels = container.querySelectorAll('.rds-comp-contribution__panel');
+      const panels = container.querySelectorAll<SVGElement>('.rds-comp-contribution__panel');
       panels.forEach(panel => {
         const valueAttr = panel.dataset.value;
         expect(valueAttr).toBeTruthy();
@@ -139,7 +139,7 @@ describe('RdsCompContribution', () => {
       const { container } = render(
         <RdsCompContribution {...defaultProps} values={values} until="2024-12-31" />
       );
-      const panels = container.querySelectorAll('[data-value]');
+      const panels = container.querySelectorAll<SVGElement>('[data-value]');
       const dataValues = Array.from(panels).map(p => Number.parseInt(p.dataset.value || '0'));
       expect(dataValues.some(v => v > 0)).toBe(true);
     });
@@ -159,7 +159,7 @@ describe('RdsCompContribution', () => {
       const { container } = render(
         <RdsCompContribution {...defaultProps} panelColors={panelColors} />
       );
-      const panels = container.querySelectorAll('.rds-comp-contribution__panel');
+      const panels = container.querySelectorAll<SVGElement>('.rds-comp-contribution__panel');
       panels.forEach(panel => {
         const fill = panel.getAttribute('fill');
         expect(panelColors.includes(fill ?? '')).toBe(true);
@@ -184,7 +184,7 @@ describe('RdsCompContribution', () => {
       const { container } = render(
         <RdsCompContribution {...defaultProps} panelColors={panelColors} />
       );
-      const panels = container.querySelectorAll('.rds-comp-contribution__panel');
+      const panels = container.querySelectorAll<SVGElement>('.rds-comp-contribution__panel');
       expect(panels.length).toBeGreaterThan(0);
       panels.forEach(panel => {
         const fill = panel.getAttribute('fill');
@@ -388,7 +388,7 @@ describe('RdsCompContribution', () => {
           dateFormat="YYYY/MM/DD"
         />
       );
-      const panels = container.querySelectorAll('[data-date]');
+      const panels = container.querySelectorAll<SVGElement>('[data-date]');
       expect(panels.length).toBeGreaterThan(0);
     });
 
@@ -396,7 +396,7 @@ describe('RdsCompContribution', () => {
       const { container } = render(
         <RdsCompContribution {...defaultProps} />
       );
-      const panels = container.querySelectorAll('[data-date]');
+      const panels = container.querySelectorAll<SVGElement>('[data-date]');
       panels.forEach(panel => {
         const date = panel.dataset.date;
         expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -413,14 +413,14 @@ describe('RdsCompContribution', () => {
           dateFormat="DD-MM-YYYY"
         />
       );
-      const panels = container.querySelectorAll('[data-date]');
+      const panels = container.querySelectorAll<SVGElement>('[data-date]');
       expect(panels.length).toBeGreaterThan(0);
     });
   });
 
   describe('Custom Attributes', () => {
     test('should apply panelAttributes to panels', () => {
-      const panelAttributes = { 'data-testid': 'custom-panel' };
+      const panelAttributes: React.SVGProps<SVGRectElement> & { 'data-testid': string } = { 'data-testid': 'custom-panel' };
       const { container } = render(
         <RdsCompContribution {...defaultProps} panelAttributes={panelAttributes} />
       );
@@ -429,7 +429,7 @@ describe('RdsCompContribution', () => {
     });
 
     test('should apply monthLabelAttributes to month labels', () => {
-      const monthLabelAttributes = { 'data-testid': 'custom-month-label' };
+      const monthLabelAttributes: React.SVGProps<SVGTextElement> & { 'data-testid': string } = { 'data-testid': 'custom-month-label' };
       const { container } = render(
         <RdsCompContribution {...defaultProps} monthLabelAttributes={monthLabelAttributes} showMonthLabels={true} />
       );
@@ -438,7 +438,7 @@ describe('RdsCompContribution', () => {
     });
 
     test('should apply panelAttributes to panels', () => {
-      const panelAttributes = { 'data-testid': 'custom-panel' };
+      const panelAttributes: React.SVGProps<SVGRectElement> & { 'data-testid': string } = { 'data-testid': 'custom-panel' };
       const { container } = render(
         <RdsCompContribution {...defaultProps} panelAttributes={panelAttributes} />
       );
@@ -463,7 +463,7 @@ describe('RdsCompContribution', () => {
       const { container } = render(
         <RdsCompContribution {...defaultProps} />
       );
-      const panels = container.querySelectorAll('.rds-comp-contribution__panel');
+      const panels = container.querySelectorAll<SVGElement>('.rds-comp-contribution__panel');
       panels.forEach(panel => {
         const rx = panel.getAttribute('rx');
         const ry = panel.getAttribute('ry');
@@ -476,7 +476,7 @@ describe('RdsCompContribution', () => {
       const { container } = render(
         <RdsCompContribution {...defaultProps} panelSize={11} />
       );
-      const panels = container.querySelectorAll('.rds-comp-contribution__panel');
+      const panels = container.querySelectorAll<SVGElement>('.rds-comp-contribution__panel');
       expect(panels.length).toBeGreaterThan(0);
     });
 
@@ -484,7 +484,7 @@ describe('RdsCompContribution', () => {
       const { container } = render(
         <RdsCompContribution {...defaultProps} />
       );
-      const panels = container.querySelectorAll('.rds-comp-contribution__panel');
+      const panels = container.querySelectorAll<SVGElement>('.rds-comp-contribution__panel');
       panels.forEach(panel => {
         expect(panel.hasAttribute('data-date')).toBe(true);
         expect(panel.hasAttribute('data-value')).toBe(true);
@@ -570,7 +570,7 @@ describe('RdsCompContribution', () => {
       const { container } = render(
         <RdsCompContribution {...defaultProps} values={values} />
       );
-      const panels = container.querySelectorAll('[data-date]');
+      const panels = container.querySelectorAll<SVGElement>('[data-date]');
       expect(panels.length).toBeGreaterThan(0);
     });
 
@@ -663,7 +663,7 @@ describe('RdsCompContribution', () => {
       const { container } = render(
         <RdsCompContribution {...defaultProps} until="2024-12-31" />
       );
-      const panels = container.querySelectorAll('.rds-comp-contribution__panel');
+      const panels = container.querySelectorAll<SVGElement>('.rds-comp-contribution__panel');
       expect(panels.length).toBeGreaterThan(0);
       expect(panels.length).toBeLessThanOrEqual(53 * 7);
     });
@@ -679,7 +679,7 @@ describe('RdsCompContribution', () => {
       const { container } = render(
         <RdsCompContribution {...defaultProps} values={values} until="2024-12-31" />
       );
-      const panels = container.querySelectorAll('.rds-comp-contribution__panel');
+      const panels = container.querySelectorAll<SVGElement>('.rds-comp-contribution__panel');
       expect(panels.length).toBeGreaterThan(0);
     });
 
@@ -687,7 +687,7 @@ describe('RdsCompContribution', () => {
       const { container } = render(
         <RdsCompContribution {...defaultProps} until="2024-12-31" />
       );
-      const panels = container.querySelectorAll('[data-date]');
+      const panels = container.querySelectorAll<SVGElement>('[data-date]');
       const dates = Array.from(panels).map(p => p.dataset.date);
       dates.forEach(date => {
         expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);

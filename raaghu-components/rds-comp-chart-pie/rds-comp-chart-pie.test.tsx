@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
-import RdsCompPieChart from './rds-comp-chart-pie';
+import RdsCompPieChart, { type RdsCompPieProps } from './rds-comp-chart-pie';
 import Chart from 'chart.js/auto';
 
 jest.mock('./rds-comp-chart-pie.scss', () => ({}));
@@ -105,7 +105,7 @@ describe('RdsCompPieChart', () => {
     });
 
     it('passes options to chart', () => {
-      const customOptions = {
+      const customOptions: RdsCompPieProps['options'] = {
         responsive: true,
         maintainAspectRatio: true,
         plugins: {
@@ -495,7 +495,8 @@ describe('RdsCompPieChart', () => {
 
     it('handles null options gracefully', () => {
       const { container } = render(
-        <RdsCompPieChart {...defaultProps} options={null} />
+        // Intentionally invalid: options is typed as non-nullable
+        <RdsCompPieChart {...defaultProps} options={null as unknown as RdsCompPieProps['options']} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
@@ -681,7 +682,7 @@ describe('RdsCompPieChart', () => {
 
   describe('Plugin Configuration', () => {
     it('processes options with plugins', () => {
-      const optionsWithPlugins = {
+      const optionsWithPlugins: RdsCompPieProps['options'] = {
         responsive: true,
         plugins: {
           legend: {

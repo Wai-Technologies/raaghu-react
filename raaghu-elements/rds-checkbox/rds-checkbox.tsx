@@ -2,7 +2,7 @@ import React from 'react';
 import { Checkbox as MuiCheckbox, FormControlLabel, type CheckboxProps } from '@mui/material';
 import './rds-checkbox.scss';
 
-export interface RdsCheckboxProps extends Omit<CheckboxProps, 'style'> {
+export interface RdsCheckboxProps extends Omit<CheckboxProps, 'style' | 'ref'> {
   labeltext?: string;
   /** Disables the checkbox. */
   disabled?: boolean;

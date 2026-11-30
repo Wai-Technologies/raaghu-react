@@ -1,11 +1,12 @@
 import React from 'react';
 import { Box, Typography, LinearProgress, CircularProgress } from '@mui/material';
 import { joinClassNames, mergeSx, type RdsStylingProps } from '../shared/utils/styling-props';
+import { warnDeprecatedValue } from '../shared/utils/deprecation';
 import './rds-loader.scss';
 export interface RdsLoaderProps extends RdsStylingProps {
   variant?: 'linear' | 'circular';
   size?: 'small' | 'medium' | 'large';
-  /** `info` is kept for backward compatibility and renders as `primary` (they share the same blue). */
+  /** `info` is deprecated (it looks the same as `primary`); it still renders but warns in development. */
   color?: 'primary' | 'secondary' | 'error' | 'warning' | 'success' | 'info';
   value?: number;
   label?: string;
@@ -41,15 +42,14 @@ const RdsLoader = React.forwardRef<HTMLDivElement, RdsLoaderProps>(function RdsL
   const {
     variant = 'circular',
     size = 'medium',
-    color: colorProp = 'primary',
+    color = 'primary',
     value,
     label,
     overlay = false,
     thickness = 3.6,
   } = props;
 
-  // `info` and `primary` look the same, so `info` is folded into `primary`.
-  const color = colorProp === 'info' ? 'primary' : colorProp;
+  if (color === 'info') warnDeprecatedValue('RdsLoader', 'color', 'info', '`color="primary"`');
 
   const getSizeValue = () => {
     if (variant === 'circular') {

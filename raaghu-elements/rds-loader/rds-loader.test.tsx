@@ -226,12 +226,15 @@ describe('RdsLoader', () => {
       expect(circularProgress).toHaveClass('MuiCircularProgress-colorWarning');
     });
 
-    it('should render the legacy info color as primary', () => {
+    it('should apply info color when specified', () => {
+      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
       const { container } = renderWithTheme(
         <RdsLoader color="info" />
       );
       const circularProgress = container.querySelector('.MuiCircularProgress-root');
-      expect(circularProgress).toHaveClass('MuiCircularProgress-colorPrimary');
+      expect(circularProgress).toHaveClass('MuiCircularProgress-colorInfo');
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('`color="info"` is deprecated'));
+      warnSpy.mockRestore();
     });
 
     it('should apply success color when specified', () => {

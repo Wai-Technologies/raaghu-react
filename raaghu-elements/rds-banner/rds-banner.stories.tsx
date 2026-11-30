@@ -196,7 +196,7 @@ export const WithActions: Story = {
   },
 };
 
-const InteractiveStory = (args) => {
+const InteractiveStory = (args: RdsBannerProps) => {
     const [banners, setBanners] = useState([
       { id: 1, description: 'Welcome to our new dashboard!', type: 'info' as const, visible: true },
       { id: 2, description: 'Your trial expires in 7 days.', type: 'warning' as const, visible: true },
@@ -228,8 +228,8 @@ const InteractiveStory = (args) => {
                 key={banner.id}
                 description={banner.description}
                 color={banner.type}
-    variantStyle={(args as any)?.variantStyle ?? 'style1'}
-    style={(args as any)?.style}
+    variantStyle={args.variantStyle ?? 'style1'}
+    style={args.style}
                 onClose={() => handleClose(banner.id)}
               />
             )

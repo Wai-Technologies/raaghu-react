@@ -3,7 +3,7 @@ import { Collapse as MuiCollapse, CollapseProps, Box, Typography, IconButton } f
 import './rds-collapse.scss';
 import { ExpandMore } from '@mui/icons-material';
 
-export interface RdsCollapseProps extends Omit<CollapseProps, 'children' | 'onToggle'> {
+export interface RdsCollapseProps extends Omit<CollapseProps, 'children' | 'onToggle' | 'ref'> {
   title?: string;
   children: React.ReactNode;
   expanded?: boolean;

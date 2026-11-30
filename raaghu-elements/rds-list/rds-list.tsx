@@ -36,7 +36,7 @@ const ExpandIcon = ({ open }: { open: boolean }) => (
 );
 
 
-const RdsList = React.forwardRef<HTMLDivElement, RdsListProps>(function RdsList({
+const RdsList = React.forwardRef<HTMLUListElement, RdsListProps>(function RdsList({
   items,
   variant = 'simple',
   alignItems,
@@ -46,8 +46,6 @@ const RdsList = React.forwardRef<HTMLDivElement, RdsListProps>(function RdsList(
   onCheckboxChange,
   checkedItems,
   className,
-  sx,
-  style,
   dense,
   ...props
 }, ref) {
@@ -59,9 +57,9 @@ const RdsList = React.forwardRef<HTMLDivElement, RdsListProps>(function RdsList(
     : internalChecked;
   const showCheckboxes = withCheckboxes === true;
 
-  const variantClass = `rds-list--${variant}`;
+  const variantClass = variant === 'firebase' ? 'rds-list--firebase' : '';
   const denseClass = dense ? 'rds-list--dense' : '';
-  const rootClass = clsx('rds-list', variantClass, denseClass);
+  const rootClass = clsx('rds-list', variantClass, denseClass, className);
 
   const getItemClass = (item: RdsListItem) => clsx(
     'rds-list__item',
@@ -157,7 +155,7 @@ const RdsList = React.forwardRef<HTMLDivElement, RdsListProps>(function RdsList(
       );
     }
 
-    if (variant === 'button' || variant === 'firebase' || item.onClick || showCheckboxes) {
+    if (variant === 'button' || item.onClick || showCheckboxes) {
       const checkbox = showCheckboxes && !item.icon ? (
         <MuiListItemIcon className="rds-list__icon">
           <RdsCheckbox
@@ -247,8 +245,8 @@ const RdsList = React.forwardRef<HTMLDivElement, RdsListProps>(function RdsList(
   }
 
   return (
-    <Paper ref={ref} className={clsx(variant === 'firebase' && 'rds-list__surface--firebase', className)} sx={sx} style={style}>
-      <MuiList className={rootClass} {...props}>
+    <Paper className={variant === 'firebase' ? 'rds-list__surface--firebase' : undefined}>
+      <MuiList ref={ref} className={rootClass} {...props}>
         {children}
       </MuiList>
     </Paper>

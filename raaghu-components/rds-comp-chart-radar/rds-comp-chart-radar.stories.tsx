@@ -36,9 +36,6 @@ export const Default: Story = {
         ],
         options: {
             "responsive": false,
-            "chartArea": {
-                "backgroundColor": "rgba(251, 85, 85, 0.4)"
-            },
             "plugins": {
                 "title": {
                     "display": true,
@@ -55,27 +52,19 @@ export const Default: Story = {
                         "padding": 20,
                         "font": {
                             "size": 12,
-                            "weight": "500"
+                            "weight": 500
                         }
                     }
                 },
                 "tooltip": {
                     "usePointStyle": true
-                },
-                "scale": {
-                    "type": "line",
-                    "angleLines": {
-                        "display": true
-                    }
                 }
             },
             "scales": {
                 "r": {
-                    "axis": "r",
                     "type": "radialLinear",
                     "display": true,
                     "animate": true,
-                    "position": "chartArea",
                     "angleLines": {
                         "display": true,
                         "lineWidth": 1,
@@ -87,35 +76,21 @@ export const Default: Story = {
                         "circular": false,
                         "display": true,
                         "lineWidth": 1,
-                        "drawBorder": true,
                         "drawOnChartArea": true,
                         "drawTicks": true,
                         "tickLength": 8,
                         "offset": false,
-                        "borderDash": [],
-                        "borderDashOffset": 0,
-                        "borderWidth": 1,
                         "color": "rgba(0,0,0,0.1)",
-                        "borderColor": "rgba(0,0,0,0.1)"
                     },
                     "startAngle": 0,
                     "ticks": {
                         "showLabelBackdrop": true,
                         "color": "#666",
-                        "minRotation": 0,
-                        "maxRotation": 50,
-                        "mirror": false,
                         "textStrokeWidth": 0,
                         "textStrokeColor": "",
                         "padding": 3,
                         "display": true,
-                        "autoSkip": true,
-                        "autoSkipPadding": 3,
-                        "labelOffset": 0,
-                        "minor": {},
                         "major": {},
-                        "align": "center",
-                        "crossAlign": "near",
                         "backdropColor": "rgba(255, 255, 255, 0.75)",
                         "backdropPadding": 2
                     },
@@ -129,21 +104,8 @@ export const Default: Story = {
                         "centerPointLabels": false,
                         "color": "#666"
                     },
-                    "offset": false,
                     "reverse": false,
                     "beginAtZero": false,
-                    "bounds": "ticks",
-                    "grace": 0,
-                    "title": {
-                        "display": false,
-                        "text": "",
-                        "padding": {
-                            "top": 4,
-                            "bottom": 4
-                        },
-                        "color": "#666"
-                    },
-                    "id": "r"
                 }
             }
         },

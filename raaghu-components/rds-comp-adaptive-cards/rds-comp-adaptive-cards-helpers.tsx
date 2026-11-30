@@ -17,8 +17,7 @@ import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
 import ImageList from "@mui/material/ImageList";
 import ImageListItem from "@mui/material/ImageListItem";
-import type { SxProps, Theme } from "@mui/material/styles";
-import { joinClassNames, mergeSx, type RdsStylingProps } from "../../raaghu-elements/shared/utils/styling-props";
+import { joinClassNames, mergeSx, styleToSx, type RdsStylingProps } from "../../raaghu-elements/shared/utils/styling-props";
 // @ts-ignore Side-effect stylesheet import is resolved by bundler.
 import './rds-comp-adaptive-cards.scss';
 
@@ -223,7 +222,7 @@ export function InputFormCard(props: AdaptiveCardProps) {
   );
 }
 
-/** Root ref/className/sx/style forwarded from RdsCompAdaptiveCards. `style` is merged into `sx` because RdsCard's `style` prop is a variant. */
+/** Root ref/className/sx/style forwarded from RdsCompAdaptiveCards. `style` goes into `sx` (via `styleToSx`, so numbers stay pixels) because RdsCard's `style` prop is a variant. */
 export interface AdaptiveCardRootProps extends RdsStylingProps {
   rootRef?: React.Ref<HTMLDivElement>;
 }
@@ -231,7 +230,7 @@ export interface AdaptiveCardRootProps extends RdsStylingProps {
 export function ImageGalleryCard({ cardTitle, smallText, images, showHeader, closeIcon, showDismiss, onImageClick, onDismiss, rootRef, className, sx, style }: AdaptiveCardProps & AdaptiveCardRootProps & { cardTitle?: string; showHeader?: boolean; closeIcon?: boolean; showDismiss?: boolean; onImageClick?: (index: number) => void; onDismiss?: () => void }) {
   const showClose = Boolean(showDismiss || closeIcon);
   return (
-    <RdsCard ref={rootRef} className={joinClassNames("rds-adaptive-cards rds-adaptive-cards--image-gallery", className)} sx={mergeSx(sx, style as SxProps<Theme>)} showIcon={false} showIndicator={false}>
+    <RdsCard ref={rootRef} className={joinClassNames("rds-adaptive-cards rds-adaptive-cards--image-gallery", className)} sx={mergeSx(sx, styleToSx(style))} showIcon={false} showIndicator={false}>
       {showHeader && (
         <div className="rds-adaptive-cards__header">
           <RdsStack direction="row" spacing={2} alignItems="center" className="rds-adaptive-cards__header-title-row">
@@ -280,7 +279,7 @@ export function FootballScorecardCard({
   style,
 }: AdaptiveCardProps & AdaptiveCardRootProps) {
   return (
-    <RdsCard ref={rootRef} className={clsx("rds-adaptive-cards", "rds-adaptive-cards--football-scorecard", isLive && " is-live", className)} sx={mergeSx(sx, style as SxProps<Theme>)} showIcon={false} showIndicator={false}>
+    <RdsCard ref={rootRef} className={clsx("rds-adaptive-cards", "rds-adaptive-cards--football-scorecard", isLive && " is-live", className)} sx={mergeSx(sx, styleToSx(style))} showIcon={false} showIndicator={false}>
       <div className="rds-adaptive-cards__content">
         <RdsStack className="rds-adaptive-cards__football-header" alignItems="center">
           <RdsStack direction="row" spacing={1} alignItems="center" justifyContent="space-between" className="rds-adaptive-cards__football-header-row">

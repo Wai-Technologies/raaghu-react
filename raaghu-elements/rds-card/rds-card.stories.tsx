@@ -6,7 +6,7 @@ import RdsAvatar from '../rds-avatar/rds-avatar';
 import RdsInput from '../rds-input/rds-input';
 import {CardContent, CardActions } from '@mui/material';
 import { Edit } from '@mui/icons-material';
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 const meta: Meta<typeof RdsCard> = {
   title: 'Elements/Card',
   component: RdsCard,
@@ -182,7 +182,7 @@ WithActions.parameters = {
     include: ['selected', 'disabled', 'style', 'showIndicator', 'showTitle', 'showSubtext', 'showDescription', 'layout', 'showIcon', 'changeIcon', 'title', 'cardSubtext', 'description', 'children', 'variant', 'padding'] 
   } 
 };
-const WithAvatarStory = (args) => {
+const WithAvatarStory = (args: ComponentProps<typeof RdsCard>) => {
     const [isEditMode, setIsEditMode] = useState(false);
     const [editableData, setEditableData] = useState({
       title: args.title || 'Card Title',

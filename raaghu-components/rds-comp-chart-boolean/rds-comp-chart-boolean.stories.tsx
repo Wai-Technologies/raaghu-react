@@ -1,6 +1,7 @@
-import RdsCompBooleanChart from "./rds-comp-chart-boolean";
+import RdsCompBooleanChart, { type RdsCompBooleanChartProps } from "./rds-comp-chart-boolean";
 import "./rds-comp-chart-boolean.scss";
 import { Meta, StoryObj } from "@storybook/react-vite";
+import type { DoughnutControllerChartOptions } from "chart.js";
 const meta: Meta = {
     title: 'Components/Charts/Boolean Chart',
     component: RdsCompBooleanChart,
@@ -26,78 +27,42 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj<typeof RdsCompBooleanChart>;
 
+// Chart.js resolves `cutout` per dataset at runtime (DoughnutController reads it from the
+// resolved dataset options), but its typings only declare it as a chart-level option.
+type BooleanChartDataset = RdsCompBooleanChartProps["dataSets"][number] & Pick<DoughnutControllerChartOptions, "cutout">;
+
+const defaultDataSets: BooleanChartDataset[] = [
+    {
+        label: "Dataset 1",
+        data: [20, 10],
+        backgroundColor: [
+            "#01AE9D",
+            "#E1E1E1"
+        ],
+        borderColor: [
+            "#fff",
+        ],
+        borderWidth: 1,
+        cutout: "90%",
+    }
+];
+
 export const Default: Story = {
     args: {
         id: "BooleanId",
         centerIconName: "users",
-        dataSets: [
-            {
-                label: "Dataset 1",
-                data: [20, 10],
-                fillStyle: "blue",
-                fillRect: [200, 100, 40, 10],
-                backgroundColor: [
-                    "#01AE9D",
-                    "#E1E1E1"
-
-                ],
-                borderColor: [
-                    "#fff",
-                ],
-                borderWidth: 1,
-                cutout: "90%",
-                title: {
-                    text: "Doughnut Chart",
-                    verticalAlign: "center",
-                    dockInsidePlotArea: true
-                },
-            }
-        ],
+        dataSets: defaultDataSets,
         labels: ["green", "grey"],
 
         options: {
             maintainAspectRatio: false,
-            elements: {
-                center: {
-                    text: "50%"
-                }
-            },
-            cutoutPercentage: 75,
-            legend: {
-
-                display: false
-            },
             responsive: true,
             plugins: {
-
-                series: {
-                    label: {
-                        position: "inside",
-                        text: "total",
-                        display: false
-                    }
-                },
-                doughnutlabel: {
-                    labels: [{
-                        text: "550",
-                        font: {
-                            size: 20,
-                            weight: "bold"
-                        }
-                    }, {
-                        text: "total"
-                    }
-                    ]
-                },
-
                 legend: {
                     display: false,
                     align: "center",
                     position: "top",
-
                 },
-
-
             }
         },
     },

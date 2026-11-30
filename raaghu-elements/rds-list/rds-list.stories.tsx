@@ -1,6 +1,6 @@
 
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ArgTypes, Meta, StoryObj } from '@storybook/react-vite';
 import RdsList from './rds-list';
 import { Avatar, Switch, ListSubheader, Paper } from '@mui/material';
 import RdsCheckbox from '../rds-checkbox/rds-checkbox';
@@ -105,10 +105,6 @@ const meta: Meta<typeof RdsList> = {
       control: { disable: true },
       table: { disable: true },
     },
-    component: {
-      control: { disable: true },
-      table: { disable: true },
-    },
     ref: {
       control: { disable: true },
       table: { disable: true },
@@ -121,14 +117,12 @@ const meta: Meta<typeof RdsList> = {
       control: { disable: true },
       table: { disable: true },
     },
-    slotProps: {
-      control: { disable: true },
-      table: { disable: true },
-    },
-    slots: {
-      control: { disable: true },
-      table: { disable: true },
-    },
+    // `component`, `slots` and `slotProps` are not part of RdsListProps; spread so the hidden-control entries are kept.
+    ...({
+      component: { control: { disable: true }, table: { disable: true } },
+      slots: { control: { disable: true }, table: { disable: true } },
+      slotProps: { control: { disable: true }, table: { disable: true } },
+    } satisfies ArgTypes),
   },
 };
 
@@ -200,7 +194,15 @@ export const CustomizedList: Story = {
     controls: { include: ['dense', 'disablePadding'] },
   },
   render: (args) => (
-    <Paper className="rds-list-demo__custom-container">
+    <Paper
+      className="rds-list-demo__custom-container"
+      sx={{
+        backgroundColor: 'rgb(16, 42, 67)',
+        color: 'rgba(255, 255, 255, 0.9)',
+        '& .rds-list-demo__header-icon': { color: 'var(--rds-warning-main, #ffa000)' },
+        '& .rds-list-demo__section-header': { color: 'rgba(255, 255, 255, 0.6)' },
+      }}
+    >
       <div className="rds-list-demo__header">
         <LocalFireDepartmentIcon className="rds-list-demo__header-icon" />
         <span className="rds-list-demo__header-title">Firebase</span>

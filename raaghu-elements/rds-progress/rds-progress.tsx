@@ -5,7 +5,7 @@ import {
   Box,
   Typography,
 } from '@mui/material';
-import { joinClassNames, type RdsStylingPropsWithoutStyle } from '../shared/utils/styling-props';
+import { joinClassNames, mergeSx, type RdsStylingPropsWithoutStyle } from '../shared/utils/styling-props';
 import './rds-progress.scss';
 
 export interface RdsProgressProps extends RdsStylingPropsWithoutStyle {
@@ -57,7 +57,8 @@ const RdsProgress = React.forwardRef<HTMLDivElement, RdsProgressProps>(function 
   const getBaseClasses = (styleType: string) => `rds-progress rds-progress--${styleType} rds-progress--${color}${variant === 'indeterminate' ? ' rds-progress--indeterminate' : ''}`;
 
   const finalValue = getProgressValue();
-  const getRootProps = (rootClasses: string) => ({ ref, className: joinClassNames(rootClasses, className), sx });
+  // `sx` keeps styling the progress element itself (as before); the root only gets `ref` and `className`.
+  const getRootProps = (rootClasses: string) => ({ ref, className: joinClassNames(rootClasses, className) });
   const colorValue = getColorValue();
 
   const renderWithLabel = (baseClasses: string, progressElement: React.ReactNode, labelPosition: 'overlay' | 'side') => {
@@ -84,15 +85,15 @@ const RdsProgress = React.forwardRef<HTMLDivElement, RdsProgressProps>(function 
     );
   };
 
-  const renderCircular = () => renderWithLabel(getBaseClasses('circular'), <MuiCircularProgress variant={variant as 'determinate' | 'indeterminate'} value={finalValue} color={color} size={size} thickness={thickness} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} />, 'overlay');
+  const renderCircular = () => renderWithLabel(getBaseClasses('circular'), <MuiCircularProgress variant={variant as 'determinate' | 'indeterminate'} value={finalValue} color={color} size={size} thickness={thickness} sx={sx} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} />, 'overlay');
 
-  const renderLinear = () => renderWithLabel(getBaseClasses('line'), <MuiLinearProgress variant={variant} value={finalValue} valueBuffer={valueBuffer} color={color} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} />, 'side');
+  const renderLinear = () => renderWithLabel(getBaseClasses('line'), <MuiLinearProgress variant={variant} value={finalValue} valueBuffer={valueBuffer} color={color} sx={sx} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} />, 'side');
 
   const renderStepper = () => {
     const currentStep = Math.ceil(((finalValue || 0) / 100) * totalSteps);
     return (
       <Box {...getRootProps(`rds-progress rds-progress--stepper rds-progress--${color}`)}>
-        <Box sx={{ display: 'flex', alignItems: 'center' }} className="rds-progress__stepper">
+        <Box sx={mergeSx({ display: 'flex', alignItems: 'center' }, sx)} className="rds-progress__stepper">
           {Array.from({ length: totalSteps }, (_, index) => {
             const stepNumber = index + 1;
             const isCompleted = index < currentStep;
@@ -136,7 +137,7 @@ const RdsProgress = React.forwardRef<HTMLDivElement, RdsProgressProps>(function 
     
     return (
       <Box {...getRootProps(`rds-progress rds-progress--${type} rds-progress--${color}`)}>
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+        <Box sx={mergeSx({ display: 'flex', alignItems: 'center' }, sx)}>
           <Box sx={{ display: 'flex', gap: isDash ? 0.5 : 0, alignItems: 'center' }}>
             {Array.from({ length: count }, (_, index) => {
               const getBorderRadius = () => {

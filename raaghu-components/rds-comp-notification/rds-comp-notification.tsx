@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { Fragment, useState, useEffect } from "react";
 import Box from "@mui/material/Box";
 import "./rds-comp-notification.scss";
 import {
@@ -49,9 +49,10 @@ const RdsCompNotification = React.forwardRef<HTMLDivElement, RdsCompNotification
         onDismiss?.(event, notification);
     };
 
-    return (
-        <Box ref={ref} className={joinClassNames("rds-comp-notification-list", className)} sx={sx}>
-            {visibleNotifications.map((notification, index) => (
+    // Without styling hooks the cards render straight into the parent (a Fragment, as before),
+    // so existing flex/grid layouts are unchanged. The wrapper is added only when it is needed.
+    const needsWrapper = Boolean(ref || className || sx);
+    const cards = visibleNotifications.map((notification, index) => (
                 <NotificationCard
                     key={notification.userNotificationId ?? `notification-${index}`}
                     notification={notification}
@@ -68,7 +69,13 @@ const RdsCompNotification = React.forwardRef<HTMLDivElement, RdsCompNotification
                     onDismiss={handleDismiss}
                     onAccept={onAccept}
                 />
-            ))}
+    ));
+
+    if (!needsWrapper) return <Fragment>{cards}</Fragment>;
+
+    return (
+        <Box ref={ref} className={joinClassNames("rds-comp-notification-list", className)} sx={sx}>
+            {cards}
         </Box>
     );
 });

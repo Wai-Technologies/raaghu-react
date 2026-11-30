@@ -1,4 +1,4 @@
-import { forwardRef, useState, type ReactNode, type SyntheticEvent } from 'react';
+import { forwardRef, useState, type ReactNode, type Ref, type SyntheticEvent } from 'react';
 import clsx from 'clsx';
 import { Box, Rating as MuiRating, type RatingProps, Slider } from '@mui/material';
 import StarIcon from '@mui/icons-material/Star';
@@ -58,7 +58,7 @@ const getLevelValue = (lvl: RdsRatingProps['level']): number | undefined => {
 };
 
 /** Star or three-point slider rating built on MUI Rating / Slider. */
-const RdsRating = forwardRef<HTMLDivElement, RdsRatingProps & { 'data-testid'?: string }>(function RdsRating({
+const RdsRating = forwardRef<HTMLElement, RdsRatingProps & { 'data-testid'?: string }>(function RdsRating({
   label,
   showValue = false,
   maxStars,
@@ -175,6 +175,7 @@ const RdsRating = forwardRef<HTMLDivElement, RdsRatingProps & { 'data-testid'?: 
       onChange={handleStarChange}
       className={clsx(`rds-rating__stars rds-rating__stars--${resolvedStyle} ${resolvedColor ? `rds-rating__stars--color-${resolvedColor}` : ''}`, className)}
       emptyIcon={resolvedStyle === 'filled' ? <StarIcon className="rds-rating__star-icon rds-rating__star-icon--empty" fontSize="inherit" /> : undefined}
+      ref={ref as Ref<HTMLSpanElement>}
       sx={sx}
       style={style}
       {...props}
@@ -213,7 +214,8 @@ const RdsRating = forwardRef<HTMLDivElement, RdsRatingProps & { 'data-testid'?: 
 
   return (
   <Box
-    ref={ref}
+    // ref, className, sx and style share one element: the stars (MuiRating) for the star type, this root for the slider.
+    ref={type === 'slider' ? (ref as Ref<HTMLDivElement>) : undefined}
     className={clsx(`rds-rating ${type === 'slider' ? 'rds-rating--slider' : 'rds-rating--star'} rds-rating--${resolvedStyle} ${getPositionClass()} ${resolvedColor ? `rds-rating--color-${resolvedColor}` : ''}`, type === 'slider' && className)}
     data-testid={dataTestId}
     sx={type === 'slider' ? sx : undefined}

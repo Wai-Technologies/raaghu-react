@@ -98,10 +98,7 @@ const RdsCompOffcanvas = React.forwardRef<HTMLDivElement, RdsCompOffcanvasProps>
           disableEscapeKeyDown={!preventEscapeKey}
           {...getBackdropProps()}
           className={`offcanvas-drawer placement-${placement}`}
-          id={offId}
-          ref={ref}
-          sx={sx}
-          style={style}>
+          id={offId}>
           <Box className={`offcanvas-container ${scrolling ? 'scrolling' : ''}`}>
             <Box className={`offcanvas-header ${isCanvasTitle ? '' : 'no-title'}`}>
               {isCanvasTitle ? (
@@ -115,7 +112,13 @@ const RdsCompOffcanvas = React.forwardRef<HTMLDivElement, RdsCompOffcanvasProps>
                 </RdsIconButton>
               </div>
             </Box>
-            <Box className={`offcanvas-body ${className || ''} ${scrolling ? 'scrolling' : ''}`}>
+            <Box
+              // ref, className, sx and style all target the panel body (className already did before).
+              ref={ref}
+              className={`offcanvas-body ${className || ''} ${scrolling ? 'scrolling' : ''}`}
+              sx={sx}
+              style={style}
+            >
               <div className="d-flex flex-column h-100">
                 {children}
               </div>

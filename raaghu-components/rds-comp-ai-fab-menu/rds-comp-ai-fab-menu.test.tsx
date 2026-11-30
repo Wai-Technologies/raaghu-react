@@ -235,7 +235,7 @@ describe('RdsCompAiFabMenu', () => {
         { key: 'item1', value: 'Item', icon: 'list', iconHeight: '20px', iconWidth: '20px' },
       ];
       const { container } = render(<RdsCompAiFabMenu listItems={itemsWithDimensions} />);
-      const icons = container.querySelectorAll('[data-testid="icon-list"]');
+      const icons = container.querySelectorAll<HTMLElement>('[data-testid="icon-list"]');
       expect(icons.length).toBeGreaterThan(0);
       const itemIcon = Array.from(icons).find((icon) => icon.dataset.height === '20px');
       expect(itemIcon).toHaveAttribute('data-height', '20px');

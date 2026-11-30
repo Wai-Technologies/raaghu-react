@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button, Typography, Box, List, ListItem, ListItemText } from '@mui/material';
-import React, { useState } from 'react';
+import React, { useState, type ComponentProps } from 'react';
 import RdsPopover from './rds-popover';
 import './rds-popover.scss';
 
@@ -25,7 +25,7 @@ const meta: Meta<typeof RdsPopover> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultStory = (args) => {
+const DefaultStory = (args: ComponentProps<typeof RdsPopover>) => {
     const [anchorEl, setAnchorEl] = useState<Element | null>(null);
 
     const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -65,7 +65,7 @@ export const Default: Story = {
 };
 Default.parameters = { controls: { include: ['position', 'showCloseButton'] } };
 
-const CustomPositionStory = (args) => {
+const CustomPositionStory = (args: ComponentProps<typeof RdsPopover>) => {
     const [anchorEl, setAnchorEl] = useState<Element | null>(null);
 
     const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -117,7 +117,7 @@ export const CustomPosition: Story = {
 };
 CustomPosition.parameters = { controls: { include: ['showCloseButton'] } };
 
-const WideContentStory = (args) => {
+const WideContentStory = (args: ComponentProps<typeof RdsPopover>) => {
     const [anchorEl, setAnchorEl] = useState<Element | null>(null);
 
     const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -170,7 +170,7 @@ export const WideContent: Story = {
 };
 WideContent.parameters = { controls: { include: ['showCloseButton'] } };
 
-const WithCloseButtonStory = (args) => {
+const WithCloseButtonStory = (args: ComponentProps<typeof RdsPopover>) => {
     const [anchorEl, setAnchorEl] = useState<Element | null>(null);
 
     const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {

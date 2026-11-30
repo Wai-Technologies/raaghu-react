@@ -29,23 +29,6 @@ export const Default: Story = {
         labels: ["Red", "Orange", "Yellow", "Green", "Blue"],
         options: {
             maintainAspectRatio: false,
-            type: "doughnut",
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: "top",
-                    },
-                    title: {
-                        display: true,
-                        text: "Chart.js Doughnut Chart"
-                    },
-                    subTitle: {
-                        fontColor: "#fff",
-                    }
-                }
-            }
         },
         dataSets: [
             {
@@ -65,7 +48,7 @@ export const Default: Story = {
         ],
 
     
-    },
+    },
 } satisfies Story;
 
 export const Advanced: Story = {
@@ -73,47 +56,10 @@ export const Advanced: Story = {
         id: "doughnutchart",
         labels: ['Total Sales - 85%', 'Revenue - 25%', 'Expenses - 15%'],
         options: {
-            animationEnabled: true,
-            title: {
-                fontColor: "#fff",
-            },
-            cutoutPercentage: 80,
-            legend: {
-                display: false,
-            },
             responsive: true,
-
-            subtitles: {
-                fontColor: "#fff",
-                verticalAlign: "center",
-            },
             maintainAspectRatio: false,
             plugins: {
-                series: {
-                    label: {
-                        position: "inside",
-                        text: "total",
-                        display: false,
-                        font: {
-                            size: 12,
-                            weight: "regular",
-                        },
-                    },
-                },
-                doughnutlabel: {
-                    labels: [
-                        {
-                            text: "550",
-                            font: {
-                                size: 8,
-                                weight: "bold",
-                            },
-                        },
-                        {
-                            text: "total",
-                        },
-                    ],
-                }, title: {
+                title: {
                     text: 'title sample',
                     font: {
                         size: 12,
@@ -122,7 +68,7 @@ export const Advanced: Story = {
                 },
                 legend: {
                     display: true,
-                    align: "middle",
+                    align: "center",
                     position: "top",
                     labels: {
                         boxWidth: 15,
@@ -144,6 +90,7 @@ export const Advanced: Story = {
                 borderColor: ["transparent"]
             },
             {
+                data: [],
                 weight: 0.2
             },
             {
@@ -155,6 +102,7 @@ export const Advanced: Story = {
                 borderColor: ["transparent"]
             },
             {
+                data: [],
                 weight: 0.2
             },
             {

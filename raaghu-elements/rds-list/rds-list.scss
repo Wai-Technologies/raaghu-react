@@ -414,14 +414,9 @@
 }
 
 // ---- variant="firebase": dark navigation list ----
-.rds-list__surface--firebase.MuiPaper-root,
-.rds-list-demo__custom-container.MuiPaper-root {
-  --rds-list-firebase-bg: rgb(16, 42, 67);
-  background-color: var(--rds-list-firebase-bg);
-  color: var(--rds-list-firebase-text, rgba(255, 255, 255, 0.9));
-}
-
 .rds-list__surface--firebase.MuiPaper-root {
+  background-color: var(--rds-list-firebase-bg, rgb(16, 42, 67));
+  color: var(--rds-list-firebase-text, rgba(255, 255, 255, 0.9));
   box-shadow: none;
   border-radius: 0;
 }
@@ -433,6 +428,11 @@
 
   .rds-list__item {
     min-height: 0;
+    padding: var(--rds-spacing-xs) var(--rds-spacing-md);
+  }
+
+  // Clickable items (onClick / variant button) put the padding on the button so the hover fills the row.
+  .rds-list__item:has(> .MuiListItemButton-root) {
     padding: 0;
   }
 
@@ -461,6 +461,7 @@
     color: rgba(255, 255, 255, 0.75);
   }
 
+  .rds-list__item--selected,
   .rds-list__item--selected .MuiListItemButton-root {
     background-color: rgba(255, 255, 255, 0.16);
   }
@@ -468,12 +469,4 @@
   .rds-list__divider {
     border-color: rgba(255, 255, 255, 0.12);
   }
-}
-
-.rds-list-demo__custom-container .rds-list-demo__header-icon {
-  color: var(--rds-warning-main, #ffa000);
-}
-
-.rds-list-demo__custom-container .rds-list-demo__section-header {
-  color: rgba(255, 255, 255, 0.6);
 }

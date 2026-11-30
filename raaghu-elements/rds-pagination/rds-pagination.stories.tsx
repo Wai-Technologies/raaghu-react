@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import RdsPagination from './rds-pagination';
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 
 const meta: Meta<typeof RdsPagination> = {
   title: 'Elements/Pagination',
@@ -82,7 +82,7 @@ const meta: Meta<typeof RdsPagination> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const DefaultStory = (args) => {
+const DefaultStory = (args: ComponentProps<typeof RdsPagination>) => {
     const [page, setPage] = useState(args.page ?? 1);
     const [pageSize, setPageSize] = useState(10);
     return (
@@ -124,7 +124,7 @@ export const Default: Story = {
     }
   }
 };
-const AdvancedStory = (args) => {
+const AdvancedStory = (args: ComponentProps<typeof RdsPagination>) => {
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
     const totalRecords = 123;
@@ -168,7 +168,7 @@ export const Advanced: Story = {
   }
 };
 
-const DisabledStory = (args) => {
+const DisabledStory = (args: ComponentProps<typeof RdsPagination>) => {
     const [page, setPage] = useState(args.page ?? 1);
     return (
       <RdsPagination
@@ -187,7 +187,7 @@ export const Disabled: Story = {
     disabled: true,
   },
 };
-const LargeStory = (args) => {
+const LargeStory = (args: ComponentProps<typeof RdsPagination>) => {
     const [page, setPage] = useState(args.page ?? 1);
     return (
       <RdsPagination
@@ -207,7 +207,7 @@ export const Large: Story = {
   },
 };
 
-const OutlinedStory = (args) => {
+const OutlinedStory = (args: ComponentProps<typeof RdsPagination>) => {
     const [page, setPage] = useState(args.page ?? 1);
     return (
       <RdsPagination
@@ -227,7 +227,7 @@ export const Outlined: Story = {
   },
 };
 
-const RoundedStory = (args) => {
+const RoundedStory = (args: ComponentProps<typeof RdsPagination>) => {
     const [page, setPage] = useState(args.page ?? 1);
     return (
       <RdsPagination
@@ -246,7 +246,7 @@ export const Rounded: Story = {
     shape: 'rounded',
   },
 };
-const SmallStory = (args) => {
+const SmallStory = (args: ComponentProps<typeof RdsPagination>) => {
     const [page, setPage] = useState(args.page ?? 1);
     return (
       <RdsPagination
@@ -266,7 +266,7 @@ export const Small: Story = {
   },
 };
 
-const WithFirstLastStory = (args) => {
+const WithFirstLastStory = (args: ComponentProps<typeof RdsPagination>) => {
     const [page, setPage] = useState(args.page ?? 1);
     return (
       <RdsPagination

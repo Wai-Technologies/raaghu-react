@@ -28,7 +28,7 @@ const normalizeState = (state?: string): RdsSwitchProps['state'] | undefined => 
   return state.trim().toLowerCase().replace(/ +/g, ' ') as RdsSwitchProps['state'];
 };
 
-const RdsSwitch = React.forwardRef<HTMLDivElement, RdsSwitchProps>(function RdsSwitch({
+const RdsSwitch = React.forwardRef<HTMLSpanElement, RdsSwitchProps>(function RdsSwitch({
   label,
   labelPlacement = 'end',
   layout,
@@ -90,17 +90,17 @@ const RdsSwitch = React.forwardRef<HTMLDivElement, RdsSwitchProps>(function RdsS
 
   if (showLabel === false) {
     return (
-      <div ref={ref} className="rds-switch--row">
-        <MuiSwitch {...switchProps} />
+      <div className="rds-switch--row">
+        <MuiSwitch {...switchProps} ref={ref as React.Ref<HTMLButtonElement>} />
       </div>
     );
   }
   if (label) {
     return (
-      <div ref={ref} className="rds-switch--row">
+      <div className="rds-switch--row">
         <FormControlLabel
           className={styleClass}
-          control={<MuiSwitch {...switchProps} />}
+          control={<MuiSwitch {...switchProps} ref={ref as React.Ref<HTMLButtonElement>} />}
           label={label}
           labelPlacement={effectivePlacement}
         />
@@ -108,8 +108,8 @@ const RdsSwitch = React.forwardRef<HTMLDivElement, RdsSwitchProps>(function RdsS
     );
   }
   return (
-    <div ref={ref} className="rds-switch--row">
-      <MuiSwitch {...switchProps} />
+    <div className="rds-switch--row">
+      <MuiSwitch {...switchProps} ref={ref as React.Ref<HTMLButtonElement>} />
     </div>
   );
 });
