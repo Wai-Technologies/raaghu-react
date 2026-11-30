@@ -101,7 +101,7 @@ describe('RdsCompMap', () => {
     });
 
     it('should render as default when mapType is not specified', () => {
-      const { _mapType, ...propsWithoutType } = defaultProps;
+      const { mapType: _mapType, ...propsWithoutType } = defaultProps;
       const { container } = render(<RdsCompMap {...propsWithoutType} />);
       const mapContainer = container.querySelector('.rds-comp-map');
       expect(mapContainer).not.toHaveClass('rds-comp-map--heatmap');

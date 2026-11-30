@@ -4,9 +4,10 @@ import { Close } from "@mui/icons-material";
 import RdsButton from "../../raaghu-elements/rds-button/rds-button";
 import RdsIconButton from "../../raaghu-elements/rds-icon-button/rds-icon-button";
 import "./rds-comp-off-canvas.scss";
+import type { RdsStylingProps } from "../../raaghu-elements/shared/utils/styling-props";
 export enum RdsOffcanvasPlacement {Start = "left",End = "right",Top = "top",Bottom = "bottom"}
 export enum RdsOffcanvasBackDrop {Static = "static",True = "true",False = "false"}
-export interface RdsCompOffcanvasProps {
+export interface RdsCompOffcanvasProps extends RdsStylingProps {
   placement: RdsOffcanvasPlacement;
   backDrop: RdsOffcanvasBackDrop;
   scrolling?: boolean;
@@ -23,7 +24,7 @@ export interface RdsCompOffcanvasProps {
   showSecondaryButton?: boolean;
   showTertiaryButton?: boolean;
 }
-const RdsCompOffcanvas: React.FC<RdsCompOffcanvasProps> = ({
+const RdsCompOffcanvas = React.forwardRef<HTMLDivElement, RdsCompOffcanvasProps>(function RdsCompOffcanvas({
   placement = RdsOffcanvasPlacement.End,
   backDrop = RdsOffcanvasBackDrop.True,
   scrolling = false,
@@ -39,7 +40,9 @@ const RdsCompOffcanvas: React.FC<RdsCompOffcanvasProps> = ({
   showPrimaryButton = false,
   showSecondaryButton = false,
   showTertiaryButton = false,
-}) => {
+  sx,
+  style,
+}, ref) {
   const [internalOpen, setInternalOpen] = useState(false);
   const drawerOpen = internalOpen;
   const handleOpen = () => {
@@ -109,7 +112,13 @@ const RdsCompOffcanvas: React.FC<RdsCompOffcanvasProps> = ({
                 </RdsIconButton>
               </div>
             </Box>
-            <Box className={`offcanvas-body ${className || ''} ${scrolling ? 'scrolling' : ''}`}>
+            <Box
+              // ref, className, sx and style all target the panel body (className already did before).
+              ref={ref}
+              className={`offcanvas-body ${className || ''} ${scrolling ? 'scrolling' : ''}`}
+              sx={sx}
+              style={style}
+            >
               <div className="d-flex flex-column h-100">
                 {children}
               </div>
@@ -146,6 +155,6 @@ const RdsCompOffcanvas: React.FC<RdsCompOffcanvasProps> = ({
       </div>
     </>
   );
-};
+});
 RdsCompOffcanvas.displayName = "RdsCompOffcanvas";
 export default RdsCompOffcanvas;

@@ -6,7 +6,7 @@ import { axe } from 'jest-axe';
 jest.mock('./rds-box.scss', () => ({}));
 
 describe('RdsBox', () => {
-  const defaultProps: RdsBoxProps = {
+  const defaultProps: Omit<RdsBoxProps, 'ref'> = {
     children: 'Test Content',
   };
 

@@ -4,6 +4,7 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import clsx from 'clsx';
 import RdsButton from '../rds-button/rds-button';
 import { warnDeprecatedProp } from '../shared/utils/deprecation';
+import { forwardRefWithIndexSignature } from '../shared/utils/forward-ref';
 import './rds-alert.scss';
 
 export interface RdsAlertProps extends Omit<AlertProps, 'component' | 'content' | 'color'> {
@@ -36,10 +37,26 @@ export interface RdsAlertProps extends Omit<AlertProps, 'component' | 'content' 
   onLinkClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   onSecondaryClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   onPrimaryClick?: (event: MouseEvent<HTMLButtonElement>) => void;
+  /** @deprecated Use `content.icon`. */
+  showIcon?: boolean;
+  /** @deprecated Use `content.title`. */
+  showTitle?: boolean;
+  /** @deprecated Use `content.description`. */
+  showDescription?: boolean;
+  /** @deprecated Use `content.multiline`. */
+  multiline?: boolean;
+  /** @deprecated Use `actions.link`. */
+  showLink?: boolean;
+  /** @deprecated Use `actions.secondary`. */
+  showSecondary?: boolean;
+  /** @deprecated Use `actions.primary`. */
+  showPrimary?: boolean;
+  /** @deprecated Use `actions.visibility`. */
+  showButtons?: boolean;
   [key: string]: unknown;
 }
 
-const RdsAlert= ({
+const RdsAlert = forwardRefWithIndexSignature<HTMLDivElement, RdsAlertProps>(function RdsAlert({
   description,
   children,
   color,
@@ -59,7 +76,7 @@ const RdsAlert= ({
   onSecondaryClick,
   onPrimaryClick,
   ...props
-}:RdsAlertProps) => {
+}, ref) {
   if (type !== undefined) warnDeprecatedProp('RdsAlert', 'type', '`color`');
   if (severity !== undefined) warnDeprecatedProp('RdsAlert', 'severity', '`color`');
   const legacyShowIcon = typeof props['showIcon'] === 'boolean' ? (props['showIcon'] as boolean) : undefined;
@@ -129,9 +146,11 @@ const RdsAlert= ({
 
   return (
     <MuiAlert
+      ref={ref}
       variant={variant}
       severity={resolvedSeverity}
       icon={iconNode}
+      {...muiAlertProps}
       className={clsx(
         'rds-alert',
         sizeClass,
@@ -140,7 +159,6 @@ const RdsAlert= ({
         multilineClass,
         muiAlertProps.className,
       )}
-      {...muiAlertProps}
     >
       <div className="rds-alert__wrapper">
         <div className="rds-alert__content">
@@ -214,7 +232,7 @@ const RdsAlert= ({
       </div>
     </MuiAlert>
   );
-};
+});
 
 RdsAlert.displayName = 'RdsAlert';
 export default RdsAlert;

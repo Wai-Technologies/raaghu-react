@@ -587,7 +587,7 @@ describe('RdsTable', () => {
         { 
           id: 'name', 
           label: 'Name',
-          format: (value) => <strong>{value}</strong>
+          format: (value) => <strong>{String(value)}</strong>
         },
       ];
       const { container } = renderWithTheme(

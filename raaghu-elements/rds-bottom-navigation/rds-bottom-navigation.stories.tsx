@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Home, Favorite, LocationOn, Folder } from '@mui/icons-material';
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 import RdsBottomNavigation from './rds-bottom-navigation';
 
 const meta: Meta<typeof RdsBottomNavigation> = {
@@ -66,7 +66,7 @@ export const WithLabels: Story = {
   },
 };
 
-const InteractiveStory = (args) => {
+const InteractiveStory = (args: ComponentProps<typeof RdsBottomNavigation>) => {
     const [activeValue, setActiveValue] = useState(args.activeValue || 'home');
     
     return (

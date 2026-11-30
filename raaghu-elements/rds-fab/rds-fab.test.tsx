@@ -366,7 +366,7 @@ describe('RdsFab', () => {
         <RdsFab {...defaultProps} onClick={handleClick} />
       );
       const fab = document.querySelector('.MuiFab-root');
-      fireEvent.click(fab);
+      fireEvent.click(fab!);
       expect(handleClick).toHaveBeenCalledTimes(1);
     });
 
@@ -419,7 +419,7 @@ describe('RdsFab', () => {
         <RdsFab {...defaultProps} onFocus={handleFocus} />
       );
       const fab = document.querySelector('.MuiFab-root');
-      fireEvent.focus(fab);
+      fireEvent.focus(fab!);
       expect(handleFocus).toHaveBeenCalledTimes(1);
     });
 
@@ -429,7 +429,7 @@ describe('RdsFab', () => {
         <RdsFab {...defaultProps} onBlur={handleBlur} />
       );
       const fab = document.querySelector('.MuiFab-root');
-      fireEvent.blur(fab);
+      fireEvent.blur(fab!);
       expect(handleBlur).toHaveBeenCalledTimes(1);
     });
 
@@ -439,7 +439,7 @@ describe('RdsFab', () => {
         <RdsFab {...defaultProps} onMouseEnter={handleMouseEnter} />
       );
       const fab = document.querySelector('.MuiFab-root');
-      fireEvent.mouseEnter(fab);
+      fireEvent.mouseEnter(fab!);
       expect(handleMouseEnter).toHaveBeenCalledTimes(1);
     });
 
@@ -449,7 +449,7 @@ describe('RdsFab', () => {
         <RdsFab {...defaultProps} onMouseLeave={handleMouseLeave} />
       );
       const fab = document.querySelector('.MuiFab-root');
-      fireEvent.mouseLeave(fab);
+      fireEvent.mouseLeave(fab!);
       expect(handleMouseLeave).toHaveBeenCalledTimes(1);
     });
   });
@@ -548,7 +548,7 @@ describe('RdsFab', () => {
       );
       const fab = document.querySelector('.MuiFab-root');
       for (let i = 0; i < 10; i++) {
-        fireEvent.click(fab);
+        fireEvent.click(fab!);
       }
       expect(handleClick).toHaveBeenCalledTimes(10);
     });
@@ -643,7 +643,7 @@ describe('RdsFab', () => {
         <RdsFab {...defaultProps} onClick={handleClick} />
       );
       const fab = document.querySelector('.MuiFab-root');
-      fireEvent.click(fab);
+      fireEvent.click(fab!);
       expect(handleClick).toHaveBeenCalled();
     });
 
@@ -653,7 +653,7 @@ describe('RdsFab', () => {
         <RdsFab {...defaultProps} onClick={handleClick} />
       );
       const fab = document.querySelector('.MuiFab-root');
-      fireEvent.click(fab);
+      fireEvent.click(fab!);
       expect(handleClick).toHaveBeenCalled();
     });
 
@@ -675,7 +675,7 @@ describe('RdsFab', () => {
         />
       );
       const fab = document.querySelector('.MuiFab-root');
-      fireEvent.click(fab);
+      fireEvent.click(fab!);
       expect(fab).toHaveAttribute('disabled');
     });
 

@@ -28,8 +28,12 @@ export const Default: Story = {
     args: {        
         labels: ["January", "February", "March", "April", "May", "Jun", "July"],
         options: {
-            pointStyle: "star",
-            radius: 7,
+            elements: {
+                point: {
+                    pointStyle: "star",
+                    radius: 7,
+                },
+            },
             responsive: true,
             maintainAspectRatio: false,
             aspectRatio: 1,
@@ -37,7 +41,6 @@ export const Default: Story = {
                 legend: {
                     position: "top",
                     align: "center",
-                    pointStyle: "bottom",
                     labels: {
                         usePointStyle: true,
                         generateLabels: function (chart : any) {

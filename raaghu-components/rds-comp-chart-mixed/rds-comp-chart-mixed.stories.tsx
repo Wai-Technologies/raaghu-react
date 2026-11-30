@@ -49,13 +49,16 @@ export const Default: Story = {
         labels: ["January", "February", "March", "April", "May", "June", "July"],
 
         options: {
-            radius: 10,
-            pointStyle: "triangle",
+            elements: {
+                point: {
+                    radius: 10,
+                    pointStyle: "triangle",
+                },
+            },
             plugins: {
                 legend: {
                     position: "top",
                     align: "center",
-                    pointStyle: "bottom",
                     labels: {
                         usePointStyle: true
                     }

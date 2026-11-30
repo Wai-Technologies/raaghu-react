@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ArgTypes, Meta, StoryObj } from '@storybook/react-vite';
 import RdsStepper from './rds-stepper';
 
 const meta: Meta<typeof RdsStepper> = {
@@ -33,8 +33,11 @@ const meta: Meta<typeof RdsStepper> = {
     },
     ref: { control: { disable: true }, table: { disable: true } },
     component: { control: { disable: true }, table: { disable: true } },
-    slots: { control: { disable: true }, table: { disable: true } },
-    slotProps: { control: { disable: true }, table: { disable: true } },
+    // `slots` and `slotProps` are not part of RdsStepperProps; spread so the hidden-control entries are kept.
+    ...({
+      slots: { control: { disable: true }, table: { disable: true } },
+      slotProps: { control: { disable: true }, table: { disable: true } },
+    } satisfies ArgTypes),
   },
 };
 

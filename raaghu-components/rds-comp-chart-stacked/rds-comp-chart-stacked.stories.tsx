@@ -40,9 +40,12 @@ export const Default: Story = {
             "Dec"
         ],
         options: {
-            "radius": 3,
-            "pointStyle": "triangle",
-                        "stepSize": 50,
+            "elements": {
+                "point": {
+                    "radius": 3,
+                    "pointStyle": "triangle"
+                }
+            },
             "plugins": {
                 "title": {
                     "display": true,
@@ -52,11 +55,7 @@ export const Default: Story = {
                     "mode": "index"
                 },
                 "legend": {
-                    "pointStyle": "circle",
                     "labels": {
-                        "usePointStyle": true
-                    },
-                    "tooltip": {
                         "usePointStyle": true
                     }
                 }
@@ -90,12 +89,10 @@ export const Default: Story = {
                         "autoSkip": true,
                         "autoSkipPadding": 3,
                         "labelOffset": 0,
-                        "minor": {},
                         "major": {},
                         "align": "center",
                         "crossAlign": "near",
                         "showLabelBackdrop": false,
-                                "stepSize": 50,
                         "backdropColor": "rgba(255, 255, 255, 0.75)",
                         "backdropPadding": 2,
                         "color": "#666"
@@ -103,24 +100,16 @@ export const Default: Story = {
                     "display": true,
                     "offset": false,
                     "reverse": false,
-                    "beginAtZero": false,
                     "bounds": "ticks",
-                    "grace": 0,
                     "grid": {
                         "display": true,
                         "lineWidth": 1,
-                        "drawBorder": true,
                         "drawOnChartArea": true,
                         "drawTicks": true,
                         "tickLength": 8,
                         "offset": false,
-                        "borderDash": [],
-                        "borderDashOffset": 0,
-                        "borderWidth": 1,
                         "color": "rgba(0,0,0,0.1)",
-                        "borderColor": "rgba(0,0,0,0.1)"
                     },
-                    "id": "x",
                     "position": "bottom"
                 },
                 "y": {
@@ -147,7 +136,6 @@ export const Default: Story = {
                         "autoSkip": true,
                         "autoSkipPadding": 3,
                         "labelOffset": 0,
-                        "minor": {},
                         "major": {},
                         "align": "center",
                         "crossAlign": "near",
@@ -166,18 +154,12 @@ export const Default: Story = {
                     "grid": {
                         "display": true,
                         "lineWidth": 1,
-                        "drawBorder": true,
                         "drawOnChartArea": true,
                         "drawTicks": true,
                         "tickLength": 8,
                         "offset": false,
-                        "borderDash": [],
-                        "borderDashOffset": 0,
-                        "borderWidth": 1,
                         "color": "rgba(0,0,0,0.1)",
-                        "borderColor": "rgba(0,0,0,0.1)"
                     },
-                    "id": "y",
                     "position": "left"
                 }
             }

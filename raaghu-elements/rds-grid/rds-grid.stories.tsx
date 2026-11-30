@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ArgTypes, Meta, StoryObj } from '@storybook/react-vite';
 import { Paper, Typography } from '@mui/material';
 import RdsGrid from './rds-grid';
 
@@ -24,14 +24,14 @@ const meta: Meta<typeof RdsGrid> = {
       control: { disable: true },
       table: { disable: true },
     },
-    component: {
-      control: { disable: true },
-      table: { disable: true },
-    },
     ref: {
       control: { disable: true },
       table: { disable: true },
     },
+    // `component` is not part of RdsGridProps; spread so the hidden-control entries are kept.
+    ...({
+      component: { control: { disable: true }, table: { disable: true } },
+    } satisfies ArgTypes),
   },
 };
 

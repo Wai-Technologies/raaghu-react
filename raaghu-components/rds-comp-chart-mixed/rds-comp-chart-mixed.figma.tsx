@@ -67,6 +67,12 @@ figma.connect(
       'June'
     ]}
     options={{
+      elements: {
+        point: {
+          pointStyle: 'triangle',
+          radius: 10
+        }
+      },
       maintainAspectRatio: false,
       plugins: {
         legend: {
@@ -74,20 +80,16 @@ figma.connect(
           labels: {
             usePointStyle: true
           },
-          pointStyle: 'bottom',
           position: 'top'
         },
         tooltip: {
           usePointStyle: true
         }
       },
-      pointStyle: 'triangle',
-      radius: 10,
       responsive: true,
       scales: {
         x: {
           axis: 'x',
-          beginAtZero: false,
           border: {
             color: 'rgba(0,0,0,0.1)',
             dash: [],
@@ -98,7 +100,6 @@ figma.connect(
           bounds: 'ticks',
           clip: true,
           display: true,
-          grace: 0,
           grid: {
             color: 'rgba(0,0,0,0.1)',
             display: true,
@@ -106,11 +107,10 @@ figma.connect(
             drawTicks: true,
             lineWidth: 1,
             offset: true,
-            tickColor: () => { },
+            tickColor: 'rgba(0,0,0,0.1)',
             tickLength: 8,
-            tickWidth: () => { }
+            tickWidth: 1
           },
-          id: 'x',
           offset: true,
           position: 'bottom',
           reverse: false,
@@ -120,7 +120,6 @@ figma.connect(
             autoSkipPadding: 3,
             backdropColor: 'rgba(255, 255, 255, 0.75)',
             backdropPadding: 2,
-            callback: () => { },
             color: '#666',
             crossAlign: 'near',
             display: true,
@@ -128,7 +127,6 @@ figma.connect(
             major: {},
             maxRotation: 50,
             minRotation: 0,
-            minor: {},
             mirror: false,
             padding: 3,
             showLabelBackdrop: false,
@@ -167,11 +165,10 @@ figma.connect(
             drawTicks: true,
             lineWidth: 1,
             offset: false,
-            tickColor: () => { },
+            tickColor: 'rgba(0,0,0,0.1)',
             tickLength: 8,
-            tickWidth: () => { }
+            tickWidth: 1
           },
-          id: 'y',
           offset: false,
           position: 'left',
           reverse: false,
@@ -181,7 +178,6 @@ figma.connect(
             autoSkipPadding: 3,
             backdropColor: 'rgba(255, 255, 255, 0.75)',
             backdropPadding: 2,
-            callback: () => { },
             color: '#666',
             crossAlign: 'near',
             display: true,
@@ -189,7 +185,6 @@ figma.connect(
             major: {},
             maxRotation: 50,
             minRotation: 0,
-            minor: {},
             mirror: false,
             padding: 3,
             showLabelBackdrop: false,
@@ -209,7 +204,6 @@ figma.connect(
         }
       }
     }}
-    chartStyle={""}
     />,
   },
 )

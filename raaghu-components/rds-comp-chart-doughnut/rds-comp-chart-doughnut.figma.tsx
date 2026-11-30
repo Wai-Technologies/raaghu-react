@@ -38,25 +38,8 @@ figma.connect(
         labels={["Red", "Orange", "Yellow", "Green", "Blue"]}
         options={{
           maintainAspectRatio: false,
-          options: {
-            maintainAspectRatio: false,
-            plugins: {
-              legend: {
-                position: "top",
-              },
-              subTitle: {
-                fontColor: "#fff",
-              },
-              title: {
-                display: true,
-                text: "Chart.js Doughnut Chart",
-              },
-            },
-            responsive: true,
-          },
           plugins: {},
           scales: {},
-          type: "doughnut",
         }}
         subTitleText="deioj"
         titleText="35 k"

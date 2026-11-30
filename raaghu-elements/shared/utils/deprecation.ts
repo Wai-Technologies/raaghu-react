@@ -18,6 +18,20 @@ export function warnDeprecatedProp(component: string, prop: string, replacement:
 }
 
 /**
+ * Logs a one-time development warning when a deprecated value of a prop is used
+ * (the value keeps working). Silent in production builds.
+ */
+export function warnDeprecatedValue(component: string, prop: string, value: string, replacement: string) {
+  if (isProduction()) return;
+  const key = `${component}.${prop}=${value}`;
+  if (warned.has(key)) return;
+  warned.add(key);
+  console.warn(
+    `[${component}] \`${prop}="${value}"\` is deprecated and will be removed in the next major version. Use ${replacement} instead.`,
+  );
+}
+
+/**
  * Invokes a value-first `onChange` (canonical for custom Raaghu controls).
  * Call shape: `(value, event) => void`. Prefer reading `value`; use `event` only when needed.
  *

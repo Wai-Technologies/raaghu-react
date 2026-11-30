@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ArgTypes, Meta, StoryObj } from '@storybook/react-vite';
 import { Speed, Share, Print, Favorite } from '@mui/icons-material';
 import RdsSpeedDial from './rds-speed-dial';
 
@@ -33,9 +33,12 @@ const meta: Meta<typeof RdsSpeedDial> = {
     onOpen: { control: { disable: true }, table: { disable: true } },
     onClose: { control: { disable: true }, table: { disable: true } },
     ref: { control: { disable: true }, table: { disable: true } },
-    component: { control: { disable: true }, table: { disable: true } },
-    slots: { control: { disable: true }, table: { disable: true } },
     slotProps: { control: { disable: true }, table: { disable: true } },
+    // `component` and `slots` are not part of RdsSpeedDialProps; spread so the hidden-control entries are kept.
+    ...({
+      component: { control: { disable: true }, table: { disable: true } },
+      slots: { control: { disable: true }, table: { disable: true } },
+    } satisfies ArgTypes),
   },
 };
 

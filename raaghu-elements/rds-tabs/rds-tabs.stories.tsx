@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ComponentProps } from 'react';
 import RdsTabs from './rds-tabs';
 import PersonIcon from '@mui/icons-material/Person';
 import AddIcon from '@mui/icons-material/Add';
@@ -114,7 +115,7 @@ const iconMap = {
   Home: <HomeIcon fontSize="small" />,
 };
 
-const TabsStory = (args) => {
+const TabsStory = (args: ComponentProps<typeof RdsTabs>) => {
   const { leftIcon, rightIcon, level, title, ...rest } = args as any;
   let tabs = (args.tabs || []).slice(0, level || 1);
   if (typeof args.activeTab === 'number' && title && title.length > 0 && tabs[args.activeTab]) {

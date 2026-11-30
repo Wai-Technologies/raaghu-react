@@ -97,29 +97,17 @@ figma.connect(
     'July'
   ]}
   options={{
-    chartArea: {
-      backgroundColor: 'rgba(251, 85, 85, 0.4)'
-    },
     plugins: {
       legend: {
         align: 'start',
         labels: {
           boxHeight: 10,
           boxWidth: 10,
-          height: 5,
           padding: 30,
           pointStyleWidth: 13,
           usePointStyle: true
         },
-        pointRadius: 5,
-        pointStyle: 'rectRot',
         position: 'left'
-      },
-      scale: {
-        angleLines: {
-          display: true
-        },
-        type: 'line'
       },
       title: {
         display: true,
@@ -140,42 +128,25 @@ figma.connect(
           lineWidth: 1
         },
         animate: true,
-        axis: 'r',
         beginAtZero: false,
-        border: {
-          color: 'rgba(0,0,0,0.1)',
-          dash: [],
-          dashOffset: 0,
-          display: true,
-          width: 1
-        },
-        bounds: 'ticks',
         clip: true,
         display: true,
-        grace: 0,
         grid: {
-          borderColor: 'rgba(0,0,0,0.1)',
-          borderDash: [],
-          borderDashOffset: 0,
-          borderWidth: 1,
           circular: false,
           color: 'rgba(0,0,0,0.1)',
           display: true,
-          drawBorder: true,
           drawOnChartArea: true,
           drawTicks: true,
           lineWidth: 1,
           offset: false,
-          tickColor: () => {},
+          tickColor: 'rgba(0,0,0,0.1)',
           tickLength: 8,
-          tickWidth: () => {}
+          tickWidth: 1
         },
-        id: 'r',
-        offset: false,
         pointLabels: {
           backdropColor: undefined,
           backdropPadding: 2,
-          callback: () => {},
+          callback: (value) => value,
           centerPointLabels: false,
           color: '#666',
           display: true,
@@ -184,38 +155,19 @@ figma.connect(
           },
           padding: 5
         },
-        position: 'chartArea',
         reverse: false,
         startAngle: 0,
         ticks: {
-          align: 'center',
-          autoSkip: true,
-          autoSkipPadding: 3,
           backdropColor: 'rgba(255, 255, 255, 0.75)',
           backdropPadding: 2,
-          callback: () => {},
+          callback: (value) => value,
           color: '#666',
-          crossAlign: 'near',
           display: true,
-          labelOffset: 0,
           major: {},
-          maxRotation: 50,
-          minRotation: 0,
-          minor: {},
-          mirror: false,
           padding: 3,
           showLabelBackdrop: true,
           textStrokeColor: '',
           textStrokeWidth: 0
-        },
-        title: {
-          color: '#666',
-          display: false,
-          padding: {
-            bottom: 4,
-            top: 4
-          },
-          text: ''
         },
         type: 'radialLinear'
       }

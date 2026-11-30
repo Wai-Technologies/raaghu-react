@@ -531,7 +531,11 @@ describe('RdsPopover', () => {
   
     });
     it('has no axe accessibility violations', async () => {
-      const { container } = render(<RdsPopover />);
+      const { container } = render(
+        <RdsPopover isOpen={false} anchorEl={null} onClose={() => {}}>
+          Content
+        </RdsPopover>
+      );
       const results = await axe(container);
       expect(results).toHaveNoViolations();
     });

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ArgTypes, Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import { TextField, Select, MenuItem } from '@mui/material';
 import RdsFormControl from './rds-form-control';
@@ -88,22 +88,16 @@ const meta: Meta<typeof RdsFormControl> = {
       control: { disable: true },
       table: { disable: true },
     },
-    component: {
-      control: { disable: true },
-      table: { disable: true },
-    },
     ref: {
       control: { disable: true },
       table: { disable: true },
     },
-    slotProps: {
-      control: { disable: true },
-      table: { disable: true },
-    },
-    slots: {
-      control: { disable: true },
-      table: { disable: true },
-    },
+    // `component`, `slots` and `slotProps` are not part of RdsFormControlProps; spread so the hidden-control entries are kept.
+    ...({
+      component: { control: { disable: true }, table: { disable: true } },
+      slots: { control: { disable: true }, table: { disable: true } },
+      slotProps: { control: { disable: true }, table: { disable: true } },
+    } satisfies ArgTypes),
   },
 };
 

@@ -8,6 +8,15 @@ import RdsCheckbox from '../rds-checkbox/rds-checkbox';
 import RdsRadio from '../rds-radio/rds-radio';
 import RdsAvatar from '../rds-avatar/rds-avatar';
 import RdsSearch from '../rds-search/rds-search';
+import { mergeSx, styleToSx, type RdsStylingProps } from '../shared/utils/styling-props';
+import { forwardRefWithIndexSignature } from '../shared/utils/forward-ref';
+
+/** Dropdown menu min-width per button size (medium keeps the original 176px). */
+const MENU_MIN_WIDTH: Record<'small' | 'medium' | 'large', number> = {
+  small: 152,
+  medium: 176,
+  large: 208,
+};
 
 export interface RdsButtonDropdownOption {
   id: string | number;
@@ -17,7 +26,7 @@ export interface RdsButtonDropdownOption {
   disabled?: boolean;
 }
 
-export interface RdsButtonDropdownProps {
+export interface RdsButtonDropdownProps extends RdsStylingProps {
   buttonText?: string;
   options: RdsButtonDropdownOption[];
   multiSelect?: boolean;
@@ -46,10 +55,20 @@ export interface RdsButtonDropdownProps {
   className?: string;
   /** Extra class for the dropdown menu paper (rendered in a portal). */
   menuClassName?: string;
+  /** @deprecated Use `ui.search`. */
+  showSearch?: boolean;
+  /** @deprecated Use `ui.avatar`. */
+  showUserAvatar?: boolean;
+  /** @deprecated Use `ui.selection`. */
+  showRadio?: boolean;
+  /** @deprecated Use `ui.leftIcon`. */
+  isShowLeftIcon?: boolean;
+  /** @deprecated Use `ui.rightIcon`. */
+  isShowRightIcon?: boolean;
   [key: string]: unknown;
 }
 
-const RdsButtonDropdown = ({
+const RdsButtonDropdown = forwardRefWithIndexSignature<HTMLButtonElement, RdsButtonDropdownProps>(function RdsButtonDropdown({
   buttonText = 'Button',
   options,
   multiSelect = false,
@@ -67,8 +86,10 @@ const RdsButtonDropdown = ({
   className,
   menuClassName,
   onChange,
+  sx,
+  style: inlineStyle,
   ...legacyProps
-}:RdsButtonDropdownProps) => {
+}, ref) {
   const legacyShowSearch = typeof legacyProps['showSearch'] === 'boolean' ? (legacyProps['showSearch'] as boolean) : undefined;
   const legacyShowUserAvatar = typeof legacyProps['showUserAvatar'] === 'boolean' ? (legacyProps['showUserAvatar'] as boolean) : undefined;
   const legacyShowRadio = typeof legacyProps['showRadio'] === 'boolean' ? (legacyProps['showRadio'] as boolean) : undefined;
@@ -81,6 +102,8 @@ const RdsButtonDropdown = ({
   const isShowLeftIcon = ui?.leftIcon ? ui.leftIcon === 'visible' : (legacyShowLeftIcon ?? true);
   const isShowRightIcon = ui?.rightIcon ? ui.rightIcon === 'visible' : (legacyShowRightIcon ?? true);
 
+  const menuSize = size in MENU_MIN_WIDTH ? size : 'medium';
+  const menuMinWidth = MENU_MIN_WIDTH[menuSize];
   const isDisabled = disabled || buttonState === 'disabled';
   const isSelected = selectedProp || buttonState === 'selected';
 
@@ -136,6 +159,7 @@ const RdsButtonDropdown = ({
   return (
     <>
       <RdsButton
+        ref={ref}
         text={buttonText}
         onClick={handleDropdownButtonClick}
         showRightIcon={isShowRightIcon}
@@ -160,15 +184,16 @@ const RdsButtonDropdown = ({
             styleType === 'outline' && 'rds-button-dropdown--outline',
           )}
           textCase="uppercase"
+          sx={mergeSx(styleToSx(inlineStyle), sx)}
       />
       <RdsMenu
         open={isDropdownOpen}
         anchorEl={anchorEl}
         onClose={handleClose}
         items={[]}
-        slotProps={{ paper: { style: { minWidth: 176 }, className: clsx('rds-button-dropdown__menu', menuClassName) } }}
+        slotProps={{ paper: { style: { minWidth: menuMinWidth }, className: clsx('rds-button-dropdown__menu', `rds-button-dropdown__menu--${menuSize}`, menuClassName) } }}
       >
-        <div style={{ padding: 6, minWidth: 176 }}>
+        <div style={{ padding: 6, minWidth: menuMinWidth }}>
           {showSearch && (
             <div style={{ marginBottom: 6 }}>
               <RdsSearch
@@ -194,10 +219,10 @@ const RdsButtonDropdown = ({
                   />
                 ) : showRadio ? (
                   <RdsRadio
-                    options={[{ value: opt.id.toString(), text: opt.label }]}
+                    options={[{ value: opt.id.toString(), label: opt.label }]}
                     value={selected[0]?.toString()}
                     onChange={() => handleOptionChange(opt.id)}
-                    state={opt.disabled ? 'disabled' : 'default'}
+                    disabled={opt.disabled}
                     layout="icon with label"
                     className={styleType === 'outline' ? 'rds-button-dropdown__button rds-button-dropdown--outline' : ''}
                   />
@@ -223,6 +248,6 @@ const RdsButtonDropdown = ({
       </RdsMenu>
     </>
   );
-};
+});
 RdsButtonDropdown.displayName = 'RdsButtonDropdown';
 export default RdsButtonDropdown;

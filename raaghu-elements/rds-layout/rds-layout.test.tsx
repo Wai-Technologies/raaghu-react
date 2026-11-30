@@ -572,7 +572,7 @@ describe('RdsLayout', () => {
   
     });
     it('has no axe accessibility violations', async () => {
-      const { container } = render(<RdsLayout />);
+      const { container } = render(<RdsLayout>Content</RdsLayout>);
       const results = await axe(container);
       expect(results).toHaveNoViolations();
     });

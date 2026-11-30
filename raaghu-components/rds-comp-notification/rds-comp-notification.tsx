@@ -1,4 +1,5 @@
 import React, { Fragment, useState, useEffect } from "react";
+import Box from "@mui/material/Box";
 import "./rds-comp-notification.scss";
 import {
   NotificationLayout,
@@ -9,11 +10,12 @@ import {
 } from "./rds-comp-notification-types";
 import { NotificationCard } from "./rds-comp-notification-helpers";
 import { warnDeprecatedProp } from "../../raaghu-elements/shared/utils/deprecation";
+import { joinClassNames } from "../../raaghu-elements/shared/utils/styling-props";
 
 export { NotificationLayout, NotificationStyle, NotificationType };
 export type { NotificationItem, RdsCompNotificationProps };
 
-const RdsCompNotification: React.FC<RdsCompNotificationProps> = ({
+const RdsCompNotification = React.forwardRef<HTMLDivElement, RdsCompNotificationProps>(function RdsCompNotification({
     notifications,
     title,
     layout = NotificationLayout.Horizontal,
@@ -28,7 +30,9 @@ const RdsCompNotification: React.FC<RdsCompNotificationProps> = ({
     description,
     onDismiss,
     onAccept,
-}) => {
+    className,
+    sx,
+}, ref) {
     if (type !== undefined) warnDeprecatedProp('RdsCompNotification', 'type', '`color`');
     if (severity !== undefined) warnDeprecatedProp('RdsCompNotification', 'severity', '`color`');
     const resolvedType = color ?? severity ?? type ?? NotificationType.Info;
@@ -45,9 +49,10 @@ const RdsCompNotification: React.FC<RdsCompNotificationProps> = ({
         onDismiss?.(event, notification);
     };
 
-    return (
-        <Fragment>
-            {visibleNotifications.map((notification, index) => (
+    // Without styling hooks the cards render straight into the parent (a Fragment, as before),
+    // so existing flex/grid layouts are unchanged. The wrapper is added only when it is needed.
+    const needsWrapper = Boolean(ref || className || sx);
+    const cards = visibleNotifications.map((notification, index) => (
                 <NotificationCard
                     key={notification.userNotificationId ?? `notification-${index}`}
                     notification={notification}
@@ -64,9 +69,15 @@ const RdsCompNotification: React.FC<RdsCompNotificationProps> = ({
                     onDismiss={handleDismiss}
                     onAccept={onAccept}
                 />
-            ))}
-        </Fragment>
+    ));
+
+    if (!needsWrapper) return <Fragment>{cards}</Fragment>;
+
+    return (
+        <Box ref={ref} className={joinClassNames("rds-comp-notification-list", className)} sx={sx}>
+            {cards}
+        </Box>
     );
-};
+});
 RdsCompNotification.displayName = "RdsCompNotification";
 export default RdsCompNotification;

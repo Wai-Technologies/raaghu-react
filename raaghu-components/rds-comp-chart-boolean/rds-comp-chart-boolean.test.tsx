@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
-import RdsCompBooleanChart from './rds-comp-chart-boolean';
+import RdsCompBooleanChart, { type RdsCompBooleanChartProps } from './rds-comp-chart-boolean';
 
 jest.mock('./rds-comp-chart-boolean.scss', () => ({}));
 
@@ -105,7 +105,7 @@ describe('RdsCompBooleanChart', () => {
     });
 
     it('passes options to chart', () => {
-      const customOptions = {
+      const customOptions: RdsCompBooleanChartProps['options'] = {
         responsive: true,
         maintainAspectRatio: true,
         plugins: {
@@ -498,7 +498,8 @@ describe('RdsCompBooleanChart', () => {
 
     it('handles null options gracefully', () => {
       const { container } = render(
-        <RdsCompBooleanChart {...defaultProps} options={null} />
+        // Intentionally invalid: options is typed as non-nullable
+        <RdsCompBooleanChart {...defaultProps} options={null as unknown as RdsCompBooleanChartProps['options']} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });

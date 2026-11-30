@@ -1,7 +1,10 @@
 import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
-import RdsCompMixedChart from './rds-comp-chart-mixed';
+import RdsCompMixedChart, { type RdsCompMixedChartProps } from './rds-comp-chart-mixed';
+
+type MixedDataSets = RdsCompMixedChartProps['dataSets'];
+type MixedOptions = RdsCompMixedChartProps['options'];
 
 jest.mock('./rds-comp-chart-mixed.scss', () => ({}));
 
@@ -25,7 +28,7 @@ jest.mock('chart.js/auto', () => {
   });
 });
 
-const defaultProps = {
+const defaultProps: RdsCompMixedChartProps = {
   labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
   dataSets: [
     {
@@ -92,7 +95,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('passes dataSets to chart', () => {
-      const customDatasets = [
+      const customDatasets: MixedDataSets = [
         {
           label: 'Custom',
           type: 'bar',
@@ -107,7 +110,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('passes options to chart', () => {
-      const customOptions = {
+      const customOptions: MixedOptions = {
         responsive: true,
         maintainAspectRatio: true,
       };
@@ -140,7 +143,7 @@ describe('RdsCompMixedChart', () => {
 
   describe('Mixed Chart Types', () => {
     it('renders with bar and line datasets mixed', () => {
-      const mixedDatasets = [
+      const mixedDatasets: MixedDataSets = [
         {
           label: 'Bar',
           type: 'bar',
@@ -161,7 +164,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('renders with multiple bar datasets', () => {
-      const multiBarDatasets = [
+      const multiBarDatasets: MixedDataSets = [
         {
           label: 'Bar 1',
           type: 'bar',
@@ -182,7 +185,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('renders with multiple line datasets', () => {
-      const multiLineDatasets = [
+      const multiLineDatasets: MixedDataSets = [
         {
           label: 'Line 1',
           type: 'line',
@@ -203,7 +206,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('renders with bar, line, and area datasets', () => {
-      const complexDatasets = [
+      const complexDatasets: MixedDataSets = [
         {
           label: 'Bar',
           type: 'bar',
@@ -397,7 +400,7 @@ describe('RdsCompMixedChart', () => {
 
   describe('Color Configuration', () => {
     it('applies custom background colors to bars', () => {
-      const coloredDatasets = [
+      const coloredDatasets: MixedDataSets = [
         {
           label: 'Colored Bar',
           type: 'bar',
@@ -412,7 +415,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('applies custom border colors to lines', () => {
-      const borderedDatasets = [
+      const borderedDatasets: MixedDataSets = [
         {
           label: 'Colored Line',
           type: 'line',
@@ -428,7 +431,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('applies gradient colors', () => {
-      const gradientDatasets = [
+      const gradientDatasets: MixedDataSets = [
         {
           label: 'Gradient',
           type: 'bar',
@@ -449,7 +452,7 @@ describe('RdsCompMixedChart', () => {
 
   describe('Scale Configuration', () => {
     it('applies custom x-axis configuration', () => {
-      const xAxisOptions = {
+      const xAxisOptions: MixedOptions = {
         responsive: true,
         scales: {
           x: {
@@ -467,7 +470,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('applies custom y-axis configuration', () => {
-      const yAxisOptions = {
+      const yAxisOptions: MixedOptions = {
         responsive: true,
         scales: {
           y: {
@@ -485,7 +488,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('applies both x and y axis configuration', () => {
-      const bothAxisOptions = {
+      const bothAxisOptions: MixedOptions = {
         responsive: true,
         scales: {
           x: { display: true },
@@ -501,7 +504,7 @@ describe('RdsCompMixedChart', () => {
 
   describe('Props Variants', () => {
     it('renders with minimal props', () => {
-      const minimalProps = {
+      const minimalProps: RdsCompMixedChartProps = {
         id: 'chart-1',
         labels: ['A', 'B'],
         dataSets: [{ type: 'bar', data: [10, 20] }],
@@ -535,7 +538,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('handles very large data values', () => {
-      const largeData = [
+      const largeData: MixedDataSets = [
         {
           label: 'Large',
           type: 'bar',
@@ -550,7 +553,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('handles negative data values', () => {
-      const negativeData = [
+      const negativeData: MixedDataSets = [
         {
           label: 'Negative',
           type: 'bar',
@@ -565,7 +568,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('handles zero values in dataset', () => {
-      const zeroData = [
+      const zeroData: MixedDataSets = [
         {
           label: 'Zero',
           type: 'bar',
@@ -580,7 +583,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('handles mixed positive and negative values', () => {
-      const mixedData = [
+      const mixedData: MixedDataSets = [
         {
           label: 'Mixed',
           type: 'bar',
@@ -596,7 +599,8 @@ describe('RdsCompMixedChart', () => {
 
     it('handles null options gracefully', () => {
       const { container } = render(
-        <RdsCompMixedChart {...defaultProps} options={null} />
+        // Intentionally invalid input: null is not a valid options value.
+        <RdsCompMixedChart {...defaultProps} options={null as unknown as MixedOptions} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
@@ -687,7 +691,7 @@ describe('RdsCompMixedChart', () => {
 
   describe('Responsive Configuration', () => {
     it('renders with responsive true', () => {
-      const responsiveOptions = {
+      const responsiveOptions: MixedOptions = {
         responsive: true,
         maintainAspectRatio: false,
       };
@@ -698,7 +702,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('renders with responsive false', () => {
-      const fixedOptions = {
+      const fixedOptions: MixedOptions = {
         responsive: false,
         maintainAspectRatio: true,
       };
@@ -709,7 +713,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('renders with maintainAspectRatio option', () => {
-      const aspectOptions = {
+      const aspectOptions: MixedOptions = {
         responsive: true,
         maintainAspectRatio: true,
         aspectRatio: 2,
@@ -735,7 +739,7 @@ describe('RdsCompMixedChart', () => {
 
   describe('Plugin Configuration', () => {
     it('processes options with plugins', () => {
-      const optionsWithPlugins = {
+      const optionsWithPlugins: MixedOptions = {
         responsive: true,
         plugins: {
           legend: {
@@ -820,7 +824,7 @@ describe('RdsCompMixedChart', () => {
 
   describe('Dataset Type Variants', () => {
     it('handles bar type datasets', () => {
-      const barDatasets = [
+      const barDatasets: MixedDataSets = [
         {
           label: 'Bars',
           type: 'bar',
@@ -835,7 +839,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('handles line type datasets', () => {
-      const lineDatasets = [
+      const lineDatasets: MixedDataSets = [
         {
           label: 'Lines',
           type: 'line',
@@ -851,7 +855,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('handles area type (line with fill) datasets', () => {
-      const areaDatasets = [
+      const areaDatasets: MixedDataSets = [
         {
           label: 'Area',
           type: 'line',
@@ -868,7 +872,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('handles multiple bar datasets grouped', () => {
-      const groupedBars = [
+      const groupedBars: MixedDataSets = [
         {
           label: 'Group A',
           type: 'bar',

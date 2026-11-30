@@ -1,6 +1,6 @@
 
 import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ArgTypes, Meta, StoryObj } from '@storybook/react-vite';
 import RdsList from './rds-list';
 import { Avatar, Switch, ListSubheader, Paper } from '@mui/material';
 import RdsCheckbox from '../rds-checkbox/rds-checkbox';
@@ -105,10 +105,6 @@ const meta: Meta<typeof RdsList> = {
       control: { disable: true },
       table: { disable: true },
     },
-    component: {
-      control: { disable: true },
-      table: { disable: true },
-    },
     ref: {
       control: { disable: true },
       table: { disable: true },
@@ -121,14 +117,12 @@ const meta: Meta<typeof RdsList> = {
       control: { disable: true },
       table: { disable: true },
     },
-    slotProps: {
-      control: { disable: true },
-      table: { disable: true },
-    },
-    slots: {
-      control: { disable: true },
-      table: { disable: true },
-    },
+    // `component`, `slots` and `slotProps` are not part of RdsListProps; spread so the hidden-control entries are kept.
+    ...({
+      component: { control: { disable: true }, table: { disable: true } },
+      slots: { control: { disable: true }, table: { disable: true } },
+      slotProps: { control: { disable: true }, table: { disable: true } },
+    } satisfies ArgTypes),
   },
 };
 
@@ -195,8 +189,20 @@ const firebaseBuildItems = [
 ];
 
 export const CustomizedList: Story = {
+  // This demo is the Firebase-style list, so the variant is fixed here.
+  parameters: {
+    controls: { include: ['dense', 'disablePadding'] },
+  },
   render: (args) => (
-    <Paper className="rds-list-demo__custom-container">
+    <Paper
+      className="rds-list-demo__custom-container"
+      sx={{
+        backgroundColor: 'rgb(16, 42, 67)',
+        color: 'rgba(255, 255, 255, 0.9)',
+        '& .rds-list-demo__header-icon': { color: 'var(--rds-warning-main, #ffa000)' },
+        '& .rds-list-demo__section-header': { color: 'rgba(255, 255, 255, 0.6)' },
+      }}
+    >
       <div className="rds-list-demo__header">
         <LocalFireDepartmentIcon className="rds-list-demo__header-icon" />
         <span className="rds-list-demo__header-title">Firebase</span>
@@ -283,22 +289,22 @@ export const Interactive: Story = {
      
       <div>
         <div className="rds-list-demo__title">Text only</div>
-    <RdsList className="rds-list--align-responsive" withDividers items={interactiveTextItems} dense={args.dense} disablePadding={args.disablePadding} />
+    <RdsList className="rds-list--align-responsive" withDividers items={interactiveTextItems} variant={args.variant} dense={args.dense} disablePadding={args.disablePadding} />
       </div>
      
       <div>
         <div className="rds-list-demo__title">Icon with text</div>
-    <RdsList className="rds-list--align-responsive" withDividers items={interactiveIconItems} dense={args.dense} disablePadding={args.disablePadding} />
+    <RdsList className="rds-list--align-responsive" withDividers items={interactiveIconItems} variant={args.variant} dense={args.dense} disablePadding={args.disablePadding} />
       </div>
      
       <div>
         <div className="rds-list-demo__title">Avatar with text</div>
-    <RdsList className="rds-list--align-responsive" withDividers items={interactiveAvatarItems} dense={args.dense} disablePadding={args.disablePadding} />
+    <RdsList className="rds-list--align-responsive" withDividers items={interactiveAvatarItems} variant={args.variant} dense={args.dense} disablePadding={args.disablePadding} />
       </div>
      
       <div>
         <div className="rds-list-demo__title">Avatar with text and icon</div>
-    <RdsList className="rds-list--align-responsive" withDividers items={interactiveCombinedItems} dense={args.dense} disablePadding={args.disablePadding} />
+    <RdsList className="rds-list--align-responsive" withDividers items={interactiveCombinedItems} variant={args.variant} dense={args.dense} disablePadding={args.disablePadding} />
       </div>
     </div>
   )
@@ -424,6 +430,7 @@ export const StickySubheader: Story = {
           key={section.title}
           withDividers
           className="rds-list--with-subheader"
+          variant={args.variant}
           subheader={<ListSubheader className="rds-list__subheader">{section.title}</ListSubheader>}
           items={section.items}
           dense={args.dense}

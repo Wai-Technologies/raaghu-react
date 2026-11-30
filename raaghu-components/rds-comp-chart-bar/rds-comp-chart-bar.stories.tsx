@@ -155,8 +155,6 @@ export const Horizontal: Story = {
             elements: {
                 bar: {
                     borderWidth: 0,
-                        categoryPercentage: 0.5,
-                        barPercentage: 0.3,
                 }
             },
             layout: {
@@ -165,16 +163,12 @@ export const Horizontal: Story = {
             plugins: {
                 legend: {
                     position: "top",
-                    pointStyle: "line",
-
                     labels: {
-
                         usePointStyle: true,
                         pointStyleWidth: 13,
                         boxWidth: 10,
                         boxHeight: 10,
                         padding: 30,
-                        height: 5,
                     }
                 },
                 tooltip: {

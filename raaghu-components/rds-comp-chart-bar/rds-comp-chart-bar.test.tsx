@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
-import RdsCompBarChart from './rds-comp-chart-bar';
+import RdsCompBarChart, { type RdsCompBarChartProps } from './rds-comp-chart-bar';
 
 jest.mock('./rds-comp-chart-bar.scss', () => ({}));
 
@@ -337,7 +337,8 @@ describe('RdsCompBarChart', () => {
     it('renders with numeric labels', () => {
       const numLabels = [1, 2, 3, 4, 5];
       const { container } = render(
-        <RdsCompBarChart {...defaultProps} labels={numLabels} />
+        // Intentionally invalid: labels are typed as string[]
+        <RdsCompBarChart {...defaultProps} labels={numLabels as unknown as RdsCompBarChartProps['labels']} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
@@ -390,7 +391,7 @@ describe('RdsCompBarChart', () => {
 
   describe('Scale Configuration', () => {
     it('applies custom x-axis configuration', () => {
-      const options = {
+      const options: RdsCompBarChartProps['options'] = {
         scales: {
           x: {
             type: 'category',
@@ -420,7 +421,7 @@ describe('RdsCompBarChart', () => {
     });
 
     it('applies both x and y axis configuration', () => {
-      const options = {
+      const options: RdsCompBarChartProps['options'] = {
         scales: {
           x: {
             type: 'category',
@@ -543,7 +544,8 @@ describe('RdsCompBarChart', () => {
 
     it('handles null options gracefully', () => {
       const { container } = render(
-        <RdsCompBarChart {...defaultProps} options={null} />
+        // Intentionally invalid: options is typed as non-nullable
+        <RdsCompBarChart {...defaultProps} options={null as unknown as RdsCompBarChartProps['options']} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
@@ -608,7 +610,8 @@ describe('RdsCompBarChart', () => {
         },
       ];
       const { container } = render(
-        <RdsCompBarChart {...defaultProps} dataSets={dataSets} />
+        // Intentionally invalid: dataset values are typed as numbers
+        <RdsCompBarChart {...defaultProps} dataSets={dataSets as unknown as RdsCompBarChartProps['dataSets']} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });

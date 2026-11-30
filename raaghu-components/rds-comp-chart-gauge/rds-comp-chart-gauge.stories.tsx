@@ -1,5 +1,10 @@
 import RdsCompGaugeChart from "./rds-comp-chart-gauge";
 import { Meta, StoryObj } from "@storybook/react-vite";
+import { type DoughnutControllerChartOptions } from "chart.js";
+
+// `cutout` is a doughnut-only chart option; the gauge's `options` prop is typed for every
+// chart type, so the doughnut-specific value is declared with its own type and spread in.
+const gaugeCutout: Pick<DoughnutControllerChartOptions, "cutout"> = { cutout: "70%" };
 const meta: Meta = {
     title: 'Components/Charts/Gauge Chart',
     component: RdsCompGaugeChart,
@@ -30,6 +35,7 @@ export const Default: Story = {
         subTitleText: "Subtitle",
         labels: ["Green", "Blue", "Yellow", "Orange", "Purple", "Red"],
         options: {
+            ...gaugeCutout,
             maintainAspectRatio: false,
             plugins: {
                 legend: {
@@ -54,7 +60,6 @@ export const Default: Story = {
                     "#dc3545"
                 ],
                 borderWidth: 0,
-                cutout: "70%"
             }
         ]
     },
@@ -67,6 +72,7 @@ export const BlueYellowOrangePurpleRed: Story = {
         subTitleText: "Subtitle", 
         labels: ["Blue", "Yellow", "Orange", "Purple", "Red"],
         options: {
+            ...gaugeCutout,
             maintainAspectRatio: false,
             plugins: {
                 legend: {
@@ -90,7 +96,6 @@ export const BlueYellowOrangePurpleRed: Story = {
                     "#dc3545"
                 ],
                 borderWidth: 0,
-                cutout: "70%"
             }
         ]
     }
@@ -103,6 +108,7 @@ export const YellowOrangePurpleRed: Story = {
         subTitleText: "Subtitle",
         labels: ["Yellow", "Orange", "Purple", "Red"], 
         options: {
+            ...gaugeCutout,
             maintainAspectRatio: false,
             plugins: {
                 legend: {
@@ -125,7 +131,6 @@ export const YellowOrangePurpleRed: Story = {
                     "#dc3545"
                 ],
                 borderWidth: 0,
-                cutout: "70%"
             }
         ]
     }
@@ -138,6 +143,7 @@ export const OrangePurpleRed: Story = {
         subTitleText: "Subtitle",
         labels: ["Orange", "Purple", "Red"],
         options: {
+            ...gaugeCutout,
             maintainAspectRatio: false,
             plugins: {
                 legend: {
@@ -159,7 +165,6 @@ export const OrangePurpleRed: Story = {
                     "#dc3545"
                 ],
                 borderWidth: 0,
-                cutout: "70%"
             }
         ]
     }
@@ -172,6 +177,7 @@ export const PurpleRed: Story = {
         subTitleText: "Subtitle",
         labels: ["Purple", "Red"],
         options: {
+            ...gaugeCutout,
             maintainAspectRatio: false,
             plugins: {
                 legend: {
@@ -192,7 +198,6 @@ export const PurpleRed: Story = {
                     "#dc3545"
                 ],
                 borderWidth: 0,
-                cutout: "70%"
             }
         ]
     }
@@ -205,6 +210,7 @@ export const RedOnly: Story = {
         subTitleText: "Subtitle",
         labels: ["Red"],
         options: {
+            ...gaugeCutout,
             maintainAspectRatio: false,
             plugins: {
                 legend: {
@@ -224,7 +230,6 @@ export const RedOnly: Story = {
                     "#dc3545"
                 ],
                 borderWidth: 0,
-                cutout: "70%"
             }
         ]
     }

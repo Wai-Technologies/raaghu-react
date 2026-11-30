@@ -1,6 +1,7 @@
 import React from 'react';
+import type { ComponentProps } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import RdsTable from './rds-table';
+import RdsTable, { type RdsTableColumn } from './rds-table';
 import DeleteIcon from '@mui/icons-material/Delete';
 import RdsProgress from '../rds-progress/rds-progress';
 import RdsAvatar from '../rds-avatar/rds-avatar';
@@ -209,7 +210,7 @@ const sampleData = [
   },
 ];
 
-const defaultColumns = [
+const defaultColumns: RdsTableColumn[] = [
   { 
     id: 'menuIcon', 
     label: 'Text', 
@@ -231,13 +232,12 @@ const defaultColumns = [
     minWidth: 60,
     type: 'text' as const,
     sortable: true,
-    format: (_value: string) => (
+    format: (_value: unknown) => (
         <RdsBadge 
           badgeContent="Badge" 
           color="secondary" 
           size="small" 
           shape="rectangle" 
-          colorVariant="secondary"
         />
     )
   },
@@ -268,8 +268,8 @@ const defaultColumns = [
     minWidth: 80,
     type: 'text' as const,
     sortable: true,
-    format: (value: string) => {
-      const lines = value.split('\n');
+    format: (value: unknown) => {
+      const lines = String(value).split('\n');
       return (
         <div className="rds-table__multiline-text">
           <div className="rds-table__multiline-text-primary">{lines[0]}</div>
@@ -309,9 +309,9 @@ const defaultColumns = [
     minWidth: 80,
     type: 'text' as const,
     sortable: true,
-    format: (value: string) => (
+    format: (value: unknown) => (
       <span className="rds-table__link-text">
-        {value}
+        {String(value)}
       </span>
     )
   },
@@ -340,7 +340,7 @@ const defaultColumns = [
     minWidth: 180,
     type: 'text' as const,
     sortable: true,
-    format: (_value: string) => (
+    format: (_value: unknown) => (
       <div className="rds-table__content-row">
         <span className="rds-table__content-text">Text</span>
         <RdsBadge 
@@ -348,14 +348,12 @@ const defaultColumns = [
           color="secondary" 
           size="small" 
           shape="rectangle" 
-          colorVariant="secondary"
         />
         <RdsBadge 
           badgeContent="Pending" 
           color="secondary" 
           size="small" 
           shape="rectangle" 
-          colorVariant="secondary"
         />
       </div>
     )
@@ -379,21 +377,19 @@ const defaultColumns = [
     minWidth: 180,
     type: 'text' as const,
     sortable: true,
-    format: (_value: string) => (
+    format: (_value: unknown) => (
       <div className="rds-table__content-row">
         <RdsBadge 
           badgeContent="Active" 
           color="secondary" 
           size="small" 
           shape="rectangle" 
-          colorVariant="secondary"
         />
         <RdsBadge 
           badgeContent="Pending" 
           color="secondary" 
           size="small" 
           shape="rectangle" 
-          colorVariant="secondary"
         />
         <span className="rds-table__content-text">Text</span>
       </div>
@@ -408,7 +404,7 @@ const columns = [
   { id: 'role', label: 'Role', minWidth: 120, sortable: true },
 ];
 
-const DefaultStory = (args) => {
+const DefaultStory = (args: ComponentProps<typeof RdsTable>) => {
     const [selected, setSelected] = React.useState<string[]>([]);
     return (
       <RdsTable
@@ -432,7 +428,7 @@ export const Default: Story = {
   },
 };
 
-const SmallSizeStory = (args) => {
+const SmallSizeStory = (args: ComponentProps<typeof RdsTable>) => {
     const [selected, setSelected] = React.useState<string[]>([]);
     return (
       <RdsTable
@@ -457,7 +453,7 @@ export const SmallSize: Story = {
   },
 };
 
-const StickyHeaderStory = (args) => {
+const StickyHeaderStory = (args: ComponentProps<typeof RdsTable>) => {
     const [selected, setSelected] = React.useState<string[]>([]);
     return (
       <RdsTable
@@ -482,7 +478,7 @@ export const StickyHeader: Story = {
   },
 };
 
-const LargeDatasetStory = (args) => {
+const LargeDatasetStory = (args: ComponentProps<typeof RdsTable>) => {
     const [selected, setSelected] = React.useState<string[]>([]);
     return (
       <RdsTable
@@ -512,7 +508,7 @@ export const LargeDataset: Story = {
   },
 };
 
-const WithActionsStory = (args) => {
+const WithActionsStory = (args: ComponentProps<typeof RdsTable>) => {
     const [selected, setSelected] = React.useState<string[]>([]);
     return (
       <RdsTable
@@ -545,7 +541,7 @@ export const WithActions: Story = {
   },
 };
 
-const EmptyStory = (args) => {
+const EmptyStory = (args: ComponentProps<typeof RdsTable>) => {
     const [selected, setSelected] = React.useState<string[]>([]);
     return (
       <RdsTable

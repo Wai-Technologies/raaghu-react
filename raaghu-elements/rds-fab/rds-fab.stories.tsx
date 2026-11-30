@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ArgTypes, Meta, StoryObj } from '@storybook/react-vite';
 import { Add, Edit, Favorite } from '@mui/icons-material';
 import RdsFab from './rds-fab';
 
@@ -29,9 +29,12 @@ const meta: Meta<typeof RdsFab> = {
     icon: { control: { disable: true }, table: { disable: true } },
     label: { control: { disable: true }, table: { disable: true } },
     children: { control: { disable: true }, table: { disable: true } },
-    slots: { control: { disable: true }, table: { disable: true } },
-    slotProps: { control: { disable: true }, table: { disable: true } },
     ref: { control: { disable: true }, table: { disable: true } },
+    // `slots` and `slotProps` are not part of RdsFabProps; spread so the hidden-control entries are kept.
+    ...({
+      slots: { control: { disable: true }, table: { disable: true } },
+      slotProps: { control: { disable: true }, table: { disable: true } },
+    } satisfies ArgTypes),
   },
 };
 

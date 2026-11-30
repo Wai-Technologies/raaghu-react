@@ -1,4 +1,5 @@
-import RdsCompPolarAreaChart from "./rds-comp-chart-polar-area";
+import RdsCompPolarAreaChart, { type RdsCompPolarAreaChartProps } from "./rds-comp-chart-polar-area";
+import type { PolarAreaAnimationOptions } from "chart.js";
 import "./rds-comp-chart-polar-area.scss";
 import { Meta, StoryObj } from "@storybook/react-vite";
 const meta: Meta = {
@@ -21,6 +22,36 @@ const meta: Meta = {
 
 export default meta;
 type Story = StoryObj<typeof RdsCompPolarAreaChart>;
+
+// The component's options prop uses the generic Chart.js options type, which leaves out
+// the polar-area animation options (animateRotate/animateScale) used by this story.
+type PolarAreaChartOptions = NonNullable<RdsCompPolarAreaChartProps["options"]> & {
+    animation?: Partial<Pick<PolarAreaAnimationOptions, "animateRotate" | "animateScale">>;
+};
+
+const defaultOptions: PolarAreaChartOptions = {
+    maintainAspectRatio: false,
+    animation: {
+        animateRotate: true,
+        animateScale: false
+    },
+    responsive: true,
+    plugins: {
+        legend: {
+            position: "top",
+            labels: {
+                usePointStyle: true
+            }
+        },
+        tooltip: {
+            usePointStyle: true,
+        },
+        title: {
+            display: true,
+            text: "Polar Area Chart"
+        }
+    }
+};
 
 export const Default: Story = {
     args: {
@@ -50,36 +81,11 @@ export const Default: Story = {
             }
         ],
         labels: ["Red", "Blue", "Yellow", "Green", "Purple", "Orange"],
-        options: {
-            maintainAspectRatio: false,
-            animation: {
-                animateRotate: true,
-                animateScale: false
-            },
-            responsive: true,
-            plugins: {
-                legend: {
-                    position: "top",
-                    pointStyle: "line",
-
-                    labels: {
-
-                        usePointStyle: true
-                    }
-                },
-                tooltip: {
-                    usePointStyle: true,
-                },
-                title: {
-                    display: true,
-                    text: "Polar Area Chart"
-                }
-            }
-        },
+        options: defaultOptions,
     },
     parameters: {
         controls: {
             exclude: ['chartStyle'],
         },
-    },
+    },
 };

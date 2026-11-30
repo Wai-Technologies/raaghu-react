@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import React from 'react';
-import RdsFileUploader, { FileWithProgress } from './rds-file-uploader';
+import RdsFileUploader, { FileWithProgress, type RdsFileUploaderProps } from './rds-file-uploader';
 import { RenderFileUploader } from './RdsFileUploaderComponents';
 
 const DeleteIcon = () => (
@@ -60,10 +60,16 @@ const meta: Meta<typeof RdsFileUploader> = {
       control: 'select',
       options: ['default', 'standard'],
     },
-    state: {
-      control: 'select',
-      options: ['default', 'selected']
+    selected: {
+      control: 'boolean',
+      description: 'Shows the drop area in its selected (highlighted) style',
+      table: { defaultValue: { summary: 'false' } },
     },
+    placeholderImage: {
+      control: 'text',
+      description: 'Image URL shown inside the drop area in place of the upload icon',
+    },
+    state: { table: { disable: true } },
     style: {
       control: 'select',
       options: [
@@ -78,7 +84,7 @@ const meta: Meta<typeof RdsFileUploader> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const FileUploaderStory = (args) => {
+const FileUploaderStory = (args: RdsFileUploaderProps) => {
   const updatedArgs = { ...args };
   if (args.mode === 'standard') {
     updatedArgs.children = <DeleteIcon />;
@@ -141,7 +147,7 @@ export const ImagesOnly: Story = {
     style:'Drop Area - Top Icon',
     showHint: true,
     hintText: 'Maximum 5MB',
-    state: "selected"
+    selected: true
   },
   render: FileUploaderStory,
 };
@@ -255,7 +261,7 @@ args: {
 render: FileUploaderStory,
 };
 
-const StandardStory = (args) => {
+const StandardStory = (args: RdsFileUploaderProps) => {
     const [, setFiles] = React.useState<FileWithProgress[]>([
       {
         file: new File([''], 'example.pdf', { type: 'application/pdf' }),

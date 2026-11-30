@@ -27,10 +27,18 @@ export const Default: Story = {
         id: "area chart",
         labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
         options: {
-            radius: 0,
-            pointStyle: "circle",
+            elements: {
+                point: {
+                    radius: 0,
+                    pointStyle: "circle",
+                },
+            },
             responsive: true,
-            borderWidth: 2,
+            datasets: {
+                line: {
+                    borderWidth: 2,
+                },
+            },
             maintainAspectRatio: false,
             plugins: {
                 title: {
@@ -39,14 +47,12 @@ export const Default: Story = {
                 legend: {
                     position: "top",
                     align: "end",
-                    pointStyle: "circle",
                     labels: {
                         usePointStyle: true,
                         pointStyleWidth: 13,
                         boxWidth: 10,
                         boxHeight: 10,
                         padding: 30,
-                        height: 5,
                     },
                 },
                 tooltip: { enabled: true },
@@ -55,46 +61,27 @@ export const Default: Story = {
             {
                 y: {
                     beginAtZero: true,
-                    legend: {
-                        labels: {
-                            maxheight: 10
-                        },
-                    },
                     grid: {
                         display: false,
                         lineWidth: 1,
-                        drawBorder: true,
                         drawOnChartArea: true,
                         drawTicks: true,
                         tickLength: 8,
                         offset: false,
-                        borderDash: [],
-                        borderDashOffset: 0,
-                        borderWidth: 1,
                         color: "rgba(0,0,0,0.1)",
-                        borderColor: "rgba(0,0,0,0.1)",
                     }
                 },
                 x: {
                     grid: {
                         display: false,
                         lineWidth: 1,
-                        drawBorder: true,
                         drawOnChartArea: true,
                         drawTicks: true,
                         tickLength: 8,
                         offset: false,
-                        borderDash: [],
-                        borderDashOffset: 0,
-                        borderWidth: 1,
                         color: "rgba(0,0,0,0.1)",
-                        borderColor: "rgba(0,0,0,0.1)",
                     }
                 },
-            },
-            tooltip: {
-                display: true,
-                usePointStyle: true,
             },
         },
         dataSets: [
@@ -151,6 +138,6 @@ export const Default: Story = {
                     'isGradient', 
             ],
         },
-     },
+     },
 };
 

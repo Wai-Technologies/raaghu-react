@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@mui/material';
 import { useEffect, useState } from 'react';
-import RdsBackdrop from './rds-backdrop';
+import RdsBackdrop, { type RdsBackdropProps } from './rds-backdrop';
 
 const meta: Meta<typeof RdsBackdrop> = {
   title: 'Elements/Backdrop',
@@ -91,7 +91,7 @@ export const WithCustomContent: Story = {
   ),
 };
 
-const InteractiveStory = (args) => {
+const InteractiveStory = (args: RdsBackdropProps) => {
     const [open, setOpen] = useState<boolean>(!!args.open);
 
     useEffect(() => {
