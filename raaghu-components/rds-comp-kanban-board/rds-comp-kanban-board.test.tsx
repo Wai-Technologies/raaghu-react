@@ -795,11 +795,19 @@ describe('audit fixes', () => {
 describe('RDS-011 drag handlers without dnd-kit mocks', () => {
   const makeCard = (id: number, title: string): KanbanSubCard =>
     ({ id, ticketId: String(id), ticketQuestion: title, ticketPriority: 'low' }) as KanbanSubCard;
+  const makeBoard = (cardId: number, name: string, subCards: KanbanSubCard[]): KanbanBoardInfo => ({
+    cardId,
+    name,
+    subCards,
+    subCardIndex: 0,
+    actions: [],
+    key: String(cardId),
+  });
 
   it('createDragOverHandler moves a card across columns in UI state only', () => {
     let current: KanbanBoardInfo[] = [
-      { cardId: 1, name: 'Todo', subCards: [makeCard(10, 'Card A'), makeCard(11, 'Card B')] } as KanbanBoardInfo,
-      { cardId: 2, name: 'Doing', subCards: [makeCard(12, 'Card C')] } as KanbanBoardInfo,
+      makeBoard(1, 'Todo', [makeCard(10, 'Card A'), makeCard(11, 'Card B')]),
+      makeBoard(2, 'Doing', [makeCard(12, 'Card C')]),
     ];
     const setBoards = (next: KanbanBoardInfo[]) => {
       current = next;
@@ -818,8 +826,8 @@ describe('RDS-011 drag handlers without dnd-kit mocks', () => {
 
   it('createDragEndHandler commits without double-moving after dragOver', () => {
     const current: KanbanBoardInfo[] = [
-      { cardId: 1, name: 'Todo', subCards: [makeCard(11, 'Card B')] } as KanbanBoardInfo,
-      { cardId: 2, name: 'Doing', subCards: [makeCard(12, 'Card C'), makeCard(10, 'Card A')] } as KanbanBoardInfo,
+      makeBoard(1, 'Todo', [makeCard(11, 'Card B')]),
+      makeBoard(2, 'Doing', [makeCard(12, 'Card C'), makeCard(10, 'Card A')]),
     ];
     const setBoards = jest.fn();
     const onColumnsChange = jest.fn();
