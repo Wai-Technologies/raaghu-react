@@ -161,12 +161,17 @@ describe('RdsFab', () => {
       ['secondary', 'MuiFab-secondary'],
       ['error', 'Mui-error'],
       ['warning', 'MuiFab-warning'],
-      ['info', 'MuiFab-info'],
       ['success', 'MuiFab-success'],
       ['inherit', 'MuiFab-colorInherit'],
     ] as const)('should support %s color', (color, cls) => {
       setup({ color });
       expect(fabEl()).toHaveClass(cls);
+    });
+
+    it('maps deprecated color="info" to primary', () => {
+      setup({ color: 'info' });
+      expect(fabEl()).toHaveClass('MuiFab-primary');
+      expect(fabEl()).not.toHaveClass('MuiFab-info');
     });
 
     it.each([
@@ -516,6 +521,12 @@ describe('RdsFab additive renames', () => {
   it('warns for icon', () => {
     render(<RdsFab aria-label="Add" icon={<span />} />);
     expect(warn).toHaveBeenCalledWith('RdsFab', 'icon', '`startIcon`');
+  });
+
+  it('warns for color="info" and maps it to primary', () => {
+    render(<RdsFab aria-label="Add" color="info" />);
+    expect(fabEl()).toHaveClass('MuiFab-primary');
+    expect(warn).toHaveBeenCalledWith('RdsFab', 'color="info"', '`color: "primary"`');
   });
 
   it('forwards data-testid to the root button', () => {
