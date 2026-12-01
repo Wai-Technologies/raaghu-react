@@ -112,3 +112,19 @@
     margin: 0 var(--rds-breadcrumbs-separator-gap, var(--rds-spacing-sm));
   }
 }
+
+// Dark mode: `--rds-color-primary-light` stays a pale tint in both modes, while
+// `--rds-color-primary` turns light in dark mode, so text on the pale chip was
+// unreadable. Use dark text on the pale chip background.
+[data-theme="dark"] .rds-breadcrumbs {
+  --rds-breadcrumbs-on-primary-light: var(--rds-text-primary-light);
+
+  &__item__enable-hover:hover,
+  &__pill .rds-breadcrumbs__item__enable-hover:hover,
+  &__pill .rds-breadcrumbs__item__active,
+  &__square .rds-breadcrumbs__item__enable-hover:hover,
+  &__square .rds-breadcrumbs__item__active,
+  &__plain .rds-breadcrumbs__item__selected {
+    color: var(--rds-breadcrumbs-on-primary-light);
+  }
+}

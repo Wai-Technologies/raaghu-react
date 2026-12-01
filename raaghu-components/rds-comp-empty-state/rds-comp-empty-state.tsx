@@ -65,7 +65,9 @@ const RdsCompEmptyState = forwardRef<HTMLDivElement, RdsCompEmptyStateProps>(fun
   const resolvedImage = useDarkVariant ? emptyStateDarkPng : emptyStatePng;
   const resolvedAnimation = useDarkVariant ? illustrationDark : illustrationLight;
   const imageSrc = iconPath || resolvedImage;
-  const textColor = useDarkVariant ? "var(--rds-neutral-0)" : "var(--rds-neutral-1000)";
+  // `mode` only picks the illustration; text follows the page theme so it stays
+  // readable (e.g. mode="Dark NRA" on a light page keeps dark text).
+  const textColor = pageIsDark ? "var(--rds-neutral-0)" : "var(--rds-neutral-1000)";
 
   return (
     <Box ref={ref} className={clsx("rds-comp-empty-state", className)} sx={sx} style={style}>

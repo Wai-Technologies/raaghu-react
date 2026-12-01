@@ -29,6 +29,15 @@ const overlapOffsets: Record<string, number> = {
 
 type AvatarSize = keyof typeof sizeStyles;
 
+/** Status-dot scale per avatar size (same values as the `--dot-scale` size modifiers in rds-avatar.scss). */
+const dotScale: Record<AvatarSize, number> = {
+  smallest: 0.6,
+  small: 0.8,
+  medium: 1,
+  large: 1.2,
+  largest: 1.6,
+};
+
 export function getAvatarModifierClasses(
   size: AvatarSize,
   activityRing: boolean,
@@ -76,6 +85,9 @@ export function AvatarCore({
     : title
       ? title.charAt(0).toUpperCase()
       : children;
+  // Set on the dot itself so it scales with `size` in every display style
+  // (the single-avatar root has no `rds-avatar--{size}` class).
+  const dotStyle = { '--dot-scale': dotScale[size] ?? 1 } as React.CSSProperties;
 
   return (
     <>
@@ -83,9 +95,11 @@ export function AvatarCore({
       <MuiAvatar sx={{ ...sizeStyles[size], ...sx }} {...avatarProps}>
         {avatarContent}
       </MuiAvatar>
-      {activeDotTop && <span className="rds-avatar__dot rds-avatar__dot--top" aria-label="active status top" />}
+      {activeDotTop && (
+        <span className="rds-avatar__dot rds-avatar__dot--top" style={dotStyle} aria-label="active status top" />
+      )}
       {activeDotBottom && (
-        <span className="rds-avatar__dot rds-avatar__dot--bottom" aria-label="active status bottom" />
+        <span className="rds-avatar__dot rds-avatar__dot--bottom" style={dotStyle} aria-label="active status bottom" />
       )}
     </>
   );
