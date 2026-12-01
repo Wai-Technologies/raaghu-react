@@ -1,0 +1,55 @@
+name: Package Quality
+
+on:
+  pull_request:
+    branches: [main, development, production]
+    paths:
+      - 'raaghu-elements/**'
+      - 'raaghu-components/**'
+      - 'raaghu-layouts/**'
+      - 'raaghu-react-themes/**'
+      - 'utils/**'
+      - '*.ts'
+      - 'vite.config.ts'
+      - 'tsconfig*.json'
+      - 'scripts/**'
+      - 'docs/ai/**'
+      - 'package.json'
+      - 'package-lock.json'
+  push:
+    branches: [development, production]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package-quality:
+    name: Package size and exports
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps --ignore-scripts
+
+      - name: Build library
+        run: npm run build
+
+      - name: Package budgets and published files
+        run: npm run check:package
+
+      - name: publint
+        run: npx --yes publint@0.3.25 --strict
+
+      - name: Are The Types Wrong
+        run: npx --yes @arethetypeswrong/cli@0.18.5 --pack . --ignore-rules no-resolution

@@ -266,6 +266,8 @@ import '@waiin/raaghu-react/styles.css';
 import { RaaghuThemeProvider, RdsButton } from '@waiin/raaghu-react';
 ```
 
+**Font:** components use Poppins (`--rds-font-family-base: "Poppins", sans-serif`). `styles.css` does not load any font file, so load Poppins in your app, for example by self-hosting WOFF2 files or with a `<link>` to Google Fonts. The tokens use weights 300, 400, 500, 600 and 700. Without Poppins, text falls back to the browser's `sans-serif`. The SCSS entry `@waiin/raaghu-react/raaghu-react-themes/src/styles/index.scss` imports Poppins from Google Fonts.
+
 Components that need a specialised library live in their own entry point. Install the listed packages only when you use that entry point; if one is missing, your bundler stops with `Failed to resolve import` naming the package.
 
 | Import from | Components | Also install |

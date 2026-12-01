@@ -1795,3 +1795,35 @@ export function buildStaticCssSnapshot(mode?: RdsThemeMode): string {
     `@media (prefers-color-scheme: dark) {\n${formatCssVarBlock(':root:not([data-theme="light"])', dark)}\n}`,
   ].join('\n\n');
 }
+
+/**
+ * Build-time variant of {@link buildStaticCssSnapshot} for `dist/raaghu-react.css`: minified, and
+ * the dark blocks repeat only tokens whose computed value can differ from `:root`. A dark token is
+ * kept when its value differs from light, when `redefined` (variables the stylesheet sets again
+ * elsewhere) contains it, or when it references such a token directly or through other tokens.
+ *
+ * @internal Not part of the public API.
+ */
+export function buildBundledTokensCss(redefined: ReadonlySet<string>): string {
+  const light = buildRdsCssVars('light');
+  const dark = buildRdsCssVars('dark');
+  const keep = new Set(Object.keys(dark).filter((key) => light[key] !== dark[key] || redefined.has(key)));
+  const refs = (value: string) => Array.from(value.matchAll(/var\(\s*(--[\w-]+)/g), (m) => m[1]);
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const [key, value] of Object.entries(dark)) {
+      if (!keep.has(key) && refs(value).some((ref) => keep.has(ref) || redefined.has(ref))) {
+        keep.add(key);
+        grew = true;
+      }
+    }
+  }
+  const block = (selector: string, vars: Record<string, string>) =>
+    `${selector}{${Object.entries(vars).map(([key, value]) => `${key}:${value}`).join(';')}}`;
+  const darkVars = Object.fromEntries(Object.entries(dark).filter(([key]) => keep.has(key)));
+  return [
+    block(':root', light),
+    block('[data-theme="dark"]', darkVars),
+    `@media (prefers-color-scheme: dark){${block(':root:not([data-theme="light"])', darkVars)}}`,
+  ].join('\n');
+}

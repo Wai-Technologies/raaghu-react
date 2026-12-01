@@ -35,6 +35,8 @@ if (!hasIndex) {
   process.exit(1);
 }
 
+finalizeDeclarations();
+
 if (strict && tscCode !== 0) {
   console.error(
     `Declaration type-check failed with exit code ${tscCode}. ` +
@@ -51,3 +53,59 @@ if (!strict && tscCode !== 0) {
 }
 
 process.exit(0);
+
+/**
+ * Finishes the emitted declarations for publishing:
+ * - deletes .d.ts files that no public entry (package.json exports "types") reaches;
+ * - removes side-effect style imports (`import './x.scss'`), which have no types;
+ * - writes an ESM twin (.d.mts) of every kept file with explicit `.mjs` specifiers, so the
+ *   `import` condition gets ESM types while `require` keeps the CommonJS .d.ts files.
+ */
+function finalizeDeclarations() {
+  const root = process.cwd();
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const entries = Object.values(pkg.exports)
+    .flatMap((e) => (e && typeof e === 'object' ? [e.types, e.require?.types] : []))
+    .filter((t) => t && t.endsWith('.d.ts'))
+    .map((t) => path.join(root, t))
+    .filter((p) => fs.existsSync(p));
+  const specifier = /((?:import|export)\s*(?:[^'"]*?from\s*)?|import\(\s*)(['"])(\.[^'"]*)['"]/g;
+  const styleImport = /^import\s+['"][^'"]+\.s?css['"];?[ \t]*\r?\n/gm;
+  const resolve = (from, spec) => {
+    const base = path.resolve(path.dirname(from), spec);
+    return [`${base}.d.ts`, path.join(base, 'index.d.ts'), `${base.replace(/\.[mc]?js$/, '')}.d.ts`].find(
+      (c) => fs.existsSync(c) && fs.statSync(c).isFile()
+    );
+  };
+
+  const reached = new Set();
+  const stack = [...entries];
+  while (stack.length) {
+    const file = stack.pop();
+    if (reached.has(file)) continue;
+    reached.add(file);
+    for (const m of fs.readFileSync(file, 'utf8').matchAll(specifier)) {
+      const hit = resolve(file, m[3]);
+      if (hit) stack.push(hit);
+    }
+  }
+
+  const removed = fs
+    .readdirSync(path.join(root, 'dist'), { recursive: true })
+    .map((f) => path.join(root, 'dist', f))
+    .filter((p) => p.endsWith('.d.ts') && !reached.has(p));
+  removed.forEach((p) => fs.unlinkSync(p));
+
+  for (const file of reached) {
+    const code = fs.readFileSync(file, 'utf8').replace(styleImport, '');
+    fs.writeFileSync(file, code);
+    const esm = code.replace(specifier, (match, head, quote, spec) => {
+      const hit = resolve(file, spec);
+      if (!hit) return match;
+      const rel = path.relative(path.dirname(file), hit).split(path.sep).join('/').replace(/\.d\.ts$/, '.mjs');
+      return `${head}${quote}${rel.startsWith('.') ? rel : `./${rel}`}${quote}`;
+    });
+    fs.writeFileSync(file.replace(/\.d\.ts$/, '.d.mts'), esm);
+  }
+  console.log(`Declarations: pruned ${removed.length} unreferenced, kept ${reached.size} (.d.ts + .d.mts).`);
+}

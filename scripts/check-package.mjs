@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+/**
+ * Package guardrails: run after `npm run build`. Packs the package (dry run) and fails when a
+ * budget is exceeded or the published files are wrong. Budgets are based on measured values;
+ * raise one only in a reviewed PR that explains which feature needs it.
+ *
+ * Usage: node scripts/check-package.mjs
+ */
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const BUDGETS = {
+  tarballBytes: 1_500_000,
+  unpackedBytes: 6_600_000,
+  fileCount: 1_170,
+  cssBytes: 860_000,
+  largestFileBytes: 200_000,
+};
+
+/** Published files allowed to exceed `largestFileBytes`, each with its own limit. */
+const LARGE_FILE_LIMITS = {
+  'dist/raaghu-react.css': BUDGETS.cssBytes,
+  'docs/ai/components.json': 380_000,
+  'dist/vendor/emojibase-data/en/data.json.mjs': 240_000,
+  'dist/vendor/emojibase-data/en/data.json.cjs': 240_000,
+};
+
+/** Runtime dependencies every client installs. Changing this list needs a reviewed PR. */
+const ALLOWED_DEPENDENCIES = ['clsx', 'dompurify'];
+
+const FORBIDDEN = /(\.(test|spec|stories|story|figma)\.)|(^|\/)(\.storybook|coverage|__mocks__|__tests__)\//;
+
+const root = process.cwd();
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const pack = JSON.parse(
+  execSync('npm pack --dry-run --json --ignore-scripts', { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+)[0];
+const files = pack.files.map((f) => ({ path: f.path.split(path.sep).join('/'), size: f.size }));
+const errors = [];
+const fail = (message) => errors.push(message);
+const kb = (n) => `${(n / 1000).toFixed(1)} kB`;
+
+const over = (label, actual, limit) => {
+  if (actual > limit) fail(`${label}: ${actual} > budget ${limit}`);
+  console.log(`${actual > limit ? '✗' : '✓'} ${label}: ${actual} (budget ${limit})`);
+};
+over('Tarball bytes', pack.size, BUDGETS.tarballBytes);
+over('Unpacked bytes', pack.unpackedSize, BUDGETS.unpackedBytes);
+over('Published files', pack.entryCount, BUDGETS.fileCount);
+over('dist/raaghu-react.css bytes', files.find((f) => f.path === 'dist/raaghu-react.css')?.size ?? 0, BUDGETS.cssBytes);
+
+for (const f of files) {
+  if (FORBIDDEN.test(f.path)) fail(`Development file published: ${f.path}`);
+  const limit = LARGE_FILE_LIMITS[f.path] ?? BUDGETS.largestFileBytes;
+  if (f.size > limit) fail(`Large file: ${f.path} is ${kb(f.size)} (limit ${kb(limit)})`);
+}
+
+const published = new Set(files.map((f) => f.path));
+const targets = (value) =>
+  typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(targets) : [];
+for (const [subpath, value] of Object.entries(pkg.exports)) {
+  for (const target of targets(value)) {
+    if (!published.has(target.replace(/^\.\//, ''))) fail(`exports["${subpath}"] points to an unpublished file: ${target}`);
+  }
+}
+
+const deps = Object.keys(pkg.dependencies ?? {}).sort();
+if (deps.join() !== [...ALLOWED_DEPENDENCIES].sort().join()) {
+  fail(`dependencies changed: [${deps}] (allowed: [${ALLOWED_DEPENDENCIES}]). Update ALLOWED_DEPENDENCIES in a reviewed PR.`);
+}
+
+const declared = new Set([...deps, ...Object.keys(pkg.peerDependencies ?? {})]);
+const bare = /(?:from\s*|import\s*\(\s*|require\(\s*|import\s+)['"]([^'"./][^'"]*)['"]/g;
+const packageName = (spec) => spec.split('/').slice(0, spec.startsWith('@') ? 2 : 1).join('/');
+for (const f of files.filter((x) => x.path.startsWith('dist/') && /\.(mjs|cjs)$/.test(x.path))) {
+  const code = fs.readFileSync(path.join(root, f.path), 'utf8');
+  for (const m of code.matchAll(bare)) {
+    const name = packageName(m[1]);
+    if (!name.startsWith('node:') && !declared.has(name)) fail(`${f.path} imports undeclared package "${name}"`);
+  }
+}
+
+for (const f of files) {
+  const text = /\.(map|d\.ts|d\.mts)$/.test(f.path) ? fs.readFileSync(path.join(root, f.path), 'utf8') : '';
+  if (f.path.endsWith('.map') && /"sourcesContent"\s*:\s*\[\s*"/.test(text)) fail(`Source map embeds source: ${f.path}`);
+  if (/\.d\.m?ts$/.test(f.path) && /^import\s+['"][^'"]+\.s?css['"]/m.test(text)) fail(`Style import left in declaration: ${f.path}`);
+}
+
+if (errors.length) {
+  console.error(`\n${errors.length} package check(s) failed:\n- ${errors.slice(0, 50).join('\n- ')}`);
+  process.exit(1);
+}
+console.log('\nAll package checks passed.');

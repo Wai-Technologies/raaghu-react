@@ -20,7 +20,10 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/Wai-Technologies/raaghu-react"
+    "url": "git+https://github.com/Wai-Technologies/raaghu-react.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Wai-Technologies/raaghu-react/issues"
   },
   "author": {
     "name": "Wai Technologies",
@@ -35,51 +38,96 @@
   "style": "./dist/raaghu-react.css",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./styles.css": "./dist/raaghu-react.css",
     "./raaghu-react.css": "./dist/raaghu-react.css",
     "./charts": {
-      "types": "./dist/charts.d.ts",
-      "import": "./dist/charts.mjs",
-      "require": "./dist/charts.cjs"
+      "import": {
+        "types": "./dist/charts.d.mts",
+        "default": "./dist/charts.mjs"
+      },
+      "require": {
+        "types": "./dist/charts.d.ts",
+        "default": "./dist/charts.cjs"
+      }
     },
     "./editor": {
-      "types": "./dist/editor.d.ts",
-      "import": "./dist/editor.mjs",
-      "require": "./dist/editor.cjs"
+      "import": {
+        "types": "./dist/editor.d.mts",
+        "default": "./dist/editor.mjs"
+      },
+      "require": {
+        "types": "./dist/editor.d.ts",
+        "default": "./dist/editor.cjs"
+      }
     },
     "./date": {
-      "types": "./dist/date.d.ts",
-      "import": "./dist/date.mjs",
-      "require": "./dist/date.cjs"
+      "import": {
+        "types": "./dist/date.d.mts",
+        "default": "./dist/date.mjs"
+      },
+      "require": {
+        "types": "./dist/date.d.ts",
+        "default": "./dist/date.cjs"
+      }
     },
     "./kanban": {
-      "types": "./dist/kanban.d.ts",
-      "import": "./dist/kanban.mjs",
-      "require": "./dist/kanban.cjs"
+      "import": {
+        "types": "./dist/kanban.d.mts",
+        "default": "./dist/kanban.mjs"
+      },
+      "require": {
+        "types": "./dist/kanban.d.ts",
+        "default": "./dist/kanban.cjs"
+      }
     },
     "./timeline": {
-      "types": "./dist/timeline.d.ts",
-      "import": "./dist/timeline.mjs",
-      "require": "./dist/timeline.cjs"
+      "import": {
+        "types": "./dist/timeline.d.mts",
+        "default": "./dist/timeline.mjs"
+      },
+      "require": {
+        "types": "./dist/timeline.d.ts",
+        "default": "./dist/timeline.cjs"
+      }
     },
     "./video": {
-      "types": "./dist/video.d.ts",
-      "import": "./dist/video.mjs",
-      "require": "./dist/video.cjs"
+      "import": {
+        "types": "./dist/video.d.mts",
+        "default": "./dist/video.mjs"
+      },
+      "require": {
+        "types": "./dist/video.d.ts",
+        "default": "./dist/video.cjs"
+      }
     },
     "./map": {
-      "types": "./dist/map.d.ts",
-      "import": "./dist/map.mjs",
-      "require": "./dist/map.cjs"
+      "import": {
+        "types": "./dist/map.d.mts",
+        "default": "./dist/map.mjs"
+      },
+      "require": {
+        "types": "./dist/map.d.ts",
+        "default": "./dist/map.cjs"
+      }
     },
     "./lottie": {
-      "types": "./dist/lottie.d.ts",
-      "import": "./dist/lottie.mjs",
-      "require": "./dist/lottie.cjs"
+      "import": {
+        "types": "./dist/lottie.d.mts",
+        "default": "./dist/lottie.mjs"
+      },
+      "require": {
+        "types": "./dist/lottie.d.ts",
+        "default": "./dist/lottie.cjs"
+      }
     },
     "./raaghu-react-themes/src/styles/index.scss": "./raaghu-react-themes/src/styles/index.scss",
     "./package.json": "./package.json"
@@ -131,6 +179,7 @@
     "docs/TOKENS.md",
     "CHANGELOG.md",
     "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
     "!**/*.stories.*",
     "!**/*.story.*",
     "!**/*.figma.*",
@@ -145,6 +194,7 @@
   ],
   "scripts": {
     "size": "size-limit",
+    "check:package": "node scripts/check-package.mjs",
     "dev": "vite",
     "build": "vite build && npm run build:types",
     "build:lib": "vite build && npm run build:types",
@@ -354,7 +404,7 @@
       "name": "RdsButton only (tree-shaken, deps + peers external)",
       "path": "dist/index.mjs",
       "import": "{ RdsButton }",
-      "limit": "10 kB",
+      "limit": "2 kB",
       "ignore": [
         "clsx",
         "dompurify",
@@ -387,7 +437,7 @@
       "name": "Full ESM entry (deps + peers external)",
       "path": "dist/index.mjs",
       "import": "*",
-      "limit": "350 kB",
+      "limit": "250 kB",
       "ignore": [
         "clsx",
         "dompurify",
@@ -420,7 +470,7 @@
       "name": "Charts subpath (deps + peers external)",
       "path": "dist/charts.mjs",
       "import": "*",
-      "limit": "80 kB",
+      "limit": "8.5 kB",
       "ignore": [
         "chart.js",
         "clsx",
@@ -436,7 +486,7 @@
       "name": "Lottie subpath (deps + peers external)",
       "path": "dist/lottie.mjs",
       "import": "*",
-      "limit": "25 kB",
+      "limit": "1 kB",
       "ignore": [
         "lottie-react",
         "clsx",
@@ -452,7 +502,10 @@
       "name": "Themes (design tokens)",
       "path": "dist/raaghu-react-themes/tokens/design-tokens.mjs",
       "import": "*",
-      "limit": "15 kB"
+      "limit": "9 kB"
     }
-  ]
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }
