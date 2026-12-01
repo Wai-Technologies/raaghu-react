@@ -1,4 +1,4 @@
-import { forwardRef, useRef, useState, type InputHTMLAttributes, type ReactNode, type ChangeEvent, type KeyboardEvent, type FormEvent } from 'react';
+import { forwardRef, useState, type InputHTMLAttributes, type ReactNode, type ChangeEvent, type KeyboardEvent, type FormEvent } from 'react';
 import { TextField as MuiTextField, type TextFieldProps, InputAdornment } from '@mui/material';
 import clsx from 'clsx';
 import './rds-input.scss';
@@ -66,6 +66,7 @@ const RdsInput = forwardRef<HTMLDivElement, RdsInputProps>(({
   error,
   disabled,
   value,
+  defaultValue,
   onChange,
   onFocus,
   onBlur,
@@ -73,17 +74,19 @@ const RdsInput = forwardRef<HTMLDivElement, RdsInputProps>(({
 }, ref) => {
   const [showPassword, setShowPassword] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
-  const [internalValue, setInternalValue] = useState('');
-  const prevLayoutRef = useRef(layout);
+  // Seed uncontrolled state from `defaultValue`; it is not forwarded to MUI because `value` is always set.
+  const [internalValue, setInternalValue] = useState<unknown>(() => defaultValue ?? '');
+  // Previous `layout` kept in state (derived-state pattern) instead of a ref written during render.
+  const [prevLayout, setPrevLayout] = useState(layout);
   const isControlled = value !== undefined;
 
-  if (layout !== prevLayoutRef.current) {
-    prevLayoutRef.current = layout;
+  if (layout !== prevLayout) {
+    setPrevLayout(layout);
     if (!isControlled) {
       setInternalValue('');
     }
   }
-  
+
 
   const handleInternalChange = (event: ChangeEvent<HTMLInputElement>) => {
     if (!isControlled) {
@@ -201,17 +204,9 @@ const RdsInput = forwardRef<HTMLDivElement, RdsInputProps>(({
     if (digits.length > maxDigits) digits = digits.slice(0, maxDigits);
     const next = (startsWithPlus ? '+' : '') + digits;
     if (orig !== next) {
+      // Only sanitise the DOM value here; React's native `onChange` for this same input
+      // event runs afterwards and reports the sanitised value once, with the real target.
       target.value = next;
-      if (!isControlled) {
-        setInternalValue(next);
-      }
-      if (onChange) {
-        const event = {
-          ...e,
-          target: { ...target, value: next }
-        } as ChangeEvent<HTMLInputElement>;
-        onChange(event);
-      }
     }
   };
   const computedPlaceholder = placeholder ?? getInputPlaceholder(layout);

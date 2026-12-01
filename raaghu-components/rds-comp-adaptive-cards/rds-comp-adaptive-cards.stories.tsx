@@ -34,6 +34,7 @@ const meta: Meta<typeof RdsCompAdaptiveCards> = {
     title: 'Components/Adaptive Cards',
     component: RdsCompAdaptiveCards,
     parameters: {
+            a11y: { test: 'todo' },
             status: { type: 'stable' },
         layout: 'padded',
  

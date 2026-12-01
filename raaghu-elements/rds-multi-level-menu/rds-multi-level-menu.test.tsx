@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { RdsMultiLevelMenu, MenuOption } from './rds-multi-level-menu';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
+import { MultiLevelMenuPanel } from './rds-multi-level-menu.helpers';
 
 jest.mock('./rds-multi-level-menu.scss', () => ({}));
 jest.mock('../rds-button/rds-button', () => {
@@ -824,5 +825,44 @@ describe('RdsMultiLevelMenu', () => {
       
       expect(screen.getByText('File')).toBeInTheDocument();
     });
+  });
+});
+
+describe('MultiLevelMenuPanel selected path (EL-RX-16)', () => {
+  const children: MenuOption[] = [{ label: 'Child A' }, { label: 'Child B' }, { label: 'Child C' }];
+  const renderLevel1 = (openIndexes: number[], selectedPath: number[]) => {
+    const anchor = document.createElement('div');
+    document.body.appendChild(anchor);
+    return render(
+      <MultiLevelMenuPanel
+        options={children}
+        level={1}
+        anchorEl={anchor}
+        openIndexes={openIndexes}
+        type="selectable"
+        size="default"
+        state="default"
+        selectedPath={selectedPath}
+        onClose={jest.fn()}
+        onExpand={jest.fn()}
+        onSelect={jest.fn()}
+        renderMenu={() => null}
+      />
+    );
+  };
+
+  it('marks the option selected when the whole path matches', () => {
+    renderLevel1([0], [0, 2]);
+    expect(screen.getByRole('menuitem', { name: 'Child C' })).toHaveClass('Mui-selected');
+  });
+
+  it('does not select the same index under a different parent', () => {
+    renderLevel1([1], [0, 2]);
+    expect(screen.getByRole('menuitem', { name: 'Child C' })).not.toHaveClass('Mui-selected');
+  });
+
+  it('does not select a child when only its parent is selected', () => {
+    renderLevel1([0], [0]);
+    expect(document.querySelectorAll('.Mui-selected')).toHaveLength(0);
   });
 });

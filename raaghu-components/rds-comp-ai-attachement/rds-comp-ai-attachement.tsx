@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useRef, useState, type ChangeEvent } from "react";
+import { forwardRef, useCallback, useId, useRef, useState, type ChangeEvent } from "react";
 import Box from "@mui/material/Box";
 import { joinClassNames, type RdsStylingProps } from "../../raaghu-elements/shared/utils/styling-props";
 import type { RdsBadgeProps } from "../../raaghu-elements/rds-badge/rds-badge";
@@ -74,6 +74,7 @@ const RdsCompAiAttachement = forwardRef<HTMLDivElement, RdsCompAiAttachementProp
   const [showModal, setShowModal] = useState(false);
   const [figmaUrl, setFigmaUrl] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const figmaInputId = useId();
   const [, setCommentList] = useState<Comment[]>(userData?.[0]?.comments || []);
 
   const handleFileUpload = useCallback(
@@ -106,11 +107,6 @@ const RdsCompAiAttachement = forwardRef<HTMLDivElement, RdsCompAiAttachementProp
 
   const openModal = useCallback(() => {
     setShowModal(true);
-
-    const fabMenu = document.querySelector(".fab-dropdown");
-    if (fabMenu?.classList.contains("show")) {
-      fabMenu.classList.remove("show");
-    }
   }, []);
 
   const closeModal = useCallback(() => {
@@ -193,7 +189,7 @@ const RdsCompAiAttachement = forwardRef<HTMLDivElement, RdsCompAiAttachementProp
           <p className="text-muted rds-comp-ai-attachement__import-size">{modalText}</p>
           <RdsInput
             hintText={hintText}
-            id="default-input"
+            id={figmaInputId}
             placeholder={inputPlaceholder}
             layout="text"
             name="Enter Figma URL"

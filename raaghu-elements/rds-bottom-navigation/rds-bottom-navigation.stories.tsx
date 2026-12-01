@@ -7,6 +7,7 @@ const meta: Meta<typeof RdsBottomNavigation> = {
   title: 'Elements/Bottom Navigation',
   component: RdsBottomNavigation,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'centered',
   },

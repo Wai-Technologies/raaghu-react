@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import Chart, { type ChartOptions, type ChartDataset } from "chart.js/auto";
 import Box from "@mui/material/Box";
 import { joinClassNames, type RdsStylingProps } from "../../raaghu-elements/shared/utils/styling-props";
@@ -7,6 +7,7 @@ import {
   attachChartData,
   chartTextColor,
   cloneChartOptions,
+  useChartInstance,
   useChartThemeMode,
 } from "../chart-utils";
 import "./rds-comp-chart-radar.scss";
@@ -56,19 +57,11 @@ const RdsCompRadarChart = React.forwardRef<HTMLDivElement, RdsCompRadarProps>(fu
   style,
 }, ref) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const chartInstanceRef = useRef<Chart | null>(null);
   const themeMode = useChartThemeMode();
 
-  useEffect(() => {
-    const canvasElm = canvasRef.current;
-    if (!canvasElm) return;
-
-    const ctx = canvasElm.getContext("2d") as CanvasRenderingContext2D;
-    chartInstanceRef.current?.destroy();
-
+  const buildRadarConfig = () => {
     const chartOptions = cloneChartOptions(options);
-    const chartData = { labels, datasets: dataSets };
-    attachChartData(chartOptions as { data?: unknown }, chartData);
+    const chartData = attachChartData(chartOptions as { data?: unknown }, { labels, datasets: dataSets });
     applyChartThemeColors(chartOptions as any, ["r"]);
 
     if (!chartOptions.scales) chartOptions.scales = {};
@@ -81,8 +74,7 @@ const RdsCompRadarChart = React.forwardRef<HTMLDivElement, RdsCompRadarProps>(fu
     const passedLegend = chartOptions?.plugins?.legend || {};
     const passedLabels = passedLegend.labels || {};
 
-    const radarCanvas = new Chart(ctx, {
-      type: "radar",
+    return {
       data: chartData,
       options: {
         ...chartOptions,
@@ -112,24 +104,27 @@ const RdsCompRadarChart = React.forwardRef<HTMLDivElement, RdsCompRadarProps>(fu
             },
           },
         },
-      },
-    });
+      } as ChartOptions<"radar">,
+    };
+  };
 
-    if (radarCanvas?.canvas) {
-      if (radius) {
-        radarCanvas.canvas.style.height = `${radius}px`;
-      } else {
-        radarCanvas.canvas.style.height = "";
-        radarCanvas.canvas.style.width = "";
+  useChartInstance(
+    canvasRef,
+    buildRadarConfig,
+    (ctx, built) => new Chart(ctx, { type: "radar", data: built.data, options: built.options }),
+    [id],
+    [labels, options, dataSets, radius, themeMode],
+    (radarCanvas) => {
+      if (radarCanvas?.canvas) {
+        if (radius) {
+          radarCanvas.canvas.style.height = `${radius}px`;
+        } else {
+          radarCanvas.canvas.style.height = "";
+          radarCanvas.canvas.style.width = "";
+        }
       }
     }
-
-    chartInstanceRef.current = radarCanvas as Chart;
-
-    return () => {
-      chartInstanceRef.current?.destroy();
-    };
-  }, [labels, options, dataSets, radius, id, themeMode]);
+  );
 
   return (
     <Box ref={ref} className={joinClassNames("rds-comp-chart-radar-container", className)} sx={sx} style={style}>

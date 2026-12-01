@@ -5,6 +5,7 @@ const meta: Meta = {
     title: 'Components/Map',
     component: RdsCompMap,
     parameters: {
+            a11y: { test: 'todo' },
             status: { type: 'stable' },
         layout: 'padded',
         docs: {

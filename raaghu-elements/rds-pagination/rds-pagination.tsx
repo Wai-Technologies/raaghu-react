@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Pagination as MuiPagination, PaginationProps, Select, MenuItem, Box, FormControl, InputLabel, SelectChangeEvent, TextField, Typography } from '@mui/material';
 import RdsButton from '../rds-button/rds-button';
 import { KeyboardArrowLeft, KeyboardArrowRight } from '@mui/icons-material';
@@ -51,14 +51,16 @@ const RdsPagination = React.forwardRef<HTMLDivElement, RdsPaginationProps>(funct
   const [localPageSize, setLocalPageSize] = useState(pageSizeProp || pageSizeOptions[0]);
   const [manualPageInput, setManualPageInput] = useState('');
   const [innerPage, setInnerPage] = useState(1);
+  const pageSizeLabelId = `rds-pagination-page-size-label-${useId().replace(/:/g, '')}`;
   const isPageControlled = page !== undefined || currentPage !== undefined;
-  const pageSize = pageSizeProp !== undefined ? pageSizeProp : localPageSize;
-  
+  const isPageSizeControlled = pageSizeProp !== undefined;
+  const pageSize = isPageSizeControlled ? pageSizeProp : localPageSize;
+
   const styleConfig = getStyleConfig(paginationStyle);
   const { finalSiblingCount, finalBoundaryCount } = calculatePaginationConfig(paginationStyle, styleConfig);
   const { totalPagesCalc, totalRecords } = calculateTotalPages(count, totalPages, pageSize);
 
-  const handleChange = (event: React.ChangeEvent<unknown>, value: number) => {
+  const handleChange = (event: React.SyntheticEvent, value: number) => {
     if (!isPageControlled) {
       setInnerPage(value);
     }
@@ -66,17 +68,17 @@ const RdsPagination = React.forwardRef<HTMLDivElement, RdsPaginationProps>(funct
       onPageChange(value);
     }
     if (onChange) {
-      onChange(event, value);
+      // Always a real React SyntheticEvent (MUI types it as ChangeEvent<unknown>).
+      onChange(event as React.ChangeEvent<unknown>, value);
     }
   };
 
   const handlePageSizeChange = (event: SelectChangeEvent<number>) => {
     const newSize = Number(event.target.value);
-    if (onPageSizeChange) {
-      onPageSizeChange(newSize);
-    } else {
+    if (!isPageSizeControlled) {
       setLocalPageSize(newSize);
     }
+    onPageSizeChange?.(newSize);
   };
   const handleManualPageInput = (event: React.ChangeEvent<HTMLInputElement>) => {
     setManualPageInput(event.target.value);
@@ -90,7 +92,9 @@ const RdsPagination = React.forwardRef<HTMLDivElement, RdsPaginationProps>(funct
       }
     }
   };
-  const currentPageNumber = isPageControlled ? (page ?? currentPage ?? 1) : innerPage;
+  const requestedPage = isPageControlled ? (page ?? currentPage ?? 1) : innerPage;
+  // Keep the page in range (e.g. after a page-size change shrinks the page count).
+  const currentPageNumber = Math.min(Math.max(1, requestedPage), Math.max(1, totalPagesCalc));
   const legendTextGenerated = generateLegendText(legendText, currentPageNumber, pageSize, totalRecords, totalPagesCalc);
 
   const showFirstBtn = (styleConfig.showFirstControl !== false) && (showFirst || showFirstLast);
@@ -110,14 +114,14 @@ const RdsPagination = React.forwardRef<HTMLDivElement, RdsPaginationProps>(funct
       )}
       {styleConfig.showPrevNext && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <RdsButton style="filled" size="small" disabled={disabled || currentPageNumber <= 1} onClick={() => handleChange({} as any, currentPageNumber - 1)}>
+          <RdsButton style="filled" size="small" disabled={disabled || currentPageNumber <= 1} onClick={(event) => handleChange(event, currentPageNumber - 1)}>
             {paginationStyle === 'Style 10' || paginationStyle === 'Style 11' ? (
               <KeyboardArrowLeft />
             ) : (
               'Prev'
             )}
           </RdsButton>
-          <RdsButton style="filled" size="small" disabled={disabled || currentPageNumber >= totalPagesCalc} onClick={() => handleChange({} as any, currentPageNumber + 1)}>
+          <RdsButton style="filled" size="small" disabled={disabled || currentPageNumber >= totalPagesCalc} onClick={(event) => handleChange(event, currentPageNumber + 1)}>
             {paginationStyle === 'Style 10' ? (
               <KeyboardArrowRight />
             ) : (
@@ -127,12 +131,12 @@ const RdsPagination = React.forwardRef<HTMLDivElement, RdsPaginationProps>(funct
         </Box>
       )}
       {styleConfig.showNextOnly && (
-        <RdsButton style="filled" size="small" text="Next" disabled={disabled || currentPageNumber >= totalPagesCalc} onClick={() => handleChange({} as any, currentPageNumber + 1)} />
+        <RdsButton style="filled" size="small" text="Next" disabled={disabled || currentPageNumber >= totalPagesCalc} onClick={(event) => handleChange(event, currentPageNumber + 1)} />
       )}
       {shouldShowDropdown && (
       <FormControl size="small" disabled={disabled} className={`pagination-dropdown ${styleConfig.styleClass || ''}`}>
-        <InputLabel id="rds-pagination-page-size-label">Records per page</InputLabel>
-        <Select labelId="rds-pagination-page-size-label" value={pageSize} label="Records per page" onChange={handlePageSizeChange}
+        <InputLabel id={pageSizeLabelId}>Records per page</InputLabel>
+        <Select labelId={pageSizeLabelId} value={pageSize} label="Records per page" onChange={handlePageSizeChange}
         >
           {pageSizeOptions.map(opt => (
             <MenuItem key={opt} value={opt}>{opt}</MenuItem>

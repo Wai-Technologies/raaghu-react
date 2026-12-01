@@ -1,6 +1,12 @@
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import Chart, { ChartConfiguration } from "chart.js/auto";
-import { applyChartThemeColors, cloneChartOptions } from "../chart-utils";
+import {
+    applyChartThemeColors,
+    cloneChartOptions,
+    copyChartData,
+    useChartInstance,
+    useChartThemeMode,
+} from "../chart-utils";
 import "./rds-comp-chart-stacked.scss";
 import Box from "@mui/material/Box";
 import { joinClassNames, type RdsStylingProps } from "../../raaghu-elements/shared/utils/styling-props";
@@ -15,42 +21,21 @@ export interface RdsCompStackedProps extends RdsStylingProps {
 
 const RdsCompStackedChart = React.forwardRef<HTMLDivElement, RdsCompStackedProps>(function RdsCompStackedChart(props, ref) {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
-    const chartRef = useRef<Chart | null>(null);
     const CanvasId = props.id;
+    const themeMode = useChartThemeMode();
 
-    const [themeMode, setThemeMode] = React.useState(() => {
-        if (typeof document !== 'undefined') {
-            return document.documentElement.dataset.theme || 'light';
-        }
-        return 'light';
-    });
-
-    React.useEffect(() => {
-        if (typeof window === 'undefined') return;
-        const observer = new MutationObserver(() => {
-            setThemeMode(document.documentElement.dataset.theme || 'light');
-        });
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-        return () => observer.disconnect();
-    }, []);
-
-    useEffect(() => {
-        const ctx = canvasRef.current?.getContext("2d");
-        if (!ctx) return;
-
-        if (chartRef.current) chartRef.current.destroy();
-
+    useChartInstance(
+        canvasRef,
+        () => {
         const chartOptions = cloneChartOptions(props.options || {}) as any;
-        
-        const chartData = { labels: props.labels, datasets: props.dataSets };
+        const chartData = copyChartData(props.labels, props.dataSets);
         if (!chartOptions.data) {
             chartOptions.data = chartData;
         }
-        
+
         applyChartThemeColors(chartOptions);
 
-        chartRef.current = new Chart(ctx, {
-            type: "bar",
+        return {
             data: chartData,
             options: {
                 ...chartOptions,
@@ -73,10 +58,12 @@ const RdsCompStackedChart = React.forwardRef<HTMLDivElement, RdsCompStackedProps
                     },
                 },
             },
-        });
-
-        return () => { chartRef.current?.destroy(); };
-    }, [props.labels, props.options, props.dataSets, themeMode]);
+        };
+        },
+        (ctx, built) => new Chart(ctx, { type: "bar", data: built.data, options: built.options }),
+        [props.id],
+        [props.labels, props.options, props.dataSets, themeMode]
+    );
 
     return (
         <Box ref={ref} className={joinClassNames("stack-chart-container", props.className)} sx={props.sx} style={props.style}>

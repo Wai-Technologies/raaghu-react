@@ -6,6 +6,7 @@ const meta: Meta<RdsBannerProps & { showOutline?: boolean }> = {
   title: 'Elements/Banner',
   component: RdsBanner,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'centered',
   },

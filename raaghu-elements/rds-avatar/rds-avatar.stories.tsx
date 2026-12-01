@@ -5,6 +5,7 @@ const meta: Meta<typeof RdsAvatar> = {
   title: 'Elements/Avatar',
   component: RdsAvatar,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
   },

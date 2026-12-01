@@ -659,3 +659,39 @@ describe('RdsCompAudioPlayer', () => {
     });
   });
 });
+
+describe('RdsCompAudioPlayer hardening', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { registerMaterialIcons } = require('../rds-comp-ai-icon/rds-comp-ai-icon');
+
+  it('does not re-register icons on render or while trimming', () => {
+    (registerMaterialIcons as jest.Mock).mockClear();
+    const { container, rerender } = render(<RdsCompAudioPlayer {...defaultProps} type="Audio Edition" />);
+    const leftHandle = container.querySelector('.rds-comp-audio-player__waveform-blue-bar--left') as HTMLElement;
+    fireEvent.mouseDown(leftHandle);
+    fireEvent.mouseMove(document, { clientX: 10 });
+    fireEvent.mouseUp(document);
+    rerender(<RdsCompAudioPlayer {...defaultProps} type="Audio Edition" />);
+    expect(registerMaterialIcons).not.toHaveBeenCalled();
+  });
+
+  it('drags only the instance whose handle was grabbed', () => {
+    const { container } = render(
+      <>
+        <RdsCompAudioPlayer {...defaultProps} type="Audio Edition" />
+        <RdsCompAudioPlayer {...defaultProps} type="Audio Edition" />
+      </>
+    );
+    const waveforms = container.querySelectorAll<HTMLElement>('.rds-comp-audio-player__edition-waveform');
+    waveforms.forEach((el) => {
+      el.getBoundingClientRect = () => ({ left: 0, width: 100, top: 0, right: 100, bottom: 10, height: 10, x: 0, y: 0, toJSON: () => ({}) });
+    });
+    const secondLeft = waveforms[1].querySelector('.rds-comp-audio-player__waveform-blue-bar--left') as HTMLElement;
+    fireEvent.mouseDown(secondLeft);
+    fireEvent.mouseMove(document, { clientX: 40 });
+    fireEvent.mouseUp(document);
+    const handles = container.querySelectorAll('.rds-comp-audio-player__waveform-blue-bar--left');
+    expect(handles[0]).toHaveAttribute('aria-valuenow', '10');
+    expect(handles[1]).toHaveAttribute('aria-valuenow', '40');
+  });
+});

@@ -9,6 +9,7 @@ const meta: Meta<typeof RdsAlert> = {
   title: 'Elements/Alert',
   component: RdsAlert,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
     controls: {

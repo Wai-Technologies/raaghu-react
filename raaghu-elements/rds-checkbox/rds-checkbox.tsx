@@ -32,38 +32,42 @@ const RdsCheckbox = React.forwardRef<HTMLDivElement, RdsCheckboxProps>(function 
   color,
   onChange,
   disabled,
+  checked: checkedProp,
+  defaultChecked,
+  inputProps,
+  'aria-label': ariaLabel,
   ...props
 }, ref) {
-  const getInitialCheckedState = () => {
-    if (status !== undefined) {
-      return status === 'checked';
-    }
-    return false;
-  };
+  // Controlled when `checked` or `status` is supplied (`checked` wins when both are set);
+  // otherwise uncontrolled, seeded from `defaultChecked`.
+  const isControlled = checkedProp !== undefined || status !== undefined;
+  const [uncontrolledChecked, setUncontrolledChecked] = React.useState<boolean>(defaultChecked ?? false);
+  const checked = checkedProp !== undefined
+    ? checkedProp
+    : status !== undefined
+      ? status === 'checked'
+      : uncontrolledChecked;
 
-  const getInitialIndeterminateState = () => {
-    if (status !== undefined) {
-      return status === 'indeterminate';
-    }
-    return false;
-  };
-
-  const [checked, setChecked] = React.useState(getInitialCheckedState());
-
-  React.useEffect(() => {
-    if (status !== undefined) {
-      setChecked(status === 'checked');
-    }
-  }, [status]);
-
-  const currentIndeterminate = getInitialIndeterminateState();
+  const currentIndeterminate = status === 'indeterminate';
 
   const isActuallyDisabled = isDisabled || state === 'disabled' || !!disabled;
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>, value: boolean) => {
-    setChecked(value);
+    if (!isControlled) setUncontrolledChecked(value);
     if (onChange) onChange(event, value);
   };
+
+  // The input needs an accessible name when no visible label is rendered (axe `label` rule).
+  const hasVisibleLabel = Boolean(labeltext) && showText;
+  const hasInputName = Boolean(inputProps?.['aria-label'] || inputProps?.['aria-labelledby']);
+  // An explicit `aria-label` prop is forwarded to the <input> (where assistive tech reads it).
+  const resolvedInputProps = hasInputName
+    ? inputProps
+    : ariaLabel !== undefined
+      ? { ...inputProps, 'aria-label': ariaLabel }
+      : hasVisibleLabel
+        ? inputProps
+        : { ...inputProps, 'aria-label': labeltext || 'Checkbox' };
 
   const getCheckboxClasses = () => {
     const classes = ['rds-checkbox'];
@@ -87,6 +91,7 @@ const RdsCheckbox = React.forwardRef<HTMLDivElement, RdsCheckboxProps>(function 
       color={color}
       onChange={handleChange}
       {...props}
+      inputProps={resolvedInputProps}
     />
   );
 

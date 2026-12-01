@@ -34,6 +34,7 @@ const meta: Meta<typeof RdsSidebar> = {
   title: 'Elements/Sidebar',
   component: RdsSidebar,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
     docs: {

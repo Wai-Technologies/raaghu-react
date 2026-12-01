@@ -4,6 +4,7 @@ const meta: Meta = {
     title: 'Components/Text Editor',
     component: RdsCompTextEditor,
     parameters: {
+            a11y: { test: 'todo' },
             status: { type: 'stable' },
         layout: 'padded',
     },

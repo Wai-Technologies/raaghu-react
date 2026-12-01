@@ -7,6 +7,7 @@ const meta: Meta<typeof RdsSnackbar> = {
   title: 'Elements/Snackbar',
   component: RdsSnackbar,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
     controls: {

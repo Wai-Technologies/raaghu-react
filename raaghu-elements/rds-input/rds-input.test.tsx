@@ -658,3 +658,34 @@ describe('RdsInput', () => {
     });
   });
 });
+describe('RdsInput audit fixes (EL-RX-05/06/21)', () => {
+  it('shows defaultValue when uncontrolled and stays editable', () => {
+    const errSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const { container } = render(<RdsInput defaultValue="hello" />);
+    const input = container.querySelector('input') as HTMLInputElement;
+    expect(input.value).toBe('hello');
+    fireEvent.change(input, { target: { value: 'world' } });
+    expect(input.value).toBe('world');
+    expect(errSpy.mock.calls.some(c => String(c[0]).includes('defaultValue'))).toBe(false);
+    errSpy.mockRestore();
+  });
+
+  it('emits one onChange with the real, sanitised target for phone input', () => {
+    const onChange = jest.fn();
+    const { container } = render(<RdsInput layout="phone number" name="phone" onChange={onChange} />);
+    const input = container.querySelector('input') as HTMLInputElement;
+    fireEvent.input(input, { target: { value: 'ab12' } });
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const event = onChange.mock.calls[0][0];
+    expect(event.target.name).toBe('phone');
+    expect(event.target.value).toBe('12');
+    expect(input.value).toBe('12');
+  });
+
+  it('clears the uncontrolled value when layout changes', () => {
+    const { container, rerender } = render(<RdsInput layout="text" defaultValue="abc" />);
+    expect((container.querySelector('input') as HTMLInputElement).value).toBe('abc');
+    rerender(<RdsInput layout="number" defaultValue="abc" />);
+    expect((container.querySelector('input') as HTMLInputElement).value).toBe('');
+  });
+});

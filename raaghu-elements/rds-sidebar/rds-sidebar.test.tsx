@@ -699,3 +699,30 @@ describe('RdsSidebar search, user and props merge', () => {
     expect(baseElement.querySelector('.rds-sidebar.custom')).toBeInTheDocument();
   });
 });
+
+describe('RdsSidebar expansion keyed by item (EL-RX-15)', () => {
+  it('keeps an expanded item expanded when search filtering changes its index', () => {
+    const items: RdsSidebarItem[] = [
+      { label: 'Alpha', children: [{ label: 'Alpha child' }] },
+      { label: 'Beta', children: [{ label: 'Beta child' }] },
+    ];
+    renderWithTheme(<RdsSidebar items={items} isOpen showSearch typeOf='expanded' />);
+    fireEvent.click(screen.getByText('Beta'));
+    expect(screen.getByText('Beta child')).toBeInTheDocument();
+    fireEvent.change(screen.getByTestId('rds-search'), { target: { value: 'beta' } });
+    expect(screen.queryByText('Alpha')).not.toBeInTheDocument();
+    expect(screen.getByText('Beta child')).toBeInTheDocument();
+    expect(screen.getByText('Beta').closest('[aria-expanded]')).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('does not expand a different item that moves into the expanded item old index', () => {
+    const items: RdsSidebarItem[] = [
+      { label: 'Alpha', children: [{ label: 'Alpha child' }] },
+      { label: 'Beta', children: [{ label: 'Beta child' }] },
+    ];
+    renderWithTheme(<RdsSidebar items={items} isOpen showSearch typeOf='expanded' />);
+    fireEvent.click(screen.getByText('Alpha'));
+    fireEvent.change(screen.getByTestId('rds-search'), { target: { value: 'beta' } });
+    expect(screen.getByText('Beta').closest('[aria-expanded]')).toHaveAttribute('aria-expanded', 'false');
+  });
+});

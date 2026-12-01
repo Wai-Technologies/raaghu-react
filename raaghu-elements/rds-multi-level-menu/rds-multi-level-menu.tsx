@@ -39,7 +39,8 @@ export const RdsMultiLevelMenu = React.forwardRef<HTMLDivElement, RdsMultiLevelM
   const state = selected ? 'selected' : stateProp;
   const [anchorEls, setAnchorEls] = useState<(null | HTMLElement)[]>([null]);
   const [openIndexes, setOpenIndexes] = useState<number[]>([]);
-  const [selectedIndex, setSelectedIndex] = useState<number[]>([]);
+  // Full index path of the selected option (e.g. [2, 0] = first child of the third root option).
+  const [selectedPath, setSelectedPath] = useState<number[]>([]);
 
   React.useEffect(() => {
     setAnchorEls([null]);
@@ -63,7 +64,7 @@ export const RdsMultiLevelMenu = React.forwardRef<HTMLDivElement, RdsMultiLevelM
 
   const handleSelect = (option: MenuOption, level: number, index: number) => {
     if (type === 'selectable') {
-      setSelectedIndex([...selectedIndex.slice(0, level), index]);
+      setSelectedPath([...openIndexes.slice(0, level), index]);
     }
     onSelect?.(option);
     handleMenuClose(level);
@@ -78,7 +79,7 @@ export const RdsMultiLevelMenu = React.forwardRef<HTMLDivElement, RdsMultiLevelM
       type={type}
       size={size}
       state={state}
-      selectedIndex={selectedIndex}
+      selectedPath={selectedPath}
       onClose={handleMenuClose}
       onExpand={setSubmenuAnchor}
       onSelect={handleSelect}

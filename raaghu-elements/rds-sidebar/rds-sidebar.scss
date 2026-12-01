@@ -400,6 +400,14 @@
     background-color: transparent;
   }
 
+  // A11Y-09: selected items have no background/ripple on focus, so give
+  // keyboard focus a visible ring (pointer focus is unaffected).
+  .MuiButtonBase-root.Mui-selected:focus-visible,
+  .MuiButtonBase-root.Mui-selected.Mui-focusVisible {
+    outline: var(--rds-focus-ring-width) solid var(--rds-color-primary, var(--rds-primary-main));
+    outline-offset: calc(-1 * var(--rds-focus-ring-width));
+  }
+
   .Mui-selected .MuiTouchRipple-root,
   .MuiListItem-root.Mui-selected .MuiTouchRipple-root,
   .MuiMenuItem-root.Mui-selected .MuiTouchRipple-root,

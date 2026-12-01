@@ -13,6 +13,7 @@ jest.mock('chart.js/auto', () => {
       this.canvas = ctx?.canvas || document.createElement('canvas');
     }
     destroy = jest.fn();
+    update = jest.fn();
     ctx: any;
     config: any;
     canvas: HTMLCanvasElement;

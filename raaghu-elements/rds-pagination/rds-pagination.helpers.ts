@@ -191,14 +191,21 @@ export const calculateTotalPages = (
   totalPages: number | undefined,
   pageSize: number
 ) => {
+  // A page size below 1 (or NaN) would produce `Infinity` pages.
+  const safePageSize = Number.isFinite(pageSize) && pageSize >= 1 ? Math.floor(pageSize) : 1;
   let totalPagesCalc = 1;
   let totalRecords = 0;
+  const isEmpty = (count === 0 && !totalPages) || (totalPages === 0 && !count);
+  if (isEmpty) {
+    // Empty data: legend reads "0 of 0"; the pager still renders a single (current) page.
+    return { totalPagesCalc: 1, totalRecords: 0 };
+  }
   if (typeof count === 'number' && count > 1 && (!totalPages || totalPages < 2)) {
     totalPagesCalc = count;
-    totalRecords = count * pageSize;
+    totalRecords = count * safePageSize;
   } else {
     totalRecords = count || totalPages || 1;
-    totalPagesCalc = Math.ceil(totalRecords / pageSize);
+    totalPagesCalc = Math.max(1, Math.ceil(totalRecords / safePageSize));
   }
 
   return { totalPagesCalc, totalRecords };
@@ -211,11 +218,13 @@ export const generateLegendText = (
   totalRecords: number,
   totalPagesCalc: number
 ) => {
-  const startItem = (currentPageNumber - 1) * pageSize + 1;
-  const endItem = Math.min(currentPageNumber * pageSize, totalRecords);
+  const safePageSize = Number.isFinite(pageSize) && pageSize >= 1 ? Math.floor(pageSize) : 1;
+  const startItem = (currentPageNumber - 1) * safePageSize + 1;
+  const endItem = Math.min(currentPageNumber * safePageSize, totalRecords);
+  const currentRange = totalRecords <= 0 ? '0' : `${startItem}-${endItem}`;
 
   return legendText
-    .replace('{current}', `${startItem}-${endItem}`)
+    .replace('{current}', currentRange)
     .replace('{total}', totalRecords.toString())
     .replace('{page}', currentPageNumber.toString())
     .replace('{totalPages}', totalPagesCalc.toString());

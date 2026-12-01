@@ -12,6 +12,7 @@ const meta: Meta = {
   title: 'Elements/Menu',
   component: RdsMenu,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
     controls: {

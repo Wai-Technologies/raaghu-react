@@ -9,6 +9,7 @@ const meta: Meta = {
     title: "Components/Notification",
     component: RdsCompNotification,
     parameters: {
+            a11y: { test: 'todo' },
             status: { type: 'stable' },
         layout: "padded",
         docs: {

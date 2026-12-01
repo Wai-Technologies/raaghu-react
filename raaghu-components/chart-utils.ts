@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore, type DependencyList } from 'react';
 import { isDarkMode } from '../raaghu-react-themes/src/provider/theme-utils';
 import { typographyTokens } from '../raaghu-react-themes/tokens/design-tokens';
 import { resolveSemanticPalette } from '../raaghu-react-themes/tokens/semantic-palette';
@@ -65,14 +65,121 @@ export function cloneChartOptions<T>(options: T): T {
   return clone(options || {}) as T;
 }
 
-/** Attaches chart data to options when callers have not already done so. */
-export function attachChartData(
+/**
+ * Returns chart data whose dataset objects are shallow copies of the caller's,
+ * so theming (which resolves CSS-variable colours in place) never mutates props.
+ */
+export function copyChartData<L, D extends object>(
+  labels: L,
+  datasets: readonly D[] | undefined
+): { labels: L; datasets: D[] } {
+  return {
+    labels,
+    datasets: (datasets || []).map((dataset) => ({ ...dataset })),
+  };
+}
+
+/**
+ * Attaches chart data to options when callers have not already done so.
+ * Dataset objects are copied first so the caller's data is never mutated.
+ * Returns the (copied) data object that should be handed to Chart.js.
+ */
+export function attachChartData<T extends { labels?: unknown; datasets?: readonly object[] }>(
   chartOptions: { data?: unknown },
-  chartData: { labels: unknown[]; datasets: unknown[] }
-): void {
+  chartData: T
+): T {
+  const safeData = {
+    ...chartData,
+    datasets: (chartData.datasets || []).map((dataset) => ({ ...dataset })),
+  } as T;
   if (!chartOptions.data) {
-    chartOptions.data = chartData;
+    chartOptions.data = safeData;
   }
+  return safeData;
+}
+
+/** Minimal surface of a Chart.js instance used by {@link useChartInstance}. */
+export interface ChartInstanceLike {
+  data: unknown;
+  options: unknown;
+  update: (mode?: 'none') => void;
+  destroy: () => void;
+}
+
+export interface ChartBuildResult {
+  data: unknown;
+  options: unknown;
+}
+
+/**
+ * Owns the lifecycle of a Chart.js instance:
+ *  - creates the chart once (and again only when `createDeps` change, e.g. `id`
+ *    or the chart type),
+ *  - on later changes to `updateDeps` (data, options, theme) assigns the newly
+ *    built `data`/`options` and calls `chart.update('none')` instead of
+ *    destroying and recreating the chart,
+ *  - destroys the chart on unmount.
+ *
+ * `build` is called for both creation and updates and must return fresh
+ * (non-shared) data/options objects. `create` constructs the Chart.js instance.
+ * `afterRender` runs after creation and after each update (e.g. canvas sizing).
+ */
+export function useChartInstance<C extends ChartInstanceLike, B extends ChartBuildResult>(
+  canvasRef: { current: HTMLCanvasElement | null },
+  build: () => B,
+  create: (ctx: CanvasRenderingContext2D, built: B, canvas: HTMLCanvasElement) => C,
+  createDeps: DependencyList,
+  updateDeps: DependencyList,
+  afterRender?: (chart: C) => void
+): { current: C | null } {
+  const chartRef = useRef<C | null>(null);
+  const justCreatedRef = useRef(false);
+  const latestRef = useRef({ build, create, afterRender });
+
+  // Keep the latest callbacks; declared first so it runs before the effects below.
+  useEffect(() => {
+    latestRef.current = { build, create, afterRender };
+  });
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return undefined;
+
+    const { build: buildConfig, create: createChart, afterRender: after } = latestRef.current;
+    const chart = createChart(ctx, buildConfig(), canvas);
+    chartRef.current = chart;
+    justCreatedRef.current = true;
+    after?.(chart);
+
+    return () => {
+      chart.destroy();
+      if (chartRef.current === chart) chartRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, createDeps);
+
+  useEffect(() => {
+    const chart = chartRef.current;
+    if (!chart) return;
+    if (justCreatedRef.current) {
+      // The chart was just created from the current props; nothing to update.
+      justCreatedRef.current = false;
+      return;
+    }
+    const { build: buildConfig, afterRender: after } = latestRef.current;
+    const built = buildConfig();
+    const target = chart as ChartInstanceLike;
+    target.data = built.data;
+    target.options = built.options;
+    target.update('none');
+    after?.(chart);
+    // createDeps are included so this effect always runs after a (re)creation
+    // and clears the "just created" flag.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [...createDeps, ...updateDeps]);
+
+  return chartRef;
 }
 
 export function getCSSVar(property: string, fallback = ''): string {

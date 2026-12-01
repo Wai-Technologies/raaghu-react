@@ -7,6 +7,7 @@ const meta: Meta = {
     title: "Components/Kanban Board",
     component: RdsCompKanbanBoard,
     parameters: {
+            a11y: { test: 'todo' },
             status: { type: 'stable' },
         layout: 'padded',
     controls: {

@@ -1,6 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import Box from "@mui/material/Box";
-import { createUniqueId } from "../../utils/id";
 import { joinClassNames, type RdsStylingPropsWithoutStyle } from "../shared/utils/styling-props";
 import "./rds-text-area.scss";
 
@@ -55,14 +54,18 @@ const RdsTextArea = React.forwardRef<HTMLDivElement, RdsTextAreaProps>(function 
   const [isValid, setIsValid] = useState(true);
   const [isMandatoryValid, setIsMandatoryValid] = useState(true);
   const [currentState, setCurrentState] = useState(baseState);
-  const idRef = useRef<string>(props.id || createUniqueId('rds-textarea'));
-  const assignedId = props.id || idRef.current;
+  // `useId` is stable across renders and matches between server and client (EL-RX-17).
+  const reactId = useId();
+  const assignedId = props.id || `rds-textarea-${reactId}`;
+  // The required check only runs after the user has interacted (EL-RX-18).
+  const [touched, setTouched] = useState(false);
   const errorId = `${assignedId}-error`;
 
   useEffect(() => {
     if (props.reset) {
       setIsValid(true);
       setIsMandatoryValid(true);
+      setTouched(false);
     }
   }, [props.reset]);
 
@@ -71,16 +74,17 @@ const RdsTextArea = React.forwardRef<HTMLDivElement, RdsTextAreaProps>(function 
   }, [baseState]);
 
   useEffect(() => {
-    if (props.isMandatory) {
-      const currentValue = props.value || '';
-      setIsMandatoryValid(currentValue.trim().length > 0);
-    } else {
+    if (!props.isMandatory) {
       setIsMandatoryValid(true);
+    } else if (touched && props.value !== undefined) {
+      // Re-validate a controlled value after interaction; uncontrolled input is validated in change/blur.
+      setIsMandatoryValid(props.value.trim().length > 0);
     }
-  }, [props.isMandatory, props.value]);
+  }, [props.isMandatory, props.value, touched]);
 
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const inputValue = e.target.value;
+    setTouched(true);
 
     if (props.isMandatory) {
       setIsMandatoryValid(inputValue.trim().length > 0);
@@ -106,6 +110,7 @@ const RdsTextArea = React.forwardRef<HTMLDivElement, RdsTextAreaProps>(function 
   };
 
   const handleBlur = (e: React.FocusEvent<HTMLTextAreaElement>) => {
+    setTouched(true);
     if (props.isMandatory) {
       const inputValue = e.target.value;
       setIsMandatoryValid(inputValue.trim().length > 0);

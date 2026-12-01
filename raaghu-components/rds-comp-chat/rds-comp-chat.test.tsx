@@ -413,13 +413,13 @@ describe('RdsCompChat', () => {
   describe('File Upload', () => {
     it('renders file upload input', () => {
       const { container } = render(<RdsCompChat {...defaultProps} />);
-      const fileInput = container.querySelector('#fileUpload');
+      const fileInput = container.querySelector('.rds-comp-chat__file-input');
       expect(fileInput).toBeInTheDocument();
     });
 
     it('accepts image and video files', () => {
       const { container } = render(<RdsCompChat {...defaultProps} />);
-      const fileInput = container.querySelector('#fileUpload') as HTMLInputElement;
+      const fileInput = container.querySelector('.rds-comp-chat__file-input') as HTMLInputElement;
       expect(fileInput.accept).toContain('image/*');
       expect(fileInput.accept).toContain('video/*');
     });
@@ -428,6 +428,18 @@ describe('RdsCompChat', () => {
       render(<RdsCompChat {...defaultProps} />);
       const buttons = screen.getAllByTestId('rds-button');
       expect(buttons.length).toBeGreaterThan(0);
+    });
+
+    it('each instance opens its own file input (no global id)', () => {
+      const { container } = render(<><RdsCompChat {...defaultProps} /><RdsCompChat {...defaultProps} /></>);
+      const inputs = container.querySelectorAll<HTMLInputElement>('.rds-comp-chat__file-input');
+      expect(inputs).toHaveLength(2);
+      expect(container.querySelector('#fileUpload')).toBeNull();
+      const clickSpies = Array.from(inputs).map((input) => jest.spyOn(input, 'click'));
+      const attachButtons = screen.getAllByLabelText('Attach file');
+      fireEvent.click(attachButtons[1]);
+      expect(clickSpies[0]).not.toHaveBeenCalled();
+      expect(clickSpies[1]).toHaveBeenCalledTimes(1);
     });
   });
 

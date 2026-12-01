@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import Chart, { ChartConfiguration } from "chart.js/auto";
 import { ChartIcons } from "./chart-icons";
-import { getCSSVar } from "../chart-utils";
+import { getCSSVar, useChartInstance, useChartThemeMode } from "../chart-utils";
 import Box from "@mui/material/Box";
 import type { RdsStylingProps } from "../../raaghu-elements/shared/utils/styling-props";
 
@@ -19,21 +19,7 @@ const RdsCompBooleanChart = React.forwardRef<HTMLDivElement, RdsCompBooleanChart
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const CanvasId = props.id;
 
-    const [themeMode, setThemeMode] = React.useState(() => {
-        if (typeof document !== 'undefined') {
-            return document.documentElement.dataset.theme || 'light';
-        }
-        return 'light';
-    });
-
-    React.useEffect(() => {
-        if (typeof window === 'undefined') return;
-        const observer = new MutationObserver(() => {
-            setThemeMode(document.documentElement.dataset.theme || 'light');
-        });
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-        return () => observer.disconnect();
-    }, []);
+    const themeMode = useChartThemeMode();
 
     /**
      * Resolves CSS variables in SVG by replacing them with computed color values.
@@ -59,13 +45,30 @@ const RdsCompBooleanChart = React.forwardRef<HTMLDivElement, RdsCompBooleanChart
         return result;
     }
 
-    useEffect(() => {
-        const canvasElm = canvasRef.current;
-        const ctx = canvasElm?.getContext("2d");
+    // The centre icon is created with the chart; its SVG colours are resolved
+    // from CSS variables, so a theme change recreates the chart (icon included).
+    // Data/options changes only update the existing chart.
+    const iconImageRef = useRef<HTMLImageElement | null>(null);
 
-        if (ctx) {
+    useEffect(() => {
+        return () => {
+            if (iconImageRef.current) iconImageRef.current.onload = null;
+        };
+    }, [props.id, props.centerIconName, themeMode]);
+
+    useChartInstance(
+        canvasRef,
+        () => ({
+            data: {
+                labels: props.labels,
+                datasets: props.dataSets,
+            },
+            options: props.options,
+        }),
+        (ctx, built) => {
             const svg = props.centerIconName ? ChartIcons[props.centerIconName] : undefined;
             const iconImage = svg ? new Image() : null;
+            iconImageRef.current = iconImage;
 
             const centerIcon = {
                 id: "counter4",
@@ -84,11 +87,8 @@ const RdsCompBooleanChart = React.forwardRef<HTMLDivElement, RdsCompBooleanChart
             const boolCanvas = new Chart(ctx, {
                 type: "doughnut",
                 plugins: [centerIcon],
-                data: {
-                    labels: props.labels,
-                    datasets: props.dataSets,
-                },
-                options: props.options,
+                data: built.data,
+                options: built.options,
             });
 
             if (iconImage && svg) {
@@ -96,17 +96,15 @@ const RdsCompBooleanChart = React.forwardRef<HTMLDivElement, RdsCompBooleanChart
                 const encodedSVG = btoa(unescape(encodeURIComponent(resolveSvgCssVariables(svg))));
                 iconImage.src = `data:image/svg+xml;base64,${encodedSVG}`;
             }
-
-            if (boolCanvas !== null) {
-                boolCanvas.canvas.style.height = "var(--rds-comp-chart-boolean-size, 20vh)";
-                boolCanvas.canvas.style.width = "var(--rds-comp-chart-boolean-size, 20vh)";
-            }
-            return () => {
-                if (iconImage) iconImage.onload = null;
-                boolCanvas.destroy();
-            };
+            return boolCanvas;
+        },
+        [props.id, props.centerIconName, themeMode],
+        [props.labels, props.options, props.dataSets],
+        (boolCanvas) => {
+            boolCanvas.canvas.style.height = "var(--rds-comp-chart-boolean-size, 20vh)";
+            boolCanvas.canvas.style.width = "var(--rds-comp-chart-boolean-size, 20vh)";
         }
-    }, [props.labels, props.options, props.dataSets, props.centerIconName, themeMode]);
+    );
 
     return (
         <Box ref={ref} className={props.className} sx={props.sx} style={props.style}>

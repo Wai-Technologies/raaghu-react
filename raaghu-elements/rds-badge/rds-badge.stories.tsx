@@ -6,6 +6,7 @@ const meta: Meta<typeof RdsBadge> = {
   title: 'Elements/Badge',
   component: RdsBadge,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
     controls: {

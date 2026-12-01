@@ -352,7 +352,7 @@
 .rds-tabs .MuiTabs-vertical {
   --rds-tabs-tab-max-width: 150px;
   --rds-tabs-tab-min-width: 120px;
-  max-width: var(--rds-tpx);
+  max-width: var(--rds-tabs-tab-max-width);
   min-width: var(--rds-tabs-tab-min-width);
   width: var(--rds-tabs-tab-max-width);
 }

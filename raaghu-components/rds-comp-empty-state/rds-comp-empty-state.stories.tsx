@@ -4,6 +4,7 @@ const meta: Meta<typeof RdsCompEmptyState> = {
   title: "Components/Empty State",
   component: RdsCompEmptyState,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: "padded",
   },

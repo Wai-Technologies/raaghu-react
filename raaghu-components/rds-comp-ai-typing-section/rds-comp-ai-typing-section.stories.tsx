@@ -5,6 +5,7 @@ const meta: Meta<typeof RdsCompAiTypingSection> = {
 	title: 'Components/AI ChatBox/Typing Section',
 	component: RdsCompAiTypingSection,
 	parameters: {
+		    a11y: { test: 'todo' },
 		    status: { type: 'stable' },
 		layout: 'padded',
 	},

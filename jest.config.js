@@ -21,10 +21,15 @@ export default {
   ],
   collectCoverageFrom: [
     'raaghu-elements/**/*.{ts,tsx}',
+    'raaghu-components/**/*.{ts,tsx}',
     'raaghu-layouts/**/*.{ts,tsx}',
     'raaghu-react-themes/**/*.{ts,tsx}',
     'src/**/*.{ts,tsx}',
     '!**/*.stories.{ts,tsx}',
+    '!**/*.figma.tsx',
+    '!**/*.{test,spec}.{ts,tsx}',
+    '!**/__tests__/**',
+    '!src/test/**',
     '!**/*.d.ts',
     '!**/node_modules/**',
     '!**/index.ts'

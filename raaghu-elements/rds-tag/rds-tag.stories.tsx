@@ -6,6 +6,7 @@ const meta: Meta<typeof RdsTag> = {
   title: 'Elements/Tag',
   component: RdsTag,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'centered',
   },

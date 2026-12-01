@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import RdsCompToast from './rds-comp-toast';
 import {
   ToastLayout,
@@ -49,29 +49,38 @@ describe('RdsCompToast', () => {
   describe('Basic Rendering', () => {
     it('should render component without crashing', () => {
       render(<RdsCompToast {...defaultProps} />);
-      expect(screen.getByRole('alert')).toBeInTheDocument();
+      expect(screen.getByRole('status')).toBeInTheDocument();
     });
 
     it('should have correct displayName', () => {
       expect(RdsCompToast.displayName).toBe('RdsCompToast');
     });
 
-    it('should render with alert role and assertive aria-live', () => {
+    it('should render non-error toasts with status role and polite aria-live', () => {
       render(<RdsCompToast {...defaultProps} />);
-      const alert = screen.getByRole('alert');
-      expect(alert).toHaveAttribute('aria-live', 'assertive');
+      const alert = screen.getByRole('status');
+      expect(alert).toHaveAttribute('aria-live', 'polite');
       expect(alert).toHaveAttribute('aria-atomic', 'true');
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
-    it('should have correct id', () => {
-      render(<RdsCompToast {...defaultProps} />);
+    it('should render error toasts with alert role and assertive aria-live', () => {
+      render(<RdsCompToast {...defaultProps} color={ToastState.Error} />);
       const alert = screen.getByRole('alert');
-      expect(alert).toHaveAttribute('id', 'toastId');
+      expect(alert).toHaveAttribute('aria-live', 'assertive');
+    });
+
+    it('should have a unique id per instance (no hard-coded toastId)', () => {
+      render(<><RdsCompToast {...defaultProps} /><RdsCompToast {...defaultProps} /></>);
+      const [first, second] = screen.getAllByRole('status');
+      expect(first.id).toBeTruthy();
+      expect(first.id).not.toBe('toastId');
+      expect(first.id).not.toBe(second.id);
     });
 
     it('should render with visible class by default', () => {
       render(<RdsCompToast {...defaultProps} />);
-      const alert = screen.getByRole('alert');
+      const alert = screen.getByRole('status');
       expect(alert).toHaveClass('rds-comp-toast--visible');
     });
 
@@ -84,20 +93,20 @@ describe('RdsCompToast', () => {
   describe('State Variants', () => {
     it('should apply basic state class', () => {
       render(<RdsCompToast {...defaultProps} state={ToastState.Basic} />);
-      const alert = screen.getByRole('alert');
+      const alert = screen.getByRole('status');
       expect(alert).toHaveClass('rds-comp-toast--basic');
     });
 
     it('should apply info state class', () => {
       render(<RdsCompToast {...defaultProps} state={ToastState.Info} />);
-      const alert = screen.getByRole('alert');
+      const alert = screen.getByRole('status');
       expect(alert).toHaveClass('rds-comp-toast--info');
       expect(alert).toHaveClass('rds-comp-toast--border-info');
     });
 
     it('should apply success state class', () => {
       render(<RdsCompToast {...defaultProps} state={ToastState.Success} />);
-      const alert = screen.getByRole('alert');
+      const alert = screen.getByRole('status');
       expect(alert).toHaveClass('rds-comp-toast--success');
       expect(alert).toHaveClass('rds-comp-toast--border-success');
     });
@@ -113,11 +122,11 @@ describe('RdsCompToast', () => {
       const { rerender } = render(
         <RdsCompToast {...defaultProps} state={ToastState.Basic} />
       );
-      let alert = screen.getByRole('alert');
+      let alert = screen.getByRole('status');
       expect(alert).toHaveClass('rds-comp-toast--border-basic');
 
       rerender(<RdsCompToast {...defaultProps} state={ToastState.Info} />);
-      alert = screen.getByRole('alert');
+      alert = screen.getByRole('status');
       expect(alert).toHaveClass('rds-comp-toast--border-info');
     });
   });
@@ -125,25 +134,25 @@ describe('RdsCompToast', () => {
   describe('Layout Variants', () => {
     it('should apply text layout class', () => {
       render(<RdsCompToast {...defaultProps} layout={ToastLayout.Text} showHeader={true} />);
-      const alert = screen.getByRole('alert');
+      const alert = screen.getByRole('status');
       expect(alert).toHaveClass('rds-comp-toast--text');
     });
 
     it('should apply download layout class', () => {
       render(<RdsCompToast {...defaultProps} layout={ToastLayout.Download} showHeader={true} />);
-      const alert = screen.getByRole('alert');
+      const alert = screen.getByRole('status');
       expect(alert).toHaveClass('rds-comp-toast--download');
     });
 
     it('should apply chat layout class', () => {
       render(<RdsCompToast {...defaultProps} layout={ToastLayout.Chat} showHeader={true} />);
-      const alert = screen.getByRole('alert');
+      const alert = screen.getByRole('status');
       expect(alert).toHaveClass('rds-comp-toast--chat');
     });
 
     it('should apply request layout class', () => {
       render(<RdsCompToast {...defaultProps} layout={ToastLayout.Request} showHeader={true} />);
-      const alert = screen.getByRole('alert');
+      const alert = screen.getByRole('status');
       expect(alert).toHaveClass('rds-comp-toast--request');
     });
 
@@ -197,7 +206,7 @@ describe('RdsCompToast', () => {
           position={ToastPosition.TopLeft}
         />
       );
-      const container = screen.getByRole('alert').parentElement;
+      const container = screen.getByRole('status').parentElement;
       expect(container).toHaveClass('rds-comp-toast__container--top-left');
     });
 
@@ -208,7 +217,7 @@ describe('RdsCompToast', () => {
           position={ToastPosition.TopCenter}
         />
       );
-      const container = screen.getByRole('alert').parentElement;
+      const container = screen.getByRole('status').parentElement;
       expect(container).toHaveClass('rds-comp-toast__container--top-center');
     });
 
@@ -219,7 +228,7 @@ describe('RdsCompToast', () => {
           position={ToastPosition.TopRight}
         />
       );
-      const container = screen.getByRole('alert').parentElement;
+      const container = screen.getByRole('status').parentElement;
       expect(container).toHaveClass('rds-comp-toast__container--top-right');
     });
 
@@ -230,7 +239,7 @@ describe('RdsCompToast', () => {
           position={ToastPosition.MiddleLeft}
         />
       );
-      const container = screen.getByRole('alert').parentElement;
+      const container = screen.getByRole('status').parentElement;
       expect(container).toHaveClass('rds-comp-toast__container--middle-left');
     });
 
@@ -241,7 +250,7 @@ describe('RdsCompToast', () => {
           position={ToastPosition.MiddleCenter}
         />
       );
-      const container = screen.getByRole('alert').parentElement;
+      const container = screen.getByRole('status').parentElement;
       expect(container).toHaveClass('rds-comp-toast__container--middle-center');
     });
 
@@ -252,7 +261,7 @@ describe('RdsCompToast', () => {
           position={ToastPosition.MiddleRight}
         />
       );
-      const container = screen.getByRole('alert').parentElement;
+      const container = screen.getByRole('status').parentElement;
       expect(container).toHaveClass('rds-comp-toast__container--middle-right');
     });
 
@@ -263,7 +272,7 @@ describe('RdsCompToast', () => {
           position={ToastPosition.BottomLeft}
         />
       );
-      const container = screen.getByRole('alert').parentElement;
+      const container = screen.getByRole('status').parentElement;
       expect(container).toHaveClass('rds-comp-toast__container--bottom-left');
     });
 
@@ -274,7 +283,7 @@ describe('RdsCompToast', () => {
           position={ToastPosition.BottomCenter}
         />
       );
-      const container = screen.getByRole('alert').parentElement;
+      const container = screen.getByRole('status').parentElement;
       expect(container).toHaveClass('rds-comp-toast__container--bottom-center');
     });
 
@@ -285,7 +294,7 @@ describe('RdsCompToast', () => {
           position={ToastPosition.BottomRight}
         />
       );
-      const container = screen.getByRole('alert').parentElement;
+      const container = screen.getByRole('status').parentElement;
       expect(container).toHaveClass('rds-comp-toast__container--bottom-right');
     });
 
@@ -293,7 +302,7 @@ describe('RdsCompToast', () => {
       render(
         <RdsCompToast {...defaultProps} position={undefined} />
       );
-      const container = screen.getByRole('alert').parentElement;
+      const container = screen.getByRole('status').parentElement;
       expect(container).toHaveClass('rds-comp-toast__container--top-left');
     });
   });
@@ -477,7 +486,7 @@ describe('RdsCompToast', () => {
         />
       );
 
-      const alert = screen.getByRole('alert');
+      const alert = screen.getByRole('status');
       expect(alert).toHaveClass('rds-comp-toast--visible');
 
       const closeBtn = screen.getByLabelText('Close');
@@ -518,7 +527,7 @@ describe('RdsCompToast', () => {
         />
       );
 
-      const alert = screen.getByRole('alert');
+      const alert = screen.getByRole('status');
       expect(alert).toHaveClass('rds-comp-toast--visible');
 
       jest.advanceTimersByTime(2000);
@@ -536,7 +545,7 @@ describe('RdsCompToast', () => {
         />
       );
 
-      const alert = screen.getByRole('alert');
+      const alert = screen.getByRole('status');
       expect(alert).toHaveClass('rds-comp-toast--visible');
 
       jest.advanceTimersByTime(3000);
@@ -555,7 +564,7 @@ describe('RdsCompToast', () => {
         />
       );
 
-      const alert = screen.getByRole('alert');
+      const alert = screen.getByRole('status');
       jest.advanceTimersByTime(1000);
 
       expect(alert).toHaveClass('rds-comp-toast--visible');
@@ -697,7 +706,7 @@ describe('RdsCompToast', () => {
       expect(screen.getByText('Download Complete')).toBeInTheDocument();
       expect(screen.getByText('Your file has been downloaded')).toBeInTheDocument();
       expect(screen.getByText('report.pdf')).toBeInTheDocument();
-      const alert = screen.getByRole('alert');
+      const alert = screen.getByRole('status');
       expect(alert).toHaveClass('rds-comp-toast--success');
       expect(alert).toHaveClass('rds-comp-toast--download');
     });
@@ -738,7 +747,7 @@ describe('RdsCompToast', () => {
         />
       );
 
-      const alert = screen.getByRole('alert');
+      const alert = screen.getByRole('status');
       expect(alert).toHaveClass('rds-comp-toast--info');
       expect(screen.getByText('2:45 PM')).toBeInTheDocument();
     });
@@ -753,7 +762,7 @@ describe('RdsCompToast', () => {
           headerText=""
         />
       );
-      const alert = screen.getByRole('alert');
+      const alert = screen.getByRole('status');
       expect(alert).toBeInTheDocument();
     });
 
@@ -764,7 +773,7 @@ describe('RdsCompToast', () => {
           subText=""
         />
       );
-      const alert = screen.getByRole('alert');
+      const alert = screen.getByRole('status');
       expect(alert).toBeInTheDocument();
     });
 
@@ -817,7 +826,7 @@ describe('RdsCompToast', () => {
           leadingIcon={ToastLeadingIcon.Circle}
         />
       );
-      expect(screen.getByRole('alert')).toBeInTheDocument();
+      expect(screen.getByRole('status')).toBeInTheDocument();
     });
   });
 
@@ -840,7 +849,7 @@ describe('RdsCompToast', () => {
         </div>
       );
 
-      const alerts = container.querySelectorAll('[role="alert"]');
+      const alerts = container.querySelectorAll('[role="alert"], [role="status"]');
       expect(alerts.length).toBe(2);
       expect(screen.getByText('First toast')).toBeInTheDocument();
       expect(screen.getByText('Second toast')).toBeInTheDocument();
@@ -876,13 +885,13 @@ describe('RdsCompToast', () => {
   describe('Container Classes', () => {
     it('should have base container class', () => {
       render(<RdsCompToast {...defaultProps} />);
-      const container = screen.getByRole('alert').parentElement;
+      const container = screen.getByRole('status').parentElement;
       expect(container).toHaveClass('rds-comp-toast__container');
     });
 
     it('should have base toast class', () => {
       render(<RdsCompToast {...defaultProps} />);
-      const alert = screen.getByRole('alert');
+      const alert = screen.getByRole('status');
       expect(alert).toHaveClass('rds-comp-toast');
     });
   });
@@ -939,6 +948,74 @@ describe('RdsCompToast action and onClose', () => {
 
   it('honours controlled open', () => {
     render(<RdsCompToast {...base} open={false} />);
-    expect(screen.getByRole('alert', { hidden: true })).toHaveClass('rds-comp-toast--hidden');
+    expect(screen.getByRole('status', { hidden: true })).toHaveClass('rds-comp-toast--hidden');
+  });
+});
+
+describe('RdsCompToast a11y behaviour', () => {
+  const base = {
+    subText: 'Body',
+    leadingIcon: ToastLeadingIcon.Circle,
+    showSubText: true,
+    showDismiss: true,
+  } as RdsCompToastProps;
+
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
+
+  it('pauses auto-hide while focus is inside the toast and resumes on blur', () => {
+    const onClose = jest.fn();
+    render(
+      <>
+        <RdsCompToast {...base} layout={ToastLayout.Chat} placeholder="Reply" autohide delay={1000} onClose={onClose} />
+        <button>outside</button>
+      </>
+    );
+    const input = screen.getByPlaceholderText('Reply');
+    act(() => { jest.advanceTimersByTime(500); });
+    fireEvent.focus(input);
+    act(() => { jest.advanceTimersByTime(5000); });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('status')).toHaveClass('rds-comp-toast--visible');
+
+    fireEvent.blur(input, { relatedTarget: screen.getByText('outside') });
+    act(() => { jest.advanceTimersByTime(499); });
+    expect(onClose).not.toHaveBeenCalled();
+    act(() => { jest.advanceTimersByTime(1); });
+    expect(onClose).toHaveBeenCalledWith(null, 'timeout');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not restart the timer on mouse leave after it already fired', () => {
+    const onClose = jest.fn();
+    render(<RdsCompToast {...base} layout={ToastLayout.Text} autohide pauseOnHover delay={1000} onClose={onClose} />);
+    act(() => { jest.advanceTimersByTime(1000); });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    const toast = screen.getByRole('status', { hidden: true });
+    fireEvent.mouseEnter(toast);
+    fireEvent.mouseLeave(toast);
+    act(() => { jest.advanceTimersByTime(5000); });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('calls onAction for the built-in footer buttons', () => {
+    const onAction = jest.fn();
+    render(<RdsCompToast {...base} layout={ToastLayout.Request} onAction={onAction} />);
+    fireEvent.click(screen.getByText('Accept'));
+    fireEvent.click(screen.getByText('Reject'));
+    expect(onAction.mock.calls.map((c) => c[0])).toEqual(['accept', 'reject']);
+  });
+
+  it('calls onReply with the reply input value', () => {
+    const onReply = jest.fn();
+    const onAction = jest.fn();
+    render(<RdsCompToast {...base} layout={ToastLayout.Chat} placeholder="Reply here" onReply={onReply} onAction={onAction} />);
+    fireEvent.change(screen.getByPlaceholderText('Reply here'), { target: { value: 'On my way' } });
+    fireEvent.click(screen.getByText('Reply'));
+    expect(onReply).toHaveBeenCalledWith('On my way', expect.anything());
+    expect(onAction).toHaveBeenCalledWith('reply', expect.anything());
   });
 });

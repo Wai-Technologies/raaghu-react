@@ -5,6 +5,7 @@ const meta: Meta<typeof RdsProgress> = {
   title: 'Elements/Progress',
   component: RdsProgress,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
   },

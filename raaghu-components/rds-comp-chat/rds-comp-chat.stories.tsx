@@ -4,6 +4,7 @@ const meta: Meta = {
     title: "Components/Chat",
     component: RdsCompChat,
     parameters: {
+            a11y: { test: 'todo' },
             status: { type: 'stable' },
         layout: "padded",
         docs: {

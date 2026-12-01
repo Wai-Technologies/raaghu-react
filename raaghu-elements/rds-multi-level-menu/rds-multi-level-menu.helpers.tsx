@@ -119,7 +119,8 @@ export interface MultiLevelMenuPanelProps {
   type: 'expandable' | 'selectable';
   size: 'default' | 'large';
   state: 'default' | 'hover' | 'selected';
-  selectedIndex: number[];
+  /** Full index path of the selected option; only the option at exactly this path is selected. */
+  selectedPath: number[];
   onClose: (level: number) => void;
   onExpand: (level: number, anchor: HTMLElement, idx: number) => void;
   onSelect: (option: MenuOption, level: number, index: number) => void;
@@ -134,7 +135,7 @@ export function MultiLevelMenuPanel({
   type,
   size,
   state,
-  selectedIndex,
+  selectedPath,
   onClose,
   onExpand,
   onSelect,
@@ -142,6 +143,10 @@ export function MultiLevelMenuPanel({
 }: MultiLevelMenuPanelProps) {
   const open = Boolean(anchorEl);
   const isMobile = isMobileViewport();
+  // Path of the menu rendered at this level (the chain of expanded parents).
+  const parentPath = openIndexes.slice(0, level);
+  const isOnSelectedBranch =
+    selectedPath.length === level + 1 && parentPath.every((value, i) => selectedPath[i] === value);
 
   return (
     <Menu
@@ -165,7 +170,7 @@ export function MultiLevelMenuPanel({
       disableAutoFocusItem
     >
       {options.map((option, idx) => {
-        let isSelected = selectedIndex[level] === idx;
+        let isSelected = isOnSelectedBranch && selectedPath[level] === idx;
         if (state === 'selected' && idx === 0 && type === 'selectable') {
           isSelected = true;
         }

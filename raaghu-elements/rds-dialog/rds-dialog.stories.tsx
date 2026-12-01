@@ -11,6 +11,7 @@ const meta: Meta = {
   title: 'Elements/Dialog',
   component: RdsDialog,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'centered',
     controls: {

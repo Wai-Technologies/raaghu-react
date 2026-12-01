@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import Chart, { type ChartOptions, type ChartDataset } from "chart.js/auto";
 import Box from "@mui/material/Box";
 import { joinClassNames, type RdsStylingProps } from "../../raaghu-elements/shared/utils/styling-props";
@@ -6,6 +6,7 @@ import {
   applyChartThemeColors,
   attachChartData,
   cloneChartOptions,
+  useChartInstance,
   useChartThemeMode,
 } from "../chart-utils";
 import "./rds-comp-chart-bar.scss";
@@ -61,28 +62,22 @@ const RdsCompBarChart = React.forwardRef<HTMLDivElement, RdsCompBarChartProps>(f
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const themeMode = useChartThemeMode();
 
-  useEffect(() => {
-    const ctx = canvasRef.current?.getContext("2d");
-    if (!ctx) return;
-
-    const chartOptions = cloneChartOptions(options);
-    const chartData = { labels, datasets: dataSets };
-
-    attachChartData(chartOptions as { data?: unknown }, chartData);
-    applyChartThemeColors(chartOptions as any);
-
-    const barCanvas = new Chart(ctx, {
-      type: "bar",
-      data: chartData,
-      options: { ...chartOptions, responsive: true, maintainAspectRatio: false },
-    });
-
-    applyBarCanvasSizing(barCanvas as Chart, id, height);
-
-    return () => {
-      barCanvas.destroy();
-    };
-  }, [options, labels, dataSets, height, id, themeMode]);
+  useChartInstance(
+    canvasRef,
+    () => {
+      const chartOptions = cloneChartOptions(options);
+      const chartData = attachChartData(chartOptions as { data?: unknown }, { labels, datasets: dataSets });
+      applyChartThemeColors(chartOptions as any);
+      return {
+        data: chartData,
+        options: { ...chartOptions, responsive: true, maintainAspectRatio: false },
+      };
+    },
+    (ctx, built) => new Chart(ctx, { type: "bar", data: built.data, options: built.options }),
+    [id],
+    [options, labels, dataSets, height, themeMode],
+    (chart) => applyBarCanvasSizing(chart as Chart, id, height)
+  );
 
   return (
     <Box ref={ref} className={joinClassNames("rds-comp-chart-bar", className)} sx={sx} style={style}>

@@ -14,6 +14,8 @@ interface VolumeSliderProps {
 
 interface SettingsModalProps {
   showSettingsModal: boolean;
+  /** Ref to the panel element (used by the player for outside-click detection). */
+  modalRef?: React.Ref<HTMLDivElement>;
   playbackSpeed: number;
   handlePlaybackSpeedChange: (event: Event, value: number | number[]) => void;
 }
@@ -27,6 +29,10 @@ interface AudioEditionControlsProps {
   handleZoomIn: () => void;
   handleZoomChange: (event: Event, value: number | number[]) => void;
 }
+
+const getVolumeValueText = (value: number) => `${Math.round(value)}%`;
+const getSpeedValueText = (value: number) => `${value}x`;
+const getZoomValueText = (value: number) => `${Math.round(value)}%`;
 
 export const VolumeSliderComponent: React.FC<VolumeSliderProps> = ({
   showTranscriptSlider,
@@ -42,6 +48,8 @@ export const VolumeSliderComponent: React.FC<VolumeSliderProps> = ({
         <VolumeUpIcon className="rds-comp-audio-player__speaker-icon" />
         <Slider
           orientation="vertical"
+          aria-label="Volume"
+          getAriaValueText={getVolumeValueText}
           value={volumeLevel}
           onChange={handleVolumeChange}
           min={0}
@@ -74,19 +82,22 @@ export const VolumeSliderComponent: React.FC<VolumeSliderProps> = ({
 
 export const SettingsModalComponent: React.FC<SettingsModalProps> = ({
   showSettingsModal,
+  modalRef,
   playbackSpeed,
   handlePlaybackSpeedChange
 }) => {
   if (!showSettingsModal) return null;
 
   return (
-    <div className="rds-comp-audio-player__settings-modal">
+    <div ref={modalRef} className="rds-comp-audio-player__settings-modal">
       <div className="rds-comp-audio-player__settings-header">
         <h3>Playback Speed</h3>
       </div>
       <div className="rds-comp-audio-player__settings-content">
         <div className="rds-comp-audio-player__speed-slider-container">
           <Slider
+            aria-label="Playback speed"
+            getAriaValueText={getSpeedValueText}
             value={playbackSpeed}
             onChange={handlePlaybackSpeedChange}
             min={0.5}
@@ -167,7 +178,7 @@ export const AudioEditionControls: React.FC<AudioEditionControlsProps> = ({
           <CircleOutlinedIcon className="rds-comp-audio-player__btn-icon" />
           <span>Trim</span>
         </button>
-        <button className="rds-comp-audio-player__play-btn" onClick={togglePlayPause}>
+        <button className="rds-comp-audio-player__play-btn" onClick={togglePlayPause} aria-label="Play or pause">
           <CircleOutlinedIcon />
         </button>
         <button className="rds-comp-audio-player__edition-btn rds-comp-audio-player__edition-btn--active">
@@ -176,11 +187,13 @@ export const AudioEditionControls: React.FC<AudioEditionControlsProps> = ({
         </button>
       </div>
       <div className="rds-comp-audio-player__edition-zoom">
-        <button onClick={handleZoomOut} disabled={zoomLevel <= 0}>
+        <button type="button" aria-label="Zoom out" onClick={handleZoomOut} disabled={zoomLevel <= 0}>
           <RemoveOutlinedIcon />
         </button>
         <div className="rds-comp-audio-player__zoom-slider-container">
           <Slider 
+            aria-label="Zoom"
+            getAriaValueText={getZoomValueText}
             max={100} 
             min={0} 
             value={zoomLevel} 
@@ -203,7 +216,7 @@ export const AudioEditionControls: React.FC<AudioEditionControlsProps> = ({
             }}
           />
         </div>
-        <button onClick={handleZoomIn} disabled={zoomLevel >= 100}>
+        <button type="button" aria-label="Zoom in" onClick={handleZoomIn} disabled={zoomLevel >= 100}>
           <AddOutlinedIcon />
         </button>
       </div>

@@ -17,6 +17,10 @@ import { VolumeSliderComponent, SettingsModalComponent, AudioEditionControls } f
 import Box from "@mui/material/Box";
 import { joinClassNames, type RdsStylingProps } from "../../raaghu-elements/shared/utils/styling-props";
 
+// Register the menu icons once at module load instead of on every effect run
+// (each registration broadcasts a global `rds-icons-updated` event).
+registerMaterialIcons({ 'share_icon': IosShareIcon, 'pending_icon': PendingOutlinedIcon });
+
 interface AudioPlayerProps extends RdsStylingProps {
   src: string;
   type: "Audio Edition" | "Audio Player" | "Collapsed";
@@ -32,6 +36,9 @@ const RdsCompAudioPlayer = React.forwardRef<HTMLDivElement, AudioPlayerProps>(fu
   const audioRef = useRef<HTMLAudioElement>(null);
   const volumeSliderRef = useRef<HTMLDivElement>(null);
   const transcriptButtonRef = useRef<HTMLButtonElement>(null);
+  const waveformRef = useRef<HTMLDivElement>(null);
+  const settingsModalRef = useRef<HTMLDivElement>(null);
+  const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [sliderValue, setSliderValue] = useState(0);
@@ -73,61 +80,67 @@ const RdsCompAudioPlayer = React.forwardRef<HTMLDivElement, AudioPlayerProps>(fu
     if (audioRef.current) audioRef.current.volume = volumeLevel / 100;
   }, [volumeLevel, type, src]);
 
+  // Audio element listeners: only re-bound when the <audio> element can change.
   useEffect(() => {
     const audio = audioRef.current;
-    registerMaterialIcons({ 'share_icon': IosShareIcon, 'pending_icon': PendingOutlinedIcon });
-    const handleLoadedMetadata = () => { setDuration(audio?.duration || 0); setSliderValue(0); setCurrentTime(0); };
-    const handleTimeUpdate = () => { if (audio) { setCurrentTime(audio.currentTime); setSliderValue(audio.currentTime); } };
-    
+    if (!audio) return undefined;
+    const handleLoadedMetadata = () => { setDuration(audio.duration || 0); setSliderValue(0); setCurrentTime(0); };
+    const handleTimeUpdate = () => { setCurrentTime(audio.currentTime); setSliderValue(audio.currentTime); };
+    const handlePlay = () => setIsPlaying(true);
+    const handlePause = () => setIsPlaying(false);
+    audio.addEventListener("loadedmetadata", handleLoadedMetadata);
+    audio.addEventListener("timeupdate", handleTimeUpdate);
+    audio.addEventListener("play", handlePlay);
+    audio.addEventListener("pause", handlePause);
+    audio.addEventListener("ended", handlePause);
+    return () => {
+      audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
+      audio.removeEventListener("timeupdate", handleTimeUpdate);
+      audio.removeEventListener("play", handlePlay);
+      audio.removeEventListener("pause", handlePause);
+      audio.removeEventListener("ended", handlePause);
+    };
+  }, [type, src, editorClosed]);
+
+  // Trim-handle dragging: document listeners only while a handle is being dragged.
+  useEffect(() => {
+    if (!isDraggingLeft && !isDraggingRight) return undefined;
     const handleDocumentMouseMove = (e: MouseEvent) => {
-      if (isDraggingLeft || isDraggingRight) {
-        const waveformElement = document.querySelector('.rds-comp-audio-player__edition-waveform');
-        if (waveformElement) {
-          const rect = waveformElement.getBoundingClientRect();
-          const percentage = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-          if (isDraggingLeft && percentage < rightTrimPosition - 5) setLeftTrimPosition(percentage);
-          else if (isDraggingRight && percentage > leftTrimPosition + 5) setRightTrimPosition(percentage);
-        }
-      }
+      const waveformElement = waveformRef.current;
+      if (!waveformElement) return;
+      const rect = waveformElement.getBoundingClientRect();
+      const percentage = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+      if (isDraggingLeft && percentage < rightTrimPosition - 5) setLeftTrimPosition(percentage);
+      else if (isDraggingRight && percentage > leftTrimPosition + 5) setRightTrimPosition(percentage);
     };
     const handleDocumentMouseUp = () => { setIsDraggingLeft(false); setIsDraggingRight(false); };
-    
+    document.addEventListener('mousemove', handleDocumentMouseMove);
+    document.addEventListener('mouseup', handleDocumentMouseUp);
+    return () => {
+      document.removeEventListener('mousemove', handleDocumentMouseMove);
+      document.removeEventListener('mouseup', handleDocumentMouseUp);
+    };
+  }, [isDraggingLeft, isDraggingRight, leftTrimPosition, rightTrimPosition]);
+
+  // Close the volume popover / settings panel on an outside click (scoped to this instance via refs).
+  useEffect(() => {
+    if (!showTranscriptSlider && !showSettingsModal) return undefined;
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
       if (showTranscriptSlider && volumeSliderRef.current && !volumeSliderRef.current.contains(target) &&
           transcriptButtonRef.current && !transcriptButtonRef.current.contains(target)) setShowTranscriptSlider(false);
-      
+
       if (showSettingsModal) {
-        const settingsModal = document.querySelector('.rds-comp-audio-player__settings-modal');
-        const settingsButton = document.querySelector('.rds-comp-audio-player__settings-button');
+        const settingsModal = settingsModalRef.current;
+        const settingsButton = settingsButtonRef.current;
         if (settingsModal && !settingsModal.contains(target) && settingsButton && !settingsButton.contains(target)) setShowSettingsModal(false);
       }
     };
-
-    audio?.addEventListener("loadedmetadata", handleLoadedMetadata);
-    audio?.addEventListener("timeupdate", handleTimeUpdate);
-    const handlePlay = () => setIsPlaying(true);
-    const handlePause = () => setIsPlaying(false);
-    audio?.addEventListener("play", handlePlay);
-    audio?.addEventListener("pause", handlePause);
-    audio?.addEventListener("ended", handlePause);
-    if (isDraggingLeft || isDraggingRight) {
-      document.addEventListener('mousemove', handleDocumentMouseMove);
-      document.addEventListener('mouseup', handleDocumentMouseUp);
-    }
-    if (showTranscriptSlider || showSettingsModal) document.addEventListener('mousedown', handleClickOutside);
-
+    document.addEventListener('mousedown', handleClickOutside);
     return () => {
-      audio?.removeEventListener("loadedmetadata", handleLoadedMetadata);
-      audio?.removeEventListener("timeupdate", handleTimeUpdate);
-      audio?.removeEventListener("play", handlePlay);
-      audio?.removeEventListener("pause", handlePause);
-      audio?.removeEventListener("ended", handlePause);
-      document.removeEventListener('mousemove', handleDocumentMouseMove);
-      document.removeEventListener('mouseup', handleDocumentMouseUp);
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [isDraggingLeft, isDraggingRight, leftTrimPosition, rightTrimPosition, showTranscriptSlider, showSettingsModal, type, src]);
+  }, [showTranscriptSlider, showSettingsModal]);
 
   const handleSeek = (_: Event, value: number | number[]) => {
     const time = Array.isArray(value) ? value[0] : value;
@@ -251,7 +264,7 @@ const RdsCompAudioPlayer = React.forwardRef<HTMLDivElement, AudioPlayerProps>(fu
             <span className="rds-comp-audio-player__total-time">{formatTime(duration > 0 ? duration : SLIDER_MAX)}</span>
           </div>
           <div className="rds-comp-audio-player__extra-controls">
-            {showSettings && <button className="rds-comp-audio-player__settings-button" onClick={toggleSettingsModal} aria-label="Open settings"><SettingsIcon /></button>}
+            {showSettings && <button ref={settingsButtonRef} className="rds-comp-audio-player__settings-button" onClick={toggleSettingsModal} aria-label="Open settings"><SettingsIcon /></button>}
             <CircleOutlinedIcon />
             {showExport && <RdsCompAiFabMenu alignment="right" backgroundType="none" color="secondary" listItems={exportMenuItems} menuIcon="share_icon" size="small" />}
             {showMoreOptions && <RdsCompAiFabMenu alignment="right" backgroundType="none" color="secondary" listItems={moreOptionsMenuItems} menuIcon="pending_icon" size="small" />}
@@ -262,7 +275,7 @@ const RdsCompAudioPlayer = React.forwardRef<HTMLDivElement, AudioPlayerProps>(fu
             </button>}
           </div>
           <VolumeSliderComponent showTranscriptSlider={showTranscriptSlider} volumeSliderRef={volumeSliderRef} volumeLevel={volumeLevel} handleVolumeChange={handleVolumeChange} />
-          <SettingsModalComponent showSettingsModal={showSettingsModal} playbackSpeed={playbackSpeed} handlePlaybackSpeedChange={handlePlaybackSpeedChange} />
+          <SettingsModalComponent modalRef={settingsModalRef} showSettingsModal={showSettingsModal} playbackSpeed={playbackSpeed} handlePlaybackSpeedChange={handlePlaybackSpeedChange} />
         </Box>
       )}
       {type === "Audio Edition" && !editorClosed && (
@@ -276,6 +289,7 @@ const RdsCompAudioPlayer = React.forwardRef<HTMLDivElement, AudioPlayerProps>(fu
             {[...Array(timeMarks.count)].map((_, i) => (<span key={`timemark-${timeMarks.interval}-${i}`} className="rds-comp-audio-player__edition-timemark">{formatTimeMark(i * timeMarks.interval)}</span>))}
           </div>
           <div 
+            ref={waveformRef}
             className={`rds-comp-audio-player__edition-waveform ${isDraggingLeft || isDraggingRight ? 'rds-comp-audio-player__edition-waveform--dragging' : ''}`}
             onMouseMove={handleWaveformMouseMove} onMouseUp={handleWaveformMouseUp} onMouseLeave={handleWaveformMouseUp}
             style={{'--left-trim-position': `${leftTrimPosition}%`, '--right-trim-position': `${rightTrimPosition}%`, '--selection-width': `${rightTrimPosition - leftTrimPosition}%`, '--left-overlay-width': `${leftTrimPosition}%`, '--right-overlay-width': `${100 - rightTrimPosition}%`} as React.CSSProperties}>

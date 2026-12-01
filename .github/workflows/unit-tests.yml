@@ -30,4 +30,4 @@ jobs:
         run: npm ci --legacy-peer-deps
 
       - name: Run unit tests
-        run: npm test -- --ci
+        run: npm test -- --ci --coverage

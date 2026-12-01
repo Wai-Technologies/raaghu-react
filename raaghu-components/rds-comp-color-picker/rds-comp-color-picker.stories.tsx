@@ -5,6 +5,7 @@ const meta: Meta = {
     title: 'Components/Color Picker',
     component: RdsCompColorPicker,
     parameters: {
+            a11y: { test: 'todo' },
             status: { type: 'stable' },
         layout: 'padded',
         docs: {

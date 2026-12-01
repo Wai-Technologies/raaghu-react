@@ -6,12 +6,15 @@ import { lightTheme } from '../mui/light.theme';
 import {
   applyRaaghuTheme,
   getRaaghuThemeMode,
-  initializeRaaghuTheme,
   prefersDarkColorScheme,
+  readStoredRaaghuThemeMode,
   resolveEffectiveMode,
   type RaaghuThemeMode,
   type RdsBrandOverrides,
 } from './theme-utils';
+
+/** `useLayoutEffect` in the browser, `useEffect` on the server (avoids the SSR warning). */
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export interface RaaghuThemeProviderProps {
   children: ReactNode;
@@ -56,8 +59,12 @@ export function RaaghuThemeProvider({
   brandOverrides,
 }: Readonly<RaaghuThemeProviderProps>) {
   const isControlled = controlledMode !== undefined;
+  // Pure initializer: reads the stored preference (falling back to `defaultMode`)
+  // without writing to the DOM; the layout effect below applies the theme.
   const [internalMode, setInternalMode] = useState<RaaghuThemeMode>(() =>
-    !isControlled && initializeOnMount && typeof window !== 'undefined' ? initializeRaaghuTheme() : defaultMode,
+    !isControlled && initializeOnMount && typeof window !== 'undefined'
+      ? readStoredRaaghuThemeMode(defaultMode)
+      : defaultMode,
   );
   const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() =>
     typeof window !== 'undefined' ? prefersDarkColorScheme() : false,
@@ -70,7 +77,7 @@ export function RaaghuThemeProvider({
     [brandOverridesKey],
   );
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     applyRaaghuTheme(mode, stableBrandOverrides, { persist: !isControlled });
   }, [mode, systemPrefersDark, stableBrandOverrides, isControlled]);
 

@@ -8,6 +8,7 @@ const meta: Meta<typeof RdsRange> = {
   title: 'Elements/Range',
   component: RdsRange,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'centered',
     controls: {

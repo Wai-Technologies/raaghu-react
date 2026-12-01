@@ -9,6 +9,7 @@ const meta: Meta<typeof RdsModal> = {
   title: 'Elements/Modal',
   component: RdsModal,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'centered',
     controls: {

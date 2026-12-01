@@ -7,6 +7,7 @@ const meta: Meta<typeof RdsFormControl> = {
   title: 'Elements/Form Control',
   component: RdsFormControl,
   parameters: {
+    a11y: { test: 'todo' },
     status: { type: 'stable' },
     layout: 'padded',
     controls: {

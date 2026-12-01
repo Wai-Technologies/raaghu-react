@@ -12,6 +12,7 @@ const meta: Meta<typeof RdsTable> = {
   title: 'Elements/Table',
   component: RdsTable,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
     controls: {

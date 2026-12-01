@@ -131,8 +131,14 @@ export function applyRaaghuTheme(
     ...(isDark ? RAAGHU_THEME_BODY_CLASSES.dark : RAAGHU_THEME_BODY_CLASSES.light),
   );
 
-  if (options?.persist !== false && typeof localStorage !== 'undefined') {
-    localStorage.setItem(THEME_STORAGE_KEY, mode);
+  if (options?.persist !== false) {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(THEME_STORAGE_KEY, mode);
+      }
+    } catch {
+      // Storage blocked (sandboxed iframe, privacy mode, quota) — theme still applies.
+    }
   }
 
   injectTokens(effectiveMode, overrides);
@@ -148,20 +154,29 @@ export function getRaaghuThemeMode(): RaaghuThemeMode {
 }
 
 /**
- * Initializes theme from localStorage or system preference.
- * Returns `'system'` when no stored preference exists (default behaviour).
+ * Reads the stored theme preference without touching the DOM (pure; safe in
+ * render / `useState` initializers). Returns `fallback` when nothing valid is
+ * stored or when storage is unavailable or throws.
  */
-export function initializeRaaghuTheme(): RaaghuThemeMode {
-  const stored =
-    typeof localStorage !== 'undefined'
-      ? (localStorage.getItem(THEME_STORAGE_KEY) as RaaghuThemeMode | null)
-      : null;
+export function readStoredRaaghuThemeMode(
+  fallback: RaaghuThemeMode = 'system',
+): RaaghuThemeMode {
+  let stored: string | null = null;
+  try {
+    stored = typeof localStorage !== 'undefined' ? localStorage.getItem(THEME_STORAGE_KEY) : null;
+  } catch {
+    stored = null;
+  }
 
-  const mode: RaaghuThemeMode =
-    stored === 'dark' || stored === 'light' || stored === 'system'
-      ? stored
-      : 'system';
+  return stored === 'dark' || stored === 'light' || stored === 'system' ? stored : fallback;
+}
 
+/**
+ * Initializes theme from localStorage or system preference and applies it to the DOM.
+ * Returns `fallback` (default `'system'`) when no stored preference exists.
+ */
+export function initializeRaaghuTheme(fallback: RaaghuThemeMode = 'system'): RaaghuThemeMode {
+  const mode = readStoredRaaghuThemeMode(fallback);
   applyRaaghuTheme(mode);
   return mode;
 }

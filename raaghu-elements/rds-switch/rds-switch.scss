@@ -501,7 +501,7 @@
 
   .rds-switch--color-#{$color}.MuiSwitch-root .MuiSwitch-switchBase.Mui-checked:not(.Mui-disabled) .MuiSwitch-thumb,
   .rds-switch--color-#{$color} .MuiSwitch-root .MuiSwitch-switchBase.Mui-checked:not(.Mui-disabled) .MuiSwitch-thumb {
-    background-color: var(--rds-color-switch-thumb, #fff);
+    background-color: var(--rds-color-switch-thumb, var(--rds-neutral-0));
   }
 
   // Style 4 has a thin track under a larger thumb: tint the track, colour the thumb.

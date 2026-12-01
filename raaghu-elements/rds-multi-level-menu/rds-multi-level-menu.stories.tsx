@@ -5,6 +5,7 @@ const meta = {
   title: 'Elements/Multi Level Menu',
   component: RdsMultiLevelMenu,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
     controls: {

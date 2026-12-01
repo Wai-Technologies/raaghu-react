@@ -6,7 +6,14 @@ import { ExpandMore } from '@mui/icons-material';
 export interface RdsCollapseProps extends Omit<CollapseProps, 'children' | 'onToggle' | 'ref'> {
   title?: string;
   children: React.ReactNode;
+  /**
+   * Expanded state. When passed together with `onToggle` the component is fully
+   * controlled (`expanded` is authoritative). When passed without `onToggle` it
+   * keeps the legacy behaviour: it sets the state and resets it whenever it changes.
+   */
   expanded?: boolean;
+  /** Initial expanded state for uncontrolled usage. */
+  defaultExpanded?: boolean;
   onToggle?: (expanded: boolean) => void;
   showToggleButton?: boolean;
 }
@@ -14,20 +21,32 @@ export interface RdsCollapseProps extends Omit<CollapseProps, 'children' | 'onTo
 const RdsCollapse = React.forwardRef<HTMLDivElement, RdsCollapseProps>(function RdsCollapse({
   title,
   children,
-  expanded = false,
+  expanded,
+  defaultExpanded = false,
   onToggle,
   showToggleButton = true,
   ...props
 }, ref) {
-  const [internalExpanded, setInternalExpanded] = React.useState(expanded);
+  const isControlled = expanded !== undefined && onToggle !== undefined;
+  const [internalExpanded, setInternalExpanded] = React.useState<boolean>(expanded ?? defaultExpanded);
+  const [prevExpandedProp, setPrevExpandedProp] = React.useState<boolean | undefined>(expanded);
 
-  React.useEffect(() => {
-    setInternalExpanded(expanded);
-  }, [expanded]);
+  // Legacy (no `onToggle`): a changed `expanded` prop resets the internal state.
+  // Adjusted during render instead of in an effect to avoid a stale first paint.
+  if (!isControlled && expanded !== prevExpandedProp) {
+    setPrevExpandedProp(expanded);
+    if (expanded !== undefined) {
+      setInternalExpanded(expanded);
+    }
+  }
+
+  const isExpanded = isControlled ? (expanded as boolean) : internalExpanded;
 
   const handleToggle = () => {
-    const newExpanded = !internalExpanded;
-    setInternalExpanded(newExpanded);
+    const newExpanded = !isExpanded;
+    if (!isControlled) {
+      setInternalExpanded(newExpanded);
+    }
     onToggle?.(newExpanded);
   };
 
@@ -51,10 +70,11 @@ const RdsCollapse = React.forwardRef<HTMLDivElement, RdsCollapseProps>(function 
           )}
           {showToggleButton && (
             <IconButton
-              aria-label={internalExpanded ? 'Collapse' : 'Expand'}
+              aria-label={isExpanded ? 'Collapse' : 'Expand'}
+              aria-expanded={isExpanded}
               size="small"
               sx={{
-                transform: internalExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
                 transition: 'transform 0.2s',
                 p: 0,
                 ml: 0,
@@ -65,7 +85,7 @@ const RdsCollapse = React.forwardRef<HTMLDivElement, RdsCollapseProps>(function 
           )}
         </Box>
       )}
-      <MuiCollapse ref={ref} in={internalExpanded} {...props}>
+      <MuiCollapse ref={ref} in={isExpanded} {...props}>
         <Box sx={{ pt: typeof title === 'string' && title ? 1 : 0 }}>
           {children}
         </Box>

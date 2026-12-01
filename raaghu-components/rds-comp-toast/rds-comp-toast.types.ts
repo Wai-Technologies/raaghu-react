@@ -33,6 +33,14 @@ export enum ToastPosition {
   BottomRight = "bottomRight",
 }
 
+export type ToastDefaultAction =
+  | "cancel"
+  | "goToDownloads"
+  | "reply"
+  | "markAsRead"
+  | "reject"
+  | "accept";
+
 export interface RdsCompToastProps extends RdsStylingProps {
   headerText?: string;
   subText: string;
@@ -59,6 +67,14 @@ export interface RdsCompToastProps extends RdsStylingProps {
   chatTime?: string;
   pauseOnHover?: boolean;
   action?: ReactNode;
+  /**
+   * Called when one of the built-in footer buttons is clicked
+   * (download: `cancel` / `goToDownloads`; chat: `reply` / `markAsRead`; request: `reject` / `accept`).
+   * Ignored when a custom `action` is supplied.
+   */
+  onAction?: (action: ToastDefaultAction, event: SyntheticEvent) => void;
+  /** Chat layout: called with the reply input's current value when the built-in Reply button is clicked. */
+  onReply?: (value: string, event: SyntheticEvent) => void;
   open?: boolean;
   onClose?: (event: SyntheticEvent | null, reason: 'closeClick' | 'timeout') => void;
   /** @deprecated Use `chrome.header`. */

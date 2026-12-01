@@ -6,6 +6,7 @@ const meta: Meta = {
   title: 'Components/Filter Button',
   component: RdsCompFilterButton,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
   },

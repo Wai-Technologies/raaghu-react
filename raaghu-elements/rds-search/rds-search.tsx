@@ -58,6 +58,7 @@ const RdsSearch = forwardRef<HTMLDivElement, RdsSearchProps & { 'data-testid'?: 
   className,
   id,
   'data-testid': dataTestId,
+  onKeyDown: consumerOnKeyDown,
   ...restProps
 }, ref) {
   const searchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -72,16 +73,23 @@ const RdsSearch = forwardRef<HTMLDivElement, RdsSearchProps & { 'data-testid'?: 
   const delay = debounce ?? searchDelay ?? 300;
   const iconAtEnd = iconPosition === 'right' || iconPosition === 'end';
 
+  /** Cancels a pending debounced `onSearch` so it cannot fire with a stale value. */
+  const cancelPending = () => {
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+      searchTimeoutRef.current = null;
+    }
+  };
+
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     if (disabled) return;
 
     const newValue = event.target.value;
     invokeValueFirstOnChange(onChange, newValue, event);
     if (autoSearchOn && onSearch) {
-      if (searchTimeoutRef.current) {
-        clearTimeout(searchTimeoutRef.current);
-      }
+      cancelPending();
       searchTimeoutRef.current = setTimeout(() => {
+        searchTimeoutRef.current = null;
         onSearch(newValue);
       }, delay);
     }
@@ -89,19 +97,23 @@ const RdsSearch = forwardRef<HTMLDivElement, RdsSearchProps & { 'data-testid'?: 
 
   const handleSearch = () => {
     if (disabled) return;
+    cancelPending();
     onSearch?.(value);
   };
 
   const handleClear = (event: MouseEvent<HTMLButtonElement>) => {
     if (disabled) return;
 
+    cancelPending();
     invokeValueFirstOnChange(onChange, '', event);
     onClear?.();
   };
 
-  const handleKeyPress = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter') {
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    consumerOnKeyDown?.(event);
+    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
       event.preventDefault();
+      cancelPending();
       onSearch?.(value);
     }
   };
@@ -182,7 +194,7 @@ const RdsSearch = forwardRef<HTMLDivElement, RdsSearchProps & { 'data-testid'?: 
         id={inputId}
         value={value}
         onChange={handleChange}
-        onKeyPress={handleKeyPress}
+        onKeyDown={handleKeyDown}
         placeholder={placeholder}
         disabled={disabled}
         fullWidth={fullWidthProp}

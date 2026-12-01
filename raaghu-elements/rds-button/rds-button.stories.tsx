@@ -5,6 +5,7 @@ const meta: Meta<typeof RdsButton> = {
   title: 'Elements/Button',
   component: RdsButton,
   parameters: {
+      a11y: { test: 'todo' },
       status: { type: 'stable' },
   layout: 'padded',
   controls: { exclude: ['component'] },

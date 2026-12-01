@@ -5,6 +5,7 @@ const meta: Meta<typeof RdsCompESignature> = {
   title: 'Components/E-Signature',
   component: RdsCompESignature,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
     docs: {

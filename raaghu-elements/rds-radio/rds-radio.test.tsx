@@ -567,7 +567,28 @@ describe('RdsRadio', () => {
       );
       
       const radio = container.querySelector('input[type="radio"][value="option1"]');
-      expect(radio).toHaveAttribute('id', 'rds-radio-option1');
+      expect(radio?.getAttribute('id')).toMatch(/^rds-radio-.+-option1$/);
+    });
+
+    it('should give unique ids to two bottom-label groups with the same option values', () => {
+      const { container } = renderWithTheme(
+        <>
+          <RdsRadio options={defaultOptions} layout="icon with bottom label" />
+          <RdsRadio options={defaultOptions} layout="icon with bottom label" />
+        </>
+      );
+      const ids = Array.from(container.querySelectorAll('input[type="radio"]')).map(r => r.id);
+      expect(new Set(ids).size).toBe(ids.length);
+    });
+
+    it('should select an option on click when uncontrolled without defaultValue (bottom label)', () => {
+      const { container } = renderWithTheme(
+        <RdsRadio options={defaultOptions} layout="icon with bottom label" />
+      );
+      const radio2 = container.querySelector('input[type="radio"][value="option2"]') as HTMLInputElement;
+      expect(radio2.checked).toBe(false);
+      fireEvent.click(radio2);
+      expect(radio2.checked).toBe(true);
     });
 
     it('should handle label htmlFor attribute in bottom label', () => {

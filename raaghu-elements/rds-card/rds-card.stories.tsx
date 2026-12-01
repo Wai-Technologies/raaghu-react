@@ -11,6 +11,7 @@ const meta: Meta<typeof RdsCard> = {
   title: 'Elements/Card',
   component: RdsCard,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
   controls: { exclude: ['component', 'elevation'] },

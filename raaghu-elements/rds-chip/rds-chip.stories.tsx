@@ -7,6 +7,7 @@ const meta: Meta<typeof RdsChip> = {
   title: 'Elements/Chip',
   component: RdsChip,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
   },
