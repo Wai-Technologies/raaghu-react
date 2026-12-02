@@ -199,9 +199,11 @@ const RdsCard = ({
     </Avatar>
   );
 
-  const headerTextElement = (
+  const showHeaderTitle = Boolean(title && showTitle);
+  const showHeaderSubtext = Boolean(resolvedSubtitle && showSubtext);
+  const headerTextElement = (showHeaderTitle || showHeaderSubtext) ? (
     <div className="rds-card__content">
-      {title && showTitle && (
+      {showHeaderTitle && (
         <Typography
           variant="h5"
           component="h2"
@@ -210,7 +212,7 @@ const RdsCard = ({
           {title}
         </Typography>
       )}
-      {resolvedSubtitle && showSubtext && (
+      {showHeaderSubtext && (
         <Typography
           variant="body2"
           component="p"
@@ -220,7 +222,7 @@ const RdsCard = ({
         </Typography>
       )}
     </div>
-  );
+  ) : null;
 
   const descriptionAndChildrenElement = !description && !children ? null : (
     <div className="rds-card__below-content">

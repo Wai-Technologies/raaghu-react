@@ -7520,6 +7520,110 @@
       ]
     },
     {
+      "name": "RdsCompStatCard",
+      "kind": "component",
+      "import": "import { RdsCompStatCard } from '@waiin/raaghu-react';",
+      "source": "raaghu-components/rds-comp-stat-card/rds-comp-stat-card.tsx",
+      "inheritsFrom": [
+        "CommonProps",
+        "CardOwnProps",
+        "PaperOwnProps"
+      ],
+      "props": [
+        {
+          "name": "caption",
+          "type": "string",
+          "required": false,
+          "description": "Small supporting text after the trend (e.g. \"vs last month\")."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Shows the card as disabled and sets `aria-disabled`."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Optional icon placed at the top right of the card."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Text displayed above the main number (e.g. \"Total revenue\")."
+        },
+        {
+          "name": "layout",
+          "type": "CardLayout",
+          "required": false,
+          "default": "'vertical'",
+          "description": "Card layout, vertical or horizontal."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "When true, shows skeleton placeholders instead of content."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref forwarded to the root card element."
+        },
+        {
+          "name": "selected",
+          "type": "boolean",
+          "required": false,
+          "description": "Shows the card as selected and sets `aria-selected` (or `aria-current`)."
+        },
+        {
+          "name": "size",
+          "type": "RdsCompStatCardSize",
+          "required": false,
+          "default": "medium",
+          "description": "Font size of the value element."
+        },
+        {
+          "name": "trend",
+          "type": "RdsCompStatCardTrend",
+          "required": false,
+          "description": "Controls the arrow icon and colour. Hidden when not set."
+        },
+        {
+          "name": "trendValue",
+          "type": "string",
+          "required": false,
+          "description": "Numeric percentage or value text next to the trend arrow (e.g. \"12.5%\")."
+        },
+        {
+          "name": "value",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The main statistic number, already formatted by the app (e.g. \"$48,250\")."
+        },
+        {
+          "name": "variant",
+          "type": "\"filled\" | \"outlined\" | \"default\" | \"elevation\"",
+          "required": false,
+          "description": "Visual variant (Figma): `'default'`, `'outlined'` or `'filled'`. MUI's `'elevation'` is still accepted."
+        }
+      ],
+      "deprecatedProps": [
+        {
+          "name": "padding",
+          "use": "Use `sx` instead."
+        },
+        {
+          "name": "style",
+          "use": "Passing a variant string is deprecated; use `variant`. Pass CSSProperties for inline styles."
+        }
+      ]
+    },
+    {
       "name": "RdsCompAiAttachment",
       "kind": "component",
       "import": "import { RdsCompAiAttachment } from '@waiin/raaghu-react';",
