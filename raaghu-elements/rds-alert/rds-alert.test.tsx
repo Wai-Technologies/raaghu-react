@@ -880,7 +880,7 @@ describe('RdsAlert audit fixes', () => {
   it('uses color, which wins over the deprecated severity and type', () => {
     (warnDeprecatedProp as jest.Mock).mockClear();
     render(<RdsAlert description="Message" color="success" severity="error" type="warning" />);
-    expect(screen.getByRole('alert')).toHaveClass('rds-alert--success', 'MuiAlert-standardSuccess');
+    expect(screen.getByRole('alert')).toHaveClass('rds-alert--success', 'MuiAlert-standard', 'MuiAlert-colorSuccess');
     expect(warnDeprecatedProp).toHaveBeenCalledWith('RdsAlert', 'severity', '`color`');
     expect(warnDeprecatedProp).toHaveBeenCalledWith('RdsAlert', 'type', '`color`');
   });

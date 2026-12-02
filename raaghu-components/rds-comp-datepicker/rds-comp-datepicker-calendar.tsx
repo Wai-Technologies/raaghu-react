@@ -2,7 +2,7 @@ import { useState, type KeyboardEvent, type MouseEvent } from "react";
 import dayjs, { type Dayjs } from "dayjs";
 import clsx from "clsx";
 import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
-import { PickersDay, type PickersDayProps } from "@mui/x-date-pickers/PickersDay";
+import { PickerDay, type PickerDayProps } from "@mui/x-date-pickers/PickerDay";
 import type { PickersCalendarHeaderProps } from "@mui/x-date-pickers/PickersCalendarHeader";
 import { DatePickerLayout, DatePickerStyleType } from "./rds-comp-datepicker.types";
 
@@ -22,7 +22,7 @@ interface HeaderExtraProps {
 const getShortMonths = (locale?: string) =>
   Array.from({ length: 12 }, (_, month) => new Date(2000, month, 1).toLocaleString(locale, { month: "short" }));
 
-const DatepickerDay = (props: PickersDayProps & DayExtraProps) => {
+const DatepickerDay = (props: PickerDayProps & DayExtraProps) => {
   const { rangeStart, rangeEnd, selectedDay, isRange, onPick, onClick, onKeyDown, ...dayProps } = props;
   const day = dayProps.day as Dayjs;
   const isStart = !!rangeStart && day.isSame(rangeStart, "day");
@@ -31,7 +31,7 @@ const DatepickerDay = (props: PickersDayProps & DayExtraProps) => {
   const isSelected = isRange ? isStart || isEnd : !!selectedDay && day.isSame(selectedDay, "day");
 
   return (
-    <PickersDay
+    <PickerDay
       {...dayProps}
       selected={isSelected}
       aria-selected={isSelected || inRange}
@@ -223,7 +223,7 @@ export const DatepickerCalendar = ({
               selectedDay: startDay,
               isRange,
               onPick: pick,
-            } as Partial<PickersDayProps>,
+            } as Partial<PickerDayProps>,
             ...(customHeader ? { calendarHeader: { withNav: !multiMonth, locale } as object } : {}),
           }}
         />

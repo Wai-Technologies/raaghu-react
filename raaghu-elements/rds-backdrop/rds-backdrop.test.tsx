@@ -293,7 +293,7 @@ describe('RdsBackdrop', () => {
   describe('Props Validation', () => {
     it('should accept boolean open prop', () => {
       const { container } = render(<RdsBackdrop open={true} />);
-      expect(container.querySelector('[aria-hidden="true"]')).toBeInTheDocument();
+      expect(container.querySelector('.MuiBackdrop-root')).toBeInTheDocument();
     });
 
     it('should accept string className', () => {

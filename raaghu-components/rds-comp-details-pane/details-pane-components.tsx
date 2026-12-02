@@ -377,7 +377,7 @@ export const RealEstateContent = ({
         
         <div>
           <div className="rds-comp-details-pane__real-estate-title" id="text-color-change">
-            <RdsTypography variant="h6" fontWeight="bold">
+            <RdsTypography variant="h6" sx={{ fontWeight: 'bold' }}>
               {estateTitle}
             </RdsTypography>
           </div>
@@ -399,13 +399,13 @@ export const RealEstateContent = ({
           </div>
 
           <div className="rds-comp-details-pane__real-estate-description" id="estate-description">
-            <RdsTypography variant="body2" fontWeight="normal">
+            <RdsTypography variant="body2" sx={{ fontWeight: 'normal' }}>
               {estateDescription}
             </RdsTypography>
           </div>
 
           <div className="rds-comp-details-pane__real-estate-footer">
-            <RdsTypography variant="body1" fontWeight="600">
+            <RdsTypography variant="body1" sx={{ fontWeight: '600' }}>
               1 Adult, 0 Children
             </RdsTypography>
           </div>
@@ -669,7 +669,7 @@ export const ToolbarContent = ({
                 <div>
                   <RdsTypography
                     variant="body2"
-                    fontWeight="600"
+                    sx={{ fontWeight: '600' }}
                   >
                     Your Color Palette
                   </RdsTypography>
@@ -713,7 +713,7 @@ export const ToolbarContent = ({
                 <div>
                   <RdsTypography
                     variant="body2"
-                    fontWeight="600"
+                    sx={{ fontWeight: '600' }}
                   >
                     Corner Radius Size
                   </RdsTypography>
@@ -751,7 +751,7 @@ export const ToolbarContent = ({
                 <div>
                   <RdsTypography
                     variant="body2"
-                    fontWeight="600"
+                    sx={{ fontWeight: '600' }}
                   >
                     Spacing Size
                   </RdsTypography>
@@ -789,7 +789,7 @@ export const ToolbarContent = ({
                 <div>
                   <RdsTypography
                     variant="body2"
-                    fontWeight="600"
+                    sx={{ fontWeight: '600' }}
                   >
                     Component List
                   </RdsTypography>

@@ -104,7 +104,10 @@ const RdsRadio = ({
           disableRipple
           {...mergedRadioProps}
           disabled={finalDisabled}
-          inputProps={{ 'aria-label': optionLabel ?? option.value, ...mergedRadioProps.inputProps }}
+          slotProps={{
+            ...mergedRadioProps.slotProps,
+            input: { 'aria-label': optionLabel ?? option.value, ...(mergedRadioProps.slotProps?.input as object) },
+          }}
         />
       );
       return <FormControlLabel {...commonProps} control={control} key={option.value} label="" className="rds-radio__option rds-radio__option--icon" />;

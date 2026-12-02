@@ -152,17 +152,17 @@ describe('RdsGrid', () => {
   describe('Direction and Alignment Props', () => {
     it('should pass direction prop to MuiGrid', () => {
       const { container } = renderWithTheme(
-        <RdsGrid container direction="column">
-          <div>Column Grid</div>
+        <RdsGrid container direction="row-reverse">
+          <div>Row Reverse Grid</div>
         </RdsGrid>
       );
       const grid = container.querySelector('.MuiGrid-root');
-      expect(grid).toHaveClass('MuiGrid-direction-xs-column');
+      expect(grid).toHaveClass('MuiGrid-direction-xs-row-reverse');
     });
 
     it('should pass alignItems prop to MuiGrid', () => {
       const { container } = renderWithTheme(
-        <RdsGrid container alignItems="center">
+        <RdsGrid container sx={{ alignItems: 'center' }}>
           <div>Centered Grid</div>
         </RdsGrid>
       );
@@ -173,7 +173,7 @@ describe('RdsGrid', () => {
 
     it('should pass justifyContent prop to MuiGrid', () => {
       const { container } = renderWithTheme(
-        <RdsGrid container justifyContent="flex-end">
+        <RdsGrid container sx={{ justifyContent: 'flex-end' }}>
           <div>Flex End Grid</div>
         </RdsGrid>
       );
@@ -250,9 +250,7 @@ describe('RdsGrid', () => {
           container
           spacing={3}
           direction="row"
-          alignItems="stretch"
-          justifyContent="space-between"
-          sx={{ minHeight: '300px' }}
+          sx={{ alignItems: 'stretch', justifyContent: 'space-between', minHeight: '300px' }}
           className="full-featured"
           data-testid="comprehensive-grid"
         >

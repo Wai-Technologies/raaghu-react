@@ -426,7 +426,7 @@ describe('RdsStack', () => {
   describe('MUI Props Forwarding', () => {
     it('should forward alignItems prop', () => {
       const { container } = renderWithTheme(
-        <RdsStack alignItems="center">
+        <RdsStack sx={{ alignItems: 'center' }}>
           <div>Item</div>
         </RdsStack>
       );
@@ -436,7 +436,7 @@ describe('RdsStack', () => {
 
     it('should forward justifyContent prop', () => {
       const { container } = renderWithTheme(
-        <RdsStack justifyContent="space-between">
+        <RdsStack sx={{ justifyContent: 'space-between' }}>
           <div>Item 1</div>
           <div>Item 2</div>
         </RdsStack>
@@ -447,7 +447,7 @@ describe('RdsStack', () => {
 
     it('should forward flex prop', () => {
       const { container } = renderWithTheme(
-        <RdsStack flex={1}>
+        <RdsStack sx={{ flex: 1 }}>
           <div>Item</div>
         </RdsStack>
       );
@@ -470,8 +470,7 @@ describe('RdsStack', () => {
         <RdsStack
           direction="row"
           spacing={2}
-          alignItems="center"
-          justifyContent="space-around"
+          sx={{ alignItems: 'center', justifyContent: 'space-around' }}
         >
           <div>Item 1</div>
           <div>Item 2</div>
@@ -595,7 +594,7 @@ describe('RdsStack', () => {
         <RdsStack
           direction={{ xs: 'column', md: 'row' }}
           spacing={{ xs: 1, md: 3 }}
-          alignItems={{ xs: 'stretch', md: 'center' }}
+          sx={{ alignItems: { xs: 'stretch', md: 'center' } }}
         >
           <div>Item 1</div>
           <div>Item 2</div>
@@ -659,7 +658,7 @@ describe('RdsStack', () => {
           direction="row"
           spacing={2}
           divider={true}
-          alignItems="center"
+          sx={{ alignItems: 'center' }}
         >
           <div data-testid="item-1">Item 1</div>
           <div data-testid="item-2">Item 2</div>
@@ -713,8 +712,7 @@ describe('RdsStack', () => {
         <RdsStack
           direction="row"
           spacing={2}
-          justifyContent="space-between"
-          alignItems="flex-start"
+          sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}
         >
           <div data-testid="left-item">Left</div>
           <div data-testid="center">Center</div>

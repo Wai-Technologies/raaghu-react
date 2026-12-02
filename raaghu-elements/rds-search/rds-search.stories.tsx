@@ -79,15 +79,6 @@ const meta: Meta<typeof RdsSearch> = {
     InputProps: {
       control: { disable: true },
     },
-    inputProps: {
-      control: { disable: true },
-    },
-    InputLabelProps: {
-      control: { disable: true },
-    },
-    FormHelperTextProps: {
-      control: { disable: true },
-    },
     onChange: {
       control: { disable: true },
       table: { disable: true },

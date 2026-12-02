@@ -175,56 +175,56 @@ describe('RdsBox', () => {
 
     it('should accept display prop', () => {
       const { container } = render(
-        <RdsBox display="flex" />
+        <RdsBox sx={{ display: 'flex' }} />
       );
       expect(container.querySelector('.rds-box')).toBeInTheDocument();
     });
 
     it('should accept flexDirection prop', () => {
       const { container } = render(
-        <RdsBox display="flex" flexDirection="column" />
+        <RdsBox sx={{ display: 'flex', flexDirection: 'column' }} />
       );
       expect(container.querySelector('.rds-box')).toBeInTheDocument();
     });
 
     it('should accept padding prop', () => {
       const { container } = render(
-        <RdsBox padding="20px" />
+        <RdsBox sx={{ padding: '20px' }} />
       );
       expect(container.querySelector('.rds-box')).toBeInTheDocument();
     });
 
     it('should accept margin prop', () => {
       const { container } = render(
-        <RdsBox margin="10px" />
+        <RdsBox sx={{ margin: '10px' }} />
       );
       expect(container.querySelector('.rds-box')).toBeInTheDocument();
     });
 
     it('should accept width and height props', () => {
       const { container } = render(
-        <RdsBox width="100px" height="100px" />
+        <RdsBox sx={{ width: '100px', height: '100px' }} />
       );
       expect(container.querySelector('.rds-box')).toBeInTheDocument();
     });
 
     it('should accept border prop', () => {
       const { container } = render(
-        <RdsBox border="1px solid black" />
+        <RdsBox sx={{ border: '1px solid black' }} />
       );
       expect(container.querySelector('.rds-box')).toBeInTheDocument();
     });
 
     it('should accept borderRadius prop', () => {
       const { container } = render(
-        <RdsBox borderRadius="8px" />
+        <RdsBox sx={{ borderRadius: '8px' }} />
       );
       expect(container.querySelector('.rds-box')).toBeInTheDocument();
     });
 
     it('should accept backgroundColor prop', () => {
       const { container } = render(
-        <RdsBox bgcolor="lightgray" />
+        <RdsBox sx={{ bgcolor: 'lightgray' }} />
       );
       expect(container.querySelector('.rds-box')).toBeInTheDocument();
     });
@@ -302,7 +302,7 @@ describe('RdsBox', () => {
   describe('Props Combinations', () => {
     it('should handle className with Box props', () => {
       const { container } = render(
-        <RdsBox className="custom" padding="20px" display="flex" />
+        <RdsBox className="custom" sx={{ padding: '20px', display: 'flex' }} />
       );
       const element = container.querySelector('.rds-box');
       expect(element).toHaveClass('rds-box');
@@ -313,9 +313,7 @@ describe('RdsBox', () => {
       const { container } = render(
         <RdsBox
           className="custom-class"
-          sx={{ backgroundColor: 'blue' }}
-          padding="10px"
-          margin="5px"
+          sx={{ padding: '10px', margin: '5px', backgroundColor: 'blue' }}
           data-testid="full-box"
         >
           Full Props Box
@@ -420,7 +418,7 @@ describe('RdsBox', () => {
   describe('Styling and Layout', () => {
     it('should render as a layout container', () => {
       const { container } = render(
-        <RdsBox display="grid" gridTemplateColumns="1fr 1fr">
+        <RdsBox sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
           <div>Grid Item 1</div>
           <div>Grid Item 2</div>
         </RdsBox>
@@ -430,7 +428,7 @@ describe('RdsBox', () => {
 
     it('should support flexbox layouts', () => {
       render(
-        <RdsBox display="flex" justifyContent="center" alignItems="center">
+        <RdsBox sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
           Centered Content
         </RdsBox>
       );
@@ -451,8 +449,7 @@ describe('RdsBox', () => {
         <RdsBox
           component="div"
           className="test"
-          padding={2}
-          margin={1}
+          sx={{ padding: 2, margin: 1 }}
         >
           Test
         </RdsBox>

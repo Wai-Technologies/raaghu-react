@@ -168,10 +168,10 @@ export const LargeModal = {
     fullWidth: true,
     children: (
       <div>
-        <Typography paragraph>
+        <Typography sx={{ mb: 'var(--rds-spacing-md)' }}>
           This is a large modal that takes up more screen space. It's useful for displaying more content or complex forms.
         </Typography>
-        <Typography paragraph>
+        <Typography sx={{ mb: 'var(--rds-spacing-md)' }}>
           Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
         </Typography>
         <Typography>

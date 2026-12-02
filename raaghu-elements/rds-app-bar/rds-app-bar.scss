@@ -839,7 +839,7 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
       background: var(--rds-color-primary);
       border-radius: var(--rds-border-radius-xs) var(--rds-border-radius-xs) 0 0;
     }
-    .MuiTabs-flexContainer {
+    .MuiTabs-list {
       gap: var(--rds-spacing-xs);
     }
     .MuiTab-root {
@@ -892,7 +892,7 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
       border-radius: var(--rds-border-radius-sm);
       min-width: auto;
 
-      &.MuiButton-textPrimary {
+      &:where(.MuiButton-text).MuiButton-colorPrimary {
         background-color: var(--rds-color-primary);
         color: var(--rds-color-white);
         
@@ -1021,7 +1021,7 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
       white-space: nowrap;
     }
     
-    .MuiTabs-flexContainer {
+    .MuiTabs-list {
       align-items: center;
       gap: 0;
       

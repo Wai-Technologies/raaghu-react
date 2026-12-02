@@ -1,5 +1,5 @@
 import React from "react"
-import PeopleOutline from "@mui/icons-material/PeopleOutline";
+import PeopleOutline from "@mui/icons-material/PeopleOutlineOutlined";
 import  RdsCompBooleanChart  from "./rds-comp-chart-boolean"
 import figma from "@figma/code-connect"
 

@@ -36,7 +36,7 @@ export const Default: Story = {
     expanded: false,
     children: (
       <Box className="rds-collapse__story-box">
-        <RdsTypography variant="body1" paragraph>
+        <RdsTypography variant="body1" sx={{ mb: 'var(--rds-spacing-md)' }}>
           This is the content that can be collapsed and expanded.
         </RdsTypography>
         <RdsTypography variant="body2" color="text.secondary">
@@ -59,7 +59,7 @@ export const Expanded: Story = {
     expanded: true,
     children: (
       <Box className="rds-collapse__story-box rds-collapse__story-box--primary" sx={{ p: 2, borderRadius: 1 }}>
-        <RdsTypography variant="body1" paragraph>
+        <RdsTypography variant="body1" sx={{ mb: 'var(--rds-spacing-md)' }}>
           This collapse component starts in an expanded state.
         </RdsTypography>
         <RdsTypography variant="body2">
@@ -111,10 +111,10 @@ export const LongContent: Story = {
         <RdsTypography variant="h6" gutterBottom>
           Lorem Ipsum
         </RdsTypography>
-        <RdsTypography variant="body2" paragraph>
+        <RdsTypography variant="body2" sx={{ mb: 'var(--rds-spacing-md)' }}>
           Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
         </RdsTypography>
-        <RdsTypography variant="body2" paragraph>
+        <RdsTypography variant="body2" sx={{ mb: 'var(--rds-spacing-md)' }}>
           Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
         </RdsTypography>
         <RdsTypography variant="body2">

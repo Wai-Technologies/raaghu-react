@@ -102,7 +102,7 @@ const SortableSubCard = ({ subCard, subCardIndex, boardIndex, avatarData, toggle
               >
                 <DragIndicatorIcon fontSize="small" />
               </IconButton>
-              {subCard.displayId && <Typography variant="body2" className="f-12 fw-500" fontWeight="medium">{subCard.displayId}</Typography>}
+              {subCard.displayId && <Typography variant="body2" className="f-12 fw-500" sx={{ fontWeight: 'medium' }}>{subCard.displayId}</Typography>}
             </Box>
             <Box className="rds-kanban-board__sub-card-header-right">
               {subCard.badge && <RdsBadge badgeContent={subCard.badge} color="secondary" size="small" shape="rectangle" />}
@@ -565,7 +565,7 @@ const RdsCompKanbanBoard = ({
             <Card variant="outlined" className="rds-kanban-board__sub-card-card">
               <CardContent className="rds-kanban-board__sub-card-content">
                 {activeDragCard.displayId && (
-                  <Typography variant="body2" className="f-12 fw-500" fontWeight="medium">
+                  <Typography variant="body2" className="f-12 fw-500" sx={{ fontWeight: 'medium' }}>
                     {activeDragCard.displayId}
                   </Typography>
                 )}

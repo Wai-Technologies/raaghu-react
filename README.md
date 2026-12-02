@@ -259,7 +259,7 @@ The Raaghu Design System streamlines front-end development by combining an AI-po
 npm install @waiin/raaghu-react @mui/material @mui/icons-material @emotion/react @emotion/styled
 ```
 
-Required peer dependencies: `react` / `react-dom` (`^19.0.0`), MUI 7 and Emotion 11 (listed above), so the host app owns a single theme tree. The only other runtime dependencies are `clsx` and `dompurify`.
+Required peer dependencies: `react` / `react-dom` (`^19.0.0`), MUI 9 (`^9.6.0`) and Emotion 11 (listed above), so the host app owns a single theme tree. The only other runtime dependencies are `clsx` and `dompurify`.
 
 ```tsx
 import '@waiin/raaghu-react/styles.css';
@@ -276,7 +276,7 @@ Components that need a specialised library live in their own entry point. Instal
 | `@waiin/raaghu-react/date` | `RdsCompDatepicker`, `RdsCompContribution` | `@mui/x-date-pickers` `dayjs` |
 | `@waiin/raaghu-react/editor` | `RdsCompTextEditor` | `lexical` `@lexical/react` `@lexical/rich-text` `@lexical/list` `@lexical/link` `@lexical/html` `@lexical/selection` |
 | `@waiin/raaghu-react/kanban` | `RdsCompKanbanBoard` | `@dnd-kit/core` `@dnd-kit/sortable` `@dnd-kit/utilities` |
-| `@waiin/raaghu-react/timeline` | `RdsTimeline` | `@mui/lab` (needs `@mui/material` ≥ 7.3.11) |
+| `@waiin/raaghu-react/timeline` | `RdsTimeline` | `@mui/lab` `9.0.0-beta.11` (needs `@mui/material` ≥ 9.6.0) |
 | `@waiin/raaghu-react/video` | `RdsCompVideoPlayer` | `react-player` |
 | `@waiin/raaghu-react/map` | `RdsCompMap` | `react-svg-worldmap` |
 | `@waiin/raaghu-react/lottie` | `lottieAnimationRenderer` for `RdsCompEmptyState` | `lottie-react` |

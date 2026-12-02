@@ -246,7 +246,7 @@ describe('RdsTextField', () => {
 
     it('should apply readOnly state', () => {
       const { container } = renderWithTheme(
-        <RdsTextField inputProps={{ readOnly: true }} />
+        <RdsTextField slotProps={{ htmlInput: { readOnly: true } }} />
       );
       const input = container.querySelector('input') as HTMLInputElement;
       expect(input.readOnly).toBe(true);
@@ -254,7 +254,7 @@ describe('RdsTextField', () => {
 
     it('should apply maxLength attribute', () => {
       const { container } = renderWithTheme(
-        <RdsTextField inputProps={{ maxLength: 10 }} />
+        <RdsTextField slotProps={{ htmlInput: { maxLength: 10 } }} />
       );
       const input = container.querySelector('input');
       expect(input).toHaveAttribute('maxlength', '10');

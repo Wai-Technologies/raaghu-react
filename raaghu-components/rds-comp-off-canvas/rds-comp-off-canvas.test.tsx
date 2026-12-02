@@ -12,7 +12,7 @@ jest.mock('../../raaghu-elements/shared/utils/deprecation', () => ({ warnDepreca
 jest.mock('@mui/material', () => ({
   Drawer: ({ children, anchor, open, onClose, className, id, slotProps, ...props }: any) => {
     (globalThis as any).__drawerProps = { anchor, open, onClose, slotProps, ...props };
-    const { disableEscapeKeyDown, hideBackdrop, ...domProps } = props;
+    const { hideBackdrop, ...domProps } = props;
     return (
     open ? (
       <div
@@ -403,9 +403,17 @@ describe('RdsCompOffcanvas', () => {
       expect(paper().sx[0]).toEqual({ width: 400 });
     });
 
-    it('G6-045 disableEscapeKeyDown wins over preventEscapeKey', () => {
-      render(<RdsCompOffcanvas {...defaultProps} open preventEscapeKey={true} disableEscapeKeyDown={false} />);
-      expect(lastDrawer().disableEscapeKeyDown).toBe(false);
+    it('G6-045 disableEscapeKeyDown wins over preventEscapeKey and backDrop', () => {
+      const onClose = jest.fn();
+      const { unmount } = render(<RdsCompOffcanvas {...defaultProps} open preventEscapeKey={true} disableEscapeKeyDown={false} backDrop={RdsOffcanvasBackDrop.Static} onClose={onClose} />);
+      lastDrawer().onClose({}, 'escapeKeyDown');
+      expect(onClose).toHaveBeenCalledWith({}, 'escapeKeyDown');
+      unmount();
+      onClose.mockClear();
+      render(<RdsCompOffcanvas {...defaultProps} open disableEscapeKeyDown onClose={onClose} />);
+      lastDrawer().onClose({}, 'escapeKeyDown');
+      expect(onClose).not.toHaveBeenCalled();
+      expect(lastDrawer()).not.toHaveProperty('disableEscapeKeyDown');
     });
 
     it('G6-046 actions replace footer; onSave and onRestoreDefault are called', () => {

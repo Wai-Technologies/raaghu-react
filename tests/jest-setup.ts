@@ -43,6 +43,10 @@ global.IntersectionObserver = class IntersectionObserver {
   unobserve() {}
 } as any;
 
+Element.prototype.hasPointerCapture ??= () => false;
+Element.prototype.setPointerCapture ??= () => {};
+Element.prototype.releasePointerCapture ??= () => {};
+
 // Mock ResizeObserver (not available in jsdom)
 global.ResizeObserver = class ResizeObserver {
   constructor() {}

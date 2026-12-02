@@ -23,7 +23,7 @@ export interface RdsButtonDropdownOption {
   disabled?: boolean;
 }
 
-export type RdsButtonDropdownCloseReason = 'backdropClick' | 'escapeKeyDown' | 'toggleInput' | 'selectOption';
+export type RdsButtonDropdownCloseReason = 'backdropClick' | 'escapeKeyDown' | 'tabKeyDown' | 'toggleInput' | 'selectOption';
 
 /** Shape treatment aligned with `RdsButton.variant`. */
 export type RdsButtonDropdownVariant = 'filled' | 'outlined' | 'transparent';

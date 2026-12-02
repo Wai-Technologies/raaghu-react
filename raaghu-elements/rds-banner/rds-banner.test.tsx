@@ -234,7 +234,7 @@ describe('RdsBanner', () => {
     });
 
     it('should accept variant prop', () => {
-      has(setup({ variant: 'outlined' }).container, '.MuiAlert-outlinedInfo');
+      has(setup({ variant: 'outlined' }).container, '.MuiAlert-outlined.MuiAlert-colorInfo');
     });
   });
 
@@ -484,7 +484,7 @@ describe('RdsBanner audit fixes', () => {
   it('uses color, which wins over the deprecated severity and type (G1-099)', () => {
     const { rerender } = render(<RdsBanner description="Message" color="error" />);
     expect(screen.getByRole('alert')).toHaveClass('rds-banner--error');
-    expect(screen.getByRole('alert')).toHaveClass('MuiAlert-standardError');
+    expect(screen.getByRole('alert')).toHaveClass('MuiAlert-standard', 'MuiAlert-colorError');
     expect(warnDeprecatedProp).not.toHaveBeenCalled();
 
     rerender(<RdsBanner description="Message" color="success" severity="info" type="warning" />);
@@ -496,13 +496,13 @@ describe('RdsBanner audit fixes', () => {
 
   it('maps variantStyle to the same MUI variant as before (G1-106)', () => {
     const { rerender } = render(<RdsBanner description="Message" variantStyle="style1" />);
-    expect(screen.getByRole('alert')).toHaveClass('MuiAlert-standardInfo');
+    expect(screen.getByRole('alert')).toHaveClass('MuiAlert-standard', 'MuiAlert-colorInfo');
     rerender(<RdsBanner description="Message" variantStyle="style2" />);
-    expect(screen.getByRole('alert')).toHaveClass('MuiAlert-outlinedInfo');
+    expect(screen.getByRole('alert')).toHaveClass('MuiAlert-outlined', 'MuiAlert-colorInfo');
     rerender(<RdsBanner description="Message" variantStyle="style3" />);
-    expect(screen.getByRole('alert')).toHaveClass('MuiAlert-standardInfo');
+    expect(screen.getByRole('alert')).toHaveClass('MuiAlert-standard', 'MuiAlert-colorInfo');
     rerender(<RdsBanner description="Message" variantStyle="style2" variant="filled" />);
-    expect(screen.getByRole('alert')).toHaveClass('MuiAlert-filledInfo');
+    expect(screen.getByRole('alert')).toHaveClass('MuiAlert-filled', 'MuiAlert-colorInfo');
   });
 
   it('adds no outline class for style3 (G1-106)', () => {

@@ -17,25 +17,25 @@
   border: var(--rds-border-width-thin) solid transparent;
   background: var(--rds-alert-info-bg);
 
-  &.MuiAlert-filledInfo {
+  &:where(.MuiAlert-filled).MuiAlert-colorInfo {
     background-color: var(--rds-alert-info-bg);
     color: var(--rds-alert-info-text);
     border: var(--rds-border-width-thin) solid var(--rds-alert-info-border);
   }
 
-  &.MuiAlert-filledSuccess {
+  &:where(.MuiAlert-filled).MuiAlert-colorSuccess {
     background-color: var(--rds-alert-success-bg);
     color: var(--rds-alert-success-text);
     border: var(--rds-border-width-thin) solid var(--rds-alert-success-border);
   }
 
-  &.MuiAlert-filledWarning {
+  &:where(.MuiAlert-filled).MuiAlert-colorWarning {
     background-color: var(--rds-alert-warning-bg);
     color: var(--rds-alert-warning-text);
     border: var(--rds-border-width-thin) solid var(--rds-alert-warning-border);
   }
 
-  &.MuiAlert-filledError {
+  &:where(.MuiAlert-filled).MuiAlert-colorError {
     background-color: var(--rds-alert-error-bg);
     color: var(--rds-alert-error-text);
     border: var(--rds-border-width-thin) solid var(--rds-alert-error-border);
@@ -44,22 +44,22 @@
   &.MuiAlert-outlined {
     background-color: transparent;
 
-    &.MuiAlert-outlinedInfo {
+    &.MuiAlert-colorInfo {
       color: var(--rds-alert-info-text);
       border: var(--rds-border-width-emphasis) solid var(--rds-alert-info-border);
     }
 
-    &.MuiAlert-outlinedSuccess {
+    &.MuiAlert-colorSuccess {
       color: var(--rds-alert-success-text);
       border: var(--rds-border-width-emphasis) solid var(--rds-alert-success-border);
     }
 
-    &.MuiAlert-outlinedWarning {
+    &.MuiAlert-colorWarning {
       color: var(--rds-alert-warning-text);
       border: var(--rds-border-width-emphasis) solid var(--rds-alert-warning-border);
     }
 
-    &.MuiAlert-outlinedError {
+    &.MuiAlert-colorError {
       color: var(--rds-alert-error-text);
       border: var(--rds-border-width-emphasis) solid var(--rds-alert-error-border);
     }

@@ -219,7 +219,7 @@ export const WithIcon: Story = {
     showPrimary: true,
     showSecondary: true,
     children: (
-      <Box display="flex" flexDirection="column" alignItems="center" width="100%" sx={{ mt: 1, mb: 1 }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', mt: 1, mb: 1 }}>
         <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', mb: 2, mt: 1 }}>
           <svg width="48" height="48" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M17.62 45.31H1V39.77C1 36.86 1.76 34 3.21 31.48C4.66 28.96 6.75 26.86 9.27 25.4C11.78 23.94 14.64 23.16 17.55 23.15C20.46 23.14 23.32 23.89 25.85 25.33M49 33.34L33.34 49M33.34 33.34L49 49M25.92 9.31C25.92 13.9 22.2 17.62 17.62 17.62C13.03 17.62 9.31 13.9 9.31 9.31C9.31 4.72 13.03 1 17.62 1C22.2 1 25.92 4.72 25.92 9.31Z" stroke="#BD0D1D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />

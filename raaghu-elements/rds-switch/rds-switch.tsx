@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type CSSProperties } from 'react';
+import { useState, type ChangeEvent, type CSSProperties, type InputHTMLAttributes } from 'react';
 import { Switch as MuiSwitch, FormControlLabel, type SwitchProps } from '@mui/material';
 import clsx from 'clsx';
 import { warnDeprecatedProp } from '../shared/utils/deprecation';
@@ -7,7 +7,9 @@ import './rds-switch.scss';
 type SwitchVariant = 'style1' | 'style2' | 'style3' | 'style4' | 'style5';
 
 /** Props for {@link RdsSwitch}. Extends MUI `SwitchProps` (except `style`/`component`). */
-export interface RdsSwitchProps extends Omit<SwitchProps, 'style' | 'component'> {
+export interface RdsSwitchProps extends Omit<SwitchProps, 'style' | 'component' | 'inputProps'> {
+  /** @deprecated Use `slotProps.input` instead. */
+  inputProps?: InputHTMLAttributes<HTMLInputElement>;
   /** Label text shown next to the switch. */
   label?: string;
   /** Position of the label relative to the switch. @default 'end' */

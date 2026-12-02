@@ -446,25 +446,25 @@ describe('audit fixes', () => {
   describe('G1-258 anchor replaces position', () => {
     it('defaults to the left anchor without a warning', () => {
       render(<RdsDrawer open><div>Content</div></RdsDrawer>);
-      expect(getPaper()).toHaveClass('MuiDrawer-paperAnchorLeft');
+      expect(getPaper().parentElement).toHaveClass('MuiDrawer-anchorLeft');
       expect(warnDeprecatedProp).not.toHaveBeenCalled();
     });
 
     it('anchor sets the side without a warning', () => {
       render(<RdsDrawer open anchor="right"><div>Content</div></RdsDrawer>);
-      expect(getPaper()).toHaveClass('MuiDrawer-paperAnchorRight');
+      expect(getPaper().parentElement).toHaveClass('MuiDrawer-anchorRight');
       expect(warnDeprecatedProp).not.toHaveBeenCalled();
     });
 
     it('position still works and warns', () => {
       render(<RdsDrawer open position="bottom"><div>Content</div></RdsDrawer>);
-      expect(getPaper()).toHaveClass('MuiDrawer-paperAnchorBottom');
+      expect(getPaper().parentElement).toHaveClass('MuiDrawer-anchorBottom');
       expect(warnDeprecatedProp).toHaveBeenCalledWith('RdsDrawer', 'position', '`anchor`');
     });
 
     it('anchor wins over position', () => {
       render(<RdsDrawer open anchor="right" position="left"><div>Content</div></RdsDrawer>);
-      expect(getPaper()).toHaveClass('MuiDrawer-paperAnchorRight');
+      expect(getPaper().parentElement).toHaveClass('MuiDrawer-anchorRight');
     });
   });
 
@@ -488,9 +488,9 @@ describe('audit fixes', () => {
       expect(document.getElementById('nav-drawer')).toContainElement(getPaper());
     });
 
-    it('passes consumer PaperProps and slotProps.paper through unchanged in trigger mode', () => {
+    it('passes consumer slotProps.paper through unchanged in trigger mode', () => {
       const { unmount } = render(
-        <RdsDrawer showTrigger defaultOpen PaperProps={{ className: 'my-paper' }}><div>Content</div></RdsDrawer>
+        <RdsDrawer showTrigger defaultOpen slotProps={{ paper: { className: 'my-paper' } }}><div>Content</div></RdsDrawer>
       );
       expect(getPaper()).toHaveClass('my-paper');
       unmount();

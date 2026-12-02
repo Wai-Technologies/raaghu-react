@@ -1842,7 +1842,7 @@ const RdsCompGrid = ({
   if (loading) {
     return (
       <Card {...rest} className={className} sx={[{ p: 2 }, sx] as SxProps<Theme>}>
-        <Box display="flex" justifyContent="center" alignItems="center" minHeight="var(--rds-spacing-200)">
+        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'var(--rds-spacing-200)' }}>
           <Typography variant="h6" color="text.secondary">
             Loading...
           </Typography>
@@ -1855,8 +1855,8 @@ const RdsCompGrid = ({
     return (
       <Card {...rest} className={className} sx={[{ p: 2 }, sx] as SxProps<Theme>}>
         {showHeader && (
-          <Box p={2} borderBottom="var(--rds-border-width-thin) solid" borderColor="divider">
-            <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between">
+          <Box sx={{ p: 2, borderBottom: 'var(--rds-border-width-thin) solid', borderColor: 'divider' }}>
+            <Stack direction="row" spacing={2} sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
               <TextField
                 placeholder="Search..."
                 value={searchValue}
@@ -1893,7 +1893,7 @@ const RdsCompGrid = ({
             </Stack>
           </Box>
         )}
-        <Box display="flex" flexDirection="column" alignItems="center" justifyContent="center" minHeight="var(--rds-spacing-200)">
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: 'var(--rds-spacing-200)' }}>
           <Typography variant="h6" color="text.secondary" gutterBottom>
             {noDataTitle}
           </Typography>
@@ -1923,10 +1923,13 @@ const RdsCompGrid = ({
             '&::-webkit-scrollbar': { height: 0 }, 
           }}
         >
-          <Box p={2} borderBottom="var(--rds-border-width-thin) solid" borderColor="divider" sx={{
+          <Box sx={{
+            p: 2,
+            borderBottom: 'var(--rds-border-width-thin) solid',
+            borderColor: 'divider',
             bgcolor: 'background.paper'
           }}>
-            <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between">
+            <Stack direction="row" spacing={2} sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
             <TextField
               placeholder="Search..."
               value={searchValue}
@@ -1966,14 +1969,17 @@ const RdsCompGrid = ({
       )}
 
       {showFilters && (
-        <Box p={2} borderBottom="var(--rds-border-width-thin) solid" borderColor="divider" sx={{
+        <Box sx={{
+          p: 2,
+          borderBottom: 'var(--rds-border-width-thin) solid',
+          borderColor: 'divider',
           bgcolor: 'action.hover'
         }}>
-          <Grid container spacing={2} alignItems="center">
+          <Grid container spacing={2} sx={{ alignItems: 'center' }}>
             {tableHeaders.filter(header => header.filterable ?? header.isFilter).map((header) => (
               <Grid size={{ xs: 12, sm: 6, md: 4 }} key={header.key}>
-                <Stack direction="row" spacing={1} alignItems="center">
-                  <Typography variant="body2" fontWeight="medium" minWidth="var(--rds-grid-filter-label-min-width)">
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                  <Typography variant="body2" sx={{ fontWeight: 'medium', minWidth: 'var(--rds-grid-filter-label-min-width)' }}>
                     {header.name}:
                   </Typography>
                   <TextField
@@ -2028,12 +2034,15 @@ const RdsCompGrid = ({
       )}
 
       {showSubHeader && (
-        <Box p={1.5} borderBottom="var(--rds-border-width-thin) solid" borderColor="divider" sx={{ 
+        <Box sx={{
+          p: 1.5,
+          borderBottom: 'var(--rds-border-width-thin) solid',
+          borderColor: 'divider',
           bgcolor: 'action.selected'
         }}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center">
-            <Stack direction="row" spacing={1} alignItems="center">
-              <Typography variant="subtitle2" fontWeight="medium">
+          <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 'medium' }}>
                 {noDataHeaderTitle}
               </Typography>
               <IconButton size="small" aria-label="More options">
@@ -2226,13 +2235,13 @@ const RdsCompGrid = ({
                           }
                         }}
                       >
-                        <Stack direction="row" spacing={0.5} alignItems="center">
+                        <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
                           
                           <Tooltip title={header.name} arrow>
                             <Typography 
                               variant="subtitle2" 
-                              fontWeight={header.isBold ? 'bold' : 'medium'}
                               sx={{
+                                fontWeight: header.isBold ? 'bold' : 'medium',
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
                                 whiteSpace: 'nowrap',
@@ -2347,7 +2356,7 @@ const RdsCompGrid = ({
                       bgcolor: 'action.hover !important',
                     }}
                   >
-                    <Typography variant="subtitle2" fontWeight="medium">
+                    <Typography variant="subtitle2" sx={{ fontWeight: 'medium' }}>
                       Actions
                     </Typography>
                   </TableCell>
@@ -2361,7 +2370,7 @@ const RdsCompGrid = ({
                       bgcolor: 'action.hover !important',
                     }}
                   >
-                    <Typography variant="subtitle2" fontWeight="medium">
+                    <Typography variant="subtitle2" sx={{ fontWeight: 'medium' }}>
                       Edit
                     </Typography>
                   </TableCell>
@@ -2760,9 +2769,9 @@ const RdsCompGrid = ({
           },
         }}
       >
-        <Box p={1}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
-            <Typography variant="body2" fontWeight="bold" sx={{ fontSize: 'var(--rds-font-size-xs)' }}>
+        <Box sx={{ p: 1 }}>
+          <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+            <Typography variant="body2" sx={{ fontWeight: 'bold', fontSize: 'var(--rds-font-size-xs)' }}>
               {selectedColumnForFilter ? 
                 `Filter: ${tableHeaders.find(h => h.key === selectedColumnForFilter)?.name || selectedColumnForFilter}` : 
                 'Controls'
@@ -2775,7 +2784,7 @@ const RdsCompGrid = ({
           
           <Divider sx={{ mb: 1 }} />
           
-          <Box mb={1}>
+          <Box sx={{ mb: 1 }}>
             <Box 
               sx={{ 
                 display: 'flex', 
@@ -2792,8 +2801,8 @@ const RdsCompGrid = ({
             >
               <Typography 
                 variant="caption" 
-                fontWeight="medium" 
-                sx={{ 
+                sx={{
+                  fontWeight: 'medium',
                   flexGrow: 1, 
                   fontSize: 'var(--rds-font-size-xs)',
                   color: 'text.primary',
@@ -2859,12 +2868,14 @@ const RdsCompGrid = ({
                       </ListItemIcon>
                       <ListItemText 
                         primary={header.name}
-                        primaryTypographyProps={{ 
-                          variant: 'caption', 
-                          sx: { 
-                            fontSize: 'var(--rds-font-size-xs)',
-                            fontWeight: 'var(--rds-font-weight-regular)',
-                            color: 'text.primary' 
+                        slotProps={{
+                          primary: {
+                            variant: 'caption',
+                            sx: {
+                              fontSize: 'var(--rds-font-size-xs)',
+                              fontWeight: 'var(--rds-font-weight-regular)',
+                              color: 'text.primary'
+                            }
                           }
                         }}
                         sx={{ ml: 0 }}
@@ -2896,8 +2907,8 @@ const RdsCompGrid = ({
             >
               <Typography 
                 variant="caption" 
-                fontWeight="medium" 
-                sx={{ 
+                sx={{
+                  fontWeight: 'medium',
                   flexGrow: 1, 
                   fontSize: 'var(--rds-font-size-xs)',
                   color: 'text.primary'
@@ -3001,7 +3012,6 @@ const RdsCompGrid = ({
                                   textField: {
                                     size: 'small',
                                     fullWidth: true,
-                                    placeholder: 'Select date...',
                                     sx: {
                                       backgroundColor: 'background.paper',
                                       '& .MuiInputBase-input': {
@@ -3214,7 +3224,7 @@ const RdsCompGrid = ({
       </Popover>
           
       {pagination && totalPages > 1 && (
-        <Box p={2} display="flex" justifyContent="center" alignItems="center">
+        <Box sx={{ p: 2, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
           <Pagination
             count={totalPages}
             page={currentPage}

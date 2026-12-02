@@ -5,7 +5,9 @@ import { warnDeprecatedProp } from '../shared/utils/deprecation';
 import './rds-text-field.scss';
 
 /** MUI `TextField` with Raaghu styling. `errorMessage` sets `error` and replaces `helperText`. */
-export interface RdsTextFieldProps extends Omit<TextFieldProps, 'component'> {
+export interface RdsTextFieldProps extends Omit<TextFieldProps, 'component' | 'FormHelperTextProps'> {
+  /** @deprecated Use `slotProps.formHelperText` instead. */
+  FormHelperTextProps?: Partial<FormHelperTextProps>;
   /** @deprecated Use `required` instead. */
   isRequired?: boolean;
   /** @deprecated Use `error` and `helperText` instead. */

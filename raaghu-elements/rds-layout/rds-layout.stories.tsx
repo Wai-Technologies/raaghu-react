@@ -37,7 +37,7 @@ const SampleContent = () => (
     <Typography variant="h4" gutterBottom>
       Welcome to the Dashboard
     </Typography>
-    <Typography variant="body1" paragraph>
+    <Typography variant="body1" sx={{ mb: 'var(--rds-spacing-md)' }}>
       This is a sample page layout with header and main content area. The layout is responsive and adjusts to different screen sizes.
     </Typography>
     
