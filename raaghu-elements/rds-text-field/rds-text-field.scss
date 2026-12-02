@@ -3,16 +3,28 @@
   position: relative;
   --rds-text-field-helper-offset: var(--rds-spacing-sm);
   --rds-text-field-helper-font-size: var(--rds-font-size-md);
+  --rds-text-field-helper-margin-inline: var(--rds-spacing-none);
+  --rds-text-field-helper-margin-bottom: var(--rds-spacing-none);
   --rds-text-field-focus-ring-width: 2px;
   --rds-text-field-icon-color-dark: var(--rds-neutral-0);
 
   &__helper-text {
     display: block;
-    margin-left: 0;
+    width: 100%;
+    box-sizing: border-box;
     margin-top: var(--rds-text-field-helper-offset, var(--rds-spacing-sm));
-    margin-bottom: 0;
+    margin-bottom: var(--rds-text-field-helper-margin-bottom, var(--rds-spacing-none));
+    margin-left: var(--rds-text-field-helper-margin-inline, var(--rds-spacing-none));
+    margin-right: var(--rds-text-field-helper-margin-inline, var(--rds-spacing-none));
     font-size: var(--rds-text-field-helper-font-size, var(--rds-font-size-md));
     line-height: var(--rds-line-height-compact);
+    text-align: right;
+
+    &.MuiFormHelperText-root {
+      margin-left: var(--rds-text-field-helper-margin-inline, var(--rds-spacing-none));
+      margin-right: var(--rds-text-field-helper-margin-inline, var(--rds-spacing-none));
+      text-align: right;
+    }
   }
 
   &--disabled {
