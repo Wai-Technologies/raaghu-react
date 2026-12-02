@@ -55,6 +55,7 @@ export { default as RdsRange } from './rds-range/rds-range';
 export { default as RdsPopover } from './rds-popover/rds-popover';
 export { default as RdsSearch } from './rds-search/rds-search';
 export { default as RdsCounter } from './rds-counter/rds-counter';
+export { default as RdsOtpInput } from './rds-otp-input/rds-otp-input';
 export { default as RdsBanner } from './rds-banner/rds-banner';
 export { default as RdsFileUploader } from './rds-file-uploader/rds-file-uploader';
 export {default as RdsButtonDropdown} from './rds-button-dropdown/rds-button-dropdown';
@@ -134,6 +135,7 @@ export type { RdsRangeProps } from './rds-range/rds-range';
 export type { RdsPopoverProps } from './rds-popover/rds-popover';
 export type { RdsSearchProps } from './rds-search/rds-search';
 export type { RdsCounterProps } from './rds-counter/rds-counter';
+export type { RdsOtpInputProps } from './rds-otp-input/rds-otp-input';
 export type { RdsBannerProps } from './rds-banner/rds-banner';
 export type { RdsFileUploaderProps } from './rds-file-uploader/rds-file-uploader';
 export {
