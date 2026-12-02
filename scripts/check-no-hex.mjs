@@ -28,6 +28,7 @@ const ALLOW_PATH_INCLUDES = [
   'rds-comp-color-picker/rds-comp-color-picker.tsx',
   'rds-comp-color-picker/rds-comp-color-picker.types.ts',
   'rds-comp-map/rds-comp-map.scss',
+  'rds-comp-custom-tree-grid/export/index.ts',
   'scripts/check-no-hex.mjs',
 ];
 

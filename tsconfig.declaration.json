@@ -32,6 +32,7 @@
     "video.ts",
     "map.ts",
     "lottie.ts",
+    "treegrid.ts",
     "raaghu-elements",
     "raaghu-components",
     "raaghu-layouts",
