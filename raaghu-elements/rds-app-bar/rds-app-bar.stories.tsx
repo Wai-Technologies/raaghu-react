@@ -181,8 +181,7 @@ const LanguageMenu = () => {
         open={open}
         onClose={() => setAnchorEl(null)}
         onClick={() => setAnchorEl(null)}
-        slotProps={{ paper: { className: 'rds-language-menu-paper' } }}
-        MenuListProps={{ className: 'rds-language-menu-list' }}
+        slotProps={{ paper: { className: 'rds-language-menu-paper' }, list: { className: 'rds-language-menu-list' } }}
       >
         {languages.map(l => (
           <MenuItem key={l} onClick={() => setSelected(l)} style={{ width: '100%' }}>

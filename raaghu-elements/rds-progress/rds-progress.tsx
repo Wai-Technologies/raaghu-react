@@ -105,7 +105,8 @@ const RdsProgress = ({
   const getBaseClasses = (styleType: string) =>
     clsx('rds-progress', `rds-progress--${styleType}`, `rds-progress--${color}`, resolvedMode === 'indeterminate' && 'rds-progress--indeterminate');
 
-  const finalValue = getProgressValue();
+  const rawValue = getProgressValue();
+  const finalValue = rawValue === undefined ? undefined : Math.min(100, Math.max(0, rawValue));
   const colorValue = getColorValue();
   const progressAria = {
     role: 'progressbar',

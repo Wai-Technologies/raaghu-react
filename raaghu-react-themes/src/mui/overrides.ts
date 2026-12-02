@@ -2,6 +2,9 @@ import { alpha, type Components, type Theme } from '@mui/material/styles';
 
 const pal = (theme: Theme) => theme.vars?.palette ?? theme.palette;
 
+const alertSeverities = ['success', 'error', 'warning', 'info'] as const;
+const containedButtonColors = ['primary', 'secondary', 'success', 'warning', 'error'] as const;
+
 export const designSystemComponentOverrides: Components<Theme> = {
   MuiInputBase: {
     styleOverrides: {
@@ -114,38 +117,17 @@ export const designSystemComponentOverrides: Components<Theme> = {
       root: ({ theme }) => ({
         borderRadius: theme.shape.borderRadius,
         padding: theme.spacing(1, 1.5),
-      }),
-      standardSuccess: ({ theme }) => ({
-        backgroundColor: pal(theme).success.light,
-        color: pal(theme).success.dark,
-        ...theme.applyStyles('dark', {
-          backgroundColor: 'var(--rds-alert-success-bg)',
-          color: 'var(--rds-alert-success-text)',
-        }),
-      }),
-      standardError: ({ theme }) => ({
-        backgroundColor: pal(theme).error.light,
-        color: pal(theme).error.dark,
-        ...theme.applyStyles('dark', {
-          backgroundColor: 'var(--rds-alert-error-bg)',
-          color: 'var(--rds-alert-error-text)',
-        }),
-      }),
-      standardWarning: ({ theme }) => ({
-        backgroundColor: pal(theme).warning.light,
-        color: pal(theme).warning.dark,
-        ...theme.applyStyles('dark', {
-          backgroundColor: 'var(--rds-alert-warning-bg)',
-          color: 'var(--rds-alert-warning-text)',
-        }),
-      }),
-      standardInfo: ({ theme }) => ({
-        backgroundColor: pal(theme).info.light,
-        color: pal(theme).info.dark,
-        ...theme.applyStyles('dark', {
-          backgroundColor: 'var(--rds-alert-info-bg)',
-          color: 'var(--rds-alert-info-text)',
-        }),
+        variants: alertSeverities.map((severity) => ({
+          props: { variant: 'standard', colorSeverity: severity },
+          style: {
+            backgroundColor: pal(theme)[severity].light,
+            color: pal(theme)[severity].dark,
+            ...theme.applyStyles('dark', {
+              backgroundColor: `var(--rds-alert-${severity}-bg)`,
+              color: `var(--rds-alert-${severity}-text)`,
+            }),
+          },
+        })),
       }),
     },
   },
@@ -439,7 +421,7 @@ export const designSystemComponentOverrides: Components<Theme> = {
   },
   MuiButton: {
     styleOverrides: {
-      root: {
+      root: ({ theme }) => ({
         '&:focus-visible': {
           boxShadow: '0 0 0 3px var(--rds-primary-light)',
         },
@@ -508,46 +490,17 @@ export const designSystemComponentOverrides: Components<Theme> = {
             },
           },
         },
-      },
-      containedPrimary: ({ theme }) => ({
-        backgroundColor: 'var(--rds-button-primary-bg)',
-        color: pal(theme).primary.contrastText,
-        '&:hover': {
-          backgroundColor: 'var(--rds-primary-dark)',
-          color: pal(theme).primary.contrastText,
-        },
-      }),
-      containedSecondary: ({ theme }) => ({
-        backgroundColor: 'var(--rds-secondary-main)',
-        color: pal(theme).secondary.contrastText,
-        '&:hover': {
-          backgroundColor: 'var(--rds-secondary-dark)',
-          color: pal(theme).secondary.contrastText,
-        },
-      }),
-      containedSuccess: ({ theme }) => ({
-        backgroundColor: 'var(--rds-success-main)',
-        color: pal(theme).success.contrastText,
-        '&:hover': {
-          backgroundColor: 'var(--rds-success-dark)',
-          color: pal(theme).success.contrastText,
-        },
-      }),
-      containedWarning: ({ theme }) => ({
-        backgroundColor: 'var(--rds-warning-main)',
-        color: pal(theme).warning.contrastText,
-        '&:hover': {
-          backgroundColor: 'var(--rds-warning-dark)',
-          color: pal(theme).warning.contrastText,
-        },
-      }),
-      containedError: ({ theme }) => ({
-        backgroundColor: 'var(--rds-error-main)',
-        color: pal(theme).error.contrastText,
-        '&:hover': {
-          backgroundColor: 'var(--rds-error-dark)',
-          color: pal(theme).error.contrastText,
-        },
+        variants: containedButtonColors.map((color) => ({
+          props: { variant: 'contained', color },
+          style: {
+            backgroundColor: color === 'primary' ? 'var(--rds-button-primary-bg)' : `var(--rds-${color}-main)`,
+            color: pal(theme)[color].contrastText,
+            '&:hover': {
+              backgroundColor: `var(--rds-${color}-dark)`,
+              color: pal(theme)[color].contrastText,
+            },
+          },
+        })),
       }),
     },
   },

@@ -191,7 +191,7 @@ export const RdsMultiLevelMenu = ({
                   <Box className={'rds-mlm-leading'}>
                     {type === 'selectable' && isSelected ? <CheckIcon fontSize="small" /> : null}
                   </Box>
-                  <ListItemText primary={option.label} slotProps={{ primary: { fontWeight: 'var(--rds-font-weight-regular)' } }} />
+                  <ListItemText primary={option.label} slotProps={{ primary: { sx: { fontWeight: 'var(--rds-font-weight-regular)' } } }} />
                   {!isExpandable && option.shortcut && (
                     <Box className={'rds-mlm-shortcut'}>{option.shortcut}</Box>
                   )}

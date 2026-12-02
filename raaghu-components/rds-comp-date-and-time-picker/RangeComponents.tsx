@@ -1,7 +1,7 @@
 import { useMemo, useState, type ComponentType, type ReactElement, type ReactNode, type Ref } from 'react';
 import dayjs, { Dayjs } from 'dayjs';
 import { DateCalendar } from '@mui/x-date-pickers/DateCalendar';
-import { PickersDay, type PickersDayProps } from '@mui/x-date-pickers/PickersDay';
+import { PickerDay, type PickerDayProps } from '@mui/x-date-pickers/PickerDay';
 import { TimeClock } from '@mui/x-date-pickers/TimeClock';
 import { TimePicker } from '@mui/x-date-pickers/TimePicker';
 import Box from '@mui/material/Box';
@@ -144,14 +144,14 @@ export function RangeCalendar({
     setCurrentMonth(newMonth);
   };
 
-  const RangeDaySlot: ComponentType<PickersDayProps> = (dayProps: PickersDayProps): ReactElement => {
+  const RangeDaySlot: ComponentType<PickerDayProps> = (dayProps: PickerDayProps): ReactElement => {
     const day = dayProps.day as Dayjs;
     const [start, end] = draft;
     const inRange = isBetween(day, start, end);
     const isStart = isSameDay(day, start);
     const isEnd = isSameDay(day, end);
     return (
-      <PickersDay
+      <PickerDay
         {...dayProps}
         day={day}
         onClick={() => handleSelect(day)}

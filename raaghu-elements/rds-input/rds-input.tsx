@@ -56,7 +56,9 @@ function getInputPlaceholder(layoutType: RdsInputProps['layout'] | undefined): s
   }
 }
 
-export interface RdsInputProps extends Omit<TextFieldProps, 'variant' | 'style' | 'size' | 'component' | 'focused'> {
+export interface RdsInputProps extends Omit<TextFieldProps, 'variant' | 'style' | 'size' | 'component' | 'focused' | 'InputProps'> {
+  /** @deprecated Use `slotProps.input` instead. */
+  InputProps?: Partial<InputProps>;
   /**
    * Field label. Shown above the field with `titlePosition="title-above"`; otherwise it is shown
    * inside the field (floating label).

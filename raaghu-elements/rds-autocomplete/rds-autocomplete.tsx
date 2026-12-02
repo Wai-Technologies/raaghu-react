@@ -1,4 +1,4 @@
-import { useId, useState, useRef, type FocusEvent, type ReactNode, type SyntheticEvent } from 'react';
+import { useId, useState, useRef, type FocusEvent, type HTMLAttributes, type ReactNode, type Ref, type SyntheticEvent } from 'react';
 import { useIsomorphicLayoutEffect } from '../../raaghu-react-themes/src/utils/use-isomorphic-layout-effect';
 import {
   Autocomplete as MuiAutocomplete,
@@ -19,7 +19,9 @@ import './rds-autocomplete.scss';
 
 type RdsAutocompleteMuiProps<T> = AutocompleteProps<T, boolean, false, false>;
 
-export interface RdsAutocompleteProps<T> extends Omit<RdsAutocompleteMuiProps<T>, 'renderInput' | 'component' | 'size'> {
+export interface RdsAutocompleteProps<T> extends Omit<RdsAutocompleteMuiProps<T>, 'renderInput' | 'component' | 'size' | 'ListboxProps'> {
+  /** @deprecated Use `slotProps.listbox` instead. */
+  ListboxProps?: HTMLAttributes<HTMLElement> & { sx?: SxProps<Theme>; ref?: Ref<Element> };
   /** Label text of the field. */
   label?: string;
   /** Placeholder text of the input. */
@@ -451,7 +453,8 @@ const RdsAutocomplete = <T extends { label?: string },>(
 
         popupIcon={popupIcon}
         renderInput={(params) => {
-          const { inputProps: paramsInputProps, ...textFieldParams } = params;
+          const { slotProps: paramsSlotProps, ...textFieldParams } = params;
+          const paramsInputProps = paramsSlotProps.htmlInput;
           const shouldShowPlaceholder = allowMultipleResolved
             ? (Array.isArray(currentValue) ? currentValue.length === 0 : !currentValue)
             : !currentValue;
@@ -465,6 +468,7 @@ const RdsAutocomplete = <T extends { label?: string },>(
               variant={variant}
               className={`rds-autocomplete__textfield ${sizeClass} ${controlStyleClass} ${!showHintText ? 'rds-autocomplete__textfield--hidden-helper' : ''}`}
               slotProps={{
+                ...paramsSlotProps,
                 htmlInput: {
                   ...paramsInputProps,
                   'aria-label': label || placeholder || 'Autocomplete',

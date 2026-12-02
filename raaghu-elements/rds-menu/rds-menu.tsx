@@ -1,6 +1,7 @@
 import { Children, Fragment, cloneElement, isValidElement, type CSSProperties, type ReactElement, type MouseEvent, type ReactNode } from 'react';
 import { Menu as MuiMenu, MenuItem as MuiMenuItem, Divider, ListSubheader, ListItemIcon, ListItemText, type MenuProps } from '@mui/material';
 import type { MenuOwnerState } from '@mui/material/Menu';
+import type { MenuListProps } from '@mui/material/MenuList';
 import clsx from 'clsx';
 import { warnDeprecatedProp } from '../shared/utils/deprecation';
 import './rds-menu.scss'
@@ -87,7 +88,9 @@ export interface RdsMenuItem {
   color?: 'primary' | 'success' | 'error' | 'danger' | 'info' | 'warning' | string;
 }
 
-export interface RdsMenuProps extends Omit<MenuProps, 'children' | 'component'> {
+export interface RdsMenuProps extends Omit<MenuProps, 'children' | 'component' | 'MenuListProps'> {
+  /** @deprecated Use `slotProps.list` instead. */
+  MenuListProps?: Partial<MenuListProps>;
   /** Menu entries. May be omitted when `children` is supplied. */
   items?: RdsMenuItem[];
   /** Menu density/size; `small` renders dense rows. */

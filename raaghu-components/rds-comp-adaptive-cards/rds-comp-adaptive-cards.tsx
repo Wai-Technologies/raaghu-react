@@ -195,7 +195,7 @@ const RdsCompAdaptiveCards = (props: AdaptiveCardProps) => {
           <RdsBox className="custom-box">
             <RdsStack
               direction="row"
-              alignItems="center"
+              sx={{ alignItems: 'center' }}
               spacing={1}
               className="custom-box__title-stack"
             >
@@ -229,7 +229,7 @@ const RdsCompAdaptiveCards = (props: AdaptiveCardProps) => {
             </RdsBox>
             <RdsStack
               direction="row"
-              justifyContent="flex-end"
+              sx={{ justifyContent: 'flex-end' }}
               spacing={2}
               className="custom-box__actions"
             >
@@ -266,14 +266,14 @@ const RdsCompAdaptiveCards = (props: AdaptiveCardProps) => {
                   <RdsStack
                     direction="row"
                     spacing={2}
-                    alignItems="center"
+                    sx={{ alignItems: 'center' }}
                     className="rds-adaptive-cards__header-title-row"
                   >
                     {showTitleIcon && <RdsBox className="rds-adaptive-cards__title-icon" />}
                     <RdsTypography
                       variant="h5"
                       className="rds-adaptive-cards__title"
-                      fontWeight={600}
+                      sx={{ fontWeight: 600 }}
                     >
                       {cardTitle}
                     </RdsTypography>

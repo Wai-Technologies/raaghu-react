@@ -37,10 +37,10 @@ import MoonIcon from '@mui/icons-material/NightsStay';
 import SystemThemeIcon from '@mui/icons-material/SettingsBrightness';
 import PeopleIcon from '@mui/icons-material/PeopleAlt';
 import MoneyIcon from '@mui/icons-material/AttachMoney';
-import WorkIcon from '@mui/icons-material/WorkOutline';
+import WorkIcon from '@mui/icons-material/WorkOutlineOutlined';
 import TicketIcon from '@mui/icons-material/ConfirmationNumber';
-import CheckIcon from '@mui/icons-material/CheckCircleOutline';
-import ErrorIcon from '@mui/icons-material/ErrorOutline';
+import CheckIcon from '@mui/icons-material/CheckCircleOutlineOutlined';
+import ErrorIcon from '@mui/icons-material/ErrorOutlineOutlined';
 import ClockIcon from '@mui/icons-material/ScheduleOutlined';
 import FlashIcon from '@mui/icons-material/FlashOn';
 

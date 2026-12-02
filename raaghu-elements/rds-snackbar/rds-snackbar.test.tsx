@@ -38,7 +38,7 @@ describe('RdsSnackbar', () => {
       );
       const alert = screen.getByRole('alert');
       expect(alert).toBeInTheDocument();
-      expect(alert).toHaveClass('MuiAlert-standardInfo');
+      expect(alert).toHaveClass('MuiAlert-standard', 'MuiAlert-colorInfo');
     });
   });
 
@@ -95,7 +95,7 @@ describe('RdsSnackbar', () => {
         />
       );
       const alert = screen.getByRole('alert');
-      expect(alert).toHaveClass('MuiAlert-standardSuccess');
+      expect(alert).toHaveClass('MuiAlert-standard', 'MuiAlert-colorSuccess');
       expect(screen.getByText('Success message')).toBeInTheDocument();
     });
 
@@ -104,7 +104,7 @@ describe('RdsSnackbar', () => {
         <RdsSnackbar open={true} message="Error message" type="error" />
       );
       const alert = screen.getByRole('alert');
-      expect(alert).toHaveClass('MuiAlert-standardError');
+      expect(alert).toHaveClass('MuiAlert-standard', 'MuiAlert-colorError');
       expect(screen.getByText('Error message')).toBeInTheDocument();
     });
 
@@ -117,7 +117,7 @@ describe('RdsSnackbar', () => {
         />
       );
       const alert = screen.getByRole('alert');
-      expect(alert).toHaveClass('MuiAlert-standardWarning');
+      expect(alert).toHaveClass('MuiAlert-standard', 'MuiAlert-colorWarning');
       expect(screen.getByText('Warning message')).toBeInTheDocument();
     });
 
@@ -130,7 +130,7 @@ describe('RdsSnackbar', () => {
         />
       );
       const alert = screen.getByRole('alert');
-      expect(alert).toHaveClass('MuiAlert-standardInfo');
+      expect(alert).toHaveClass('MuiAlert-standard', 'MuiAlert-colorInfo');
       expect(screen.getByText('Info message')).toBeInTheDocument();
     });
   });
@@ -379,7 +379,7 @@ describe('RdsSnackbar', () => {
         <RdsSnackbar open={true} message="Message" type="info" />
       );
       let alert = screen.getByRole('alert');
-      expect(alert).toHaveClass('MuiAlert-standardInfo');
+      expect(alert).toHaveClass('MuiAlert-standard', 'MuiAlert-colorInfo');
 
       rerender(
         <ThemeProvider theme={theme}>
@@ -387,7 +387,7 @@ describe('RdsSnackbar', () => {
         </ThemeProvider>
       );
       alert = screen.getByRole('alert');
-      expect(alert).toHaveClass('MuiAlert-standardSuccess');
+      expect(alert).toHaveClass('MuiAlert-standard', 'MuiAlert-colorSuccess');
     });
 
     test('should handle showCloseButton prop changes', () => {
@@ -548,7 +548,7 @@ describe('RdsSnackbar', () => {
       );
       const alert = screen.getByRole('alert');
       expect(alert).toHaveClass('MuiAlert-root');
-      expect(alert).toHaveClass('MuiAlert-standardSuccess');
+      expect(alert).toHaveClass('MuiAlert-standard', 'MuiAlert-colorSuccess');
     });
 
     test('should have proper ARIA attributes on close button', () => {
@@ -608,7 +608,7 @@ describe('RdsSnackbar', () => {
       );
       expect(screen.getByText('Custom message')).toBeInTheDocument();
       const alert = screen.getByRole('alert');
-      expect(alert).toHaveClass('MuiAlert-standardWarning');
+      expect(alert).toHaveClass('MuiAlert-standard', 'MuiAlert-colorWarning');
     });
 
     test('should handle switching between different Alert severity types', () => {
@@ -617,7 +617,7 @@ describe('RdsSnackbar', () => {
       );
 
       let alert = screen.getByRole('alert');
-      expect(alert).toHaveClass('MuiAlert-standardInfo');
+      expect(alert).toHaveClass('MuiAlert-standard', 'MuiAlert-colorInfo');
 
       rerender(
         <ThemeProvider theme={theme}>
@@ -626,7 +626,7 @@ describe('RdsSnackbar', () => {
       );
 
       alert = screen.getByRole('alert');
-      expect(alert).toHaveClass('MuiAlert-standardSuccess');
+      expect(alert).toHaveClass('MuiAlert-standard', 'MuiAlert-colorSuccess');
     });
   });
 
@@ -649,7 +649,7 @@ describe('RdsSnackbar', () => {
 describe('audit fixes', () => {
   it('severity takes precedence over type', () => {
     const { container } = render(<RdsSnackbar open message="Hi" severity="error" type="success" />);
-    expect(container.ownerDocument.querySelector('.MuiAlert-standardError')).toBeInTheDocument();
+    expect(container.ownerDocument.querySelector('.MuiAlert-standard.MuiAlert-colorError')).toBeInTheDocument();
   });
   it('accepts a ReactNode message', () => {
     render(<RdsSnackbar open message={<b>Bold msg</b>} />);

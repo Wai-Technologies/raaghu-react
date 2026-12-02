@@ -88,7 +88,7 @@ export const Complete: Story = {
     sx: { maxWidth: 345 },
     children: (
       <Box>
-        <Typography variant="body2" color="text.secondary" paragraph>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 'var(--rds-spacing-md)' }}>
           This card demonstrates all available features including title, subtitle, image, content, and actions.
         </Typography>
         <Typography variant="body2" color="text.secondary">

@@ -131,14 +131,18 @@
       "inheritsFrom": [
         "CommonProps",
         "BaseTextFieldProps",
-        "FormControlOwnProps",
-        "FilledTextFieldProps"
+        "FilledTextFieldProps",
+        "FormControlOwnProps"
       ],
       "props": [],
       "deprecatedProps": [
         {
           "name": "errorMessage",
           "use": "Use `error` and `helperText` instead."
+        },
+        {
+          "name": "FormHelperTextProps",
+          "use": "Use `slotProps.formHelperText` instead."
         },
         {
           "name": "isRequired",
@@ -479,8 +483,8 @@
       "inheritsFrom": [
         "CommonProps",
         "BaseTextFieldProps",
-        "FormControlOwnProps",
-        "FilledTextFieldProps"
+        "FilledTextFieldProps",
+        "FormControlOwnProps"
       ],
       "props": [
         {
@@ -569,6 +573,10 @@
         {
           "name": "iconPosition",
           "use": "Use `startIcon` / `endIcon` instead."
+        },
+        {
+          "name": "InputProps",
+          "use": "Use `slotProps.input` instead."
         },
         {
           "name": "isMandatory",
@@ -1240,6 +1248,10 @@
           "use": "Use `showUser`."
         },
         {
+          "name": "ListboxProps",
+          "use": "Use `slotProps.listbox` instead."
+        },
+        {
           "name": "optionDecorators",
           "use": "Use `optionVariant` instead."
         },
@@ -1260,7 +1272,10 @@
       "source": "raaghu-elements/rds-backdrop/rds-backdrop.tsx",
       "inheritsFrom": [
         "BackdropOwnProps",
-        "FadeProps"
+        "FadeProps",
+        "TransitionActions",
+        "ConsumerTransitionProps",
+        "TransitionHandlerProps"
       ],
       "props": [
         {
@@ -1505,7 +1520,14 @@
         "CommonProps",
         "ContainerOwnProps"
       ],
-      "props": [],
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "description": "The content of the component."
+        }
+      ],
       "deprecatedProps": [
         {
           "name": "padding",
@@ -2339,7 +2361,12 @@
           "description": "Menu density/size; `small` renders dense rows."
         }
       ],
-      "deprecatedProps": []
+      "deprecatedProps": [
+        {
+          "name": "MenuListProps",
+          "use": "Use `slotProps.list` instead."
+        }
+      ]
     },
     {
       "name": "RdsPagination",
@@ -2904,7 +2931,7 @@
         },
         {
           "name": "typeOf",
-          "type": "\"fixed\" | \"collapse\" | \"expanded\"",
+          "type": "\"expanded\" | \"fixed\" | \"collapse\"",
           "required": false,
           "default": "expanded",
           "description": "Sidebar state: 'collapse' and 'fixed' render icons only, 'expanded' shows labels; `collapsed` takes precedence."
@@ -3277,6 +3304,10 @@
         }
       ],
       "deprecatedProps": [
+        {
+          "name": "inputProps",
+          "use": "Use `slotProps.input` instead."
+        },
         {
           "name": "layout",
           "use": "Use `labelPlacement` (`end` | `start` | `top` | `bottom`)."
@@ -3909,7 +3940,10 @@
       "import": "import { RdsCollapse } from '@waiin/raaghu-react';",
       "source": "raaghu-elements/rds-collapse/rds-collapse.tsx",
       "inheritsFrom": [
-        "CollapseProps"
+        "CollapseProps",
+        "TransitionActions",
+        "ConsumerTransitionProps",
+        "TransitionHandlerProps"
       ],
       "props": [
         {
@@ -4231,8 +4265,8 @@
       "inheritsFrom": [
         "CommonProps",
         "BaseTextFieldProps",
-        "FormControlOwnProps",
-        "FilledTextFieldProps"
+        "FilledTextFieldProps",
+        "FormControlOwnProps"
       ],
       "props": [
         {
@@ -4315,6 +4349,10 @@
         {
           "name": "autoSearch",
           "use": "Use `debounce` instead."
+        },
+        {
+          "name": "InputProps",
+          "use": "Use `slotProps.input` instead."
         },
         {
           "name": "searchDelay",
@@ -8448,10 +8486,16 @@
       "props": [
         {
           "name": "alignItems",
-          "type": "\"center\" | \"stretch\" | \"flex-end\" | \"flex-start\" | \"baseline\"",
+          "type": "\"center\" | \"baseline\" | \"flex-start\" | \"flex-end\" | \"stretch\"",
           "required": false,
           "default": "stretch",
           "description": "Cross-axis alignment of children."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The content of the component."
         },
         {
           "name": "direction",
@@ -8488,7 +8532,7 @@
         },
         {
           "name": "justifyContent",
-          "type": "\"center\" | \"space-around\" | \"space-between\" | \"space-evenly\" | \"flex-end\" | \"flex-start\"",
+          "type": "\"center\" | \"flex-start\" | \"flex-end\" | \"space-between\" | \"space-around\" | \"space-evenly\"",
           "required": false,
           "default": "flex-start",
           "description": "Main-axis alignment of children."
@@ -8508,7 +8552,7 @@
         },
         {
           "name": "template",
-          "type": "\"sections\" | \"basic\" | \"highlight\" | \"board\" | \"boxify\" | \"cardify\" | \"collage\" | \"gridify\" | \"matrix\" | \"mosaic\" | \"nexus\" | \"pinboard\" | \"snapshots\" | \"splitz\" | \"spotlight\" | \"stacks\" | \"dashboard\" | \"relaxed\"",
+          "type": "\"sections\" | \"basic\" | \"board\" | \"boxify\" | \"cardify\" | \"collage\" | \"gridify\" | \"highlight\" | \"matrix\" | \"mosaic\" | \"nexus\" | \"pinboard\" | \"snapshots\" | \"splitz\" | \"spotlight\" | \"stacks\" | \"dashboard\" | \"relaxed\"",
           "required": false,
           "description": "Renders the predefined layout template."
         },
@@ -8537,7 +8581,32 @@
         "CommonProps",
         "StyledComponentProps"
       ],
-      "props": [],
+      "props": [
+        {
+          "name": "alignSelf",
+          "type": "ResponsiveValue<AlignSelf>",
+          "required": false,
+          "description": "CSS `align-self` of the item; accepts a breakpoint object."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "description": "The content of the component."
+        },
+        {
+          "name": "flex",
+          "type": "ResponsiveValue<Flex<string | number>>",
+          "required": false,
+          "description": "CSS `flex` of the item; accepts a breakpoint object."
+        },
+        {
+          "name": "order",
+          "type": "ResponsiveValue<Order>",
+          "required": false,
+          "description": "CSS `order` of the item; accepts a breakpoint object."
+        }
+      ],
       "deprecatedProps": []
     },
     {

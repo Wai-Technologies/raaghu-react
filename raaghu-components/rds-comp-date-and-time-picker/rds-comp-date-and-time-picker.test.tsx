@@ -129,9 +129,9 @@ jest.mock('@mui/x-date-pickers/DateCalendar', () => ({
   ),
 }));
 
-// Mock MUI PickersDay
-jest.mock('@mui/x-date-pickers/PickersDay', () => ({
-  PickersDay: ({ day, onClick, ...props }: any) => (
+// Mock MUI PickerDay
+jest.mock('@mui/x-date-pickers/PickerDay', () => ({
+  PickerDay: ({ day, onClick, ...props }: any) => (
     <button
       data-testid={`picker-day-${day?.format('YYYY-MM-DD')}`}
       onClick={() => onClick && onClick()}

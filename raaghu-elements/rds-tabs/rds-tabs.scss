@@ -336,7 +336,7 @@
     -webkit-overflow-scrolling: touch;
   }
 
-  .rds-tabs:not(.MuiTabs-vertical) .MuiTabs-flexContainer {
+  .rds-tabs:not(.MuiTabs-vertical) .MuiTabs-list {
     display: flex;
     gap: calc(1.5 * var(--rds-spacing-xs));
     white-space: normal;

@@ -141,10 +141,11 @@ const RdsCompOffcanvas = ({
     if (onClose) onClose(event, reason);
     if (!isControlled) setInternalOpen(false);
   };
+  const resolvedDisableEscape =
+    disableEscapeKeyDown ?? (backDrop === RdsOffcanvasBackDrop.Static ? true : !preventEscapeKey);
   const handleDrawerClose: DrawerProps["onClose"] = (event, reason) => {
-    if (backDrop === RdsOffcanvasBackDrop.Static && reason === "backdropClick") {
-      return;
-    }
+    const blockedBackdrop = backDrop === RdsOffcanvasBackDrop.Static && reason === "backdropClick";
+    if (blockedBackdrop || (resolvedDisableEscape && reason === "escapeKeyDown")) return;
     handleClose(event, reason);
   };
   const handleSave = (event?: unknown) => {
@@ -154,8 +155,6 @@ const RdsCompOffcanvas = ({
 
   const isCanvasTitle = resolvedTitle !== "" && resolvedTitle !== undefined;
   const resolvedHideBackdrop = hideBackdrop ?? backDrop === RdsOffcanvasBackDrop.False;
-  const resolvedDisableEscape =
-    disableEscapeKeyDown ?? (backDrop === RdsOffcanvasBackDrop.Static ? true : !preventEscapeKey);
 
   const paperSlot = slotProps?.paper;
   const mergedSlotProps = {
@@ -193,7 +192,6 @@ const RdsCompOffcanvas = ({
           anchor={(anchor ?? placement ?? RdsOffcanvasPlacement.End) as DrawerProps["anchor"]}
           open={drawerOpen}
           onClose={handleDrawerClose}
-          disableEscapeKeyDown={resolvedDisableEscape}
           hideBackdrop={resolvedHideBackdrop}
           sx={sx}
           slotProps={mergedSlotProps}

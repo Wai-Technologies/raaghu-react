@@ -260,14 +260,14 @@
     align-items: flex-start;
   }
 
-  &__calendar .MuiPickersDay-root,
+  &__calendar .MuiPickerDay-root,
   &__calendar .MuiPickersMonth-root,
   &__calendar .MuiPickersYear-root {
     color: var(--rds-color-text);
     border-radius: var(--rds-border-radius);
   }
 
-  &__calendar .MuiPickersDay-root:hover,
+  &__calendar .MuiPickerDay-root:hover,
   &__calendar .MuiPickersMonth-root:hover,
   &__calendar .MuiPickersYear-root:hover {
     background-color: var(--rds-color-primary-hover);

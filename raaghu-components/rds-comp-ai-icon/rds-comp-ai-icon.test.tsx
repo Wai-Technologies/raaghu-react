@@ -23,7 +23,7 @@ jest.mock('../../raaghu-elements/shared/utils/deprecation', () => {
 });
 import { warnDeprecatedProp } from '../../raaghu-elements/shared/utils/deprecation';
 
-jest.mock('@mui/icons-material/PersonOutline', () => {
+jest.mock('@mui/icons-material/PersonOutlineOutlined', () => {
   return React.forwardRef((props: any, ref: any) => (
     <svg
       ref={ref}

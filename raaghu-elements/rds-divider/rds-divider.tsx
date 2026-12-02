@@ -109,10 +109,7 @@ const RdsDivider = ({
 
   const content = (hasMessage || showIcon) && (
     <Box
-      display="flex"
-      alignItems="center"
-      gap={{ xs: 0.3, sm: 0.3, md: 0.3, lg: 1.0 }}
-      px={hasMessage ? 1 : resolvedLayout === 'horizontal' ? 2 : 0}
+      sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.3, sm: 0.3, md: 0.3, lg: 1.0 }, px: hasMessage ? 1 : resolvedLayout === 'horizontal' ? 2 : 0 }}
     >
       {showIcon && (
         <Box
@@ -182,10 +179,7 @@ const RdsDivider = ({
     <Box
       className={clsx('rds-divider', className)}
       data-testid={dataTestId}
-      display="flex"
-      alignItems="center"
-      width="100%"
-      my={sizeStyles.marginY}
+      sx={{ display: 'flex', alignItems: 'center', width: '100%', my: sizeStyles.marginY }}
     >
       {hasLeadingLine && (
         <MuiDivider sx={lineSx} {...lineProps} {...firstLineProps} />

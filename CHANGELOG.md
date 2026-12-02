@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking (3.0.0): Material UI 9
+
+- **Peer dependencies moved to MUI 9.** `@mui/material` and `@mui/icons-material` now need `^9.6.0`, `@mui/x-date-pickers` `^9.0.0`, and `@mui/lab` `9.0.0-beta.11` (only for `RdsTimeline`). React, Emotion and the Raaghu tokens are unchanged, and components look the same.
+- **Browser support follows MUI 9:** Chrome 117, Edge 121, Firefox 121 and Safari 17 or newer.
+- **Props inherited from MUI that MUI 9 removed are gone from Raaghu types.** This covers:
+  - system props such as `mt`, `alignItems` and `fontWeight` on `RdsBox`, `RdsStack`, `RdsGrid` and `RdsTypography`; use `sx`
+  - `RdsTypography` `paragraph` and `RdsDivider` `light`
+  - `PaperProps`, `TransitionComponent`, `TransitionProps`, `BackdropProps` and `components`/`componentsProps` on dialog, drawer, popover, snackbar, tooltip and badge wrappers; use `slots`/`slotProps`
+  - `inputProps`/`inputRef` on `RdsCheckbox` and `RdsRadio` controls; use `slotProps.input`
+  - `direction="column"` on `RdsGrid`; use `RdsStack`
+- **Raaghu-level props are kept** as `@deprecated`:
+  - `InputProps` on `RdsInput`/`RdsSearch`
+  - `FormHelperTextProps` on `RdsTextField`
+  - `MenuListProps` on `RdsMenu`
+  - `ListboxProps` on `RdsAutocomplete`
+  - `inputProps` on `RdsSwitch`
+  - `disableEscapeKeyDown` on `RdsCompOffcanvas`
+  - `flex`/`order`/`alignSelf` on `RdsCompLayoutItem`
+- **Behaviour changes from MUI 9:**
+  - Steppers render `<ol>`/`<li>`
+  - `RdsTable` pagination formats numbers with `Intl.NumberFormat`
+  - Tabs and menus use roving `tabindex`
+  - Backdrops no longer set `aria-hidden`
+- **CSS overrides:** if your app targets removed MUI classes, update them:
+  - `.MuiAlert-filledInfo` → `.MuiAlert-filled.MuiAlert-colorInfo`
+  - `.MuiTabs-flexContainer` → `.MuiTabs-list`
+  - `.MuiPickersDay-*` → `.MuiPickerDay-*`
+- **Migration:** run `npx @mui/codemod@latest v9.0.0/system-props <src>` and `npx @mui/codemod@latest deprecations/all <src>` on your app. Then follow https://mui.com/material-ui/migration/upgrade-to-v9/.
+
 ### Breaking (3.0.0): optional feature packages
 
 - **Specialised components moved to subpath entries.** Import them from:

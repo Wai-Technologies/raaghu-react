@@ -42,7 +42,7 @@ const RdsSnackbar = ({
   if (showCloseButton !== undefined) warnDeprecatedProp('RdsSnackbar', 'showCloseButton', '`hideCloseButton`');
   const showClose = hideCloseButton === undefined ? showCloseButton ?? true : !hideCloseButton;
 
-  const handleClose = (event?: SyntheticEvent | Event, reason?: string) => {
+  const handleClose = (event?: SyntheticEvent | Event | null, reason?: string) => {
     if (reason === 'clickaway') {
       return;
     }

@@ -341,7 +341,7 @@ describe('RdsTypography', () => {
 
     it('should support display prop', () => {
       const { container } = renderWithTheme(
-        <RdsTypography text="Test" display="inline" />
+        <RdsTypography text="Test" sx={{ display: 'inline' }} />
       );
       const typography = container.querySelector('.rds-typography');
       expect(typography).toBeInTheDocument();
@@ -363,9 +363,9 @@ describe('RdsTypography', () => {
       expect(typography).toBeInTheDocument();
     });
 
-    it('should support paragraph prop', () => {
+    it('renders a paragraph element for body1', () => {
       const { container } = renderWithTheme(
-        <RdsTypography text="Test" paragraph />
+        <RdsTypography text="Test" variant="body1" />
       );
       const element = container.querySelector('p');
       expect(element).toBeInTheDocument();

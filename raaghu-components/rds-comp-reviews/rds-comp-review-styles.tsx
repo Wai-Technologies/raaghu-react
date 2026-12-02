@@ -190,7 +190,7 @@ export const ReviewStyleCard = ({
       return (
         <Card sx={{ height: "100%" }}>
           <CardContent sx={{ textAlign: "center", display: "flex", flexDirection: "column" }}>
-            <Typography variant="h6" fontWeight="bold">
+            <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
               {item.name}
             </Typography>
             <Typography variant="subtitle1" color="text.secondary">
@@ -239,7 +239,7 @@ export const ReviewStyleCard = ({
         <Card sx={{ p: 3, height: "100%" }}>
           <Box sx={{ display: "flex", alignItems: "center" }}>
             <Box>
-              <Typography variant="h6" fontWeight="bold">
+              <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
                 {item.name}
               </Typography>
               <Typography variant="caption" color="text.secondary">
@@ -270,7 +270,7 @@ export const ReviewStyleCard = ({
               showName={false}
             />
             <Box>
-              <Typography variant="h6" fontWeight="bold">
+              <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
                 {item.name}
               </Typography>
               <Typography variant="caption" color="text.secondary">
@@ -294,7 +294,7 @@ export const ReviewStyleCard = ({
         <Card sx={{ p: 3, height: "100%" }}>
           <Box sx={{ display: "flex", alignItems: "center" }}>
             <Box>
-              <Typography variant="h6" fontWeight="bold" sx={{ mb: 0 }}>
+              <Typography variant="h6" sx={{ fontWeight: 'bold', mb: 0 }}>
                 {item.name}
               </Typography>
               <Typography variant="caption" color="text.secondary">
@@ -344,8 +344,7 @@ export const ReviewStyleCard = ({
               <Box sx={{ minWidth: 0 }}>
                 <Typography
                   variant="h6"
-                  fontWeight="fontWeightMedium"
-                  sx={{ fontSize: { xs: "body1.fontSize", sm: "h6.fontSize" }, lineHeight: 1.2 }}
+                  sx={{ fontWeight: 'fontWeightMedium', fontSize: { xs: "body1.fontSize", sm: "h6.fontSize" }, lineHeight: 1.2 }}
                 >
                   {item.name}
                 </Typography>
@@ -412,7 +411,7 @@ export const ReviewStyleCard = ({
               showName={false}
             />
             <Box>
-              <Typography variant="h6" fontWeight="bold" sx={{ mb: 0 }}>
+              <Typography variant="h6" sx={{ fontWeight: 'bold', mb: 0 }}>
                 {item.name}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ textTransform: "lowercase" }}>
@@ -444,7 +443,7 @@ export const ReviewStyleCard = ({
         <Card sx={{ p: 3, height: "100%" }}>
           <Box sx={{ display: "flex", alignItems: "center" }}>
             <Box>
-              <Typography variant="h6" fontWeight="bold" sx={{ mb: 0 }}>
+              <Typography variant="h6" sx={{ fontWeight: 'bold', mb: 0 }}>
                 {item.name}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ textTransform: "lowercase" }}>
@@ -484,7 +483,7 @@ export const ReviewStyleCard = ({
                 size="medium"
               />
             </Box>
-            <Typography variant="h6" fontWeight="bold" sx={{ textAlign: "center" }}>
+            <Typography variant="h6" sx={{ fontWeight: 'bold', textAlign: "center" }}>
               {item.name}
             </Typography>
             <Typography variant="subtitle1" color="text.secondary" sx={{ textAlign: "center" }}>
@@ -513,7 +512,7 @@ export const ReviewStyleCard = ({
       return (
         <Card sx={{ height: "100%" }}>
           <CardContent>
-            <Typography variant="h6" fontWeight="bold" sx={{ textAlign: "center" }}>
+            <Typography variant="h6" sx={{ fontWeight: 'bold', textAlign: "center" }}>
               {item.name}
             </Typography>
             <Typography variant="subtitle1" color="text.secondary" sx={{ textAlign: "center" }}>
@@ -551,7 +550,7 @@ export const ReviewStyleCard = ({
                 size="medium"
               />
             </Box>
-            <Typography variant="h6" fontWeight="bold" sx={{ textAlign: "center" }}>
+            <Typography variant="h6" sx={{ fontWeight: 'bold', textAlign: "center" }}>
               {item.name}
             </Typography>
             <Typography variant="subtitle1" color="text.secondary" sx={{ textAlign: "center" }}>

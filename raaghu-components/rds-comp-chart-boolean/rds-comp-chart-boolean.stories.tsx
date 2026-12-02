@@ -1,7 +1,7 @@
 
 import RdsCompBooleanChart from "./rds-comp-chart-boolean";
 import "./rds-comp-chart-boolean.scss";
-import PeopleOutline from "@mui/icons-material/PeopleOutline";
+import PeopleOutline from "@mui/icons-material/PeopleOutlineOutlined";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 

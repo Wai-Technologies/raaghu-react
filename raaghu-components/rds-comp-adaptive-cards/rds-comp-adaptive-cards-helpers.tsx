@@ -212,7 +212,7 @@ export function ImageGalleryCard({ cardTitle, smallText, images, showHeader, clo
     <RdsCard className="rds-adaptive-cards rds-adaptive-cards--image-gallery" showIcon={false} showIndicator={false}>
       {showHeader && (
         <div className="rds-adaptive-cards__header">
-          <RdsStack direction="row" spacing={0} alignItems="center" className="rds-adaptive-cards__header-title-row">
+          <RdsStack direction="row" spacing={0} sx={{ alignItems: 'center' }} className="rds-adaptive-cards__header-title-row">
             {showTitleIcon && <RdsBox className="rds-adaptive-cards__title-icon" />}
             <RdsTypography variant="h6" className="rds-adaptive-cards__title">{cardTitle}</RdsTypography>
             {closeIcon && (
@@ -257,8 +257,8 @@ export function FootballScorecardCard({
   return (
     <RdsCard className={clsx("rds-adaptive-cards", "rds-adaptive-cards--football-scorecard", isLive && " is-live")} showIcon={false} showIndicator={false}>
       <div className="rds-adaptive-cards__content">
-        <RdsStack className="rds-adaptive-cards__football-header" alignItems="center">
-          <RdsStack direction="row" spacing={1} alignItems="center" justifyContent="space-between" className="rds-adaptive-cards__football-header-row">
+        <RdsStack className="rds-adaptive-cards__football-header" sx={{ alignItems: 'center' }}>
+          <RdsStack direction="row" spacing={1} sx={{ alignItems: 'center', justifyContent: 'space-between' }} className="rds-adaptive-cards__football-header-row">
             <div className="rds-adaptive-cards__football-header-left">
               <RdsAvatar src={leagueAvatar} className="rds-adaptive-cards__football-league-avatar" />
               <RdsTypography
@@ -289,8 +289,8 @@ export function FootballScorecardCard({
           )}
         </RdsStack>
 
-        <RdsStack direction="row" alignItems="center" justifyContent="center" className="rds-adaptive-cards__football-body">
-          <RdsStack alignItems="center" className="rds-adaptive-cards__football-team rds-adaptive-cards__football-team--home">
+        <RdsStack direction="row" sx={{ alignItems: 'center', justifyContent: 'center' }} className="rds-adaptive-cards__football-body">
+          <RdsStack sx={{ alignItems: 'center' }} className="rds-adaptive-cards__football-team rds-adaptive-cards__football-team--home">
             {homeTeam?.logo ? (
               <RdsBox className="rds-adaptive-cards__football-logo rds-adaptive-cards__football-logo--home">
                 <img src={homeTeam.logo || undefined} alt={homeTeam.name} className="rds-adaptive-cards__football-img" />
@@ -300,8 +300,8 @@ export function FootballScorecardCard({
             <RdsTypography variant="body2" color="text.secondary" className="rds-adaptive-cards__football-team-status">{homeTeam?.status}</RdsTypography>
           </RdsStack>
 
-          <RdsStack alignItems="center" spacing={0} className="rds-adaptive-cards__football-score-section">
-            <RdsStack direction="row" spacing={0} alignItems="center" justifyContent="center" className="rds-adaptive-cards__football-score-row">
+          <RdsStack sx={{ alignItems: 'center' }} spacing={0} className="rds-adaptive-cards__football-score-section">
+            <RdsStack direction="row" spacing={0} sx={{ alignItems: 'center', justifyContent: 'center' }} className="rds-adaptive-cards__football-score-row">
               <RdsTypography variant="h3" className="rds-adaptive-cards__football-score">{homeScore}</RdsTypography>
               <RdsTypography variant="h3" className="rds-adaptive-cards__football-score rds-adaptive-cards__football-score-colon">:</RdsTypography>
               <RdsTypography variant="h3" className="rds-adaptive-cards__football-score">{awayScore}</RdsTypography>
@@ -309,7 +309,7 @@ export function FootballScorecardCard({
             <RdsChip label={time} className="rds-adaptive-cards__football-time" />
           </RdsStack>
 
-          <RdsStack alignItems="center" className="rds-adaptive-cards__football-team rds-adaptive-cards__football-team--away">
+          <RdsStack sx={{ alignItems: 'center' }} className="rds-adaptive-cards__football-team rds-adaptive-cards__football-team--away">
              {awayTeam?.logo ? (
                 <RdsBox className="rds-adaptive-cards__football-logo rds-adaptive-cards__football-logo--away">
                   <img src={awayTeam.logo || undefined} alt={awayTeam.name} className="rds-adaptive-cards__football-img rds-adaptive-cards__football-img--barca" />
@@ -376,7 +376,7 @@ export function CalendarReminderForm({
         <RdsTypography variant="body2" color="text.secondary" className="rds-adaptive-cards__calendar-reminder-small-text">{smallText}</RdsTypography>
       </RdsBox>
       <div className="rds-adaptive-cards__calendar-reminder-select-form">
-        <RdsStack direction="row" spacing={0.5} alignItems="center">
+        <RdsStack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
           <RdsTypography variant="subtitle2" className="rds-adaptive-cards__calendar-reminder-label">{calendarReminderLabel || "Snooze for"}</RdsTypography>
           <InfoOutlined className="rds-adaptive-cards__calendar-reminder-info-icon" />
         </RdsStack>
@@ -405,7 +405,7 @@ export function CalendarReminderForm({
           </Select>
         </FormControl>
       </div> 
-      <RdsStack direction="row" spacing={1} justifyContent="flex-end" className="rds-adaptive-cards__calendar-reminder-actions">
+      <RdsStack direction="row" spacing={1} sx={{ justifyContent: 'flex-end' }} className="rds-adaptive-cards__calendar-reminder-actions">
         {showBtn1 && (
           <RdsBox className="rds-adaptive-cards__calendar-reminder-action-box rds-adaptive-cards__calendar-reminder-action-box--btn1">
             <RdsButton variant={btn1Variant} className="rds-adaptive-cards__action-btn" textCase="unset">{snoozeLabel || btn1Label}</RdsButton>
@@ -429,7 +429,7 @@ export function ActivityUpdateCard({ avatar, name, date, cardText, radioOptions 
   );
   return (
     <RdsStack spacing={2} className="rds-adaptive-cards__activity-update">
-      <RdsStack direction="row" spacing={2} alignItems="center" className="rds-adaptive-cards__activity-update-header">
+      <RdsStack direction="row" spacing={2} sx={{ alignItems: 'center' }} className="rds-adaptive-cards__activity-update-header">
         <RdsAvatar src={avatar} className="rds-adaptive-cards__activity-update-avatar" />
         <RdsStack>
           <RdsTypography variant="subtitle1" className="rds-adaptive-cards__activity-update-name">{name}</RdsTypography>
@@ -505,7 +505,7 @@ export function RestaurantOrderForm({
   return (
     <RdsStack spacing={1} {...({ component: "form" } as object)} className="rds-adaptive-cards__restaurant-order">
       <FormControl fullWidth required className="rds-adaptive-cards__restaurant-order-form">
-        <RdsStack direction="row" spacing={0.5} alignItems="center">
+        <RdsStack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
           <RdsTypography variant="subtitle2" className="rds-adaptive-cards__restaurant-order-label">
             {entreeLabel}<span className="rds-adaptive-cards__required">*</span>
           </RdsTypography>
@@ -527,7 +527,7 @@ export function RestaurantOrderForm({
         </Select>
       </FormControl>
       <FormControl fullWidth required className="rds-adaptive-cards__restaurant-order-form">
-        <RdsStack direction="row" spacing={0.5} alignItems="center">
+        <RdsStack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
           <RdsTypography variant="subtitle2" className="rds-adaptive-cards__restaurant-order-label">
             {sideLabel}<span className="rds-adaptive-cards__required">*</span>
           </RdsTypography>
@@ -549,7 +549,7 @@ export function RestaurantOrderForm({
         </Select>
       </FormControl>
       <FormControl fullWidth required className="rds-adaptive-cards__restaurant-order-form">
-        <RdsStack direction="row" spacing={0.5} alignItems="center">
+        <RdsStack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
           <RdsTypography variant="subtitle2" className="rds-adaptive-cards__restaurant-order-label">
             {drinkLabel}<span className="rds-adaptive-cards__required">*</span>
           </RdsTypography>

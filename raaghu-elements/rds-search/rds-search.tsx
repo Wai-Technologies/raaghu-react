@@ -7,7 +7,9 @@ import clsx from 'clsx';
 import { invokeValueFirstOnChange, warnDeprecatedProp } from '../shared/utils/deprecation';
 import './rds-search.scss';
 
-export interface RdsSearchProps extends Omit<TextFieldProps, 'onChange' | 'component'> {
+export interface RdsSearchProps extends Omit<TextFieldProps, 'onChange' | 'component' | 'InputProps'> {
+  /** @deprecated Use `slotProps.input` instead. */
+  InputProps?: Partial<InputProps>;
   value: string;
   /**
    * Value-first change handler (canonical for custom Raaghu controls).

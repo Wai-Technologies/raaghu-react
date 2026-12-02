@@ -1397,7 +1397,7 @@
       box-shadow: var(--rds-elevation-3);
       display: flex;
       width: 100%;
-      .MuiTabs-flexContainer {
+      .MuiTabs-list {
         width: 100%;
         display: flex;
         justify-content: space-between;
@@ -2115,7 +2115,7 @@
         }
       }
 
-      .MuiTabs-flexContainer {
+      .MuiTabs-list {
         display: flex;
         align-items: center;
         height: 100%;

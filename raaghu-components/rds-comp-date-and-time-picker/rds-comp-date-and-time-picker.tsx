@@ -341,7 +341,7 @@ export default function RdsCompDatePicker({
                 )}
               </>
             )}
-            <Box display="flex" justifyContent="flex-end" gap={1} mt={2}>
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 2 }}>
               <RdsButton variant="transparent" size="small" onClick={handleClearRange}>Clear</RdsButton>
               <RdsButton variant="filled" size="small" onClick={handleClosePopover}>Apply</RdsButton>
             </Box>

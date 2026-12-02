@@ -113,8 +113,6 @@ const RdsBadge = ({
       slots: _slots,
       slotProps: _slotProps,
       classes: _classes,
-      components: _components,
-      componentsProps: _componentsProps,
       ...spanProps
     } = props;
     const text = typeof badgeContent === 'number' && badgeContent > max ? `${max}+` : badgeContent?.toString();

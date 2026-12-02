@@ -341,7 +341,7 @@ describe('RdsCheckbox', () => {
   describe('Props Integration', () => {
     it('should accept additional MuiCheckbox props', () => {
       renderWithTheme(
-        <RdsCheckbox {...defaultProps} inputProps={{ 'data-testid': 'custom-input' } as any} />
+        <RdsCheckbox {...defaultProps} slotProps={{ input: { 'data-testid': 'custom-input' } as any }} />
       );
       const checkbox = screen.getByRole('checkbox');
       expect(checkbox).toBeInTheDocument();

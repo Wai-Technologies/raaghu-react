@@ -146,10 +146,10 @@ export const WideContent: Story = {
           anchorEl={anchorEl}
           title="Wide Content Popover"
         >
-          <Typography paragraph>
+          <Typography sx={{ mb: 'var(--rds-spacing-md)' }}>
             This popover has a fixed width of 500px and contains more content to demonstrate how it handles larger amounts of text.
           </Typography>
-          <Typography paragraph>
+          <Typography sx={{ mb: 'var(--rds-spacing-md)' }}>
             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.
           </Typography>
           <Box className="rds-popover-highlight-box">
@@ -196,7 +196,7 @@ export const WithCloseButton: Story = {
           anchorEl={anchorEl}
           title="Popover with Close"
         >
-          <Typography paragraph>
+          <Typography sx={{ mb: 'var(--rds-spacing-md)' }}>
             This popover has a close button in the header.
           </Typography>
           <Typography>

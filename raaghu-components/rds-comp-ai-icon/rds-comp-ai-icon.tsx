@@ -2,7 +2,7 @@
 import clsx from "clsx";
 import { memo, useMemo, type ComponentType, type KeyboardEvent, type MouseEventHandler, type SVGProps, type Ref, type ReactNode } from "react";
 import "./rds-comp-ai-icon.scss";
-import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
+import PersonOutlineIcon from "@mui/icons-material/PersonOutlineOutlined";
 import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
 import { resolveDeprecatedProp, warnDeprecatedProp } from "../../raaghu-elements/shared/utils/deprecation";
 import { normalizePaletteColor, type RaaghuPaletteColor } from "../../raaghu-elements/shared/utils/palette-color";
