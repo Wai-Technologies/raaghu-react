@@ -724,4 +724,23 @@ describe('RdsProgress', () => {
       expect(results).toHaveNoViolations();
     });
   });
+
+  describe('progressbar semantics', () => {
+    it.each(['stepper', 'dash', 'block'] as const)('%s root has progressbar role and values', (style) => {
+      renderWithTheme(<RdsProgress style={style} steps={2} />);
+      const bar = screen.getByRole('progressbar');
+      expect(bar).toHaveAttribute('aria-valuemin', '0');
+      expect(bar).toHaveAttribute('aria-valuemax', '100');
+      expect(bar).toHaveAttribute('aria-valuenow', '40');
+      expect(bar).toHaveAttribute('aria-label', 'Progress');
+    });
+
+    it('uses default aria-labels for circular and linear', () => {
+      const { unmount } = renderWithTheme(<RdsProgress style="circular" />);
+      expect(screen.getByRole('progressbar')).toHaveAttribute('aria-label', 'Loading');
+      unmount();
+      renderWithTheme(<RdsProgress style="line" />);
+      expect(screen.getByRole('progressbar')).toHaveAttribute('aria-label', 'Progress');
+    });
+  });
 });

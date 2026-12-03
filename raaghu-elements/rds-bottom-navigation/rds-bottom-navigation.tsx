@@ -51,6 +51,7 @@ const RdsBottomNavigation = React.forwardRef<HTMLDivElement, RdsBottomNavigation
             key={item.value}
             label={showLabels ? item.label : undefined}  
             value={item.value}
+            aria-label={showLabels ? undefined : item.label}
             icon={item.icon}
             disabled={item.disabled}
             showLabel={showLabels}

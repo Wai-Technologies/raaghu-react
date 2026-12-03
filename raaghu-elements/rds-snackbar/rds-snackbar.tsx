@@ -35,6 +35,7 @@ const RdsSnackbar = React.forwardRef<HTMLDivElement, RdsSnackbarProps>(function 
   ...props
 }, ref) {
   if (type !== undefined) warnDeprecatedProp('RdsSnackbar', 'type', '`color`');
+  if (severity !== undefined) warnDeprecatedProp('RdsSnackbar', 'severity', '`color`');
   const resolvedColor: SnackbarColor = color ?? severity ?? type ?? 'info';
   if (hideCloseButton !== undefined) warnDeprecatedProp('RdsSnackbar', 'hideCloseButton', '`showCloseButton`');
   const showClose = showCloseButton ?? (hideCloseButton === undefined ? true : !hideCloseButton);

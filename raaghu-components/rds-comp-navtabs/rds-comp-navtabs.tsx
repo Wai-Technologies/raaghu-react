@@ -198,23 +198,37 @@ const RdsCompNavtabs = React.forwardRef<HTMLDivElement, RdsCompNavtabsProps>(fun
       <ul
         className={getNavClasses()}
         id={props.id === "features" ? "features" : ""}
+        role="tablist"
       >
         {props.navtabsItems.map((navtabsItem) => (
           <li
             className={`nav-item py-0 cursor-pointer rds-comp-navtabs__nav-item ${navtabsItem.disabled ? 'rds-comp-navtabs__nav-item--disabled' : ''}`}
             key={navtabsItem.id}
+            role="presentation"
           >
             <a
               className={getNavLinkClasses(navtabsItem)}
-              aria-current="page"
+              role="tab"
+              aria-selected={navtabsItem.id === activeNavTabId}
+              aria-current={navtabsItem.id === activeNavTabId ? "page" : undefined}
+              aria-disabled={navtabsItem.disabled || undefined}
+              tabIndex={navtabsItem.disabled ? -1 : 0}
               data-bs-target={navtabsItem.tablink}
               aria-controls={navtabsItem.ariacontrols}
-              onClick={() => setActiveNavTabId(navtabsItem.id)}
+              onClick={() => {
+                if (!navtabsItem.disabled) setActiveNavTabId(navtabsItem.id);
+              }}
+              onKeyDown={(e) => {
+                if (!navtabsItem.disabled && (e.key === "Enter" || e.key === " ")) {
+                  e.preventDefault();
+                  setActiveNavTabId(navtabsItem.id);
+                }
+              }}
             >
               {!props.iconOnly && (
                 <span className="fw-medium px-3 rds-comp-navtabs__label">{navtabsItem.label}</span>
               )}
-              {navtabsItem.count && navtabsItem.count > 0 && (
+              {navtabsItem.count !== undefined && navtabsItem.count > 0 && (
                 <span className="rds-comp-navtabs__badge">
                   {(() => {
                     const paletteColor = resolveDeprecatedProp(

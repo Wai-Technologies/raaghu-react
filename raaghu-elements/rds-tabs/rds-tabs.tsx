@@ -2,6 +2,7 @@ import React from 'react';
 import { Tabs as MuiTabs, Tab as MuiTab, type TabsProps } from '@mui/material';
 import PersonIcon from '@mui/icons-material/Person';
 import AddIcon from '@mui/icons-material/Add';
+import { warnDeprecatedProp } from '../shared/utils/deprecation';
 import './rds-tabs.scss';
 
 export interface RdsTabItem {
@@ -68,6 +69,7 @@ const RdsTabs = React.forwardRef<HTMLDivElement, RdsTabsProps>(function RdsTabs(
   className,
   ...props
 }, ref) {
+  if (state !== undefined) warnDeprecatedProp('RdsTabs', 'state', '`selected` and `disabled`');
   const isDisabled = disabled ?? state === 'disabled';
   const stateClass = isDisabled ? 'disabled' : (state ?? 'default');
   const capitalizeFirstLetter = (text: string) => {

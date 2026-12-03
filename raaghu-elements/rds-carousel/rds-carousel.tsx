@@ -1,6 +1,7 @@
-import { forwardRef, useState, useEffect, useRef, type ReactNode } from 'react';
+import { forwardRef, useState, useEffect, type ReactNode } from 'react';
 import { Box, IconButton, Typography, useTheme } from '@mui/material';
-import { ChevronLeft, ChevronRight } from '@mui/icons-material';
+import ChevronLeft from '@mui/icons-material/ChevronLeft';
+import ChevronRight from '@mui/icons-material/ChevronRight';
 import { useRdsTokens } from '../shared/hooks/useRdsTokens';
 import clsx from 'clsx';
 import { mergeSx, type RdsStylingPropsWithoutStyle } from '../shared/utils/styling-props';
@@ -49,9 +50,9 @@ const RdsCarousel = forwardRef<HTMLDivElement, RdsCarouselProps>(function RdsCar
     const initial = state ? parseInt(state, 10) - 1 : 0;
     return initial >= 0 && initial < children.length ? initial : 0;
   });
-  const prevStateRef = useRef(state);
-  if (state !== prevStateRef.current) {
-    prevStateRef.current = state;
+  const [prevState, setPrevState] = useState(state);
+  if (state !== prevState) {
+    setPrevState(state);
     if (state && !isNaN(parseInt(state))) {
       const newStateIndex = parseInt(state) - 1;
       if (newStateIndex >= 0 && newStateIndex < children.length) {
@@ -59,6 +60,8 @@ const RdsCarousel = forwardRef<HTMLDivElement, RdsCarouselProps>(function RdsCar
       }
     }
   }
+  const [paused, setPaused] = useState(false);
+  const activeIndex = Math.min(currentIndex, Math.max(children.length - 1, 0));
   const tokens = useRdsTokens();
   const theme = useTheme();
   const isDarkMode = theme.palette.mode === 'dark';
@@ -79,13 +82,13 @@ const RdsCarousel = forwardRef<HTMLDivElement, RdsCarouselProps>(function RdsCar
   };
 
   useEffect(() => {
-    if (autoPlay && children.length > 1) {
+    if (autoPlay && !paused && children.length > 1) {
       const interval = setInterval(() => {
         setCurrentIndex((prev) => (prev + 1) % children.length);
       }, autoPlayInterval);
       return () => clearInterval(interval);
     }
-  }, [autoPlay, autoPlayInterval, children.length]);
+  }, [autoPlay, autoPlayInterval, children.length, paused]);
 
   const nextSlide = () => {
     setCurrentIndex((prev) => (prev + 1) % children.length);
@@ -109,6 +112,10 @@ const RdsCarousel = forwardRef<HTMLDivElement, RdsCarouselProps>(function RdsCar
     <Box 
       ref={ref}
       className={carouselClassName}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
       sx={mergeSx({ 
         position: 'relative', 
         height: height, 
@@ -125,7 +132,7 @@ const RdsCarousel = forwardRef<HTMLDivElement, RdsCarouselProps>(function RdsCar
         className="rds-carousel__track"
         sx={{
           display: 'flex',
-          transform: `translateX(-${currentIndex * 100}%)`,
+          transform: `translateX(-${activeIndex * 100}%)`,
           transition: 'transform 0.3s ease-in-out',
           height: '100%',
           width: '100%',
@@ -134,13 +141,15 @@ const RdsCarousel = forwardRef<HTMLDivElement, RdsCarouselProps>(function RdsCar
         }}
       >
         {children.map((child, index) => {
-          const displayTitle = resolvedTitles[index] ?? title ?? `Card Title`;
-          const displaySubtitle = resolvedSubtitles[index] ?? subtitle ?? `In a laoreet purus. Integer turpis quam, laoreet id`;
+          const displayTitle = resolvedTitles[index] ?? title;
+          const displaySubtitle = resolvedSubtitles[index] ?? subtitle;
 
           return (
             <Box
               key={`${displayTitle}-${displaySubtitle}-${index}`}
               className="rds-carousel__slide"
+              aria-hidden={index !== activeIndex || undefined}
+              {...(index !== activeIndex ? { inert: '' } : {})}
               sx={{
                 flex: '0 0 100%',
                 minWidth: 0,
@@ -271,37 +280,41 @@ const RdsCarousel = forwardRef<HTMLDivElement, RdsCarouselProps>(function RdsCar
             zIndex: tokens.zIndex.layer2,
           }}
         >
-          {children.map((child, index) => (
+          {children.map((_child, index) => (
             <Box
-              key={(typeof child === 'object' && child !== null && 'key' in child && (child as { key?: string | number }).key != null)
-                ? String((child as { key?: string | number }).key)
-                : `${title || subtitle || 'indicator'}`}
+              component="button"
+              type="button"
+              aria-label={`Go to slide ${index + 1}`}
+              aria-current={activeIndex === index || undefined}
+              key={`indicator-${index}`}
               onClick={() => goToSlide(index)}
               className={clsx(
                 'rds-carousel__indicator',
                 `rds-carousel__indicator--${type}`,
-                currentIndex === index && 'rds-carousel__indicator__active',
+                activeIndex === index && 'rds-carousel__indicator__active',
               )}
               sx={{
+                p: 0,
+                boxSizing: 'content-box',
                 width: type === 'circle' ? tokens.space(1.5) : tokens.space(3),
                 height: type === 'circle' ? tokens.space(1.5) : tokens.space(0.5),
                 borderRadius: type === 'circle' ? tokens.radius.full : tokens.radius.sm,
                 backgroundColor:
-                  currentIndex === index
+                  activeIndex === index
                     ? tokens.color.primary
                     : getInactiveIndicatorColor(),
-                opacity: currentIndex === index || style !== 'full width image' ? 1 : 0.8,
+                opacity: activeIndex === index || style !== 'full width image' ? 1 : 0.8,
                 border:
                   style === 'full width image'
-                    ? `var(--rds-spacing-hairline) solid ${currentIndex === index ? tokens.color.primary : tokens.cssVar('border-opacity-light')}`
-                    : isDarkMode && currentIndex !== index
+                    ? `var(--rds-spacing-hairline) solid ${activeIndex === index ? tokens.color.primary : tokens.cssVar('border-opacity-light')}`
+                    : isDarkMode && activeIndex !== index
                       ? `var(--rds-spacing-hairline) solid ${tokens.cssVar('carousel-indicator-border')}`
                       : 'none',
                 cursor: 'pointer',
                 transition: 'background-color 0.2s, opacity 0.2s',
                 '&:hover': {
                   backgroundColor:
-                    currentIndex === index
+                    activeIndex === index
                       ? tokens.color.primary
                       : getInactiveIndicatorHoverColor(),
                   opacity: 1,

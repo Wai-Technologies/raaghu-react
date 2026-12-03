@@ -2,7 +2,18 @@ import { forwardRef, type ReactNode, type CSSProperties } from 'react';
 import { Button as MuiButton, type ButtonProps } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import clsx from 'clsx';
-import { Add, Delete, Save, Edit, Close, ArrowForward, ArrowBack, RadioButtonUnchecked, ChevronRight, ChevronLeft, KeyboardArrowUp, KeyboardArrowDown } from '@mui/icons-material';
+import Add from '@mui/icons-material/Add';
+import Delete from '@mui/icons-material/Delete';
+import Save from '@mui/icons-material/Save';
+import Edit from '@mui/icons-material/Edit';
+import Close from '@mui/icons-material/Close';
+import ArrowForward from '@mui/icons-material/ArrowForward';
+import ArrowBack from '@mui/icons-material/ArrowBack';
+import RadioButtonUnchecked from '@mui/icons-material/RadioButtonUnchecked';
+import ChevronRight from '@mui/icons-material/ChevronRight';
+import ChevronLeft from '@mui/icons-material/ChevronLeft';
+import KeyboardArrowUp from '@mui/icons-material/KeyboardArrowUp';
+import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown';
 import RdsCompSpinner, { SpinnerLayout, SpinnerSize } from '../../raaghu-components/rds-comp-spinner/rds-comp-spinner';
 import { warnDeprecatedProp } from '../shared/utils/deprecation';
 import './rds-button.scss';
@@ -71,7 +82,7 @@ const RdsButton = forwardRef<HTMLButtonElement, RdsButtonProps>(({
   showRightIcon = false,
   changeLeftIcon = 'add',
   changeRightIcon = 'save',
-  state: stateProp = 'default',
+  state: stateProp,
   selected = false,
   textCase = 'uppercase',
   className,
@@ -83,6 +94,7 @@ const RdsButton = forwardRef<HTMLButtonElement, RdsButtonProps>(({
   if (disabled || stateProp === 'disabled') state = 'disabled';
   else if (selected || stateProp === 'selected') state = 'selected';
   else if (stateProp === 'hover') state = 'hover';
+  if (stateProp !== undefined) warnDeprecatedProp('RdsButton', 'state', '`disabled` and `selected`');
   if (variant !== undefined) warnDeprecatedProp('RdsButton', 'variant', '`style`');
   const style = (typeof styleProp === 'string' ? styleProp : undefined) ?? variant;
   const inlineStyle = typeof styleProp === 'object' ? styleProp : undefined;

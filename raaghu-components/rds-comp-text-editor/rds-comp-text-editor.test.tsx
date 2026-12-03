@@ -7,15 +7,18 @@ import { axe } from 'jest-axe';
 jest.mock('./rds-comp-text-editor.scss', () => ({}));
 
 jest.mock('draft-js', () => ({
-  EditorState: {
-    createEmpty: jest.fn(() => ({
-      getCurrentContent: jest.fn(() => ({
-        getPlainText: jest.fn(() => ''),
+  get EditorState() {
+    if ((globalThis as any).__failDraft) throw new Error('load failed');
+    return {
+      createEmpty: jest.fn(() => ({
+        getCurrentContent: jest.fn(() => ({
+          getPlainText: jest.fn(() => ''),
+        })),
       })),
-    })),
-    createWithContent: jest.fn((contentState) => ({
-      getCurrentContent: jest.fn(() => contentState),
-    })),
+      createWithContent: jest.fn((contentState) => ({
+        getCurrentContent: jest.fn(() => contentState),
+      })),
+    };
   },
   ContentState: {
     createFromBlockArray: jest.fn(() => ({
@@ -543,4 +546,22 @@ describe('RdsCompTextEditor', () => {
       expect(html).not.toContain('onerror');
     });
   });
+
+  describe('Load failure', () => {
+    afterEach(() => {
+      (globalThis as any).__failDraft = false;
+    });
+
+    it('falls back to a plain textarea when the editor libraries fail to load', async () => {
+      (globalThis as any).__failDraft = true;
+      const onChange = jest.fn();
+      render(<RdsCompTextEditor placeholder="Type" value="hello" onChange={onChange} />);
+      const textarea = await screen.findByRole('textbox');
+      expect(textarea.tagName).toBe('TEXTAREA');
+      expect(textarea).toHaveValue('hello');
+      fireEvent.change(textarea, { target: { value: 'hello world' } });
+      expect(onChange).toHaveBeenCalledWith('hello world', expect.anything(), 'user', null);
+    });
+  });
+
 });

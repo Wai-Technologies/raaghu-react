@@ -1,4 +1,5 @@
 import React, { useMemo, useState, type ChangeEvent } from "react";
+import { warnDeprecatedProp } from "../../raaghu-elements/shared/utils/deprecation";
 import clsx from 'clsx';
 import RdsRadio from "../../raaghu-elements/rds-radio/rds-radio";
 import RdsCard from "../../raaghu-elements/rds-card/rds-card";
@@ -228,6 +229,7 @@ export interface AdaptiveCardRootProps extends RdsStylingProps {
 }
 
 export function ImageGalleryCard({ cardTitle, smallText, images, showHeader, closeIcon, showDismiss, onImageClick, onDismiss, rootRef, className, sx, style }: AdaptiveCardProps & AdaptiveCardRootProps & { cardTitle?: string; showHeader?: boolean; closeIcon?: boolean; showDismiss?: boolean; onImageClick?: (index: number) => void; onDismiss?: () => void }) {
+  if (closeIcon !== undefined) warnDeprecatedProp('ImageGalleryCard', 'closeIcon', '`showDismiss`');
   const showClose = Boolean(showDismiss || closeIcon);
   return (
     <RdsCard ref={rootRef} className={joinClassNames("rds-adaptive-cards rds-adaptive-cards--image-gallery", className)} sx={mergeSx(sx, styleToSx(style))} showIcon={false} showIndicator={false}>
@@ -284,7 +286,7 @@ export function FootballScorecardCard({
         <RdsStack className="rds-adaptive-cards__football-header" alignItems="center">
           <RdsStack direction="row" spacing={1} alignItems="center" justifyContent="space-between" className="rds-adaptive-cards__football-header-row">
             <div className="rds-adaptive-cards__football-header-left">
-              <RdsAvatar src={leagueAvatar} className="rds-adaptive-cards__football-league-avatar" />
+              <RdsAvatar src={leagueAvatar} alt="" className="rds-adaptive-cards__football-league-avatar" />
               <RdsTypography
                 variant="subtitle1"
                 className="rds-adaptive-cards__football-league"
@@ -443,7 +445,7 @@ export function ActivityUpdateCard({ avatar, name, date, cardText, radioOptions 
   return (
     <RdsStack spacing={2} className="rds-adaptive-cards__activity-update">
       <RdsStack direction="row" spacing={2} alignItems="center" className="rds-adaptive-cards__activity-update-header">
-        <RdsAvatar src={avatar} className="rds-adaptive-cards__activity-update-avatar" />
+        <RdsAvatar src={avatar} alt="" className="rds-adaptive-cards__activity-update-avatar" />
         <RdsStack>
           <RdsTypography variant="subtitle1" className="rds-adaptive-cards__activity-update-name">{name}</RdsTypography>
           <RdsTypography variant="body2" color="text.secondary" className="rds-adaptive-cards__activity-update-date">{date}</RdsTypography>

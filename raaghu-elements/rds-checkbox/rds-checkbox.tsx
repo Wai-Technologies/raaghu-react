@@ -1,5 +1,6 @@
 import React from 'react';
 import { Checkbox as MuiCheckbox, FormControlLabel, type CheckboxProps } from '@mui/material';
+import { warnDeprecatedProp } from '../shared/utils/deprecation';
 import './rds-checkbox.scss';
 
 export interface RdsCheckboxProps extends Omit<CheckboxProps, 'style' | 'ref'> {
@@ -22,9 +23,9 @@ export interface RdsCheckboxProps extends Omit<CheckboxProps, 'style' | 'ref'> {
 
 const RdsCheckbox = React.forwardRef<HTMLDivElement, RdsCheckboxProps>(function RdsCheckbox({
   labeltext,
-  isDisabled = false,
+  isDisabled,
   style = 'square',
-  state = 'default',
+  state: stateProp,
   status,
   showText = true,
   className,
@@ -38,6 +39,9 @@ const RdsCheckbox = React.forwardRef<HTMLDivElement, RdsCheckboxProps>(function 
   'aria-label': ariaLabel,
   ...props
 }, ref) {
+  if (isDisabled !== undefined) warnDeprecatedProp('RdsCheckbox', 'isDisabled', '`disabled`');
+  if (stateProp !== undefined) warnDeprecatedProp('RdsCheckbox', 'state', '`disabled`');
+  const state = stateProp ?? 'default';
   // Controlled when `checked` or `status` is supplied (`checked` wins when both are set);
   // otherwise uncontrolled, seeded from `defaultChecked`.
   const isControlled = checkedProp !== undefined || status !== undefined;

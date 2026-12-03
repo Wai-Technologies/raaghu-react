@@ -92,7 +92,7 @@ export function AvatarCore({
   return (
     <>
       {activityRing && <span className="rds-avatar__ring" aria-hidden="true" />}
-      <MuiAvatar sx={{ ...sizeStyles[size], ...sx }} {...avatarProps}>
+      <MuiAvatar sx={{ ...sizeStyles[size], ...sx }} alt={title ?? ''} {...avatarProps}>
         {avatarContent}
       </MuiAvatar>
       {activeDotTop && (
@@ -151,6 +151,7 @@ export function StackingAvatarsView({
         <MuiAvatar
           key={`${avatar.src ?? avatar.title ?? 'avatar'}-${idx}`}
           src={avatar.src}
+          alt={avatar.title ?? ''}
           sx={{
             ...sizeStyles[size],
             position: 'relative',

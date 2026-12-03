@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import './rds-comp-time-picker.scss';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import Box from '@mui/material/Box';
@@ -37,6 +37,8 @@ const RdsCompTimePicker = React.forwardRef<HTMLDivElement, RdsTimePickerProps>(f
   const [tempMinute, setTempMinute] = useState<number>(0);
   const [tempPeriod, setTempPeriod] = useState<string>('AM');
   const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const pickerId = useId();
   const handleContainerRef = useForkRef(containerRef, ref);
 
   const resetTime = () => {
@@ -99,7 +101,10 @@ const RdsCompTimePicker = React.forwardRef<HTMLDivElement, RdsTimePickerProps>(f
       if (!containerRef.current?.contains(e.target as Node)) setShowPicker(false);
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowPicker(false);
+      if (e.key === 'Escape') {
+        setShowPicker(false);
+        inputRef.current?.focus();
+      }
     };
     document.addEventListener('mousedown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
@@ -150,6 +155,7 @@ const RdsCompTimePicker = React.forwardRef<HTMLDivElement, RdsTimePickerProps>(f
     }
     
     setShowPicker(false);
+    inputRef.current?.focus();
   };
 
   const handleCancel = () => {
@@ -160,6 +166,7 @@ const RdsCompTimePicker = React.forwardRef<HTMLDivElement, RdsTimePickerProps>(f
       props.onChange('');
     }
     setShowPicker(false);
+    inputRef.current?.focus();
   };
 
   const setCurrentTime = () => {
@@ -197,6 +204,7 @@ const RdsCompTimePicker = React.forwardRef<HTMLDivElement, RdsTimePickerProps>(f
         onClick={!props.disabled ? togglePicker : undefined}
       >
         <input
+          ref={inputRef}
           type="text"
           className={`time-input ${getInputBorderClass(color)}`}
           value={props.value !== undefined ? props.value : time}
@@ -204,6 +212,10 @@ const RdsCompTimePicker = React.forwardRef<HTMLDivElement, RdsTimePickerProps>(f
           disabled={props.disabled}
           placeholder="12:00 AM"
           aria-label="Select time"
+          role="combobox"
+          aria-haspopup="dialog"
+          aria-expanded={showPicker}
+          aria-controls={showPicker ? pickerId : undefined}
           onKeyDown={handleInputKeyDown}
         />
         <span className="time-icon">
@@ -212,7 +224,7 @@ const RdsCompTimePicker = React.forwardRef<HTMLDivElement, RdsTimePickerProps>(f
       </div>
 
       {showPicker && (
-        <div role="dialog" aria-label="Time picker" className={`time-picker ${props.style === 'compact' ? "time-picker-compact" : "time-picker"} ${getInputBorderClass(color)}`}>
+        <div id={pickerId} role="dialog" aria-label="Time picker" className={`time-picker ${props.style === 'compact' ? "time-picker-compact" : "time-picker"} ${getInputBorderClass(color)}`}>
           <div className="row d-flex align-items-center justify-content-between">
             <div className={`time-display ${props.style === 'compact' ? "time-display-compact" : "time-display"}`}>
               {props.style === 'compact' 

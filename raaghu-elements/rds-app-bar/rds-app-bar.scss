@@ -434,7 +434,7 @@ $rds-app-bar-breakpoint-xs: 320px;
   background-color: var(--rds-appbar-bg, var(--rds-primary-main));
   color: var(--rds-appbar-color, var(--rds-background-paper));
   min-height: var(--rds-spacing-lg);
-  box-shadow: 0 2px var(--rds-spacing-xs) var(--rds-appbar-shadow);
+  box-shadow: var(--rds-shadow-geo-y2) var(--rds-spacing-xs) var(--rds-appbar-shadow);
   position: relative;
   z-index: var(--rds-z-index-sticky);
   width: 100%;
@@ -1378,8 +1378,7 @@ $rds-app-bar-breakpoint-xs: 320px;
   }
 }
 
-.css-16b6n56-MuiButtonBase-root-MuiButton-root,
-.css-1gjwngd {
+:where(.rds-header) .MuiButton-root {
   --rds-app-bar-min-width-8: 95px;
   --rds-app-bar-min-width-9: 85px;
   min-width: var(--rds-app-bar-min-width-8);
@@ -1404,8 +1403,7 @@ $rds-app-bar-breakpoint-xs: 320px;
     }
 }
 
-.css-sdirt4-MuiButtonBase-root-MuiTab-root,
-.css-wor01b {
+:where(.rds-header) .MuiTab-root {
   --rds-app-bar-min-width-5: 50px;
   --rds-app-bar-min-width-10: 55px;
   --rds-app-bar-min-width-11: 45px;
@@ -2537,7 +2535,7 @@ $rds-app-bar-breakpoint-xs: 320px;
   align-items: center;
   z-index: var(--rds-z-index-dropdown);
   border-top: var(--rds-border-width-thin) solid var(--rds-color-border, var(--rds-border-default));
-  box-shadow: 0 -4px 12px color-mix(in srgb, var(--rds-neutral-1000) 8%, transparent);
+  box-shadow: var(--rds-shadow-geo-up4-b12) color-mix(in srgb, var(--rds-neutral-1000) 8%, transparent);
   box-sizing: border-box;
   min-height: var(--rds-spacing-56-px);
 

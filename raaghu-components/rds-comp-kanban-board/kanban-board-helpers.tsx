@@ -83,7 +83,7 @@ export const colorClass = (colortype: string) => {
 
 export const useKanbanBoardState = (props: RdsCompKanbanBoardProps) => {
   const [boardName, setBoardName] = useState("");
-  const [allowAddingNewCard, setAllowAddingNewCard] = useState(props.allowAddingNewCard || true);
+  const [allowAddingNewCard, setAllowAddingNewCard] = useState(props.allowAddingNewCard ?? true);
   const [showAddBoardBtn, setShowAddBoardBtn] = useState(props.allowAddingNewCard ? false : true);
   const [addButton, setAddButton] = useState(props.allowAddingNewSubCard ? true : false);
   const [showBoard, setShowBoard] = useState(true);

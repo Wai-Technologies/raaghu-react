@@ -13,7 +13,7 @@
   --rds-details-pane-width-1: 17px;
   --rds-details-pane-height-2: 17px;
   --rds-details-pane-width-2: 19px;
-  width: var(--rds-details-pane-width, 338.098px);
+  width: min(var(--rds-details-pane-width, 338.098px), 100%);
   height: var(--rds-details-pane-height, 671px);
   flex-direction: column;
   align-items: center;
@@ -183,7 +183,7 @@
 
     .rds-comp-details-pane__agent-card {
       background-color: var(--rds-color-surface);
-      border-color: var(--rds-color-border, var(--rds-border-default));
+      border-color: var(--rds-border-default);
       box-shadow: none;
       color: var(--rds-color-on-surface);
 
@@ -192,7 +192,7 @@
       }
 
       &--selected {
-        background-color: var(--rds-color-primary-container, color-mix(in srgb, var(--rds-primary-main) 8%, transparent));
+        background-color: color-mix(in srgb, var(--rds-primary-main) 8%, transparent);
         border-color: var(--rds-color-primary);
       }
 
@@ -207,11 +207,11 @@
 
     .rds-comp-details-pane__favourite-card {
       background-color: var(--rds-color-surface);
-      border-color: var(--rds-color-border, var(--rds-border-default));
+      border-color: var(--rds-border-default);
       color: var(--rds-color-on-surface);
 
       &--selected {
-        background-color: var(--rds-color-primary-container, color-mix(in srgb, var(--rds-primary-main) 8%, transparent));
+        background-color: color-mix(in srgb, var(--rds-primary-main) 8%, transparent);
         border-color: var(--rds-color-primary);
       }
     }
@@ -1176,7 +1176,7 @@
   }
 
   &__thumbnail-view-wrapper {
-    width: var(--rds-thumbnail-view-width, 329px);
+    width: min(var(--rds-thumbnail-view-width, 329px), 100%);
     height: var(--rds-thumbnail-view-height, 596px);
     display: flex;
     flex-direction: column;
@@ -1762,11 +1762,11 @@
     }
   }
 
-  html, body {
+  .rds-comp-details-pane {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-  html::-webkit-scrollbar, body::-webkit-scrollbar {
+  .rds-comp-details-pane::-webkit-scrollbar {
     display: none;
     width: 0;
     height: 0;
@@ -1807,6 +1807,6 @@
   }
 }
 
-  .css-97gwpj-MuiButtonBase-root-MuiButton-root{
+  :where(.rds-comp-details-pane) .MuiButton-root{
   padding: var(--rds-spacing-0) var(--rds-spacing-compact);
 }

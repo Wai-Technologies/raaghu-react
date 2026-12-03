@@ -212,7 +212,7 @@
 
 [data-theme="dark"] {
   .rds-menu__list {
-     background-color: var(--rds-color-surface-dark, var(--rds-neutral-900));
+     background-color: var(--rds-color-surface-dark);
   }
 
   .rds-menu__item {
@@ -224,7 +224,7 @@
   }
   .rds-menu__header {
     color: var(--rds-neutral-200);
-    background-color: var(--rds-color-surface-dark, var(--rds-neutral-900));
+    background-color: var(--rds-color-surface-dark);
     border-bottom: var(--rds-border-width-thin) solid var(--rds-border-default);
   }
 
@@ -255,7 +255,7 @@
   }
 
   .rds-menu .MuiPaper-root {
-    background-color: var(--rds-color-surface-dark, var(--rds-neutral-900));
+    background-color: var(--rds-color-surface-dark);
   }
 
   .rds-menu__item .rds-menu__item__icon--primary svg,

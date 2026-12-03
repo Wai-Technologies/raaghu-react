@@ -7,8 +7,6 @@ import {
   validateColumnValue,
   processColumnValue,
   findRowIndexInData,
-  parseRowIndexFromId,
-  updateRowColumnInData,
   buildFilterApiRequest,
   getOperatorsForDataType,
   getInputTypeForDataType,
@@ -44,18 +42,16 @@ import {
   Divider,
   Grid,
 } from '@mui/material';
-import {
-  Search as SearchIcon,
-  FilterList as FilterIcon,
-  Sort as SortIcon,
-  MoreVert as MoreIcon,
-  Add as AddIcon,
-  Person as PersonIcon,
-  Visibility as VisibilityIcon,
-  Clear as ClearIcon,
-  ArrowUpward as ArrowUpIcon,
-  ArrowDownward as ArrowDownIcon,
-} from '@mui/icons-material';
+import SearchIcon from '@mui/icons-material/Search';
+import FilterIcon from '@mui/icons-material/FilterList';
+import SortIcon from '@mui/icons-material/Sort';
+import MoreIcon from '@mui/icons-material/MoreVert';
+import AddIcon from '@mui/icons-material/Add';
+import PersonIcon from '@mui/icons-material/Person';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import ClearIcon from '@mui/icons-material/Clear';
+import ArrowUpIcon from '@mui/icons-material/ArrowUpward';
+import ArrowDownIcon from '@mui/icons-material/ArrowDownward';
 import RdsButton from '../../raaghu-elements/rds-button/rds-button';
 import { DragDropContext, Droppable, DropResult, DragStart, DragUpdate } from '@hello-pangea/dnd';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
@@ -239,6 +235,7 @@ export interface RdsCompGridProps extends RdsStylingProps {
   recordsPerPage?: number;
   recordsPerPageSelectListOption?: boolean;
   totalRecords?: number;
+  getRowId?: (row: GridRow, index: number) => string | number;
   
   onActionSelection?: (rowData: GridRow, actionId: string) => void;
   onRowSelect?: (data: GridRow) => void;
@@ -261,6 +258,15 @@ export interface RdsCompGridProps extends RdsStylingProps {
   
   isLoading?: boolean;
 }
+
+const GRID_STYLE_ID = 'rds-comp-grid-dnd-style';
+let gridStyleUsers = 0;
+
+const escapeCsvCell = (value: unknown): string => {
+  let text = String(value ?? '');
+  if (/^[-=+@]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+};
 
 const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
   tableHeaders,
@@ -287,6 +293,7 @@ const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
   recordsPerPage = 10,
   recordsPerPageSelectListOption = false,
   totalRecords,
+  getRowId,
   onActionSelection,
   onRowSelect,
   onRowClick,
@@ -315,6 +322,16 @@ const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [searchValue, setSearchValue] = useState('');
   const [filterState, setFilterState] = useState<FilterState>({});
+  const prevQueryRef = useRef({ searchValue, filterState });
+  useEffect(() => {
+    const prev = prevQueryRef.current;
+    if (prev.searchValue === searchValue && prev.filterState === filterState) return;
+    prevQueryRef.current = { searchValue, filterState };
+    if (currentPage !== 1) {
+      setCurrentPage(1);
+      onPaginationHandler?.(1, recordsPerPage);
+    }
+  }, [searchValue, filterState]);
   const [showFilters, setShowFilters] = useState(false);
   const [visibleColumns, setVisibleColumns] = useState<string[]>(
     tableHeaders.map(header => header.key)
@@ -370,15 +387,41 @@ const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
     setLocalTableData([...tableData]);
   }, [tableData, controlledData]);
   
+  const headerKeySignature = tableHeaders.map(header => `${header.key}:${header.name}`).join('|');
+  const knownHeaderKeysRef = useRef<string[]>(tableHeaders.map(header => header.key));
+
   useEffect(() => {
     setColumnOrder(tableHeaders);
-  }, [tableHeaders]);
+    const known = knownHeaderKeysRef.current;
+    const keys = tableHeaders.map(header => header.key);
+    const added = keys.filter(key => !known.includes(key));
+    knownHeaderKeysRef.current = keys;
+    if (added.length > 0) {
+      setVisibleColumns(prev => [...prev, ...added.filter(key => !prev.includes(key))]);
+    }
+  }, [headerKeySignature]);
   
   const filterButtonRef = useRef<HTMLButtonElement>(null);
   const tableRef = useRef<HTMLTableElement>(null);
 
   useEffect(() => {
+    return () => {
+      document.body.style.userSelect = '';
+      document.body.style.webkitUserSelect = '';
+      document.body.style.cursor = '';
+    };
+  }, []);
+
+  useEffect(() => {
+    gridStyleUsers += 1;
+    if (document.getElementById(GRID_STYLE_ID)) {
+      return () => {
+        gridStyleUsers -= 1;
+        if (gridStyleUsers === 0) document.getElementById(GRID_STYLE_ID)?.remove();
+      };
+    }
     const style = document.createElement('style');
+    style.id = GRID_STYLE_ID;
     style.textContent = `
       /* Ensure react-beautiful-dnd drag preview is visible */
       .react-beautiful-dnd-drag-handle {
@@ -408,7 +451,8 @@ const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
     document.head.appendChild(style);
 
     return () => {
-      document.head.removeChild(style);
+      gridStyleUsers -= 1;
+      if (gridStyleUsers === 0) style.remove();
     };
   }, []);
 
@@ -439,7 +483,7 @@ const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
       let sourceIndex = result.source.index;
       let destinationIndex = result.destination.index;
       
-      if (pagination) {
+      if (pagination && !isServerPaged) {
         const startIndex = (currentPage - 1) * recordsPerPage;
         sourceIndex = startIndex + result.source.index;
         destinationIndex = startIndex + result.destination.index;
@@ -516,8 +560,22 @@ const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
     }));
   };
 
+  const sourceRows = enableRowSwapping ? localTableData : currentData;
+  const isServerPaged = totalRecords !== undefined && totalRecords > sourceRows.length;
+  const sourceIndexByRow = useMemo(() => new Map(sourceRows.map((row, i) => [row, i])), [sourceRows]);
+  const getRowIdFor = (row: GridRow) => {
+    const i = sourceIndexByRow.get(row) ?? 0;
+    return getRowId ? String(getRowId(row, i)) : `row-${i}`;
+  };
+  const matchesRowId = (row: GridRow, index: number, rowId: string) =>
+    getRowId
+      ? String(getRowId(row, index)) === rowId
+      : (row.id || `row-${index}`) === rowId || `row-${index}` === rowId;
+  const findRowIndex = (rowId: string) =>
+    getRowId ? currentData.findIndex((row, i) => matchesRowId(row, i, rowId)) : findRowIndexInData(currentData, rowId);
+
   const processedData = useMemo(() => {
-    const sourceData = enableRowSwapping ? localTableData : currentData;
+    const sourceData = sourceRows;
     let filtered = [...sourceData];
 
     if (searchValue) {
@@ -530,21 +588,19 @@ const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
       filtered = sortGridData(filtered, sortColumn, sortDirection);
     }
 
-    if (pagination) {
+    if (pagination && !isServerPaged) {
       filtered = paginateData(filtered, currentPage, recordsPerPage);
     }
 
     return filtered;
-  }, [enableRowSwapping ? localTableData : currentData, searchValue, filterState, sortColumn, sortDirection, pagination, currentPage, recordsPerPage, visibleColumns, enableRowSwapping, localTableData, currentData, tableHeaders]);
+  }, [sourceRows, isServerPaged, searchValue, filterState, sortColumn, sortDirection, pagination, currentPage, recordsPerPage, visibleColumns, enableRowSwapping, localTableData, currentData, tableHeaders]);
 
   const handleSort = (columnKey: string) => {
-    if (sortColumn === columnKey) {
-      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortColumn(columnKey);
-      setSortDirection('asc');
-    }
-    const newSortState: SortState = { column: columnKey, direction: sortDirection };
+    const nextDirection: 'asc' | 'desc' =
+      sortColumn === columnKey && sortDirection === 'asc' ? 'desc' : 'asc';
+    setSortColumn(columnKey);
+    setSortDirection(nextDirection);
+    const newSortState: SortState = { column: columnKey, direction: nextDirection };
     onSortChange?.(newSortState);
   };
 
@@ -684,7 +740,7 @@ const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
       }
     });
     setColumnWidths(initialWidths);
-  }, [tableHeaders]);
+  }, [headerKeySignature]);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -863,10 +919,10 @@ const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
     }
 
     const processedValue = processColumnValue(column, newValue);
-    const rowIndex = findRowIndexInData(currentData, rowId);
+    const rowIndex = findRowIndex(rowId);
     const originalValue = rowIndex >= 0 ? currentData[rowIndex][columnKey] : null;
 
-    const updatedData = updateRowColumnInData(currentData, rowId, columnKey, processedValue);
+    const updatedData = currentData.map((row, i) => (i === rowIndex ? { ...row, [columnKey]: processedValue } : row));
     if (controlledData && onDataChange) {
       onDataChange(updatedData);
     } else {
@@ -931,7 +987,7 @@ const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
     }
 
     const updatedData = [...currentData];
-    const rowIndex = findRowIndexInData(currentData, rowId);
+    const rowIndex = findRowIndex(rowId);
     
     if (rowIndex === -1 || rowIndex >= currentData.length) {
       console.error('Row not found in currentData. rowId:', rowId, 'currentData.length:', currentData.length);
@@ -988,10 +1044,7 @@ const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
   };
 
   const getRowById = (rowId: string) => {
-    return currentData.find((row, index) => {
-      const currentRowId = row.id || `row-${index}`;
-      return currentRowId === rowId || `row-${index}` === rowId;
-    }) || null;
+    return currentData.find((row, index) => matchesRowId(row, index, rowId)) || null;
   };
 
   const handleStopEditing = () => {
@@ -1021,13 +1074,9 @@ const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
       }
     },
     updateRow: (rowId: string, rowData: GridRow) => {
-      const updatedData = currentData.map((row, index) => {
-        const currentRowId = row.id || `row-${index}`;
-        if (currentRowId === rowId || `row-${index}` === rowId) {
-          return { ...row, ...rowData };
-        }
-        return row;
-      });
+      const updatedData = currentData.map((row, index) =>
+        matchesRowId(row, index, rowId) ? { ...row, ...rowData } : row
+      );
       if (controlledData && onDataChange) {
         onDataChange(updatedData);
       } else {
@@ -1035,10 +1084,7 @@ const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
       }
     },
     deleteRow: (rowId: string) => {
-      const updatedData = currentData.filter((row, index) => {
-        const currentRowId = row.id || `row-${index}`;
-        return currentRowId !== rowId && `row-${index}` !== rowId;
-      });
+      const updatedData = currentData.filter((row, index) => !matchesRowId(row, index, rowId));
       if (controlledData && onDataChange) {
         onDataChange(updatedData);
       } else {
@@ -1047,14 +1093,11 @@ const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
     },
     getRow: getRowById,
     getSelectedRows: () => {
-      return Array.from(selectedRows).map(rowId => {
-        const index = parseRowIndexFromId(rowId);
-        return currentData[index as number];
-      }).filter(Boolean);
+      return Array.from(selectedRows).map(rowId => currentData[findRowIndex(rowId)]).filter(Boolean);
     },
     clearSelection: () => setSelectedRows(new Set()),
     selectAll: () => {
-      const allRowIds = processedData.map((_, index) => `row-${index}`);
+      const allRowIds = processedData.map(getRowIdFor);
       setSelectedRows(new Set(allRowIds));
     },
 
@@ -1158,9 +1201,9 @@ const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
 
     exportData: (format: 'json' | 'csv' = 'json') => {
       if (format === 'csv') {
-        const headers = getVisibleHeaders().map(h => h.name).join(',');
+        const headers = getVisibleHeaders().map(h => escapeCsvCell(h.name)).join(',');
         const rows = processedData.map(row => 
-          getVisibleHeaders().map(h => `"${row[h.key] || ''}"`).join(',')
+          getVisibleHeaders().map(h => escapeCsvCell(row[h.key])).join(',')
         );
         return [headers, ...rows].join('\n');
       }
@@ -1233,7 +1276,7 @@ const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
     getRowById
   ]);
 
-  const totalPages = Math.ceil(tableData.length / recordsPerPage);
+  const totalPages = Math.ceil((isServerPaged ? (totalRecords as number) : tableData.length) / recordsPerPage);
   const activeFiltersCount = Object.keys(filterState).length + (searchValue ? 1 : 0);
   const rowVisibleHeaders = enableColumnSwapping
     ? columnOrder.filter((header) => visibleColumns.includes(header.key))
@@ -1242,7 +1285,7 @@ const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
 
   const handleSelectAllRows = (checked: boolean) => {
     if (checked) {
-      setSelectedRows(new Set(processedData.map((_, index) => `row-${index}`)));
+      setSelectedRows(new Set(processedData.map(getRowIdFor)));
       return;
     }
     setSelectedRows(new Set());
@@ -1251,7 +1294,7 @@ const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
   const renderDroppableBody = (provided: DroppableProvided) => (
     <TableBody {...provided.droppableProps} ref={provided.innerRef}>
       {processedData.map((row, index) => {
-        const rowId = `row-${index}`;
+        const rowId = getRowIdFor(row);
         return (
           <GridDataRow
             key={rowId}
@@ -1269,7 +1312,7 @@ const RdsCompGrid = forwardRef<RdsCompGridRef, RdsCompGridProps>(({
             columnWidths={columnWidths}
             editingCell={editingCell}
             editingRow={editingRow}
-            tempCellValue={tempCellValue}
+            tempCellValue={editingCell?.rowId === rowId || editingRow === rowId ? tempCellValue : ''}
             tempRowValues={tempRowValues}
             cellValidationError={cellValidationError}
             rowValidationErrors={rowValidationErrors}

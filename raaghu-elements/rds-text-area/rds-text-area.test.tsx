@@ -509,6 +509,8 @@ describe('RdsTextArea', () => {
         />
       );
       const textarea = screen.getByTestId('test-textarea');
+      expect(textarea).not.toHaveAttribute('aria-describedby');
+      fireEvent.blur(textarea);
       expect(textarea).toHaveAttribute('aria-describedby');
     });
 

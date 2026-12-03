@@ -1,6 +1,6 @@
 import React, { useRef, useState, useCallback } from 'react';
 import { Box, Typography } from '@mui/material';
-import { Delete } from '@mui/icons-material';
+import Delete from '@mui/icons-material/Delete';
 
 export interface PredefinedSignatureItem {
   id: string;

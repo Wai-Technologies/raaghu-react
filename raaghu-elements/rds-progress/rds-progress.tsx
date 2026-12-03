@@ -60,6 +60,14 @@ const RdsProgress = React.forwardRef<HTMLDivElement, RdsProgressProps>(function 
   // `sx` keeps styling the progress element itself (as before); the root only gets `ref` and `className`.
   const getRootProps = (rootClasses: string) => ({ ref, className: joinClassNames(rootClasses, className) });
   const colorValue = getColorValue();
+  const getProgressbarProps = (defaultLabel: string) => ({
+    role: 'progressbar' as const,
+    'aria-valuemin': 0,
+    'aria-valuemax': 100,
+    'aria-valuenow': Math.round(finalValue || 0),
+    'aria-label': ariaLabelledby ? undefined : (ariaLabel ?? defaultLabel),
+    'aria-labelledby': ariaLabelledby,
+  });
 
   const renderWithLabel = (baseClasses: string, progressElement: React.ReactNode, labelPosition: 'overlay' | 'side') => {
     if (!showLabel || variant !== 'determinate') return <Box {...getRootProps(baseClasses)}>{progressElement}</Box>;
@@ -85,14 +93,14 @@ const RdsProgress = React.forwardRef<HTMLDivElement, RdsProgressProps>(function 
     );
   };
 
-  const renderCircular = () => renderWithLabel(getBaseClasses('circular'), <MuiCircularProgress variant={variant as 'determinate' | 'indeterminate'} value={finalValue} color={color} size={size} thickness={thickness} sx={sx} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} />, 'overlay');
+  const renderCircular = () => renderWithLabel(getBaseClasses('circular'), <MuiCircularProgress variant={variant as 'determinate' | 'indeterminate'} value={finalValue} color={color} size={size} thickness={thickness} sx={sx} aria-label={ariaLabelledby ? undefined : (ariaLabel ?? 'Loading')} aria-labelledby={ariaLabelledby} />, 'overlay');
 
-  const renderLinear = () => renderWithLabel(getBaseClasses('line'), <MuiLinearProgress variant={variant} value={finalValue} valueBuffer={valueBuffer} color={color} sx={sx} aria-label={ariaLabel} aria-labelledby={ariaLabelledby} />, 'side');
+  const renderLinear = () => renderWithLabel(getBaseClasses('line'), <MuiLinearProgress variant={variant} value={finalValue} valueBuffer={valueBuffer} color={color} sx={sx} aria-label={ariaLabelledby ? undefined : (ariaLabel ?? 'Progress')} aria-labelledby={ariaLabelledby} />, 'side');
 
   const renderStepper = () => {
     const currentStep = Math.ceil(((finalValue || 0) / 100) * totalSteps);
     return (
-      <Box {...getRootProps(`rds-progress rds-progress--stepper rds-progress--${color}`)}>
+      <Box {...getRootProps(`rds-progress rds-progress--stepper rds-progress--${color}`)} {...getProgressbarProps('Progress')}>
         <Box sx={mergeSx({ display: 'flex', alignItems: 'center' }, sx)} className="rds-progress__stepper">
           {Array.from({ length: totalSteps }, (_, index) => {
             const stepNumber = index + 1;
@@ -107,6 +115,7 @@ const RdsProgress = React.forwardRef<HTMLDivElement, RdsProgressProps>(function 
             return (
               <React.Fragment key={`stepper-step-${stepNumber}`}>
                 <Box
+                  aria-hidden="true"
                   className={`rds-progress__stepper-step ${typeClass} rds-progress__stepper-step--${stepClass}`}
                   sx={{ width: 'var(--rds-progress-step-size)', height: 'var(--rds-progress-step-size)' }}
                 >
@@ -136,7 +145,7 @@ const RdsProgress = React.forwardRef<HTMLDivElement, RdsProgressProps>(function 
     const isDash = type === 'dash';
     
     return (
-      <Box {...getRootProps(`rds-progress rds-progress--${type} rds-progress--${color}`)}>
+      <Box {...getRootProps(`rds-progress rds-progress--${type} rds-progress--${color}`)} {...getProgressbarProps('Progress')}>
         <Box sx={mergeSx({ display: 'flex', alignItems: 'center' }, sx)}>
           <Box sx={{ display: 'flex', gap: isDash ? 0.5 : 0, alignItems: 'center' }}>
             {Array.from({ length: count }, (_, index) => {
@@ -152,6 +161,7 @@ const RdsProgress = React.forwardRef<HTMLDivElement, RdsProgressProps>(function 
 
               return (
                 <Box
+                  aria-hidden="true"
                   key={`progress-${type}-segment-${index + 1}`}
                   className={`rds-progress__${type} ${index < filledCount ? `rds-progress__${type}--filled` : ''}`}
                   sx={{

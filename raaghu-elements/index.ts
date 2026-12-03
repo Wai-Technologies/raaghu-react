@@ -126,3 +126,6 @@ export type { RdsSearchProps } from './rds-search/rds-search';
 export type { RdsCounterProps } from './rds-counter/rds-counter';
 export type { RdsBannerProps } from './rds-banner/rds-banner';
 export type { RdsFileUploaderProps } from './rds-file-uploader/rds-file-uploader';
+export type { RdsButtonDropdownProps } from './rds-button-dropdown/rds-button-dropdown';
+export type { RdsMultiLevelMenuProps } from './rds-multi-level-menu/rds-multi-level-menu';
+export type { RdsTextAreaProps } from './rds-text-area/rds-text-area';

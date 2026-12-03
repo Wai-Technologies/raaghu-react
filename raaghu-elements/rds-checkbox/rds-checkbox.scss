@@ -164,7 +164,7 @@
 
       &:hover:not(.Mui-disabled)::before {
         border-color: var(--rds-primary-main);
-        box-shadow: 0 0 0 4px var(--rds-primary-alpha-10, color-mix(in srgb, var(--rds-primary-main) 10%, transparent));
+        box-shadow: var(--rds-shadow-geo-ring-4) var(--rds-primary-alpha-10, color-mix(in srgb, var(--rds-primary-main) 10%, transparent));
       }
     }
 
@@ -178,7 +178,7 @@
 
         &:hover:not(.Mui-disabled)::before {
           border-color: var(--rds-secondary-main);
-          box-shadow: 0 0 0 4px var(--rds-secondary-alpha-10, var(--rds-primary-alpha-10, color-mix(in srgb, var(--rds-primary-main) 10%, transparent)));
+          box-shadow: var(--rds-shadow-geo-ring-4) var(--rds-secondary-alpha-10, var(--rds-primary-alpha-10, color-mix(in srgb, var(--rds-primary-main) 10%, transparent)));
         }
       }
     }
@@ -267,7 +267,7 @@
 
       &:hover:not(.Mui-disabled)::before {
         border-color: var(--rds-primary-main);
-        box-shadow: 0 0 0 4px var(--rds-primary-alpha-10, color-mix(in srgb, var(--rds-primary-main) 10%, transparent));
+        box-shadow: var(--rds-shadow-geo-ring-4) var(--rds-primary-alpha-10, color-mix(in srgb, var(--rds-primary-main) 10%, transparent));
       }
     }
 
@@ -281,7 +281,7 @@
 
         &:hover:not(.Mui-disabled)::before {
           border-color: var(--rds-secondary-main);
-          box-shadow: 0 0 0 4px var(--rds-secondary-alpha-10, var(--rds-primary-alpha-10, color-mix(in srgb, var(--rds-primary-main) 10%, transparent)));
+          box-shadow: var(--rds-shadow-geo-ring-4) var(--rds-secondary-alpha-10, var(--rds-primary-alpha-10, color-mix(in srgb, var(--rds-primary-main) 10%, transparent)));
         }
       }
     }

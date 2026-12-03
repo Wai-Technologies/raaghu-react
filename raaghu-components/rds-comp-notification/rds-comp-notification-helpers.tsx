@@ -1,6 +1,6 @@
 import React from "react";
 import { Card, CardContent, Typography, Box, Avatar } from "@mui/material";
-import { Close } from "@mui/icons-material";
+import Close from "@mui/icons-material/Close";
 import { RdsButton, RdsIconButton } from "../../raaghu-elements";
 import { useChartThemeMode } from "../chart-utils";
 import placeholderAvatar from "../assets/placeholder-avatar.jpg";

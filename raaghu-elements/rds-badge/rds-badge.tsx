@@ -47,13 +47,14 @@ const RdsBadge = React.forwardRef<HTMLSpanElement, RdsBadgeProps>(function RdsBa
   styleType = 'primary',
   disabled,
   selected = false,
-  state = 'default',
+  state,
   colorVariant,
   className,
   sx,
   style,
   ...props
 }, ref) {
+  if (state !== undefined) warnDeprecatedProp('RdsBadge', 'state', '`disabled`');
   const isDisabled = disabled ?? state === 'disabled';
   const isSelected = selected && !isDisabled;
   if (colorProp === 'danger' || colorVariant === 'danger') {

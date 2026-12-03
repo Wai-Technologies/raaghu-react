@@ -107,6 +107,7 @@ const RdsCompAiAttachement = forwardRef<HTMLDivElement, RdsCompAiAttachementProp
 
   const openModal = useCallback(() => {
     setShowModal(true);
+    document.querySelector(".fab-dropdown.show")?.classList.remove("show");
   }, []);
 
   const closeModal = useCallback(() => {

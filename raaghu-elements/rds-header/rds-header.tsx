@@ -2,7 +2,7 @@ import React, { type ReactNode } from 'react';
 import { AppBar as MuiAppBar, IconButton, type AppBarProps, InputBase, Tabs, Tab, Box, MenuItem } from '@mui/material';
 import { ProfileMenu, type ProfileMenuItem } from './ProfileMenu';
 import ClearIcon from '@mui/icons-material/Clear';
-import { Menu as MenuIcon } from '@mui/icons-material';
+import MenuIcon from '@mui/icons-material/Menu';
 import LogoutIcon from '@mui/icons-material/Logout';
 import Person from '@mui/icons-material/Person';
 import clsx from 'clsx';
@@ -129,9 +129,9 @@ const RdsHeader = React.forwardRef<HTMLElement, RdsHeaderProps>(function RdsHead
         >
           {tabs.map((tab, idx) =>
             typeof tab === 'string' ? (
-              <Tab key={tab} label={tab} />
+              <Tab key={`${tab}-${idx}`} label={tab} />
             ) : (
-              <Tab key={tab.label || idx} {...(tab as React.ComponentProps<typeof Tab>)} />
+              <Tab key={(tab as { value?: string | number }).value ?? `${tab.label}-${idx}`} {...(tab as React.ComponentProps<typeof Tab>)} />
             )
           )}
         </Tabs>

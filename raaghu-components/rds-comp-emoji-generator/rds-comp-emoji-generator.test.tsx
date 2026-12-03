@@ -72,18 +72,6 @@ jest.mock('@mui/material', () => ({
   ),
 }));
 
-jest.mock('@mui/icons-material', () => ({
-  Search: () => <span data-testid="search-icon">Search</span>,
-  Add: () => <span data-testid="add-icon">Add</span>,
-  EmojiEmotions: () => <span data-testid="emoji-emotions-icon">Emotions</span>,
-  Pets: () => <span data-testid="pets-icon">Pets</span>,
-  Restaurant: () => <span data-testid="restaurant-icon">Restaurant</span>,
-  Flight: () => <span data-testid="flight-icon">Flight</span>,
-  SportsFootball: () => <span data-testid="sports-football-icon">Football</span>,
-  Lightbulb: () => <span data-testid="lightbulb-icon">Lightbulb</span>,
-  Favorite: () => <span data-testid="favorite-icon">Favorite</span>,
-  Flag: () => <span data-testid="flag-icon">Flag</span>,
-}));
 
 jest.mock('./rds-comp-emoji-data', () => ({
   EmojiGeneratorType: {
