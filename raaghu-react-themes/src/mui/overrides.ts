@@ -41,9 +41,11 @@ export const designSystemComponentOverrides: Components<Theme> = {
         '&:hover .MuiOutlinedInput-notchedOutline': {
           borderColor: 'var(--rds-primary-dark)',
         },
+        // Keep focus at 1px with no ring — MUI's default 2px border reads as an outer glow.
         '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
           borderColor: 'var(--rds-primary-main)',
-          boxShadow: `0 0 0 ${theme.spacing(0.25)} color-mix(in srgb, ${pal(theme).primary.main} 20%, transparent)`,
+          borderWidth: 'var(--rds-border-width-thin)',
+          boxShadow: 'none',
         },
         '&.Mui-error .MuiOutlinedInput-notchedOutline': {
           borderColor: pal(theme).error.main,
@@ -512,6 +514,8 @@ export const designSystemComponentOverrides: Components<Theme> = {
         },
         '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': {
           borderColor: 'var(--rds-primary-main)',
+          borderWidth: 'var(--rds-border-width-thin)',
+          boxShadow: 'none',
         },
       },
     },

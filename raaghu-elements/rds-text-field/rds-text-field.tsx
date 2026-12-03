@@ -1,4 +1,4 @@
-import { TextField as MuiTextField, type TextFieldProps } from '@mui/material';
+import { TextField as MuiTextField, type TextFieldProps, type SxProps, type Theme } from '@mui/material';
 import type { FormHelperTextProps } from '@mui/material/FormHelperText';
 import clsx from 'clsx';
 import { warnDeprecatedProp } from '../shared/utils/deprecation';
@@ -13,6 +13,16 @@ export interface RdsTextFieldProps extends Omit<TextFieldProps, 'component' | 'F
   /** @deprecated Use `error` and `helperText` instead. */
   errorMessage?: string;
 }
+
+const toSxArray = (sx: SxProps<Theme> | undefined) => (Array.isArray(sx) ? sx : sx ? [sx] : []);
+
+const HELPER_TEXT_SX = {
+  width: '100%',
+  boxSizing: 'border-box',
+  marginLeft: 'var(--rds-text-field-helper-margin-inline, var(--rds-spacing-none))',
+  marginRight: 'var(--rds-text-field-helper-margin-inline, var(--rds-spacing-none))',
+  textAlign: 'right',
+} as const;
 
 const RdsTextField = ({
   required,
@@ -45,6 +55,11 @@ const RdsTextField = ({
       legacyFormHelperTextProps?.className,
       consumerFormHelperTextProps?.className,
     ),
+    sx: [
+      HELPER_TEXT_SX,
+      ...toSxArray(legacyFormHelperTextProps?.sx),
+      ...toSxArray(consumerFormHelperTextProps?.sx),
+    ],
   };
 
   const uncontrolledDefault =
