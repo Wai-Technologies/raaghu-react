@@ -138,7 +138,7 @@ export default defineConfig(() => {
       emptyOutDir: true,
     },
     optimizeDeps: {
-      include: ["chart.js", "three"],
+      include: ["chart.js"],
     },
   };
 })

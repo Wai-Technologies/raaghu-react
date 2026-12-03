@@ -11,6 +11,7 @@ jest.mock('../chart-3d-doughnut', () => {
   const mockResize = jest.fn();
   const mockMount = jest.fn();
   type MockCallout = {
+    index: number;
     label: string;
     color: string;
     value: number;
@@ -28,6 +29,7 @@ jest.mock('../chart-3d-doughnut', () => {
     slices?: { label: string; color: string; value: number }[];
   }) => {
     const callouts: MockCallout[] = (options.slices ?? []).map((slice, index) => ({
+      index,
       label: slice.label,
       color: slice.color,
       value: slice.value,
@@ -51,14 +53,17 @@ jest.mock('../chart-3d-doughnut', () => {
   });
   return {
     createChart3DDoughnutScene,
-    resolveInnerRadiusRatio: (innerSize: number | string | undefined) => {
-      if (innerSize === undefined) return 0.5;
+    resolveInnerRadiusPx: (
+      innerSize: number | string | undefined,
+      outerRx: number,
+    ) => {
+      if (innerSize === undefined) return outerRx * 0.5;
       if (typeof innerSize === 'string' && innerSize.trim().endsWith('%')) {
-        return Number.parseFloat(innerSize) / 100;
+        return (Number.parseFloat(innerSize) / 100) * outerRx;
       }
-      if (typeof innerSize === 'number' && innerSize <= 1) return innerSize;
-      if (typeof innerSize === 'number') return innerSize / 200;
-      return 0.5;
+      if (typeof innerSize === 'number' && innerSize <= 1) return innerSize * outerRx;
+      if (typeof innerSize === 'number') return innerSize / 2;
+      return outerRx * 0.5;
     },
     resolveExtrusion: (depth: number | undefined) =>
       depth === undefined ? 0.55 : depth / 80,
@@ -170,7 +175,7 @@ describe('RdsCompDoughnutChart3D', () => {
     });
   });
 
-  describe('Three.js lifecycle', () => {
+  describe('Scene lifecycle', () => {
     it('creates and mounts a scene on mount', async () => {
       await act(async () => {
         render(<RdsCompDoughnutChart3D {...defaultProps} />);
@@ -207,21 +212,6 @@ describe('RdsCompDoughnutChart3D', () => {
   });
 
   describe('Props', () => {
-    it('uses deprecated labels/dataSets via resolveChartData', async () => {
-      let container!: HTMLElement;
-      await act(async () => {
-        ({ container } = render(
-          <RdsCompDoughnutChart3D
-            id="legacy"
-            labels={['A', 'B']}
-            dataSets={[{ data: [1, 2] }]}
-          />,
-        ));
-      });
-      expect(container.querySelector('#legacy')).toBeInTheDocument();
-      expect(createChart3DDoughnutScene).toHaveBeenCalled();
-    });
-
     it('does not mutate consumer options', async () => {
       const options = { autoRotate: true };
       await act(async () => {

@@ -1,4 +1,12 @@
-import { useCallback, useId, useState, type HTMLAttributes, type Ref } from 'react';
+import {
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type Ref,
+} from 'react';
 import clsx from 'clsx';
 import type { SxProps, Theme } from '@mui/material/styles';
 import {
@@ -19,10 +27,9 @@ import {
 } from '../chart-utils';
 import { useChart3D } from '../use-chart-3d';
 import RdsBox from '../../raaghu-elements/rds-box/rds-box';
-import { warnDeprecatedProp } from '../../raaghu-elements/shared/utils/deprecation';
 import './rds-comp-chart-doughnut-3d.scss';
 
-/** Dataset shape accepted by {@link RdsCompDoughnutChart3D} (Chart.js-compatible). */
+/** Dataset shape accepted by {@link RdsCompDoughnutChart3D}. */
 export interface RdsCompDoughnut3DDataset {
   /** Series name shown in the legend. */
   label?: string;
@@ -42,27 +49,25 @@ export interface RdsCompDoughnut3DData {
   datasets: RdsCompDoughnut3DDataset[];
 }
 
-/** Optional Three.js scene overrides for {@link RdsCompDoughnutChart3D}. */
+/** Optional scene overrides for {@link RdsCompDoughnutChart3D}. */
 export interface RdsCompDoughnut3DOptions {
-  /** Slowly rotate the doughnut. @default false */
+  /** Slowly rotate the doughnut (honours prefers-reduced-motion). @default false */
   autoRotate?: boolean;
-  /** Gap between slices in radians. @default 0.008 */
+  /** Gap between slices in radians. @default 0 */
   padAngle?: number;
 }
+
+type HoverSlice = Pick<Chart3DHoverInfo, 'index' | 'label' | 'value' | 'color'>;
 
 /** Props for {@link RdsCompDoughnutChart3D}. */
 export interface RdsCompDoughnut3DProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'id' | 'children'> {
   /**
-   * Chart data (labels and datasets). Takes precedence over `labels` and `dataSets`.
+   * Chart data (labels and datasets).
    */
   data?: RdsCompDoughnut3DData;
-  /** @deprecated Use `data.labels` instead. */
-  labels?: string[];
-  /** @deprecated Use `data.datasets` instead. */
-  dataSets?: RdsCompDoughnut3DDataset[];
   /**
-   * Optional Three.js scene overrides (never mutated).
+   * Optional scene overrides (never mutated).
    * Prefer dedicated props (`alpha`, `depth`, `innerSize`, `title`, `subtitle`) when possible.
    */
   options?: RdsCompDoughnut3DOptions;
@@ -82,22 +87,13 @@ export interface RdsCompDoughnut3DProps
   width?: string | number;
   /** Visible chart title above the canvas. */
   title?: string;
-  /** @deprecated Use `title` instead. */
-  titleText?: string;
   /** Visible chart subtitle under the title. */
   subtitle?: string;
-  /** @deprecated Use `subtitle` instead. */
-  subTitleText?: string;
   /**
    * 3D tilt angle in degrees.
    * @default 45
    */
   alpha?: number;
-  /**
-   * 3D rotation around the vertical axis.
-   * @default 0
-   */
-  beta?: number;
   /**
    * Extrusion depth of the doughnut (typical range 20–80).
    * @default 45
@@ -115,7 +111,7 @@ export interface RdsCompDoughnut3DProps
    */
   showDataLabels?: boolean;
   /**
-   * Show the colour-name legend (circular swatches). Defaults to `true` when callouts are off.
+   * Show the colour-name legend. Defaults to `true` when callouts are off.
    * @default true
    */
   showLegend?: boolean;
@@ -128,18 +124,12 @@ export interface RdsCompDoughnut3DProps
   ariaLabel?: string;
   /** Optional visible summary; chart data is also exposed in a screen-reader table. */
   description?: string;
-  /** @deprecated Use `ariaLabel` instead. */
-  chartLabel?: string;
   /** Ref forwarded to the root {@link RdsBox}. */
   ref?: Ref<HTMLDivElement>;
   /** MUI system styles applied to the root {@link RdsBox}. */
   sx?: SxProps<Theme>;
 }
 
-/**
- * Preset chart heights — fixed px steps (not viewport height).
- * Storybook mobile is often 375×667; that 667 is the iframe, not the chart.
- */
 const SIZE_HEIGHT: Record<'small' | 'medium' | 'large', string> = {
   small: '240px',
   medium: '300px',
@@ -178,7 +168,6 @@ function buildSlices(
     return {
       label,
       value: values[index] ?? 0,
-      // Treat "" (unresolved CSS var) as missing so story colours are not dropped.
       color:
         fromData && fromData.trim()
           ? fromData
@@ -187,26 +176,33 @@ function buildSlices(
   });
 }
 
+function placeTooltip(el: HTMLElement, localX: number, localY: number): void {
+  const stage = el.offsetParent as HTMLElement | null;
+  const stageW = stage?.clientWidth ?? el.parentElement?.clientWidth ?? 0;
+  const stageH = stage?.clientHeight ?? el.parentElement?.clientHeight ?? 0;
+  const tipW = el.offsetWidth || 160;
+  const tipH = el.offsetHeight || 64;
+  const pad = 8;
+  const left = Math.min(Math.max(localX + pad, pad), Math.max(stageW - tipW - pad, pad));
+  const top = Math.min(Math.max(localY - tipH - pad, pad), Math.max(stageH - tipH - pad, pad));
+  el.style.left = `${left}px`;
+  el.style.top = `${top}px`;
+}
+
 /**
- * 3D doughnut chart with a Highcharts-style Canvas 2D renderer, Raaghu theming,
- * accessibility alternatives, and the shared chart prop conventions.
- * Layout matches the Highcharts 3D donut demo (tilt, depth, callout labels).
+ * 3D doughnut chart with Canvas 2D rendering, Raaghu theming,
+ * accessibility alternatives, and shared chart prop conventions.
  */
 const RdsCompDoughnutChart3D = ({
   data,
-  labels,
-  dataSets,
   options,
   id,
   size = 'medium',
   height,
   width,
   title,
-  titleText,
   subtitle,
-  subTitleText,
   alpha = 45,
-  beta = 0,
   depth = 45,
   innerSize = '35%',
   showDataLabels = false,
@@ -214,7 +210,6 @@ const RdsCompDoughnutChart3D = ({
   enableHover = true,
   ariaLabel,
   description,
-  chartLabel,
   className,
   ref,
   sx,
@@ -222,28 +217,78 @@ const RdsCompDoughnutChart3D = ({
 }: RdsCompDoughnut3DProps) => {
   const accessibleAltId = useId();
   const [callouts, setCallouts] = useState<Chart3DCallout[]>([]);
-  const [hover, setHover] = useState<Chart3DHoverInfo | null>(null);
+  const [hoverSlice, setHoverSlice] = useState<HoverSlice | null>(null);
+  const hoverPointerRef = useRef<{ localX: number; localY: number } | null>(null);
+  const tooltipRef = useRef<HTMLDivElement | null>(null);
+
   const handleCalloutsChange = useCallback((next: Chart3DCallout[]) => {
-    setCallouts(next);
+    setCallouts((prev) => {
+      if (
+        prev.length === next.length &&
+        prev.every(
+          (c, i) =>
+            c.index === next[i].index &&
+            c.labelX === next[i].labelX &&
+            c.labelY === next[i].labelY &&
+            c.label === next[i].label,
+        )
+      ) {
+        return prev;
+      }
+      return next;
+    });
   }, []);
+
   const handleHoverChange = useCallback((next: Chart3DHoverInfo | null) => {
-    setHover(next);
+    if (!next) {
+      hoverPointerRef.current = null;
+      setHoverSlice(null);
+      return;
+    }
+    hoverPointerRef.current = { localX: next.localX, localY: next.localY };
+    if (tooltipRef.current) {
+      placeTooltip(tooltipRef.current, next.localX, next.localY);
+    }
+    setHoverSlice((prev) => {
+      if (
+        prev &&
+        prev.index === next.index &&
+        prev.label === next.label &&
+        prev.value === next.value &&
+        prev.color === next.color
+      ) {
+        return prev;
+      }
+      return {
+        index: next.index,
+        label: next.label,
+        value: next.value,
+        color: next.color,
+      };
+    });
   }, []);
 
-  if (titleText !== undefined) {
-    warnDeprecatedProp('RdsCompDoughnutChart3D', 'titleText', '`title`');
-  }
-  if (subTitleText !== undefined) {
-    warnDeprecatedProp('RdsCompDoughnutChart3D', 'subTitleText', '`subtitle`');
-  }
+  useLayoutEffect(() => {
+    if (!hoverSlice || !tooltipRef.current || !hoverPointerRef.current) return;
+    placeTooltip(
+      tooltipRef.current,
+      hoverPointerRef.current.localX,
+      hoverPointerRef.current.localY,
+    );
+  }, [hoverSlice]);
 
-  const chartTitle = title ?? titleText;
-  const chartSubtitle = subtitle ?? subTitleText;
-  const resolved = resolveChartData('RdsCompDoughnutChart3D', data, labels, dataSets);
+  const chartTitle = title;
+  const chartSubtitle = subtitle;
+  const resolved = resolveChartData(
+    'RdsCompDoughnutChart3D',
+    data,
+    undefined,
+    undefined,
+    false,
+  );
   const themedDatasets = resolveDatasetColors(resolved.datasets);
   const primaryDataset = themedDatasets[0];
   const slices = buildSlices(resolved.labels, primaryDataset);
-  // false showDataLabels → colour-name legend; true → callouts (legend off by default).
   const legendVisible = showLegend ?? !showDataLabels;
 
   const describedBy = chartAccessibleDescribedBy(
@@ -260,7 +305,7 @@ const RdsCompDoughnutChart3D = ({
   const resolvedAriaLabel = resolveChartLabel(
     'RdsCompDoughnutChart3D',
     ariaLabel,
-    chartLabel,
+    undefined,
     defaultLabelParts.length > 1 ? defaultLabelParts.join(' ') : '3D doughnut chart',
   );
 
@@ -271,7 +316,6 @@ const RdsCompDoughnutChart3D = ({
       buildOptions: () => ({
         slices,
         alpha,
-        beta,
         extrusion: resolveExtrusion(depth),
         innerSize,
         autoRotate: options?.autoRotate ?? false,
@@ -283,18 +327,13 @@ const RdsCompDoughnutChart3D = ({
         onHoverChange: handleHoverChange,
       }),
       onReady: (container) => {
-        const nextWidth = cssSize(width);
         container.style.aspectRatio = '';
-        container.style.height = resolvedHeight;
-        if (nextWidth) container.style.width = nextWidth;
-        else container.style.removeProperty('width');
       },
     },
     [
       slices,
       options,
       alpha,
-      beta,
       depth,
       innerSize,
       size,
@@ -306,6 +345,11 @@ const RdsCompDoughnutChart3D = ({
       handleHoverChange,
     ],
   );
+
+  const containerStyle = {
+    height: resolvedHeight,
+    ...(cssSize(width) ? { width: cssSize(width) } : {}),
+  };
 
   return (
     <RdsBox
@@ -389,7 +433,7 @@ const RdsCompDoughnutChart3D = ({
         position="relative"
         width="100%"
         minWidth={0}
-        overflow={showDataLabels ? 'visible' : 'hidden'}
+        overflow="visible"
       >
         <RdsBox
           id={id}
@@ -401,9 +445,8 @@ const RdsCompDoughnutChart3D = ({
           aria-describedby={describedBy}
           width="100%"
           minWidth={0}
-          height={resolvedHeight}
           overflow="hidden"
-          style={{ height: resolvedHeight }}
+          style={containerStyle}
         />
         {showDataLabels && callouts.length > 0 ? (
           <>
@@ -422,10 +465,10 @@ const RdsCompDoughnutChart3D = ({
               <svg width="100%" height="100%">
                 {callouts.map((callout) => (
                   <polyline
-                    key={`connector-${callout.label}`}
+                    key={`connector-${callout.index}`}
                     className={clsx(
                       'rds-comp-chart-doughnut-3d__connector',
-                      hover?.label === callout.label &&
+                      hoverSlice?.index === callout.index &&
                         'rds-comp-chart-doughnut-3d__connector--active',
                     )}
                     fill="none"
@@ -448,13 +491,13 @@ const RdsCompDoughnutChart3D = ({
               {callouts.map((callout) => (
                 <RdsBox
                   component="span"
-                  key={`callout-${callout.label}`}
+                  key={`callout-${callout.index}`}
                   className={clsx(
                     'rds-comp-chart-doughnut-3d__callout',
                     callout.alignRight
                       ? 'rds-comp-chart-doughnut-3d__callout--right'
                       : 'rds-comp-chart-doughnut-3d__callout--left',
-                    hover?.label === callout.label &&
+                    hoverSlice?.index === callout.index &&
                       'rds-comp-chart-doughnut-3d__callout--active',
                   )}
                   position="absolute"
@@ -471,8 +514,9 @@ const RdsCompDoughnutChart3D = ({
             </RdsBox>
           </>
         ) : null}
-        {enableHover && hover ? (
+        {enableHover && hoverSlice ? (
           <RdsBox
+            ref={tooltipRef}
             className="rds-comp-chart-doughnut-3d__tooltip"
             role="tooltip"
             display="flex"
@@ -481,13 +525,9 @@ const RdsCompDoughnutChart3D = ({
             position="absolute"
             zIndex="var(--rds-z-index-layer-2)"
             sx={{ pointerEvents: 'none' }}
-            style={{
-              left: `${hover.localX + 12}px`,
-              top: `${Math.max(hover.localY - 52, 8)}px`,
-            }}
           >
             <RdsBox className="rds-comp-chart-doughnut-3d__tooltip-header">
-              {hover.label}
+              {hoverSlice.label}
             </RdsBox>
             <RdsBox
               className="rds-comp-chart-doughnut-3d__tooltip-row"
@@ -499,7 +539,7 @@ const RdsCompDoughnutChart3D = ({
                 component="span"
                 className="rds-comp-chart-doughnut-3d__tooltip-swatch"
                 flexShrink={0}
-                style={{ backgroundColor: hover.color }}
+                style={{ backgroundColor: hoverSlice.color }}
               />
               <RdsBox
                 component="span"
@@ -508,7 +548,7 @@ const RdsCompDoughnutChart3D = ({
                 {primaryDataset?.label ?? primaryDataset?.name ?? 'Value'}
                 {': '}
                 <strong className="rds-comp-chart-doughnut-3d__tooltip-value">
-                  {hover.value}
+                  {hoverSlice.value}
                 </strong>
               </RdsBox>
             </RdsBox>

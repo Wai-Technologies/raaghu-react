@@ -7,8 +7,9 @@ export interface Chart3DDoughnutSlice {
   color: string;
 }
 
-/** Screen-space callout used for Highcharts-style external labels. */
+/** Screen-space callout for external colour-name labels. */
 export interface Chart3DCallout {
+  index: number;
   label: string;
   color: string;
   value: number;
@@ -33,22 +34,20 @@ export interface Chart3DHoverInfo {
 
 export interface Chart3DDoughnutSceneOptions {
   slices: Chart3DDoughnutSlice[];
-  /** Tilt in degrees (Highcharts `options3d.alpha`). @default 45 */
+  /** Tilt in degrees. @default 45 */
   alpha?: number;
-  /** Unused yaw kept for API parity. @default 0 */
-  beta?: number;
-  /** Extrusion depth units (Highcharts `plotOptions.pie.depth` / 80). @default 0.55 */
+  /** Extrusion depth units (depth prop / 80). @default 0.55 */
   extrusion?: number;
   /**
-   * Inner hole — Highcharts `plotOptions.pie.innerSize`.
-   * Prefer this over `innerRadiusRatio` so px values resolve against the live radius.
+   * Inner hole size. Prefer this over `innerRadiusRatio` so px values
+   * resolve against the live radius.
    */
   innerSize?: number | string;
   /** Inner radius as a 0–1 ratio of the outer radius. @default 0.5 */
   innerRadiusRatio?: number;
   /** Gap between slices in radians. @default 0 */
   padAngle?: number;
-  /** Slowly rotate the doughnut. @default false */
+  /** Slowly rotate the doughnut (honours prefers-reduced-motion). @default false */
   autoRotate?: boolean;
   /** Draw external callout labels. @default true */
   showDataLabels?: boolean;
@@ -100,8 +99,26 @@ interface LayoutCache {
 
 const DEG = Math.PI / 180;
 const TWO_PI = Math.PI * 2;
-/** Highcharts `slicedOffset`-like outward pull on the active wedge (px). */
 const HOVER_EXPLODE = 16;
+const INACTIVE_OPACITY = 0.25;
+const ACTIVE_OPACITY = 1;
+
+let colorParseCtx: CanvasRenderingContext2D | null = null;
+const rgbCache = new Map<string, [number, number, number] | null>();
+
+function clearColorCache(): void {
+  rgbCache.clear();
+}
+
+function getColorParseCtx(): CanvasRenderingContext2D | null {
+  if (colorParseCtx) return colorParseCtx;
+  if (typeof document === 'undefined') return null;
+  const el = document.createElement('canvas');
+  el.width = 1;
+  el.height = 1;
+  colorParseCtx = el.getContext('2d');
+  return colorParseCtx;
+}
 
 function resolveCssColorValue(
   input: string,
@@ -123,23 +140,29 @@ function resolveCssColorValue(
 
 function parseRgb(input: string): [number, number, number] | null {
   const resolved = resolveCssColorValue(input);
-  const canvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
-  if (!canvas) return null;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
+  if (rgbCache.has(resolved)) return rgbCache.get(resolved) ?? null;
+  const ctx = getColorParseCtx();
+  if (!ctx) {
+    rgbCache.set(resolved, null);
+    return null;
+  }
   ctx.fillStyle = getCSSVar('--rds-color-black', 'black');
   ctx.fillStyle = resolved;
   const hex = /^#([0-9a-f]{6})$/i.exec(ctx.fillStyle);
-  if (!hex) return null;
+  if (!hex) {
+    rgbCache.set(resolved, null);
+    return null;
+  }
   const n = Number.parseInt(hex[1], 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  const rgb: [number, number, number] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  rgbCache.set(resolved, rgb);
+  return rgb;
 }
 
 function toHex(r: number, g: number, b: number): string {
   return `#${[r, g, b].map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')}`;
 }
 
-/** Darken a CSS colour for 3D side walls (subtle bevel, not a cast shadow). */
 function darkenColor(input: string, amount = 0.22): string {
   const rgb = parseRgb(input);
   if (!rgb) return resolveCssColorValue(input);
@@ -156,7 +179,6 @@ function mixTowardWhite(input: string, amount = 0.18): string {
   );
 }
 
-/** Apply alpha for Highcharts inactive / translucent slice fills. */
 function withAlpha(input: string, alpha: number): string {
   const rgb = parseRgb(input);
   if (!rgb) return input;
@@ -164,16 +186,19 @@ function withAlpha(input: string, alpha: number): string {
   return `rgba(${Math.round(rgb[0])}, ${Math.round(rgb[1])}, ${Math.round(rgb[2])}, ${a})`;
 }
 
-/** Highcharts hover: inactive slices fade; active stays solid. */
-const INACTIVE_OPACITY = 0.25;
-const ACTIVE_OPACITY = 1;
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
 
 function buildArcs(slices: Chart3DDoughnutSlice[], padAngle: number): SliceArc[] {
   const values = slices.map((s) => Math.max(0, s.value));
   const total = values.reduce((sum, v) => sum + v, 0);
   if (total <= 0) return [];
 
-  // Highcharts pie starts at top (−90°).
   let angle = -Math.PI / 2;
   const arcs: SliceArc[] = [];
 
@@ -191,7 +216,6 @@ function buildArcs(slices: Chart3DDoughnutSlice[], padAngle: number): SliceArc[]
     arcs.push({
       label: slice.label,
       color,
-      // Highcharts side faces are only slightly darker than the top — avoid a black “shadow” band.
       sideColor: darkenColor(color, 0.2),
       hoverColor: mixTowardWhite(color, 0.16),
       value: slice.value,
@@ -218,7 +242,6 @@ function ellipsePoint(
   };
 }
 
-/** Dense sampling so rim corners stay smooth like Highcharts SVG arcs. */
 function ellipseArcSteps(delta: number): number {
   return Math.max(24, Math.ceil((Math.abs(delta) / TWO_PI) * 180));
 }
@@ -243,10 +266,6 @@ function drawEllipseArc(
   }
 }
 
-/**
- * Walk an arc and yield small angle steps (inclusive end).
- * Used to tessellate cylinder walls so only camera-facing quads are filled.
- */
 function sampleArcAngles(start: number, end: number): number[] {
   let sweep = end - start;
   while (sweep < 0) sweep += TWO_PI;
@@ -274,25 +293,57 @@ function angleInSlice(angle: number, start: number, end: number): boolean {
   return a >= s || a <= e;
 }
 
-function hitTestSlice(layout: LayoutCache, x: number, y: number): SliceArc | null {
-  const { cx, cy, outerRx, outerRy, innerRx, arcs } = layout;
+function hitTestSlice(
+  layout: LayoutCache,
+  x: number,
+  y: number,
+  hoveredIndex: number | null,
+): SliceArc | null {
+  const { cx, cy, outerRx, outerRy, innerRx, depthY, arcs } = layout;
   if (outerRx <= 0 || outerRy <= 0) return null;
-  const dx = (x - cx) / outerRx;
-  const dy = (y - cy) / outerRy;
-  const r = Math.hypot(dx, dy);
-  const innerR = innerRx / outerRx;
-  if (r > 1 || r < innerR) return null;
-  const angle = Math.atan2((y - cy) / outerRy, (x - cx) / outerRx);
-  for (const arc of arcs) {
-    if (angleInSlice(angle, arc.start, arc.end)) return arc;
+  const innerR = innerRx / Math.max(outerRx, 1);
+  const wallPad = Math.max(outerRx * 0.1, 8);
+
+  const ordered =
+    hoveredIndex === null
+      ? arcs
+      : [...arcs].sort((a, b) => {
+          if (a.index === hoveredIndex) return -1;
+          if (b.index === hoveredIndex) return 1;
+          return 0;
+        });
+
+  for (const arc of ordered) {
+    const explode = hoveredIndex === arc.index ? HOVER_EXPLODE : 0;
+    const ox = cx + Math.cos(arc.mid) * explode;
+    const oy = cy + Math.sin(arc.mid) * explode;
+    const angle = Math.atan2((y - oy) / outerRy, (x - ox) / outerRx);
+    if (!angleInSlice(angle, arc.start, arc.end)) continue;
+
+    const nx = (x - ox) / outerRx;
+    const ny = (y - oy) / outerRy;
+    const r = Math.hypot(nx, ny);
+    if (r <= 1.02 && r >= innerR * 0.98) return arc;
+
+    if (depthY > 0) {
+      const rim = ellipsePoint(ox, oy, outerRx, outerRy, angle);
+      if (y >= rim.y - 1 && y <= rim.y + depthY + 2 && Math.abs(x - rim.x) <= wallPad) {
+        return arc;
+      }
+      const innerRim = ellipsePoint(ox, oy, innerRx, (innerRx / outerRx) * outerRy, angle);
+      if (
+        y >= innerRim.y - 1 &&
+        y <= innerRim.y + depthY + 2 &&
+        Math.abs(x - innerRim.x) <= wallPad
+      ) {
+        return arc;
+      }
+    }
   }
   return null;
 }
 
-/**
- * Highcharts-style 3D doughnut (Canvas 2D).
- * Mirrors `chart.type: 'pie'` + `options3d.alpha` + `plotOptions.pie.innerSize/depth`.
- */
+/** Canvas 2D 3D doughnut scene (tilt, depth, hole, hover, callouts). */
 export function createChart3DDoughnutScene(
   initial: Chart3DDoughnutSceneOptions,
 ): Chart3DDoughnutScene {
@@ -515,6 +566,7 @@ export function createChart3DDoughnutScene(
         }
       }
       return {
+        index: arc.index,
         label: arc.label,
         color: arc.color,
         value: arc.value,
@@ -528,7 +580,6 @@ export function createChart3DDoughnutScene(
       };
     });
 
-    // Nudge left/right stacks so labels do not overlap (Highcharts soft layout).
     const placeStack = (side: Chart3DCallout[]) => {
       const sorted = [...side].sort((a, b) => a.labelY - b.labelY);
       for (let i = 1; i < sorted.length; i += 1) {
@@ -588,7 +639,6 @@ export function createChart3DDoughnutScene(
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
-    // Highcharts: options3d.alpha + plotOptions.pie.depth / innerSize
     const alphaDeg = options.alpha ?? 45;
     const alpha = Math.min(Math.max(alphaDeg, 1), 89) * DEG;
     const depthPx = Math.max((options.extrusion ?? 0.55) * 80, 16);
@@ -637,7 +687,6 @@ export function createChart3DDoughnutScene(
       return;
     }
 
-    // Highcharts: inactive slices go translucent on hover; active stays solid.
     const hovering = hoveredIndex !== null;
     const sideOrder = [...arcs].sort((a, b) => {
       const aPri = hovering && a.index === hoveredIndex ? 1 : 0;
@@ -700,25 +749,7 @@ export function createChart3DDoughnutScene(
     }
   };
 
-  const setHovered = (next: number | null, localX = 0, localY = 0) => {
-    if (hoveredIndex === next) {
-      if (next !== null && layout) {
-        const arc = layout.arcs.find((a) => a.index === next);
-        if (arc) {
-          options.onHoverChange?.({
-            index: arc.index,
-            label: arc.label,
-            value: arc.value,
-            color: arc.color,
-            localX,
-            localY,
-          });
-        }
-      }
-      return;
-    }
-    hoveredIndex = next;
-    paint({ syncLabels: false });
+  const emitHover = (next: number | null, localX = 0, localY = 0) => {
     if (next === null || !layout) {
       options.onHoverChange?.(null);
       return;
@@ -738,12 +769,23 @@ export function createChart3DDoughnutScene(
     });
   };
 
+  const setHovered = (next: number | null, localX = 0, localY = 0) => {
+    if (hoveredIndex === next) {
+      // Same slice: only refresh pointer position for the tooltip ref (no repaint).
+      if (next !== null) emitHover(next, localX, localY);
+      return;
+    }
+    hoveredIndex = next;
+    paint({ syncLabels: false });
+    emitHover(next, localX, localY);
+  };
+
   const onPointerMove = (event: PointerEvent) => {
     if (!container || !layout || options.enableHover === false) return;
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
-    const hit = hitTestSlice(layout, x, y);
+    const hit = hitTestSlice(layout, x, y, hoveredIndex);
     setHovered(hit ? hit.index : null, x, y);
     canvas.style.cursor = hit ? 'pointer' : 'default';
   };
@@ -760,17 +802,24 @@ export function createChart3DDoughnutScene(
 
   const renderFrame = () => {
     if (destroyed) return;
-    if (options.autoRotate) {
+    if (options.autoRotate && !prefersReducedMotion()) {
       rotation += 0.008;
-      paint();
+      // Skip React callout sync while spinning to avoid 60fps re-renders.
+      paint({ syncLabels: false });
       frameId = requestAnimationFrame(renderFrame);
     } else {
       frameId = 0;
+      paint();
     }
   };
 
   const startLoopIfNeeded = () => {
-    if (options.autoRotate && !frameId && !destroyed) {
+    if (
+      options.autoRotate &&
+      !prefersReducedMotion() &&
+      !frameId &&
+      !destroyed
+    ) {
       frameId = requestAnimationFrame(renderFrame);
     }
   };
@@ -781,7 +830,6 @@ export function createChart3DDoughnutScene(
       canvas.style.display = 'block';
       canvas.style.width = '100%';
       canvas.style.height = '100%';
-      canvas.style.touchAction = 'none';
       container.replaceChildren(canvas);
       canvas.addEventListener('pointermove', onPointerMove);
       canvas.addEventListener('pointerleave', onPointerLeave);
@@ -792,12 +840,18 @@ export function createChart3DDoughnutScene(
     update(next) {
       const prevCallouts = options.onCalloutsChange;
       const prevHover = options.onHoverChange;
+      const prevEnableHover = options.enableHover !== false;
       options = {
         ...next,
         onCalloutsChange: next.onCalloutsChange ?? prevCallouts,
         onHoverChange: next.onHoverChange ?? prevHover,
       };
-      if (!options.autoRotate) stopLoop();
+      clearColorCache();
+      if (options.enableHover === false && (hoveredIndex !== null || prevEnableHover)) {
+        hoveredIndex = null;
+        options.onHoverChange?.(null);
+      }
+      if (!options.autoRotate || prefersReducedMotion()) stopLoop();
       paint();
       startLoopIfNeeded();
     },
@@ -820,10 +874,7 @@ export function createChart3DDoughnutScene(
   };
 }
 
-/**
- * Resolves Highcharts `innerSize` against the live outer radius (px).
- * Numeric values are treated as inner diameter in pixels (demo: `innerSize: 100`).
- */
+/** Resolves `innerSize` against the live outer radius (px). Numbers > 1 are diameter px. */
 export function resolveInnerRadiusPx(
   innerSize: number | string | undefined,
   outerRx: number,
@@ -845,28 +896,10 @@ export function resolveInnerRadiusPx(
   if (innerSize <= 1) {
     return Math.min(Math.max(innerSize * outerRx, 0), outerRx * 0.95);
   }
-  // Highcharts: absolute inner diameter in px → radius = diameter / 2.
   return Math.min(Math.max(innerSize / 2, 0), outerRx * 0.95);
 }
 
-/** Parses `innerSize` (`"50%"`, `0.5`, or px-like numbers) into a 0–1 radius ratio. */
-export function resolveInnerRadiusRatio(innerSize: number | string | undefined): number {
-  if (innerSize === undefined) return 0.5;
-  if (typeof innerSize === 'string') {
-    const trimmed = innerSize.trim();
-    if (trimmed.endsWith('%')) {
-      const pct = Number.parseFloat(trimmed.slice(0, -1));
-      return Number.isFinite(pct) ? Math.min(Math.max(pct / 100, 0), 0.95) : 0.5;
-    }
-    const asNumber = Number.parseFloat(trimmed);
-    return Number.isFinite(asNumber) ? resolveInnerRadiusRatio(asNumber) : 0.5;
-  }
-  if (innerSize <= 1) return Math.min(Math.max(innerSize, 0), 0.95);
-  // Approximate ratio when outer radius is unknown (~Highcharts demo framing).
-  return Math.min(Math.max(innerSize / 2 / 140, 0), 0.95);
-}
-
-/** Maps Highcharts `depth` (e.g. 45) into scene extrusion units (* 80 → px). */
+/** Maps `depth` (e.g. 45) into scene extrusion units (* 80 → px). */
 export function resolveExtrusion(depth: number | undefined): number {
   if (depth === undefined) return 0.55;
   return Math.min(Math.max(depth / 80, 0.15), 1.4);

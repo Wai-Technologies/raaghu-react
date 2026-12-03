@@ -35,7 +35,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Canvas 2D **3D Doughnut Chart** with Raaghu tokens, legend, hover glass, and callouts.',
+          'The **3D Doughnut Chart** represents data as proportional segments of a tilted doughnut with depth. It supports customizable **data**, **title**, **subtitle**, **size** (Small / Medium / Large), **alpha** (tilt), **depth** (extrusion), **innerSize** (hole), **showDataLabels** (colour-name callouts or legend), **enableHover** (slice highlight and tooltip), and **id**. Ideal for dashboards and reports with Raaghu theming and responsive layout.',
       },
     },
   },
@@ -86,15 +86,9 @@ const meta = {
     height: { control: false, table: { disable: true } },
     width: { control: false, table: { disable: true } },
     options: { control: false, table: { disable: true } },
-    beta: { control: false, table: { disable: true } },
     className: { control: false, table: { disable: true } },
     sx: { control: false, table: { disable: true } },
     ref: { control: false, table: { disable: true } },
-    labels: { control: false, table: { disable: true } },
-    dataSets: { control: false, table: { disable: true } },
-    titleText: { control: false, table: { disable: true } },
-    subTitleText: { control: false, table: { disable: true } },
-    chartLabel: { control: false, table: { disable: true } },
     ariaLabel: { control: false, table: { disable: true } },
     description: { control: false, table: { disable: true } },
   },

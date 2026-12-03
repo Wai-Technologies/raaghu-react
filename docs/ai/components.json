@@ -8895,7 +8895,7 @@
       "kind": "component",
       "import": "import { RdsCompDoughnutChart3D } from '@waiin/raaghu-react/charts';",
       "source": "raaghu-components/rds-comp-chart-doughnut-3d/rds-comp-chart-doughnut-3d.tsx",
-      "description": "3D doughnut chart with a Highcharts-style Canvas 2D renderer, Raaghu theming,\naccessibility alternatives, and the shared chart prop conventions.\nLayout matches the Highcharts 3D donut demo (tilt, depth, callout labels).",
+      "description": "3D doughnut chart with Canvas 2D rendering, Raaghu theming,\naccessibility alternatives, and shared chart prop conventions.",
       "props": [
         {
           "name": "alpha",
@@ -8911,17 +8911,10 @@
           "description": "Accessible label of the chart. Defaults to \"3D doughnut chart\" plus title/subtitle when set."
         },
         {
-          "name": "beta",
-          "type": "number",
-          "required": false,
-          "default": "0",
-          "description": "3D rotation around the vertical axis."
-        },
-        {
           "name": "data",
           "type": "RdsCompDoughnut3DData",
           "required": false,
-          "description": "Chart data (labels and datasets). Takes precedence over `labels` and `dataSets`."
+          "description": "Chart data (labels and datasets)."
         },
         {
           "name": "depth",
@@ -8966,7 +8959,7 @@
           "name": "options",
           "type": "RdsCompDoughnut3DOptions",
           "required": false,
-          "description": "Optional Three.js scene overrides (never mutated).\nPrefer dedicated props (`alpha`, `depth`, `innerSize`, `title`, `subtitle`) when possible."
+          "description": "Optional scene overrides (never mutated).\nPrefer dedicated props (`alpha`, `depth`, `innerSize`, `title`, `subtitle`) when possible."
         },
         {
           "name": "ref",
@@ -8979,14 +8972,14 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Show external callout labels with coloured connectors."
+          "description": "Show colour-name callout labels with coloured connectors\n(true = show, false = hide). Uses slice labels (e.g. Red, Orange)."
         },
         {
           "name": "showLegend",
           "type": "boolean",
           "required": false,
           "default": "true",
-          "description": "Show the colour-name legend (circular swatches). Defaults to `true` when callouts are off."
+          "description": "Show the colour-name legend. Defaults to `true` when callouts are off."
         },
         {
           "name": "size",
@@ -9020,28 +9013,7 @@
           "description": "Chart width (number = px, or CSS size)."
         }
       ],
-      "deprecatedProps": [
-        {
-          "name": "chartLabel",
-          "use": "Use `ariaLabel` instead."
-        },
-        {
-          "name": "dataSets",
-          "use": "Use `data.datasets` instead."
-        },
-        {
-          "name": "labels",
-          "use": "Use `data.labels` instead."
-        },
-        {
-          "name": "subTitleText",
-          "use": "Use `subtitle` instead."
-        },
-        {
-          "name": "titleText",
-          "use": "Use `title` instead."
-        }
-      ]
+      "deprecatedProps": []
     },
     {
       "name": "RdsCompGaugeChart",

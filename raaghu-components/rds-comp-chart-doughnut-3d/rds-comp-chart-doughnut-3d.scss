@@ -1,7 +1,6 @@
 @use '../../raaghu-react-themes/tokens/breakpoints' as bp;
 
 .rds-comp-chart-doughnut-3d {
-  /* Layout (width / overflow) lives on RdsBox; SCSS = RDS tokens only. */
   max-width: var(--rds-breakpoint-800);
   margin: var(--rds-spacing-md) auto;
   color: var(--rds-text-primary);
@@ -29,12 +28,10 @@
   }
 
   &__container {
-    /* Height comes from `size` / `height` props on RdsBox — do not override here. */
     min-height: var(--rds-size-56);
   }
 
   &__stage--labels {
-    /* Room under the doughnut so bottom colour-names clear the 3D wall. */
     padding-block-end: var(--rds-spacing-xl);
   }
 
@@ -42,11 +39,9 @@
     stroke-width: var(--rds-border-width-medium);
     stroke-linecap: round;
     stroke-linejoin: round;
-    opacity: var(--rds-opacity-full);
 
     &--active {
       stroke-width: var(--rds-border-width-medium);
-      opacity: var(--rds-opacity-full);
     }
   }
 
@@ -56,7 +51,6 @@
     line-height: var(--rds-line-height-tight);
     color: var(--rds-text-primary);
     letter-spacing: var(--rds-letter-spacing-normal);
-    opacity: var(--rds-opacity-full);
     text-shadow:
       0 0 var(--rds-spacing-xs)
       color-mix(in srgb, var(--rds-background-default) 85%, transparent);
@@ -72,7 +66,6 @@
     &--active {
       color: var(--rds-text-primary);
       font-weight: var(--rds-font-weight-bold);
-      opacity: var(--rds-opacity-full);
     }
   }
 
@@ -142,7 +135,6 @@
 
     &__title {
       font-size: var(--rds-font-size-lg);
-      color: var(--rds-text-primary);
     }
 
     &__stage--labels {
@@ -152,35 +144,15 @@
 
     &__swatch {
       width: var(--rds-size-36);
-      height: var(--rds-size-12);
-    }
-
-    &__legend-item,
-    &__legend-label {
-      color: var(--rds-text-primary);
-      font-size: var(--rds-font-size-sm);
-      font-weight: var(--rds-font-weight-medium);
     }
 
     &__callout {
       font-size: var(--rds-font-size-xs);
-      font-weight: var(--rds-font-weight-medium);
-      color: var(--rds-text-primary);
-      opacity: var(--rds-opacity-full);
-      /* Stronger halo so names stay readable beside the 3D wall. */
       text-shadow:
         0 0 var(--rds-spacing-sm)
         color-mix(in srgb, var(--rds-background-default) 92%, transparent),
         0 0 var(--rds-spacing-xs)
         var(--rds-background-default);
-
-      &--right {
-        transform: translate(var(--rds-spacing-xs), -50%);
-      }
-
-      &--left {
-        transform: translate(calc(-100% - var(--rds-spacing-xs)), -50%);
-      }
     }
 
     &__tooltip {
@@ -188,6 +160,4 @@
       max-width: calc(100% - var(--rds-spacing-sm));
     }
   }
-
 }
-

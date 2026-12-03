@@ -1,12 +1,11 @@
-import { resolveExtrusion, resolveInnerRadiusRatio } from './chart-3d-doughnut';
+import { resolveExtrusion, resolveInnerRadiusPx } from './chart-3d-doughnut';
 
 describe('chart-3d-doughnut helpers', () => {
-  it('resolves percentage and ratio inner sizes', () => {
-    expect(resolveInnerRadiusRatio('50%')).toBe(0.5);
-    expect(resolveInnerRadiusRatio(0.4)).toBe(0.4);
-    // Absolute px diameter → ratio via demo framing (innerSize / 2 / 140).
-    expect(resolveInnerRadiusRatio(100)).toBeCloseTo(100 / 2 / 140);
-    expect(resolveInnerRadiusRatio(undefined)).toBe(0.5);
+  it('resolves percentage, ratio and px inner sizes against outer radius', () => {
+    expect(resolveInnerRadiusPx('50%', 200)).toBe(100);
+    expect(resolveInnerRadiusPx(0.4, 200)).toBeCloseTo(80);
+    expect(resolveInnerRadiusPx(100, 200)).toBe(50);
+    expect(resolveInnerRadiusPx(undefined, 200)).toBe(100);
   });
 
   it('maps depth into extrusion units', () => {
