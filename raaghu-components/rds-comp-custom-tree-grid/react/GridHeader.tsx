@@ -21,6 +21,7 @@ import {
   useGridRtl,
 } from './cell-layout';
 import { FilterIcon, MenuDotsIcon } from './icons';
+import { GridTip } from './GridTip';
 import { useGridText } from './locale';
 import { COLUMN_DRAG_MIME } from './menus/dnd';
 
@@ -222,30 +223,29 @@ function GridHeaderInner<T extends GridRowData>(props: GridHeaderProps<T>) {
         {direction && <SortIcon direction={direction} />}
         {direction && sort.length > 1 && <span className="rtg__sort-index">{sortIdx + 1}</span>}
         {props.filteredFields.has(column.field) && (
-          <span
-            className="rtg__filter-indicator"
-            role="img"
-            aria-label={t.filtered}
-            title={t.filtered}
-          >
-            <FilterIcon width={12} height={12} />
-          </span>
+          <GridTip title={t.filtered}>
+            <span className="rtg__filter-indicator" role="img" aria-label={t.filtered}>
+              <FilterIcon width={12} height={12} />
+            </span>
+          </GridTip>
         )}
         {props.onOpenMenu && (
-          <button
-            type="button"
-            className="rtg__header-menu"
-            data-rtg-menu=""
-            aria-label={t.columnMenu(label)}
-            aria-haspopup="menu"
-            tabIndex={-1}
-            onClick={(e: ReactMouseEvent<HTMLButtonElement>) => {
-              e.stopPropagation();
-              props.onOpenMenu!(column.field, e.currentTarget);
-            }}
-          >
-            <MenuDotsIcon />
-          </button>
+          <GridTip title={t.columnMenu(label)}>
+            <button
+              type="button"
+              className="rtg__header-menu"
+              data-rtg-menu=""
+              aria-label={t.columnMenu(label)}
+              aria-haspopup="menu"
+              tabIndex={-1}
+              onClick={(e: ReactMouseEvent<HTMLButtonElement>) => {
+                e.stopPropagation();
+                props.onOpenMenu!(column.field, e.currentTarget);
+              }}
+            >
+              <MenuDotsIcon />
+            </button>
+          </GridTip>
         )}
         {resizable && (
           <span

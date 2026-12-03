@@ -3,15 +3,25 @@
  * 'ExpandAll', 'CollapseAll', 'Indent', 'Outdent', 'ColumnChooser', 'ExcelExport', 'PdfExport',
  * 'CsvExport', 'Print']}`). Mix in your own nodes: `toolbar={['search', <MyButton key="x" />]}`.
  */
+import Badge from '@mui/material/Badge';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
+import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
-import { isValidElement, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  isValidElement,
+  useEffect,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import type { RowKey } from '../core/types';
 import {
   AddIcon,
@@ -34,6 +44,7 @@ import {
   ZoomInIcon,
   ZoomOutIcon,
 } from './icons';
+import { GridTip } from './GridTip';
 import { useGridText } from './locale';
 import { DENSITIES, ZOOM_MAX, ZOOM_MIN, type GridDensity } from './view';
 
@@ -62,6 +73,9 @@ export type ToolbarItemId =
 
 export type ToolbarItem = ToolbarItemId | ReactNode;
 
+/** `text`: icon and name on each button. `icon`: icon only, the name shows in a tooltip. */
+export type ToolbarVariant = 'text' | 'icon';
+
 /** A hidden row as listed by the `hiddenRows` toolbar item. */
 export interface HiddenRowEntry {
   key: RowKey;
@@ -70,6 +84,8 @@ export interface HiddenRowEntry {
 
 export interface GridToolbarProps {
   items: readonly ToolbarItem[];
+  /** @default 'text' */
+  variant?: ToolbarVariant;
   search: string;
   onSearch: (text: string) => void;
   hasSelection: boolean;
@@ -104,47 +120,86 @@ export interface GridToolbarProps {
   onShowRows: (keys: RowKey[]) => void;
 }
 
+interface ToolButtonProps {
+  iconOnly: boolean;
+  label: string;
+  icon: ReactNode;
+  /** Count shown on the icon in icon-only mode. */
+  badge?: number;
+  disabled?: boolean;
+  onClick: (e: MouseEvent<HTMLButtonElement>) => void;
+  'aria-haspopup'?: ButtonHTMLAttributes<HTMLButtonElement>['aria-haspopup'];
+  'aria-expanded'?: boolean;
+}
+
+// million-ignore
+function ToolButton({ iconOnly, label, icon, badge, ...rest }: ToolButtonProps) {
+  if (!iconOnly) {
+    return (
+      <Button size="small" startIcon={icon} {...rest}>
+        {label}
+      </Button>
+    );
+  }
+  return (
+    <GridTip title={label}>
+      <IconButton size="small" color="primary" aria-label={label} {...rest}>
+        {badge ? (
+          <Badge badgeContent={badge} color="primary" max={99}>
+            {icon}
+          </Badge>
+        ) : (
+          icon
+        )}
+      </IconButton>
+    </GridTip>
+  );
+}
+
 // million-ignore
 function ZoomControl(p: Pick<GridToolbarProps, 'zoom' | 'onZoom' | 'onZoomStep'>) {
   const t = useGridText();
   const percent = Math.round(p.zoom * 100);
   return (
     <span className="rtg__toolbar-zoom" role="group" aria-label={t.zoomLevel(percent)}>
-      <Button
-        size="small"
-        aria-label={t.zoomOut}
-        title={t.zoomOut}
-        disabled={p.zoom <= ZOOM_MIN}
-        onClick={() => p.onZoomStep(-1)}
-        sx={{ minWidth: 32 }}
-      >
-        <ZoomOutIcon />
-      </Button>
-      <Button
-        size="small"
-        title={t.resetZoom}
-        aria-label={`${t.resetZoom} (${t.zoomLevel(percent)})`}
-        onClick={() => p.onZoom(1)}
-        sx={{ minWidth: 52 }}
-      >
-        {t.zoomLevel(percent)}
-      </Button>
-      <Button
-        size="small"
-        aria-label={t.zoomIn}
-        title={t.zoomIn}
-        disabled={p.zoom >= ZOOM_MAX}
-        onClick={() => p.onZoomStep(1)}
-        sx={{ minWidth: 32 }}
-      >
-        <ZoomInIcon />
-      </Button>
+      <GridTip title={t.zoomOut}>
+        <Button
+          size="small"
+          aria-label={t.zoomOut}
+          disabled={p.zoom <= ZOOM_MIN}
+          onClick={() => p.onZoomStep(-1)}
+          sx={{ minWidth: 32 }}
+        >
+          <ZoomOutIcon />
+        </Button>
+      </GridTip>
+      <GridTip title={t.resetZoom}>
+        <Button
+          size="small"
+          aria-label={`${t.resetZoom} (${t.zoomLevel(percent)})`}
+          onClick={() => p.onZoom(1)}
+          sx={{ minWidth: 52 }}
+        >
+          {t.zoomLevel(percent)}
+        </Button>
+      </GridTip>
+      <GridTip title={t.zoomIn}>
+        <Button
+          size="small"
+          aria-label={t.zoomIn}
+          disabled={p.zoom >= ZOOM_MAX}
+          onClick={() => p.onZoomStep(1)}
+          sx={{ minWidth: 32 }}
+        >
+          <ZoomInIcon />
+        </Button>
+      </GridTip>
     </span>
   );
 }
 
 // million-ignore
-function DensityMenu(p: Pick<GridToolbarProps, 'density' | 'onDensity'>) {
+function DensityMenu(p: Pick<GridToolbarProps, 'density' | 'onDensity'> & { iconOnly: boolean }) {
   const t = useGridText();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const label: Record<GridDensity, string> = {
@@ -154,15 +209,14 @@ function DensityMenu(p: Pick<GridToolbarProps, 'density' | 'onDensity'>) {
   };
   return (
     <>
-      <Button
-        size="small"
-        startIcon={<DensityIcon />}
+      <ToolButton
+        iconOnly={p.iconOnly}
+        label={t.density}
+        icon={<DensityIcon />}
         aria-haspopup="menu"
         aria-expanded={Boolean(anchor)}
         onClick={(e) => setAnchor(e.currentTarget)}
-      >
-        {t.density}
-      </Button>
+      />
       <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}>
         {DENSITIES.map((d) => (
           <MenuItem
@@ -182,7 +236,9 @@ function DensityMenu(p: Pick<GridToolbarProps, 'density' | 'onDensity'>) {
 }
 
 // million-ignore
-function HiddenRowsMenu(p: Pick<GridToolbarProps, 'getHiddenRows' | 'hiddenCount' | 'onShowRows'>) {
+function HiddenRowsMenu(
+  p: Pick<GridToolbarProps, 'getHiddenRows' | 'hiddenCount' | 'onShowRows'> & { iconOnly: boolean }
+) {
   const t = useGridText();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [entries, setEntries] = useState<HiddenRowEntry[]>([]);
@@ -190,9 +246,11 @@ function HiddenRowsMenu(p: Pick<GridToolbarProps, 'getHiddenRows' | 'hiddenCount
   const open = Boolean(anchor) && p.hiddenCount > 0;
   return (
     <>
-      <Button
-        size="small"
-        startIcon={<ShowIcon />}
+      <ToolButton
+        iconOnly={p.iconOnly}
+        label={t.hiddenRows(p.hiddenCount)}
+        icon={<ShowIcon />}
+        badge={p.hiddenCount}
         aria-haspopup="menu"
         aria-expanded={open}
         disabled={p.hiddenCount === 0}
@@ -200,9 +258,7 @@ function HiddenRowsMenu(p: Pick<GridToolbarProps, 'getHiddenRows' | 'hiddenCount
           setEntries(p.getHiddenRows());
           setAnchor(e.currentTarget);
         }}
-      >
-        {t.hiddenRows(p.hiddenCount)}
-      </Button>
+      />
       <Menu
         anchorEl={anchor}
         open={open}
@@ -283,6 +339,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (v: string) =
 // million-ignore
 export function GridToolbar(p: GridToolbarProps) {
   const t = useGridText();
+  const iconOnly = p.variant === 'icon';
   const btn = (
     key: string,
     label: string,
@@ -290,9 +347,14 @@ export function GridToolbar(p: GridToolbarProps) {
     onClick: () => void,
     disabled = false
   ) => (
-    <Button key={key} size="small" startIcon={icon} onClick={onClick} disabled={disabled}>
-      {label}
-    </Button>
+    <ToolButton
+      key={key}
+      iconOnly={iconOnly}
+      label={label}
+      icon={icon}
+      onClick={onClick}
+      disabled={disabled}
+    />
   );
   const nodes = p.items.map((item, i) => {
     if (typeof item !== 'string') {
@@ -333,14 +395,13 @@ export function GridToolbar(p: GridToolbarProps) {
         return btn('outdent', t.outdent, <OutdentIcon />, p.onOutdent, !p.canOutdent);
       case 'columnChooser':
         return (
-          <Button
+          <ToolButton
             key="chooser"
-            size="small"
-            startIcon={<ColumnsIcon />}
+            iconOnly={iconOnly}
+            label={t.columns}
+            icon={<ColumnsIcon />}
             onClick={(e) => p.onOpenChooser(e.currentTarget)}
-          >
-            {t.columns}
-          </Button>
+          />
         );
       case 'excelExport':
         return btn('excel', t.excel, <ExcelIcon />, () => p.onExport('excel'));
@@ -353,11 +414,12 @@ export function GridToolbar(p: GridToolbarProps) {
       case 'zoom':
         return <ZoomControl key="zoom" zoom={p.zoom} onZoom={p.onZoom} onZoomStep={p.onZoomStep} />;
       case 'density':
-        return <DensityMenu key="density" density={p.density} onDensity={p.onDensity} />;
+        return <DensityMenu key="density" iconOnly={iconOnly} density={p.density} onDensity={p.onDensity} />;
       case 'hiddenRows':
         return (
           <HiddenRowsMenu
             key="hiddenRows"
+            iconOnly={iconOnly}
             getHiddenRows={p.getHiddenRows}
             hiddenCount={p.hiddenCount}
             onShowRows={p.onShowRows}

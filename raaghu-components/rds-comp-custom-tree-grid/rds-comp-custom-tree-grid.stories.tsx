@@ -210,53 +210,132 @@ export const TreeLinesAndFrozen: Story = {
   ),
 };
 
-const RICH_FEATURES = [
+const ALL_FEATURES = [
   sortFeature({ multiSort: true }),
   filterFeature({ ui: 'bar' }),
   columnMenuFeature(),
+  columnReorderFeature(),
   resizeFeature(),
   selectionFeature({ mode: 'multiple', checkbox: true, hierarchy: true }),
+  editingFeature({ mode: 'row', allowAdding: true, allowDeleting: true, confirmDelete: true }),
+  rowDragFeature({ allowReparent: true }),
   footerFeature({ scope: 'roots' }),
 ];
 
-const RICH_TOOLBAR: ToolbarItem[] = [
+const ALL_TOOLBAR: ToolbarItem[] = [
   'search',
   'expandAll',
   'collapseAll',
+  'add',
+  'edit',
+  'delete',
+  'update',
+  'cancel',
   'columnChooser',
   'density',
   'zoom',
   'excelExport',
   'pdfExport',
   'csvExport',
+  'print',
 ];
 
-/** Sort, filter bar, column menu, resize, checkbox selection, totals footer and toolbar. */
+const showcaseColumn = (field: string) => SHOWCASE_COLUMNS.find((c) => c.field === field)!;
+
+/**
+ * Every feature that can run together in one grid: sort, filter bar, column menu, column reorder
+ * and resize, frozen tree column with tree lines, checkbox selection, row editing with a command
+ * column, row drag and drop, totals footer, toolbar with exports, right-click menu, detail rows
+ * and cell templates. Right-click a row and choose "Toggle details" to open its detail row.
+ * The toolbar is icon-only (`toolbarVariant="icon"`): hover or focus a button to see its name;
+ * switch it to `text` in the controls.
+ *
+ * Shown in their own stories because they replace or conflict with something here: Grouping
+ * (replaces the tree), Paging and Infinite Scroll (replace virtual scrolling), Cell, Batch and
+ * Dialog Editing (one edit mode at a time), Cell Range and Clipboard (cell-level selection),
+ * Vertical Rows and RTL (change the whole layout), Merged Cells, Persisted State and Imperative API.
+ */
 export const AllFeatures: Story = {
-  render: () => {
+  args: { toolbarVariant: 'icon' },
+  argTypes: { toolbarVariant: { control: 'inline-radio', options: ['icon', 'text'] } },
+  render: ({ toolbarVariant }) => {
+    const ref = useRef<TreeGridApi<KpiRow>>(null);
+    const [data, setData] = useState(KPI_ROWS);
     const columns = useMemo<GridColumn<KpiRow>[]>(
-      () =>
-        COLUMNS.map((c) =>
-          c.type === 'number' ? { ...c, footerAggregate: 'sum', numberFormat: 'N1' } : c
-        ),
+      () => [
+        { field: 'kpi', headerText: 'KPI', width: 280, required: true },
+        showcaseColumn('owner'),
+        { field: 'jop', headerText: 'JOP', type: 'number', textAlign: 'right', width: 100, numberFormat: 'N1', footerAggregate: 'sum' },
+        {
+          field: 'goal',
+          headerText: 'Goal',
+          type: 'number',
+          textAlign: 'right',
+          width: 100,
+          numberFormat: 'N1',
+          footerAggregate: 'sum',
+          validate: (v: unknown) => (Number(v) < 0 ? 'Must be 0 or more' : null),
+        },
+        { ...showcaseColumn('ytd'), numberFormat: 'N1', footerAggregate: 'sum' },
+        { ...showcaseColumn('progress'), allowEditing: false },
+        { ...showcaseColumn('status'), allowEditing: false },
+        { field: 'pspCriteria', headerText: 'PSP Criteria', width: 160, editOptions: PSP_OPTIONS },
+        commandColumn<KpiRow>({ buttons: ['edit', 'delete', 'save', 'cancel'] }),
+      ],
+      []
+    );
+    const menu = useMemo<ContextMenuEntry<KpiRow>[]>(
+      () => [
+        'copy',
+        'separator',
+        'expandRow',
+        'collapseRow',
+        {
+          id: 'details',
+          label: 'Toggle details',
+          onClick: ({ rowKey }) => rowKey !== undefined && ref.current?.toggleDetailRow(rowKey),
+        },
+        'separator',
+        { id: 'export', label: 'Export', items: ['excelExport', 'pdfExport', 'csvExport'] },
+      ],
       []
     );
     return (
       <RdsTreeGrid<KpiRow>
-        data={KPI_ROWS}
+        ref={ref}
+        {...TREE}
+        data={data}
         columns={columns}
-        rowKey="id"
-        parentIdField="parentId"
-        treeColumnField="kpi"
-        features={RICH_FEATURES}
-        toolbar={RICH_TOOLBAR}
-        height={480}
+        features={ALL_FEATURES}
+        toolbar={ALL_TOOLBAR}
+        toolbarVariant={toolbarVariant}
+        contextMenuItems={menu}
+        exportOptions={{ fileName: 'kpis', title: 'KPI overview' }}
+        frozenColumns={1}
+        treeLines
+        defaultExpandAll
+        enableHover
+        detailRowHeight={72}
+        renderDetailRow={({ row }) => (
+          <div style={{ padding: 'var(--rds-spacing-3)' }}>
+            <strong>{row.kpi}</strong> is owned by {row.owner}. Goal {row.goal}, YTD {row.ytd} ({row.pspCriteria}).
+          </div>
+        )}
+        onRowSave={({ rowKey, newRow, isNew, parentKey }) =>
+          setData((d) =>
+            isNew
+              ? [...d, { ...newRow, id: newRow.id || `NEW_${Date.now()}`, parentId: (parentKey as string) ?? null }]
+              : d.map((r) => (r.id === rowKey ? { ...r, ...newRow } : r))
+          )
+        }
+        onRowDelete={({ rowKeys }) => setData((d) => d.filter((r) => !rowKeys.includes(r.id)))}
+        onRowDrop={(args) => setData((d) => moveRows(d, args, MAPPING))}
+        height={560}
       />
     );
   },
 };
 
-/** Row editing with add/delete. Changes are kept in story state. */
 export const Editing: Story = {
   render: () => {
     const [data, setData] = useState(KPI_ROWS);
@@ -285,6 +364,7 @@ export const Editing: Story = {
         treeColumnField="kpi"
         features={features}
         toolbar={['add', 'edit', 'delete', 'update', 'cancel']}
+        toolbarVariant="icon"
         onRowSave={({ rowKey, newRow, isNew, parentKey }) =>
           setData((d) =>
             isNew
@@ -400,6 +480,7 @@ export const ControlledExpansion: Story = {
           onExpandedKeysChange={setExpandedKeys}
           onLoadChildren={loadChildren}
           toolbar={['expandAll', 'collapseAll']}
+          toolbarVariant="icon"
           height={480}
         />
       </div>
@@ -451,6 +532,7 @@ export const LargeDataVirtualized: Story = {
         treeColumnField="kpi"
         features={features}
         toolbar={['expandAll', 'collapseAll', 'search']}
+        toolbarVariant="icon"
         height={560}
       />
     );
@@ -479,6 +561,7 @@ export const SortingAndFiltering: Story = {
         defaultSort={[{ field: 'ytd', direction: 'desc' }]}
         defaultExpandAll
         toolbar={['search', 'expandAll', 'collapseAll']}
+        toolbarVariant="icon"
         height={480}
       />
     );
@@ -499,6 +582,7 @@ export const ColumnMenuAndChooser: Story = {
         columns={COLUMNS}
         features={features}
         toolbar={['columnChooser']}
+        toolbarVariant="icon"
         contextMenuItems={['autoFit', 'autoFitAll', 'separator', 'sortAscending', 'sortDescending', 'clearSort']}
         height={480}
       />
@@ -656,6 +740,7 @@ function EditableGrid({ mode }: { mode: EditMode }) {
       columns={columns}
       features={features}
       toolbar={toolbar}
+      toolbarVariant="icon"
       defaultExpandAll
       onRowSave={({ rowKey, newRow, isNew, parentKey }) =>
         setData((d) =>
@@ -754,6 +839,7 @@ export const ToolbarContextMenuAndExport: Story = {
           columns={NUMBER_COLUMNS}
           features={features}
           toolbar={['search', 'expandAll', 'collapseAll', 'excelExport', 'pdfExport', 'csvExport', 'print']}
+          toolbarVariant="icon"
           contextMenuItems={menu}
           exportOptions={{ fileName: 'kpis', title: 'KPI overview' }}
           height={460}
@@ -832,6 +918,7 @@ export const ZoomDensityAndHiddenRows: Story = {
       data={KPI_ROWS}
       columns={COLUMNS}
       toolbar={['zoom', 'density', 'hiddenRows']}
+      toolbarVariant="icon"
       contextMenuItems={['hideRow', 'showAllRows', 'separator', 'zoomIn', 'zoomOut', 'resetZoom']}
       wheelZoom
       defaultExpandAll
@@ -910,6 +997,7 @@ export const RtlAndLocale: Story = {
       enableRtl
       localeText={{ search: 'Buscar', expandAll: 'Expandir todo', collapseAll: 'Contraer todo', noRecords: 'Sin registros' }}
       toolbar={['search', 'expandAll', 'collapseAll']}
+      toolbarVariant="icon"
       features={RTL_FEATURES}
       height={420}
     />
@@ -943,6 +1031,7 @@ export const PersistedState: Story = {
           features={features}
           persistKey={PERSIST_KEY}
           toolbar={['zoom', 'density']}
+          toolbarVariant="icon"
           height={420}
         />
       </div>
@@ -1132,6 +1221,7 @@ export const RaaghuStyleShowcase: Story = {
         columns={columns}
         features={SHOWCASE_FEATURES}
         toolbar={['search', 'expandAll', 'collapseAll', 'density']}
+        toolbarVariant="icon"
         defaultExpandAll
         enableHover
         height={520}

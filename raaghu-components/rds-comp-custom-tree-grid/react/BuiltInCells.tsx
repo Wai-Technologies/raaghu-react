@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import type { RowKey } from '../core/types';
 import { useGridCheckbox, useGridEdit } from './grid-context';
 import { DeleteIcon, EditIcon, SaveIcon, ClearIcon } from './icons';
+import { GridTip } from './GridTip';
 import { useGridText } from './locale';
 
 // million-ignore
@@ -80,22 +81,22 @@ export function CommandButtons({
     onClick: () => void,
     disabled = false
   ) => (
-    <button
-      key={key}
-      type="button"
-      className={`rtg__command rtg__command--${key}`}
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      tabIndex={-1}
-      onClick={(e) => {
-        e.stopPropagation();
-        onClick();
-      }}
-      onDoubleClick={(e) => e.stopPropagation()}
-    >
-      {icon}
-    </button>
+    <GridTip key={key} title={label}>
+      <button
+        type="button"
+        className={`rtg__command rtg__command--${key}`}
+        aria-label={label}
+        disabled={disabled}
+        tabIndex={-1}
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick();
+        }}
+        onDoubleClick={(e) => e.stopPropagation()}
+      >
+        {icon}
+      </button>
+    </GridTip>
   );
   return (
     <span className="rtg__commands">

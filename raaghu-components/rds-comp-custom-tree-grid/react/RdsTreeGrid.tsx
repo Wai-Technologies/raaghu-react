@@ -3026,6 +3026,7 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
               {props.toolbar && props.toolbar.length > 0 && (
                 <GridToolbar
                   items={props.toolbar}
+                  variant={props.toolbarVariant}
                   search={filter.search ?? ''}
                   onSearch={(text) => setFilter({ ...filterRef.current, search: text })}
                   hasSelection={Boolean(firstSelected())}

@@ -30,6 +30,7 @@ export type {
   EditSession,
   ToolbarItem,
   ToolbarItemId,
+  ToolbarVariant,
   RowTemplateContext,
   CellAddress,
   AddRowOptions,

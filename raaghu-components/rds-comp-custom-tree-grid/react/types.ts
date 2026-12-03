@@ -21,7 +21,7 @@ import type {
   RowDropArgs,
 } from './drag/RowDragProvider';
 import type { BatchSaveArgs, EditEvents, EditSession } from './editing/useEditing';
-import type { ToolbarItem } from './GridToolbar';
+import type { ToolbarItem, ToolbarVariant } from './GridToolbar';
 import type { GridLocaleText } from './locale';
 import type { ContextMenuEntry } from './menus/ContextMenu';
 import type { FilterValuesSource } from './menus/FilterPanel';
@@ -45,7 +45,7 @@ export type {
   GridErrorArgs,
   RowSaveArgs,
 } from './editing/useEditing';
-export type { ToolbarItem, ToolbarItemId } from './GridToolbar';
+export type { ToolbarItem, ToolbarItemId, ToolbarVariant } from './GridToolbar';
 export type { AddRowOptions, NewRowPosition, PasteEntry } from './editing/useEditing';
 export type {
   ContextMenuContext,
@@ -314,6 +314,12 @@ export interface RdsTreeGridProps<T extends GridRowData> extends TreeMapping<T>,
 
   /** Built-in toolbar items and/or your own nodes (Syncfusion `toolbar`). */
   toolbar?: readonly ToolbarItem[];
+  /**
+   * `text`: each built-in toolbar button shows its icon and name. `icon`: icon only, with the
+   * name in a tooltip on hover / focus (and kept as the button's accessible name).
+   * @default 'text'
+   */
+  toolbarVariant?: ToolbarVariant;
   /** Defaults for toolbar exports (file name, title, scope). */
   exportOptions?: ExportOptions;
 
