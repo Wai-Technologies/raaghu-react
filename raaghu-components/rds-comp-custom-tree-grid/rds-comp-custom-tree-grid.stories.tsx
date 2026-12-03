@@ -151,6 +151,9 @@ const KPI_ROWS: KpiRow[] = [
 
 const MAPPING = { rowKey: 'id' as const, parentIdField: 'parentId' };
 
+/** Story grids are only as wide as their columns (plus the border), up to the available width. */
+const FIT_WIDTH = 'min(100%, calc(var(--rtg-w-total) + 2 * var(--rds-border-width-thin)))';
+
 const COLUMNS: GridColumn<KpiRow>[] = [
   { field: 'kpi', headerText: 'KPI', width: 280 },
   { field: 'owner', headerText: 'Owner', width: 140 },
@@ -182,12 +185,12 @@ type Story = StoryObj<typeof RdsTreeGrid>;
 export const Basic: Story = {
   render: () => (
     <RdsTreeGrid<KpiRow>
+      width={FIT_WIDTH}
       data={KPI_ROWS}
       columns={COLUMNS}
       rowKey="id"
       parentIdField="parentId"
       treeColumnField="kpi"
-      height={420}
     />
   ),
 };
@@ -196,6 +199,7 @@ export const Basic: Story = {
 export const TreeLinesAndFrozen: Story = {
   render: () => (
     <RdsTreeGrid<KpiRow>
+      width={FIT_WIDTH}
       data={KPI_ROWS}
       columns={COLUMNS}
       rowKey="id"
@@ -205,7 +209,6 @@ export const TreeLinesAndFrozen: Story = {
       treeLines
       enableAltRow
       gridLines="both"
-      height={420}
     />
   ),
 };
@@ -302,6 +305,7 @@ export const AllFeatures: Story = {
     );
     return (
       <RdsTreeGrid<KpiRow>
+        width={FIT_WIDTH}
         ref={ref}
         {...TREE}
         data={data}
@@ -330,7 +334,6 @@ export const AllFeatures: Story = {
         }
         onRowDelete={({ rowKeys }) => setData((d) => d.filter((r) => !rowKeys.includes(r.id)))}
         onRowDrop={(args) => setData((d) => moveRows(d, args, MAPPING))}
-        height={560}
       />
     );
   },
@@ -357,6 +360,7 @@ export const Editing: Story = {
     );
     return (
       <RdsTreeGrid<KpiRow>
+        width={FIT_WIDTH}
         data={data}
         columns={columns}
         rowKey="id"
@@ -380,7 +384,6 @@ export const Editing: Story = {
           )
         }
         onRowDelete={({ rowKeys }) => setData((d) => d.filter((r) => !rowKeys.includes(r.id)))}
-        height={480}
       />
     );
   },
@@ -396,6 +399,7 @@ export const RowDragAndDrop: Story = {
     );
     return (
       <RdsTreeGrid<KpiRow>
+        width={FIT_WIDTH}
         data={data}
         columns={COLUMNS}
         rowKey="id"
@@ -403,7 +407,6 @@ export const RowDragAndDrop: Story = {
         treeColumnField="kpi"
         features={features}
         onRowDrop={(args) => setData((d) => moveRows(d, args, MAPPING))}
-        height={480}
       />
     );
   },
@@ -470,6 +473,7 @@ export const ControlledExpansion: Story = {
           expandedKeys = {JSON.stringify(expandedKeys)}
         </div>
         <RdsTreeGrid<LazyKpiRow>
+          width={FIT_WIDTH}
           data={data}
           columns={COLUMNS}
           rowKey="id"
@@ -481,7 +485,6 @@ export const ControlledExpansion: Story = {
           onLoadChildren={loadChildren}
           toolbar={['expandAll', 'collapseAll']}
           toolbarVariant="icon"
-          height={480}
         />
       </div>
     );
@@ -525,6 +528,7 @@ export const LargeDataVirtualized: Story = {
     const features = useMemo(() => [virtualizationFeature(), sortFeature(), resizeFeature()], []);
     return (
       <RdsTreeGrid<KpiRow>
+        width={FIT_WIDTH}
         data={data}
         columns={COLUMNS}
         rowKey="id"
@@ -554,6 +558,7 @@ export const SortingAndFiltering: Story = {
     );
     return (
       <RdsTreeGrid<KpiRow>
+        width={FIT_WIDTH}
         {...TREE}
         data={KPI_ROWS}
         columns={NUMBER_COLUMNS}
@@ -562,7 +567,6 @@ export const SortingAndFiltering: Story = {
         defaultExpandAll
         toolbar={['search', 'expandAll', 'collapseAll']}
         toolbarVariant="icon"
-        height={480}
       />
     );
   },
@@ -577,6 +581,7 @@ export const ColumnMenuAndChooser: Story = {
     );
     return (
       <RdsTreeGrid<KpiRow>
+        width={FIT_WIDTH}
         {...TREE}
         data={KPI_ROWS}
         columns={COLUMNS}
@@ -584,7 +589,6 @@ export const ColumnMenuAndChooser: Story = {
         toolbar={['columnChooser']}
         toolbarVariant="icon"
         contextMenuItems={['autoFit', 'autoFitAll', 'separator', 'sortAscending', 'sortDescending', 'clearSort']}
-        height={480}
       />
     );
   },
@@ -620,7 +624,7 @@ export const StackedHeadersAndTemplates: Story = {
       ],
       []
     );
-    return <RdsTreeGrid<KpiRow> {...TREE} data={KPI_ROWS} columns={columns} defaultExpandAll gridLines="both" height={480} />;
+    return <RdsTreeGrid<KpiRow> width={FIT_WIDTH} {...TREE} data={KPI_ROWS} columns={columns} defaultExpandAll gridLines="both" />;
   },
 };
 
@@ -634,13 +638,13 @@ export const Grouping: Story = {
     );
     return (
       <RdsTreeGrid<KpiRow>
+        width={FIT_WIDTH}
         rowKey="id"
         treeColumnField={null}
         data={KPI_ROWS}
         columns={columns}
         features={features}
         defaultGroupBy={['pspCriteria']}
-        height={480}
       />
     );
   },
@@ -654,7 +658,7 @@ export const Paging: Story = {
       () => [pagingFeature({ pageSize: 10, pageSizes: [5, 10, 20], sizeMode: 'roots' }), sortFeature()],
       []
     );
-    return <RdsTreeGrid<KpiRow> {...TREE} data={data} columns={COLUMNS} features={features} height={520} />;
+    return <RdsTreeGrid<KpiRow> width={FIT_WIDTH} {...TREE} data={data} columns={COLUMNS} features={features} />;
   },
 };
 
@@ -669,6 +673,7 @@ export const CheckboxSelection: Story = {
           selected = {JSON.stringify([...selected])}
         </div>
         <RdsTreeGrid<KpiRow>
+          width={FIT_WIDTH}
           {...TREE}
           data={KPI_ROWS}
           columns={COLUMNS}
@@ -676,7 +681,6 @@ export const CheckboxSelection: Story = {
           selectedKeys={selected}
           onSelectionChange={setSelected}
           defaultExpandAll
-          height={460}
         />
       </div>
     );
@@ -691,6 +695,7 @@ export const CellRangeAndClipboard: Story = {
     return (
       <div>
         <RdsTreeGrid<KpiRow>
+          width={FIT_WIDTH}
           {...TREE}
           data={KPI_ROWS}
           columns={COLUMNS}
@@ -699,7 +704,6 @@ export const CellRangeAndClipboard: Story = {
           onCopy={({ text }) => setCopied(text)}
           contextMenuItems={['copy', 'copyWithHeaders']}
           defaultExpandAll
-          height={420}
         />
         <pre style={{ marginTop: 8, fontSize: 12 }}>{copied || 'Select cells and press Ctrl+C'}</pre>
       </div>
@@ -735,6 +739,7 @@ function EditableGrid({ mode }: { mode: EditMode }) {
     mode === 'batch' ? ['add', 'delete', 'update', 'cancel'] : ['add', 'edit', 'delete', 'update', 'cancel'];
   return (
     <RdsTreeGrid<KpiRow>
+      width={FIT_WIDTH}
       {...TREE}
       data={data}
       columns={columns}
@@ -760,7 +765,6 @@ function EditableGrid({ mode }: { mode: EditMode }) {
         })
       }
       onRowDelete={({ rowKeys }) => setData((d) => d.filter((r) => !rowKeys.includes(r.id)))}
-      height={480}
     />
   );
 }
@@ -782,6 +786,7 @@ export const CommandColumn: Story = {
     const columns = useMemo(() => [...COLUMNS, commandColumn<KpiRow>({ buttons: ['edit', 'delete', 'save', 'cancel'] })], []);
     return (
       <RdsTreeGrid<KpiRow>
+        width={FIT_WIDTH}
         {...TREE}
         data={data}
         columns={columns}
@@ -789,7 +794,6 @@ export const CommandColumn: Story = {
         defaultExpandAll
         onRowSave={({ rowKey, newRow }) => setData((d) => d.map((r) => (r.id === rowKey ? newRow : r)))}
         onRowDelete={({ rowKeys }) => setData((d) => d.filter((r) => !rowKeys.includes(r.id)))}
-        height={480}
       />
     );
   },
@@ -803,7 +807,7 @@ export const FooterAndSummaries: Story = {
       () => NUMBER_COLUMNS.map((c) => (c.type === 'number' ? { ...c, aggregate: 'avg', footerAggregate: 'sum' } : c)),
       []
     );
-    return <RdsTreeGrid<KpiRow> {...TREE} data={KPI_ROWS} columns={columns} features={features} defaultExpandAll height={520} />;
+    return <RdsTreeGrid<KpiRow> width={FIT_WIDTH} {...TREE} data={KPI_ROWS} columns={columns} features={features} defaultExpandAll />;
   },
 };
 
@@ -834,6 +838,7 @@ export const ToolbarContextMenuAndExport: Story = {
     return (
       <div>
         <RdsTreeGrid<KpiRow>
+          width={FIT_WIDTH}
           {...TREE}
           data={KPI_ROWS}
           columns={NUMBER_COLUMNS}
@@ -842,7 +847,6 @@ export const ToolbarContextMenuAndExport: Story = {
           toolbarVariant="icon"
           contextMenuItems={menu}
           exportOptions={{ fileName: 'kpis', title: 'KPI overview' }}
-          height={460}
         />
         <div style={{ marginTop: 8, fontSize: 12 }}>{last}</div>
       </div>
@@ -872,6 +876,7 @@ export const DetailRows: Story = {
     );
     return (
       <RdsTreeGrid<KpiRow>
+        width={FIT_WIDTH}
         ref={ref}
         {...TREE}
         data={KPI_ROWS}
@@ -883,7 +888,6 @@ export const DetailRows: Story = {
             <strong>{row.kpi}</strong> is owned by {row.owner}. Goal {row.goal}, YTD {row.ytd} ({row.pspCriteria}).
           </div>
         )}
-        height={480}
       />
     );
   },
@@ -906,7 +910,7 @@ export const MergedCells: Story = {
         ),
       []
     );
-    return <RdsTreeGrid<KpiRow> {...TREE} data={data} columns={columns} gridLines="both" defaultExpandAll height={480} />;
+    return <RdsTreeGrid<KpiRow> width={FIT_WIDTH} {...TREE} data={data} columns={columns} gridLines="both" defaultExpandAll />;
   },
 };
 
@@ -914,6 +918,7 @@ export const MergedCells: Story = {
 export const ZoomDensityAndHiddenRows: Story = {
   render: () => (
     <RdsTreeGrid<KpiRow>
+      width={FIT_WIDTH}
       {...TREE}
       data={KPI_ROWS}
       columns={COLUMNS}
@@ -922,7 +927,6 @@ export const ZoomDensityAndHiddenRows: Story = {
       contextMenuItems={['hideRow', 'showAllRows', 'separator', 'zoomIn', 'zoomOut', 'resetZoom']}
       wheelZoom
       defaultExpandAll
-      height={480}
     />
   ),
 };
@@ -941,6 +945,7 @@ export const InfiniteScroll: Story = {
       );
     return (
       <RdsTreeGrid<KpiRow>
+        width={FIT_WIDTH}
         {...TREE}
         data={data}
         columns={COLUMNS}
@@ -979,7 +984,7 @@ export const ImperativeApi: Story = {
           ))}
         </div>
         <div style={{ marginBottom: 8, fontFamily: 'monospace', fontSize: 12 }}>{log}</div>
-        <RdsTreeGrid<KpiRow> ref={ref} {...TREE} data={KPI_ROWS} columns={COLUMNS} features={features} height={420} />
+        <RdsTreeGrid<KpiRow> width={FIT_WIDTH} ref={ref} {...TREE} data={KPI_ROWS} columns={COLUMNS} features={features} />
       </div>
     );
   },
@@ -991,6 +996,7 @@ const RTL_FEATURES = [filterFeature()];
 export const RtlAndLocale: Story = {
   render: () => (
     <RdsTreeGrid<KpiRow>
+      width={FIT_WIDTH}
       {...TREE}
       data={KPI_ROWS}
       columns={COLUMNS}
@@ -999,7 +1005,6 @@ export const RtlAndLocale: Story = {
       toolbar={['search', 'expandAll', 'collapseAll']}
       toolbarVariant="icon"
       features={RTL_FEATURES}
-      height={420}
     />
   ),
 };
@@ -1024,6 +1029,7 @@ export const PersistedState: Story = {
           Reset saved state
         </button>
         <RdsTreeGrid<KpiRow>
+          width={FIT_WIDTH}
           key={version}
           {...TREE}
           data={KPI_ROWS}
@@ -1032,7 +1038,6 @@ export const PersistedState: Story = {
           persistKey={PERSIST_KEY}
           toolbar={['zoom', 'density']}
           toolbarVariant="icon"
-          height={420}
         />
       </div>
     );
@@ -1057,7 +1062,7 @@ export const LoadingAndEmpty: Story = {
         <button type="button" style={{ marginBottom: 8 }} onClick={() => setLoading((l) => !l)}>
           Toggle loading
         </button>
-        <RdsTreeGrid<KpiRow> {...TREE} data={[]} columns={COLUMNS} loading={loading} emptyMessage="No KPIs yet" height={240} />
+        <RdsTreeGrid<KpiRow> width={FIT_WIDTH} {...TREE} data={[]} columns={COLUMNS} loading={loading} emptyMessage="No KPIs yet" height={240} />
       </div>
     );
   },
@@ -1091,7 +1096,7 @@ const SHOWCASE_COLUMNS: GridColumn<KpiRow>[] = [
   {
     field: 'owner',
     headerText: 'Owner',
-    width: 170,
+    width: 160,
     cell: ({ value }) => (
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--rds-spacing-sm)' }}>
         <span
@@ -1216,6 +1221,7 @@ export const RaaghuStyleShowcase: Story = {
     );
     return (
       <RdsTreeGrid<KpiRow>
+        width={FIT_WIDTH}
         {...TREE}
         data={KPI_ROWS}
         columns={columns}
@@ -1224,7 +1230,6 @@ export const RaaghuStyleShowcase: Story = {
         toolbarVariant="icon"
         defaultExpandAll
         enableHover
-        height={520}
       />
     );
   },
