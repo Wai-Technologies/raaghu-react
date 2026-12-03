@@ -27,5 +27,9 @@
     "utils",
     "types"
   ],
-  "exclude": ["**/*.figma.ts", "**/*.figma.tsx"]
+  "exclude": [
+    "**/*.figma.ts",
+    "**/*.figma.tsx",
+    "raaghu-components/rds-comp-chart-3d-pie"
+  ]
 }
