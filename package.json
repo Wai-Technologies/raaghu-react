@@ -277,6 +277,7 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.6",
+    "@types/three": "^0.175.0",
     "@vitejs/plugin-react": "^4.6.0",
     "@vitest/browser": "^4.1.12",
     "@vitest/runner": "^4.1.12",
@@ -311,6 +312,7 @@
     "stylelint": "^16.26.1",
     "stylelint-config-standard-scss": "^14.0.0",
     "stylelint-scss": "^6.14.0",
+    "three": "^0.175.0",
     "ts-jest": "^29.1.2",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.35.1",
@@ -322,29 +324,30 @@
     "zod-validation-error": "^4.0.0"
   },
   "peerDependencies": {
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.0",
-    "@mui/icons-material": "^7.0.0",
-    "@mui/material": "^7.0.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "@mui/lab": "^7.0.1-beta.25",
-    "@mui/x-date-pickers": "^8.10.0",
-    "dayjs": "^1.11.13",
-    "chart.js": "^4.5.0",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
-    "lexical": "~0.53.0",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
     "@lexical/html": "~0.53.0",
     "@lexical/link": "~0.53.0",
     "@lexical/list": "~0.53.0",
     "@lexical/react": "~0.53.0",
     "@lexical/rich-text": "~0.53.0",
     "@lexical/selection": "~0.53.0",
+    "@mui/icons-material": "^7.0.0",
+    "@mui/lab": "^7.0.1-beta.25",
+    "@mui/material": "^7.0.0",
+    "@mui/x-date-pickers": "^8.10.0",
+    "chart.js": "^4.5.0",
+    "dayjs": "^1.11.13",
+    "lexical": "~0.53.0",
+    "lottie-react": "^2.4.1 || ^3.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "react-player": "^3.4.0",
     "react-svg-worldmap": "^2.7.0",
-    "lottie-react": "^2.4.1 || ^3.1.0"
+    "three": "^0.175.0"
   },
   "peerDependenciesMeta": {
     "@mui/lab": {
@@ -397,6 +400,9 @@
     },
     "lottie-react": {
       "optional": true
+    },
+    "three": {
+      "optional": true
     }
   },
   "size-limit": [
@@ -430,7 +436,8 @@
         "@lexical/selection",
         "react-player",
         "react-svg-worldmap",
-        "lottie-react"
+        "lottie-react",
+        "three"
       ]
     },
     {
@@ -463,7 +470,8 @@
         "@lexical/selection",
         "react-player",
         "react-svg-worldmap",
-        "lottie-react"
+        "lottie-react",
+        "three"
       ]
     },
     {
@@ -479,7 +487,8 @@
         "@mui/icons-material",
         "@mui/material",
         "react",
-        "react-dom"
+        "react-dom",
+        "three"
       ]
     },
     {
@@ -495,14 +504,18 @@
         "@mui/icons-material",
         "@mui/material",
         "react",
-        "react-dom"
+        "react-dom",
+        "three"
       ]
     },
     {
       "name": "Themes (design tokens)",
       "path": "dist/raaghu-react-themes/tokens/design-tokens.mjs",
       "import": "*",
-      "limit": "9 kB"
+      "limit": "9 kB",
+      "ignore": [
+        "three"
+      ]
     }
   ],
   "publishConfig": {

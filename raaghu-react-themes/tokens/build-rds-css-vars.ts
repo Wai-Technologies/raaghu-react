@@ -931,6 +931,7 @@ function sharedCssVars(): Record<string, string> {
     '--rds-transition-duration-standard': animationTokens.duration.slow,
     '--rds-transition-timing': animationTokens.easing.easeInOut,
     '--rds-opacity-disabled': '0.6',
+    '--rds-opacity-full': '1',
     '--rds-breakpoint-mobile-min': extendedBreakpointTokens['mobile-sm'],
     '--rds-breakpoint-mobile-max': '767px',
     '--rds-breakpoint-tablet-min': extendedBreakpointTokens['tablet-sm'],

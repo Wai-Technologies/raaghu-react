@@ -1904,6 +1904,12 @@
       ],
       "props": [
         {
+          "name": "color",
+          "type": "OverridableStringUnion<\"success\" | \"error\" | \"info\" | \"warning\" | Color, FabPropsColorOverrides>",
+          "required": false,
+          "description": "FAB color. `'info'` is deprecated; use `'primary'`."
+        },
+        {
           "name": "label",
           "type": "string",
           "required": false,
@@ -8859,6 +8865,159 @@
           "type": "string | number",
           "required": false,
           "description": "Canvas width (number = px)."
+        }
+      ],
+      "deprecatedProps": [
+        {
+          "name": "chartLabel",
+          "use": "Use `ariaLabel` instead."
+        },
+        {
+          "name": "dataSets",
+          "use": "Use `data.datasets` instead."
+        },
+        {
+          "name": "labels",
+          "use": "Use `data.labels` instead."
+        },
+        {
+          "name": "subTitleText",
+          "use": "Use `subtitle` instead."
+        },
+        {
+          "name": "titleText",
+          "use": "Use `title` instead."
+        }
+      ]
+    },
+    {
+      "name": "RdsCompDoughnutChart3D",
+      "kind": "component",
+      "import": "import { RdsCompDoughnutChart3D } from '@waiin/raaghu-react/charts';",
+      "source": "raaghu-components/rds-comp-chart-doughnut-3d/rds-comp-chart-doughnut-3d.tsx",
+      "description": "3D doughnut chart with a Highcharts-style Canvas 2D renderer, Raaghu theming,\naccessibility alternatives, and the shared chart prop conventions.\nLayout matches the Highcharts 3D donut demo (tilt, depth, callout labels).",
+      "props": [
+        {
+          "name": "alpha",
+          "type": "number",
+          "required": false,
+          "default": "45",
+          "description": "3D tilt angle in degrees."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": false,
+          "description": "Accessible label of the chart. Defaults to \"3D doughnut chart\" plus title/subtitle when set."
+        },
+        {
+          "name": "beta",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "3D rotation around the vertical axis."
+        },
+        {
+          "name": "data",
+          "type": "RdsCompDoughnut3DData",
+          "required": false,
+          "description": "Chart data (labels and datasets). Takes precedence over `labels` and `dataSets`."
+        },
+        {
+          "name": "depth",
+          "type": "number",
+          "required": false,
+          "default": "45",
+          "description": "Extrusion depth of the doughnut (typical range 20–80)."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "Optional visible summary; chart data is also exposed in a screen-reader table."
+        },
+        {
+          "name": "enableHover",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Enable slice hover highlight / tooltip. Does not change 3D tilt or depth."
+        },
+        {
+          "name": "height",
+          "type": "string | number",
+          "required": false,
+          "description": "Chart height (number = px, or CSS size such as `66vh`).\nOverrides {@link size} when set."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Id of the chart container element."
+        },
+        {
+          "name": "innerSize",
+          "type": "string | number",
+          "required": false,
+          "default": "35%",
+          "description": "Inner hole size (`\"35%\"`, `0.35`, or px-like numbers such as `100`)."
+        },
+        {
+          "name": "options",
+          "type": "RdsCompDoughnut3DOptions",
+          "required": false,
+          "description": "Optional Three.js scene overrides (never mutated).\nPrefer dedicated props (`alpha`, `depth`, `innerSize`, `title`, `subtitle`) when possible."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref forwarded to the root {@link RdsBox}."
+        },
+        {
+          "name": "showDataLabels",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Show external callout labels with coloured connectors."
+        },
+        {
+          "name": "showLegend",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Show the colour-name legend (circular swatches). Defaults to `true` when callouts are off."
+        },
+        {
+          "name": "size",
+          "type": "\"small\" | \"medium\" | \"large\"",
+          "required": false,
+          "default": "medium",
+          "description": "Preset chart size. Sets height unless `height` is also provided."
+        },
+        {
+          "name": "subtitle",
+          "type": "string",
+          "required": false,
+          "description": "Visible chart subtitle under the title."
+        },
+        {
+          "name": "sx",
+          "type": "SxProps<Theme>",
+          "required": false,
+          "description": "MUI system styles applied to the root {@link RdsBox}."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "Visible chart title above the canvas."
+        },
+        {
+          "name": "width",
+          "type": "string | number",
+          "required": false,
+          "description": "Chart width (number = px, or CSS size)."
         }
       ],
       "deprecatedProps": [

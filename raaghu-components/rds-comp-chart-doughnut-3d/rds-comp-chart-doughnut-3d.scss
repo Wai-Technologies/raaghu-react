@@ -1,0 +1,193 @@
+@use '../../raaghu-react-themes/tokens/breakpoints' as bp;
+
+.rds-comp-chart-doughnut-3d {
+  /* Layout (width / overflow) lives on RdsBox; SCSS = RDS tokens only. */
+  max-width: var(--rds-breakpoint-800);
+  margin: var(--rds-spacing-md) auto;
+  color: var(--rds-text-primary);
+  font-family: var(--rds-font-family-base);
+  box-sizing: border-box;
+
+  &__header {
+    padding-block: var(--rds-spacing-sm);
+  }
+
+  &__title {
+    margin: var(--rds-spacing-none);
+    color: var(--rds-text-primary);
+    font-size: var(--rds-font-size-xl);
+    font-weight: var(--rds-font-weight-bold);
+    line-height: var(--rds-line-height-snug);
+  }
+
+  &__subtitle {
+    margin: var(--rds-spacing-xs) var(--rds-spacing-none) var(--rds-spacing-none);
+    color: var(--rds-text-secondary);
+    font-size: var(--rds-font-size-sm);
+    font-weight: var(--rds-font-weight-regular);
+    line-height: var(--rds-line-height-normal);
+  }
+
+  &__container {
+    /* Height comes from `size` / `height` props on RdsBox — do not override here. */
+    min-height: var(--rds-size-56);
+  }
+
+  &__stage--labels {
+    /* Room under the doughnut so bottom colour-names clear the 3D wall. */
+    padding-block-end: var(--rds-spacing-xl);
+  }
+
+  &__connector {
+    stroke-width: var(--rds-border-width-medium);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: var(--rds-opacity-full);
+
+    &--active {
+      stroke-width: var(--rds-border-width-medium);
+      opacity: var(--rds-opacity-full);
+    }
+  }
+
+  &__callout {
+    font-size: var(--rds-font-size-sm);
+    font-weight: var(--rds-font-weight-medium);
+    line-height: var(--rds-line-height-tight);
+    color: var(--rds-text-primary);
+    letter-spacing: var(--rds-letter-spacing-normal);
+    opacity: var(--rds-opacity-full);
+    text-shadow:
+      0 0 var(--rds-spacing-xs)
+      color-mix(in srgb, var(--rds-background-default) 85%, transparent);
+
+    &--right {
+      transform: translate(var(--rds-spacing-xs), -50%);
+    }
+
+    &--left {
+      transform: translate(calc(-100% - var(--rds-spacing-xs)), -50%);
+    }
+
+    &--active {
+      color: var(--rds-text-primary);
+      font-weight: var(--rds-font-weight-bold);
+      opacity: var(--rds-opacity-full);
+    }
+  }
+
+  &__tooltip {
+    min-width: var(--rds-size-56);
+    max-width: calc(100% - var(--rds-spacing-md));
+    padding: var(--rds-spacing-sm) var(--rds-spacing-md);
+    border-width: var(--rds-border-width-none);
+    border-radius: var(--rds-border-radius-md);
+    background: var(--rds-background-paper);
+    color: var(--rds-text-primary);
+    box-shadow: var(--rds-shadow-2);
+    font-size: var(--rds-font-size-sm);
+    line-height: var(--rds-line-height-tight);
+  }
+
+  &__tooltip-header {
+    color: var(--rds-text-primary);
+    font-weight: var(--rds-font-weight-bold);
+  }
+
+  &__tooltip-row {
+    color: var(--rds-text-secondary);
+  }
+
+  &__tooltip-swatch {
+    width: var(--rds-size-12);
+    height: var(--rds-size-12);
+    border-radius: var(--rds-border-radius-full);
+  }
+
+  &__tooltip-series {
+    color: var(--rds-text-secondary);
+  }
+
+  &__tooltip-value {
+    color: var(--rds-text-primary);
+    font-weight: var(--rds-font-weight-bold);
+  }
+
+  &__legend {
+    margin: var(--rds-spacing-none);
+    padding: var(--rds-spacing-sm) var(--rds-spacing-none);
+    list-style: none;
+  }
+
+  &__legend-item {
+    color: var(--rds-text-primary);
+    font-size: var(--rds-font-size-sm);
+    line-height: var(--rds-line-height-tight);
+  }
+
+  &__swatch {
+    width: var(--rds-size-40);
+    height: var(--rds-size-12);
+    border-radius: var(--rds-border-radius-xs);
+  }
+
+  &__legend-label {
+    color: var(--rds-text-primary);
+    font-weight: var(--rds-font-weight-medium);
+  }
+
+  @include bp.down(sm) {
+    margin: var(--rds-spacing-sm) auto;
+    padding-inline: var(--rds-spacing-xs);
+
+    &__title {
+      font-size: var(--rds-font-size-lg);
+      color: var(--rds-text-primary);
+    }
+
+    &__stage--labels {
+      padding-block-end: var(--rds-spacing-lg);
+      padding-inline: var(--rds-spacing-xs);
+    }
+
+    &__swatch {
+      width: var(--rds-size-36);
+      height: var(--rds-size-12);
+    }
+
+    &__legend-item,
+    &__legend-label {
+      color: var(--rds-text-primary);
+      font-size: var(--rds-font-size-sm);
+      font-weight: var(--rds-font-weight-medium);
+    }
+
+    &__callout {
+      font-size: var(--rds-font-size-xs);
+      font-weight: var(--rds-font-weight-medium);
+      color: var(--rds-text-primary);
+      opacity: var(--rds-opacity-full);
+      /* Stronger halo so names stay readable beside the 3D wall. */
+      text-shadow:
+        0 0 var(--rds-spacing-sm)
+        color-mix(in srgb, var(--rds-background-default) 92%, transparent),
+        0 0 var(--rds-spacing-xs)
+        var(--rds-background-default);
+
+      &--right {
+        transform: translate(var(--rds-spacing-xs), -50%);
+      }
+
+      &--left {
+        transform: translate(calc(-100% - var(--rds-spacing-xs)), -50%);
+      }
+    }
+
+    &__tooltip {
+      font-size: var(--rds-font-size-xs);
+      max-width: calc(100% - var(--rds-spacing-sm));
+    }
+  }
+
+}
+
