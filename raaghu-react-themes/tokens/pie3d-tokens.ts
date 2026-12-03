@@ -33,6 +33,8 @@ export const pie3dTokens = {
   labelGap: '6',
   /** Space between the end of the horizontal part and the label text, in px. */
   labelTextGap: '4',
+  /** Space between the edge of a slice (or its label) and the hover tooltip, in px. Leaves room for the tooltip arrow. */
+  tooltipOffset: '10',
   /** How long the pie takes to spin in on mount. Skipped for reduced motion. */
   introDuration: '1000ms',
   /** Size the pie starts from before it grows to full size, as a fraction of full size. */

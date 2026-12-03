@@ -507,10 +507,10 @@
       ]
     },
     {
-    "name": "Charts-3d subpath (deps + peers external)",
-    "path": "dist/charts-3d.mjs",
-    "import": "*",
-    "limit": "5 kB",
+      "name": "Charts-3d subpath (deps + peers external)",
+      "path": "dist/charts-3d.mjs",
+      "import": "*",
+      "limit": "5.5 kB",
       "ignore": [
         "three",
         "@react-three/fiber",

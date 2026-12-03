@@ -9713,6 +9713,12 @@
           "description": "Ref forwarded to the root `<div>`."
         },
         {
+          "name": "size",
+          "type": "\"small\" | \"medium\" | \"large\"",
+          "required": false,
+          "description": "Chart size. Sets the height from the `--rds-comp-chart-3d-pie-height-small`, `--rds-comp-chart-3d-pie-height`\nor `--rds-comp-chart-3d-pie-height-large` token, and a fixed square on phones. When omitted the chart\nuses the medium height and fills the width of a phone. An explicit `height` or `width` wins on larger screens."
+        },
+        {
           "name": "sliceLabels",
           "type": "boolean",
           "required": false,

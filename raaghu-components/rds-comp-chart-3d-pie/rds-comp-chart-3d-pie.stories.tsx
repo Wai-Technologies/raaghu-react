@@ -1,7 +1,6 @@
 import type { ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
-import clsx from "clsx";
 import RdsComp3DPieChart from "./rds-comp-chart-3d-pie";
 
 /** Story args: the component props, with the 3D settings as separate controls instead of one `options` object. */
@@ -12,18 +11,9 @@ type PieStoryArgs = ComponentProps<typeof RdsComp3DPieChart> & {
   alpha?: number;
   /** Index of the slice to pull out. -1 for none. */
   slicedIndex?: number;
-  /** Chart height: small, medium or large. Each is a `chart.pie3d` height token. */
-  size?: "small" | "medium" | "large";
   /** What names the pie shows: a colour list above it, or labels on the slices. */
   labelMode?: "list" | "chart";
 };
-
-/** Chart area height for each `size` option. Each one is a `chart.pie3d` height token. */
-const chartSize = {
-  small: "var(--rds-comp-chart-3d-pie-height-small)",
-  medium: "var(--rds-comp-chart-3d-pie-height)",
-  large: "var(--rds-comp-chart-3d-pie-height-large)",
-} as const;
 
 const meta = {
   title: "Components/Charts/3D Pie Chart",
@@ -32,11 +22,8 @@ const meta = {
     layout: "padded",
     docs: {
       story: {
-        // The pie, title and legend are taller than Storybook's default docs frame.
         height: "var(--rds-comp-chart-3d-pie-docs-frame-height)",
       },
-      // Storybook otherwise lists the story-only controls before the component props.
-      // This order is the Controls panel order; each entry still keeps its own control settings.
       extractArgTypes: () => ({
         id: { type: { name: "string", required: true } },
         title: { type: { name: "string" } },
@@ -60,13 +47,9 @@ const meta = {
     labelMode: "list",
     size: "medium",
   },
-  // Maps the 3D controls onto the component's `options` prop, so each setting has its own control.
-  // The Labels control picks either the colour list (`legend`) or the names on the slices (`sliceLabels`).
-  render: ({ depth, alpha, slicedIndex, size, labelMode, ...props }) => (
+  render: ({ depth, alpha, slicedIndex, labelMode, ...props }) => (
     <RdsComp3DPieChart
       {...props}
-      className={clsx(props.className, `rds-comp-chart-3d-pie--${size ?? "medium"}`)}
-      height={chartSize[size ?? "medium"]}
       legend={labelMode !== "chart"}
       sliceLabels={labelMode === "chart"}
       options={{

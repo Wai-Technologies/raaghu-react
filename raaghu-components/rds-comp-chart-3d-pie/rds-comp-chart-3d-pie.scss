@@ -7,14 +7,20 @@
 	max-width: 100%;
 	min-width: 0;
 
+	&--small &__canvas {
+		height: var(--rds-comp-chart-3d-pie-size, var(--rds-comp-chart-3d-pie-height-small));
+	}
+
+	&--large &__canvas {
+		height: var(--rds-comp-chart-3d-pie-size, var(--rds-comp-chart-3d-pie-height-large));
+	}
+
 	&__canvas {
 		position: relative;
 		width: 100%;
 		max-width: 100%;
 		height: var(--rds-comp-chart-3d-pie-size, var(--rds-comp-chart-3d-pie-height));
 
-		// On a phone the chart is a square no wider than the screen, so a large size
-		// does not clip the pie or add a sideways scrollbar.
 		@include bp.down(sm) {
 			width: 100%;
 			height: auto;
@@ -28,7 +34,6 @@
 		}
 	}
 
-	// Phone sizes for each size option. The size class is set on the root by the Size control.
 	@include bp.down(sm) {
 		&--small &__canvas {
 			width: var(--rds-comp-chart-3d-pie-mobile-small);
@@ -54,15 +59,32 @@
 		top: var(--rds-spacing-0);
 		left: var(--rds-spacing-0);
 		z-index: var(--rds-z-index-layer-1);
-		transform: translate(-50%, calc(-100% - var(--rds-spacing-xs)));
-		padding: var(--rds-spacing-xs) var(--rds-spacing-sm);
+		padding: var(--rds-spacing-xs) calc(3 * var(--rds-spacing-xs));
 		border-radius: var(--rds-border-radius-sm);
-		background: var(--rds-background-paper);
-		box-shadow: var(--rds-shadow-1);
-		color: var(--rds-text-primary);
-		font-size: var(--rds-font-size-xs);
+		background: var(--rds-tooltip-bg);
+		box-shadow: var(--rds-elevation-2);
+		color: var(--rds-tooltip-color);
+		font-size: var(--rds-font-size-sm);
 		white-space: nowrap;
 		pointer-events: none;
+
+		&::before {
+			content: '';
+			position: absolute;
+			top: var(--rds-comp-chart-3d-pie-tooltip-arrow-y, 50%);
+			width: var(--rds-spacing-sm);
+			height: var(--rds-spacing-sm);
+			background: var(--rds-tooltip-bg);
+			transform: translateY(-50%) rotate(45deg);
+		}
+
+		&[data-side='right']::before {
+			left: calc(-0.5 * var(--rds-spacing-sm));
+		}
+
+		&[data-side='left']::before {
+			right: calc(-0.5 * var(--rds-spacing-sm));
+		}
 
 		&[hidden] {
 			display: none;
@@ -118,7 +140,6 @@
 		border-radius: var(--rds-border-radius-full);
 	}
 
-	// Slice labels sit over the canvas. They do not take pointer events, so the pie still gets hover.
 	&__slice-labels {
 		position: absolute;
 		top: var(--rds-spacing-0);
@@ -128,12 +149,10 @@
 		pointer-events: none;
 	}
 
-	// Each row is only a wrapper. The leader and label are placed on the canvas by the chart each frame.
 	&__slice {
 		display: contents;
 	}
 
-	// The angled part of a leader line, from the slice edge to the elbow.
 	&__slice-leader {
 		position: absolute;
 		top: var(--rds-spacing-0);
@@ -142,7 +161,6 @@
 		transform-origin: left center;
 	}
 
-	// The short horizontal part from the elbow to the label.
 	&__slice-stub {
 		position: absolute;
 		top: var(--rds-spacing-0);
@@ -159,7 +177,6 @@
 		font-weight: var(--rds-font-weight-semibold);
 		white-space: nowrap;
 
-		// Smaller names on a phone, so they fit beside the smaller pie.
 		@include bp.down(sm) {
 			font-size: var(--rds-font-size-2xs);
 		}

@@ -3,12 +3,12 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
   type Dispatch,
   type HTMLAttributes,
-  type PointerEvent as ReactPointerEvent,
   type Ref,
   type ReactNode,
   type RefObject,
@@ -76,6 +76,12 @@ export interface RdsComp3DPieProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   /** Width of the chart area (number = px). Defaults to the container width. */
   width?: string | number;
   /**
+   * Chart size. Sets the height from the `--rds-comp-chart-3d-pie-height-small`, `--rds-comp-chart-3d-pie-height`
+   * or `--rds-comp-chart-3d-pie-height-large` token, and a fixed square on phones. When omitted the chart
+   * uses the medium height and fills the width of a phone. An explicit `height` or `width` wins on larger screens.
+   */
+  size?: "small" | "medium" | "large";
+  /**
    * Accessible label of the chart.
    * @default "3D pie chart"
    */
@@ -103,7 +109,6 @@ export interface RdsComp3DPieProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   sx?: SxProps<Theme>;
 }
 
-// Visual and motion values come from the `chart.pie3d` design tokens (see design-tokens.ts).
 const pie3d = pie3dTokens;
 const INTRO_SECONDS = parseFloat(pie3d.introDuration) / 1000;
 const INTRO_START_SCALE = Number(pie3d.introStartScale);
@@ -119,11 +124,10 @@ const LABEL_SCALE_PER_PX = Number(pie3d.labelScalePerPx);
 const LABEL_LEADER_LENGTH = Number(pie3d.labelLeaderLength);
 const LABEL_GAP = Number(pie3d.labelGap);
 const LABEL_TEXT_GAP = Number(pie3d.labelTextGap);
-// Defaults for the API props (documented on RdsComp3DPieOptions), not design values.
+const TOOLTIP_OFFSET = Number(pie3d.tooltipOffset);
 const DEFAULT_DEPTH = 0.3;
 const DEFAULT_ALPHA = 45;
 
-// Scene geometry and camera. These frame the pie in the canvas; they are not design values.
 const PIE_RADIUS = 1;
 const CAMERA_DISTANCE = 4;
 const CAMERA_FOV = 40;
@@ -148,7 +152,6 @@ function PieIntro({ target, animate }: { target: RefObject<THREE.Group | null>; 
     const eased = easeOutCubic(elapsed.current / INTRO_SECONDS);
     group.rotation.z = -(1 - eased) * Math.PI;
     group.scale.setScalar(INTRO_START_SCALE + (1 - INTRO_START_SCALE) * eased);
-    // Keep rendering only while the intro is running; the canvas is on demand otherwise.
     if (eased < 1) state.invalidate();
   });
   return null;
@@ -174,7 +177,15 @@ function resolveCssColor(value: string): string {
   return getCSSVar(match[1], match[2]?.trim() ?? "");
 }
 
-/** Colour for each slice: the dataset colour when given, otherwise the series palette. */
+/** True when the user asks for reduced motion. False on the server, where there is no window. */
+function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+}
+
+/**
+ * Colour for each slice: the dataset colour when given, otherwise the series palette.
+ * It reads CSS variables, which differ in light and dark mode, so callers recompute it when the theme changes.
+ */
 function sliceColors(count: number, custom: string[] | undefined): string[] {
   const palette = chartSeriesColors();
   return Array.from({ length: count }, (_, index) => {
@@ -218,7 +229,6 @@ function buildPieSlices(values: number[]): PieSlice[] {
     shape.moveTo(0, 0);
     shape.absarc(0, 0, PIE_RADIUS, toShapeAngle(start), toShapeAngle(end), true);
     shape.lineTo(0, 0);
-    // Direction from the centre to the middle of the slice, used when the slice is pulled out.
     const middle = toShapeAngle((start + end) / 2);
     slices.push({
       index,
@@ -265,6 +275,10 @@ function SliceMesh({
   const meshRef = useRef<THREE.Mesh>(null);
   const materialRef = useRef<THREE.MeshStandardMaterial>(null);
   const motion = useRef({ pop: hovered ? 1 : 0, opacity: 1 });
+  const geometryArgs = useMemo<ConstructorParameters<typeof THREE.ExtrudeGeometry>>(
+    () => [slice.shape, { depth, bevelEnabled: false, curveSegments: CURVE_SEGMENTS }],
+    [slice.shape, depth],
+  );
 
   useFrame((state, delta) => {
     const mesh = meshRef.current;
@@ -290,13 +304,10 @@ function SliceMesh({
       current.pop = targetPop;
       current.opacity = targetOpacity;
     }
-    // Only a sliced slice rests out of the pie; every other slice stays in place so the pie stays round.
-    // Hover adds the pop-out on top of that.
     const offset = (sliced ? SLICED_DISTANCE : 0) + HOVER_POP_DISTANCE * current.pop;
     mesh.position.x = slice.dirX * offset;
     mesh.position.y = slice.dirY * offset;
     material.opacity = current.opacity;
-    // Keep rendering only while a slice is still moving; the canvas is on demand otherwise.
     if (!settled) state.invalidate();
   });
 
@@ -310,7 +321,7 @@ function SliceMesh({
       }}
       onPointerOut={() => onHover((previous) => (previous === slice.index ? null : previous))}
     >
-      <extrudeGeometry args={[slice.shape, { depth, bevelEnabled: false, curveSegments: CURVE_SEGMENTS }]} />
+      <extrudeGeometry args={geometryArgs} />
       <meshStandardMaterial ref={materialRef} color={color} transparent />
     </mesh>
   );
@@ -339,11 +350,9 @@ function SliceLabelsProjector({
   depth,
 }: SliceLabelsProjectorProps) {
   const invalidate = useThree((state) => state.invalidate);
-  // The canvas only draws when something changes, so ask for a frame to place the labels on mount.
   useEffect(() => {
     invalidate();
   }, [invalidate, slices, labels, depth]);
-  // Labels off again: put the pie back to full size.
   useEffect(
     () => () => {
       scaleRef.current?.scale.setScalar(1);
@@ -357,10 +366,8 @@ function SliceLabelsProjector({
     const scaleGroup = scaleRef.current;
     if (!overlay || !group || !scaleGroup) return;
     const { width, height } = state.size;
-    // Narrow charts get a smaller pie so the labels fit beside it.
     scaleGroup.scale.setScalar(Math.min(LABEL_SCALE, width * LABEL_SCALE_PER_PX));
     group.updateWorldMatrix(true, false);
-    // Projects a point on the pie (in the pie's own space) to pixels inside the canvas.
     const toScreen = (x: number, y: number, z: number) => {
       const point = new THREE.Vector3(x, y, z).applyMatrix4(group.matrixWorld).project(state.camera);
       return { x: ((point.x + 1) / 2) * width, y: ((1 - point.y) / 2) * height };
@@ -374,8 +381,6 @@ function SliceLabelsProjector({
       const label = row?.querySelector<HTMLElement>(".rds-comp-chart-3d-pie__slice-label");
       if (!leader || !stub || !label) return;
 
-      // The leader starts on the outline of the slice: the front or back rim, whichever is farther from the centre
-      // on screen. Starting there keeps the label outside the pie's side wall. It points away from the centre.
       const front = toScreen(slice.dirX * PIE_RADIUS, slice.dirY * PIE_RADIUS, depth / 2);
       const back = toScreen(slice.dirX * PIE_RADIUS, slice.dirY * PIE_RADIUS, -depth / 2);
       const distance = (point: { x: number; y: number }) => Math.hypot(point.x - centre.x, point.y - centre.y);
@@ -387,30 +392,120 @@ function SliceLabelsProjector({
       const uy = dy / length;
       const labelWidth = label.offsetWidth;
       const labelHeight = label.offsetHeight;
-      // The horizontal stub is LABEL_GAP long. The label text starts LABEL_TEXT_GAP past its end.
       const run = LABEL_GAP;
       const textOffset = run + LABEL_TEXT_GAP;
 
-      // The angled part runs away from the centre. A label on a slice at the bottom would sit on the
-      // pie's front wall, so for those the elbow drops by half the label's height: the label then sits below the pie.
       const drop = uy > LABEL_BELOW_DIRECTION ? labelHeight / 2 + LABEL_GAP : 0;
       const elbow = { x: edge.x + ux * LABEL_LEADER_LENGTH, y: edge.y + uy * LABEL_LEADER_LENGTH + drop };
       const leaderX = elbow.x - edge.x;
       const leaderY = elbow.y - edge.y;
       const leaderLength = Math.hypot(leaderX, leaderY);
 
-      // Put the label on the side of the pie it is on, unless it would run out of the canvas.
       let side: "left" | "right" = ux >= 0 ? "right" : "left";
       if (side === "right" && elbow.x + textOffset + labelWidth > width) side = "left";
       else if (side === "left" && elbow.x - textOffset - labelWidth < 0) side = "right";
 
       leader.style.width = `${leaderLength}px`;
       leader.style.transform = `translate(${edge.x}px, ${edge.y}px) rotate(${Math.atan2(leaderY, leaderX)}rad)`;
-      // The short horizontal part runs from the elbow to the label, which is vertically centred on it.
       stub.style.width = `${run}px`;
       stub.style.transform = `translate(${side === "right" ? elbow.x : elbow.x - run}px, ${elbow.y}px)`;
       label.style.transform = `translate(${side === "right" ? elbow.x + textOffset : elbow.x - textOffset}px, ${elbow.y}px) translate(${side === "left" ? "-100%" : "0"}, -50%)`;
     });
+  });
+  return null;
+}
+
+interface SliceTooltipAnchorProps {
+  tooltipRef: RefObject<HTMLDivElement | null>;
+  areaRef: RefObject<HTMLDivElement | null>;
+  labelsRef: RefObject<HTMLDivElement | null>;
+  groupRef: RefObject<THREE.Group | null>;
+  slices: PieSlice[];
+  /** The hovered slice, or undefined when none is hovered. */
+  slice: PieSlice | undefined;
+  /** Whether the hovered slice is also one of the `sliced` ones, which rests further out. */
+  sliced: boolean;
+  /** Whether slice labels are shown. The tooltip then goes beyond the label so it does not cover it. */
+  withLabels: boolean;
+  depth: number;
+}
+
+/**
+ * Places the hover tooltip beside the hovered slice, outside the pie, with its arrow pointing at the slice.
+ * It sits on the side of the pie the slice is on and flips when it would leave the chart. With slice labels on,
+ * it sits beyond the slice's label. Writes the position straight to the DOM each frame. Renders nothing.
+ */
+function SliceTooltipAnchor({
+  tooltipRef,
+  areaRef,
+  labelsRef,
+  groupRef,
+  slices,
+  slice,
+  sliced,
+  withLabels,
+  depth,
+}: SliceTooltipAnchorProps) {
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    invalidate();
+  }, [invalidate, slice]);
+
+  useFrame((state) => {
+    const tooltip = tooltipRef.current;
+    const area = areaRef.current;
+    const group = groupRef.current;
+    if (!slice || !tooltip || !area || !group) return;
+    const { width, height } = state.size;
+    group.updateWorldMatrix(true, false);
+    const toScreen = (x: number, y: number, z: number) => {
+      const point = new THREE.Vector3(x, y, z).applyMatrix4(group.matrixWorld).project(state.camera);
+      return { x: ((point.x + 1) / 2) * width, y: ((1 - point.y) / 2) * height };
+    };
+    const centre = toScreen(0, 0, 0);
+    const reach = PIE_RADIUS + HOVER_POP_DISTANCE + (sliced ? SLICED_DISTANCE : 0);
+    const front = toScreen(slice.dirX * reach, slice.dirY * reach, depth / 2);
+    const back = toScreen(slice.dirX * reach, slice.dirY * reach, -depth / 2);
+    const distance = (point: { x: number; y: number }) => Math.hypot(point.x - centre.x, point.y - centre.y);
+    const edge = distance(front) >= distance(back) ? front : back;
+
+    const verticalRadius = Math.max(Math.abs(toScreen(0, reach, 0).y - centre.y), 1);
+    let anchorX = { left: edge.x, right: edge.x };
+    let anchorY = edge.y;
+    let lean = Math.min(Math.max((edge.y - centre.y) / verticalRadius, -1), 1);
+    let side: "left" | "right" = edge.x >= centre.x ? "right" : "left";
+    const label = withLabels
+      ? labelsRef.current?.children[slices.indexOf(slice)]?.querySelector<HTMLElement>(
+          ".rds-comp-chart-3d-pie__slice-label",
+        )
+      : null;
+    if (label) {
+      const box = label.getBoundingClientRect();
+      const origin = area.getBoundingClientRect();
+      const labelCentreX = box.left + box.width / 2 - origin.left;
+      side = labelCentreX >= centre.x ? "right" : "left";
+      lean = 0;
+      anchorX = { left: box.left - origin.left, right: box.right - origin.left };
+      anchorY = box.top + box.height / 2 - origin.top;
+    }
+
+    const container = tooltip.offsetParent;
+    const containerWidth = container instanceof HTMLElement ? container.clientWidth : width;
+    const tooltipWidth = tooltip.offsetWidth;
+    const tooltipHeight = tooltip.offsetHeight;
+    const leftFor = (target: "left" | "right") =>
+      area.offsetLeft +
+      (target === "right" ? anchorX.right + TOOLTIP_OFFSET : anchorX.left - TOOLTIP_OFFSET - tooltipWidth);
+    if (side === "right" && leftFor("right") + tooltipWidth > containerWidth) side = "left";
+    else if (side === "left" && leftFor("left") < 0) side = "right";
+
+    const left = Math.min(Math.max(leftFor(side), 0), Math.max(0, containerWidth - tooltipWidth));
+    const top = Math.max(0, area.offsetTop + anchorY - tooltipHeight * (0.5 - 0.5 * lean));
+    const arrowY = Math.min(Math.max(area.offsetTop + anchorY - top, TOOLTIP_OFFSET), tooltipHeight - TOOLTIP_OFFSET);
+    tooltip.dataset.side = side;
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
+    tooltip.style.setProperty("--rds-comp-chart-3d-pie-tooltip-arrow-y", `${arrowY}px`);
   });
   return null;
 }
@@ -421,6 +516,7 @@ const RdsComp3DPieChart = ({
   id,
   height,
   width,
+  size,
   ariaLabel,
   description,
   title,
@@ -433,7 +529,6 @@ const RdsComp3DPieChart = ({
   ...rest
 }: RdsComp3DPieProps) => {
   const accessibleAltId = useId();
-  // Re-renders on light/dark change so the colours and lighting are read again.
   const themeMode = useChartThemeMode();
   const tiltedRef = useRef<THREE.Group>(null);
   const pieScaleRef = useRef<THREE.Group>(null);
@@ -445,53 +540,45 @@ const RdsComp3DPieChart = ({
     canvasStoreRef.current = store;
   }, []);
 
-  // React Three Fiber only sizes the canvas after the browser has painted the new box. For one frame the old,
-  // larger canvas is then cut off by its wrapper. Sizing it here, before paint, removes that frame.
   useLayoutEffect(() => {
     const wrapper = areaRef.current?.firstElementChild;
     const store = canvasStoreRef.current;
     if (!store || !(wrapper instanceof HTMLElement)) return;
     const box = wrapper.getBoundingClientRect();
     if (box.width > 0 && box.height > 0) store.getState().setSize(box.width, box.height);
-  }, [height, width, className]);
+  }, [height, width, size, className]);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  // Users who ask for reduced motion get the final pie straight away.
-  const [animate] = useState(
-    () => !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
-  );
+  const [animate] = useState(() => !prefersReducedMotion());
 
   const dataset = data.datasets[0];
-  const values = dataset?.data ?? [];
+  const values = dataset?.data;
   const labels = data.labels;
   const depth = Math.max(0, options?.depth ?? DEFAULT_DEPTH);
   const alpha = options?.alpha ?? DEFAULT_ALPHA;
   const slicedIndices = new Set(options?.sliced ?? []);
-  const slices = buildPieSlices(values);
-  const colors = sliceColors(values.length, dataset?.backgroundColor);
-  const legendItems = values.map((_, index) => ({
-    index,
-    label: labels?.[index] ?? `Slice ${index + 1}`,
-    color: colors[index],
-  }));
+  const slices = useMemo(() => buildPieSlices(values ?? []), [values]);
+  const customColors = dataset?.backgroundColor;
+  const valueCount = values?.length ?? 0;
+  const colors = useMemo(
+    () => sliceColors(valueCount, customColors),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [valueCount, customColors, themeMode],
+  );
+  const legendItems = useMemo(
+    () =>
+      slices.map((slice) => ({
+        index: slice.index,
+        label: labels?.[slice.index] ?? `Slice ${slice.index + 1}`,
+        color: colors[slice.index],
+      })),
+    [slices, labels, colors],
+  );
   const lightIntensity = themeMode === "dark" ? LIGHT_AMBIENT_DARK : LIGHT_AMBIENT;
   const describedBy = chartAccessibleDescribedBy(accessibleAltId, description, labels, data.datasets);
 
   const hoveredSlice = slices.find((slice) => slice.index === hoveredIndex);
   const seriesName = dataset?.label?.trim();
 
-  // The tooltip follows the pointer by writing its position directly, so moving the mouse does not re-render the chart.
-  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const tooltip = tooltipRef.current;
-    // The tooltip is positioned against the root element, which also holds the title and legend.
-    const root = tooltip?.parentElement;
-    if (!tooltip || !root) return;
-    const rect = root.getBoundingClientRect();
-    tooltip.style.left = `${event.clientX - rect.left}px`;
-    tooltip.style.top = `${event.clientY - rect.top}px`;
-  };
-
-  // A height on its own is the largest the chart may grow. A fixed inline height would stay
-  // taller than a phone is wide, which clips the pie. Width and height together still set an exact box.
   const areaStyle: CSSProperties =
     height !== undefined && width !== undefined
       ? { height: toCssSize(height), width: toCssSize(width) }
@@ -503,7 +590,13 @@ const RdsComp3DPieChart = ({
         };
 
   return (
-    <Box {...rest} id={id} ref={ref} className={clsx("rds-comp-chart-3d-pie", className)} sx={sx}>
+    <Box
+      {...rest}
+      id={id}
+      ref={ref}
+      className={clsx("rds-comp-chart-3d-pie", size && `rds-comp-chart-3d-pie--${size}`, className)}
+      sx={sx}
+    >
       {title ? (
         <div className={clsx("rds-comp-chart-3d-pie__title", subtitle && "rds-comp-chart-3d-pie__title--with-subtitle")}>
           {title}
@@ -534,7 +627,6 @@ const RdsComp3DPieChart = ({
         aria-label={ariaLabel ?? "3D pie chart"}
         aria-describedby={describedBy}
         style={areaStyle}
-        onPointerMove={handlePointerMove}
         onPointerLeave={() => setHoveredIndex(null)}
       >
         {slices.length > 0 ? (
@@ -546,7 +638,6 @@ const RdsComp3DPieChart = ({
           >
             <ambientLight intensity={lightIntensity} />
             <directionalLight position={[3, 4, 5]} intensity={LIGHT_KEY} />
-            {/* The outer group shrinks the pie when slice labels are shown; the inner group spins in and tilts. */}
             <group ref={pieScaleRef}>
               <group ref={tiltedRef} position={[0, PIE_LIFT, 0]} rotation={[-(alpha * Math.PI) / 180, 0, 0]}>
                 {slices.map((slice) => (
@@ -575,6 +666,17 @@ const RdsComp3DPieChart = ({
                 depth={depth}
               />
             ) : null}
+            <SliceTooltipAnchor
+              tooltipRef={tooltipRef}
+              areaRef={areaRef}
+              labelsRef={labelsRef}
+              groupRef={tiltedRef}
+              slices={slices}
+              slice={hoveredSlice}
+              sliced={hoveredSlice !== undefined && slicedIndices.has(hoveredSlice.index)}
+              withLabels={sliceLabels}
+              depth={depth}
+            />
             <CanvasStoreBridge onStore={handleCanvasStore} />
           </Canvas>
         ) : null}
@@ -598,7 +700,13 @@ const RdsComp3DPieChart = ({
           </div>
         ) : null}
       </div>
-      <div ref={tooltipRef} className="rds-comp-chart-3d-pie__tooltip" hidden={!hoveredSlice} aria-hidden="true">
+      <div
+        ref={tooltipRef}
+        className="rds-comp-chart-3d-pie__tooltip"
+        data-side="right"
+        hidden={!hoveredSlice}
+        aria-hidden="true"
+      >
         {hoveredSlice ? (
           <>
             <div className="rds-comp-chart-3d-pie__tooltip-title">
@@ -626,4 +734,9 @@ const RdsComp3DPieChart = ({
 };
 
 RdsComp3DPieChart.displayName = "RdsComp3DPieChart";
+
+/** @internal Scene parts, exported so tests can render them in a real React Three Fiber root. */
+// eslint-disable-next-line react-refresh/only-export-components
+export { PieIntro, SliceLabelsProjector, SliceMesh, SliceTooltipAnchor, buildPieSlices };
+
 export default RdsComp3DPieChart;

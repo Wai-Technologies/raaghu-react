@@ -2,13 +2,13 @@ import React, { createRef, type ReactElement } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
+import { renderToString } from 'react-dom/server';
 import { Canvas } from '@react-three/fiber';
 import RdsComp3DPieChart, { type RdsComp3DPieProps } from './rds-comp-chart-3d-pie';
 import { easeOutCubic } from './pie-intro-easing';
 
 jest.mock('./rds-comp-chart-3d-pie.scss', () => ({}));
 
-// WebGL is not available in jsdom, so the canvas renders nothing. The tests read the scene it was given.
 jest.mock('@react-three/fiber', () => ({ Canvas: jest.fn(() => null) }));
 
 jest.mock('three', () => {
@@ -39,12 +39,12 @@ const lastScene = (): SceneProps => {
   return calls[calls.length - 1][0] as SceneProps;
 };
 
-// The scene is: two lights, then the scale group, which holds the tilted group that holds the slices.
 const lastScaleGroup = () => lastScene().children[2];
 const lastGroup = () => lastScaleGroup().props.children as ReactElement<SceneProps['children'][number]['props']>;
 
 /** Props of each slice element in the scene (one `SliceMesh` per slice). */
 type SliceProps = {
+  slice: object;
   color: string;
   depth: number;
   sliced: boolean;
@@ -150,6 +150,17 @@ describe('RdsComp3DPieChart', () => {
       const area = container.querySelector('.rds-comp-chart-3d-pie__canvas') as HTMLElement;
       expect(area.style.height).toBe('50vh');
       expect(area.style.width).toBe('80%');
+    });
+
+    it.each(['small', 'medium', 'large'] as const)('adds the %s size class to the root element', (size) => {
+      const { container } = renderPie({ size });
+      expect(container.firstElementChild).toHaveClass(`rds-comp-chart-3d-pie--${size}`);
+    });
+
+    it('adds no size class when size is omitted', () => {
+      const { container } = renderPie();
+      const root = container.firstElementChild as HTMLElement;
+      expect(root.className).not.toMatch(/rds-comp-chart-3d-pie--(small|medium|large)/);
     });
 
     it('does not set an inline size when height and width are omitted', () => {
@@ -369,16 +380,14 @@ describe('RdsComp3DPieChart', () => {
       expect(lastMeshes().some((mesh) => mesh.props.dimmed)).toBe(false);
     });
 
-    it('moves the tooltip with the pointer', () => {
-      // jsdom has no PointerEvent, so coordinates would be dropped without this shim.
-      if (!window.PointerEvent) {
-        window.PointerEvent = class extends MouseEvent {} as unknown as typeof PointerEvent;
-      }
-      const { container } = renderPie();
-      const canvas = container.querySelector('[role="img"]') as HTMLElement;
-      fireEvent.pointerMove(canvas, { clientX: 30, clientY: 40 });
-      expect(tooltipOf(container).style.left).toBe('30px');
-      expect(tooltipOf(container).style.top).toBe('40px');
+    it('reuses the slice shapes when only the hover changes', () => {
+      renderPie();
+      const before = lastMeshes().map((mesh) => mesh.props.slice);
+      act(() => lastMeshes()[1].props.onHover(1));
+      act(() => lastMeshes()[1].props.onHover(null));
+      const after = lastMeshes().map((mesh) => mesh.props.slice);
+      expect(after).toHaveLength(3);
+      after.forEach((slice, index) => expect(slice).toBe(before[index]));
     });
 
     it('clears hover when the pointer leaves the chart', () => {
@@ -412,7 +421,6 @@ describe('RdsComp3DPieChart', () => {
   describe('Reduced motion', () => {
     const originalMatchMedia = window.matchMedia;
 
-    // Answers the reduced-motion query with `reduce`; every other query gets no match.
     const mockReducedMotion = (reduce: boolean) => {
       window.matchMedia = jest.fn().mockImplementation((query: string) => ({
         matches: reduce && query === '(prefers-reduced-motion: reduce)',
@@ -426,7 +434,6 @@ describe('RdsComp3DPieChart', () => {
       })) as unknown as typeof window.matchMedia;
     };
 
-    // The intro is the scene child that receives the `target` group.
     const introProps = () =>
       (lastScene().children as unknown as ReactElement<{ target?: unknown; animate?: boolean }>[]).find(
         (child) => child.props && 'target' in child.props,
@@ -444,6 +451,15 @@ describe('RdsComp3DPieChart', () => {
       expect(lastMeshes()[0].props.animate).toBe(true);
     });
 
+    it('renders on the server, where there is no window', () => {
+      const windowSpy = jest.spyOn(globalThis, 'window', 'get').mockReturnValue(undefined as never);
+      try {
+        expect(() => renderToString(<RdsComp3DPieChart {...defaultProps} />)).not.toThrow();
+      } finally {
+        windowSpy.mockRestore();
+      }
+    });
+
     it('draws the final pie straight away when reduced motion is requested', () => {
       mockReducedMotion(true);
       renderPie();
@@ -459,6 +475,13 @@ describe('RdsComp3DPieChart', () => {
     it('lists every label in the legend by default', () => {
       const { container } = renderPie();
       expect(legendItems(container).map((item) => item.textContent)).toEqual(['Red', 'Blue', 'Yellow']);
+    });
+
+    it('leaves out slices that are not drawn', () => {
+      const { container } = renderPie({
+        data: { labels: ['A', 'B', 'C'], datasets: [{ data: [10, 0, 30] }] },
+      });
+      expect(legendItems(container).map((item) => item.textContent)).toEqual(['A', 'C']);
     });
 
     it('falls back to "Slice N" when labels are missing', () => {
