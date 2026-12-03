@@ -4,7 +4,8 @@ describe('chart-3d-doughnut helpers', () => {
   it('resolves percentage and ratio inner sizes', () => {
     expect(resolveInnerRadiusRatio('50%')).toBe(0.5);
     expect(resolveInnerRadiusRatio(0.4)).toBe(0.4);
-    expect(resolveInnerRadiusRatio(100)).toBe(0.5);
+    // Absolute px diameter → ratio via demo framing (innerSize / 2 / 140).
+    expect(resolveInnerRadiusRatio(100)).toBeCloseTo(100 / 2 / 140);
     expect(resolveInnerRadiusRatio(undefined)).toBe(0.5);
   });
 

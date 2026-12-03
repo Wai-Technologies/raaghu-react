@@ -127,7 +127,7 @@ function parseRgb(input: string): [number, number, number] | null {
   if (!canvas) return null;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  ctx.fillStyle = getCSSVar('--rds-color-black', '#000000');
+  ctx.fillStyle = getCSSVar('--rds-color-black', 'black');
   ctx.fillStyle = resolved;
   const hex = /^#([0-9a-f]{6})$/i.exec(ctx.fillStyle);
   if (!hex) return null;

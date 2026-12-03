@@ -10,12 +10,24 @@ jest.mock('../chart-3d-doughnut', () => {
   const mockUpdate = jest.fn();
   const mockResize = jest.fn();
   const mockMount = jest.fn();
-  const mockGetCallouts = jest.fn(() => []);
+  type MockCallout = {
+    label: string;
+    color: string;
+    value: number;
+    rimX: number;
+    rimY: number;
+    elbowX: number;
+    elbowY: number;
+    labelX: number;
+    labelY: number;
+    alignRight: boolean;
+  };
+  const mockGetCallouts = jest.fn(() => [] as MockCallout[]);
   const createChart3DDoughnutScene = jest.fn((options: {
     onCalloutsChange?: (callouts: unknown[]) => void;
     slices?: { label: string; color: string; value: number }[];
   }) => {
-    const callouts = (options.slices ?? []).map((slice, index) => ({
+    const callouts: MockCallout[] = (options.slices ?? []).map((slice, index) => ({
       label: slice.label,
       color: slice.color,
       value: slice.value,
@@ -28,12 +40,13 @@ jest.mock('../chart-3d-doughnut', () => {
       alignRight: index % 2 === 0,
     }));
     queueMicrotask(() => options.onCalloutsChange?.(callouts));
+    mockGetCallouts.mockImplementation(() => callouts);
     return {
       mount: mockMount,
       update: mockUpdate,
       resize: mockResize,
       destroy: mockDestroy,
-      getCallouts: mockGetCallouts.mockReturnValue(callouts),
+      getCallouts: mockGetCallouts,
     };
   });
   return {
