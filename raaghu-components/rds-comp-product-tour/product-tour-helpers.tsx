@@ -1,6 +1,8 @@
 import type { KeyboardEvent } from 'react';
 import { Box, Typography, IconButton } from '@mui/material';
-import { Close, InfoOutlined, ExpandMore } from '@mui/icons-material';
+import Close from '@mui/icons-material/Close';
+import InfoOutlined from '@mui/icons-material/InfoOutlined';
+import ExpandMore from '@mui/icons-material/ExpandMore';
 import { RdsInput, RdsAutocomplete, RdsButton } from '../../raaghu-elements';
 import clsx from 'clsx';
 import type { RdsStylingProps } from '../../raaghu-elements/shared/utils/styling-props';

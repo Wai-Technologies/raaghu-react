@@ -514,3 +514,9 @@ describe('RdsBottomNavigation', () => {
     });
   });
 });
+describe('RdsBottomNavigation icon-only names', () => {
+  it('labels icon-only actions', () => {
+    render(<RdsBottomNavigation items={[{ label: 'Home', value: 'home', icon: <span>h</span> }]} activeValue="home" />);
+    expect(screen.getByRole('button', { name: 'Home' })).toBeInTheDocument();
+  });
+});

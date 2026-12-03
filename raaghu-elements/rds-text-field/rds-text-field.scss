@@ -52,7 +52,7 @@
   }
 
   .MuiInputLabel-standard {
-    z-index: 1;
+    z-index: var(--rds-z-index-layer-1);
     pointer-events: none;
   }
 

@@ -97,7 +97,7 @@
       position: absolute;
       right: var(--rds-spacing-sm);
       top: var(--rds-spacing-sm);
-      z-index: 1;
+      z-index: var(--rds-z-index-layer-1);
     }
 
     &:hover {

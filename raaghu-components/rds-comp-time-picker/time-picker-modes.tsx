@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface CompactTimePickerProps {
   tempHour: number;
@@ -17,11 +17,13 @@ export const CompactTimePicker: React.FC<CompactTimePickerProps> = ({
   tempPeriod, 
   setTempPeriod
 }) => {
+  const baseId = useId();
   return (
     <div className="time-controls-row">
       <div className="time-select-container">
         <select 
-          id="hours-select"
+          id={`${baseId}-hours`}
+          aria-label="Hour"
           className="time-select" 
           value={tempHour.toString()} 
           onChange={(e) => {
@@ -42,7 +44,8 @@ export const CompactTimePicker: React.FC<CompactTimePickerProps> = ({
       
       <div className="time-select-container">
         <select 
-          id="minutes-select"
+          id={`${baseId}-minutes`}
+          aria-label="Minute"
           className="time-select" 
           value={tempMinute.toString()} 
           onChange={(e) => {
@@ -60,7 +63,8 @@ export const CompactTimePicker: React.FC<CompactTimePickerProps> = ({
       
       <div className="time-select-container">
         <select 
-          id="period-select"
+          id={`${baseId}-period`}
+          aria-label="AM/PM"
           className="time-select" 
           value={tempPeriod} 
           onChange={(e) => {

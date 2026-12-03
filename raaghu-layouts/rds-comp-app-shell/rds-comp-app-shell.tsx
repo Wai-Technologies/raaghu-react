@@ -1,8 +1,9 @@
-import { ReactNode, ReactElement, useState, useEffect, useCallback, isValidElement, cloneElement, forwardRef } from "react";
+import { ReactNode, useState, useEffect, useCallback, useMemo, forwardRef } from "react";
 import Box from "@mui/material/Box";
 import "./rds-comp-app-shell.scss";
 import { AppShellDisplayType } from "./shell-types";
 export { AppShellDisplayType };
+import { AppShellContext } from "./app-shell-context";
 import { GetShellLayoutCss } from "./shell-layout";
 import { joinClassNames, type RdsStylingProps } from "../../raaghu-elements/shared/utils/styling-props";
 
@@ -15,44 +16,17 @@ export interface RdsCompAppShellProps extends RdsStylingProps {
   onMobileSidebarToggle?: () => void;
 }
 
-interface TopbarSlotProps {
-  topbar: ReactNode;
-  onMenuClick: () => void;
-}
-
-const TopbarSlot = ({ topbar, onMenuClick }: TopbarSlotProps) => {
-  if (!topbar) return null;
-
-  if (isValidElement(topbar)) {
-    try {
-      const topbarElement = topbar as ReactElement<any>;
-      if (topbarElement.props && topbarElement.props.children && isValidElement(topbarElement.props.children)) {
-        const appBarChild = topbarElement.props.children as ReactElement<any>;
-        if (appBarChild.type && (appBarChild.type as any).displayName === 'RdsAppBar') {
-          const clonedAppBar = cloneElement(appBarChild, {
-            ...appBarChild.props,
-            onMenuClick
-          });
-          return cloneElement(topbarElement, {
-            ...topbarElement.props
-          }, clonedAppBar);
-        }
-      }
-    } catch {
-      return <>{topbar}</>;
-    }
-  }
-
-  return <>{topbar}</>;
-};
-TopbarSlot.displayName = 'TopbarSlot';
-
 const RdsCompAppShell = forwardRef<HTMLDivElement, RdsCompAppShellProps>(function RdsCompAppShell(props, ref) {
   const [internalMobileSidebarOpen, setInternalMobileSidebarOpen] = useState(false);
   
   const mobileSidebarOpen = props.mobileSidebarOpen ?? internalMobileSidebarOpen;
   const toggleInternalSidebar = useCallback(() => setInternalMobileSidebarOpen((open) => !open), []);
   const handleMobileSidebarToggle = props.onMobileSidebarToggle ?? toggleInternalSidebar;
+
+  const contextValue = useMemo(
+    () => ({ mobileSidebarOpen, toggleMobileSidebar: handleMobileSidebarToggle }),
+    [mobileSidebarOpen, handleMobileSidebarToggle]
+  );
 
   useEffect(() => {
     if (!mobileSidebarOpen) return;
@@ -64,13 +38,13 @@ const RdsCompAppShell = forwardRef<HTMLDivElement, RdsCompAppShellProps>(functio
   }, [mobileSidebarOpen, handleMobileSidebarToggle]);
 
   return (
-    <>
+    <AppShellContext.Provider value={contextValue}>
       <Box ref={ref} className={joinClassNames(`${GetShellLayoutCss(props.displayType)} ${mobileSidebarOpen ? 'mobile-sidebar-open' : ''}`, props.className)} sx={props.sx} style={props.style}>
         <div className="sidebar-layout">
           {props.sidebar}
         </div>
         <div className="topnav-layout">
-          <TopbarSlot topbar={props.topbar} onMenuClick={handleMobileSidebarToggle} />
+          {props.topbar}
           {props.children}
         </div>
         {mobileSidebarOpen && (
@@ -82,7 +56,7 @@ const RdsCompAppShell = forwardRef<HTMLDivElement, RdsCompAppShellProps>(functio
           />
         )}
       </Box>
-    </>
+    </AppShellContext.Provider>
   );
 });
 RdsCompAppShell.displayName = 'RdsCompAppShell';

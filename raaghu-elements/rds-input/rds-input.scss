@@ -411,7 +411,7 @@
   }
 }
 
-.css-1t6h741-MuiFormHelperText-root {
+:where(.rds-input) .MuiFormHelperText-root {
   margin-left: var(--rds-border-radius-none);
 }
 
@@ -452,7 +452,7 @@
     padding: 0 0.25rem;
     line-height: var(--rds-line-height-none);
     pointer-events: none;
-    z-index: 1;
+    z-index: var(--rds-z-index-layer-1);
   }
 
   .MuiInputLabel-root:not(.MuiInputLabel-shrink) {
@@ -478,7 +478,7 @@
     align-self: start;
     transform: translate(calc(var(--rds-spacing-sm) - 0.25rem), -50%) scale(0.85);
     transform-origin: left center;
-    z-index: 2;
+    z-index: var(--rds-z-index-layer-2);
   }
 
   &.rds-input--large .MuiInputLabel-root:not(.MuiInputLabel-shrink) {

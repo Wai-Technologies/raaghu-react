@@ -18,7 +18,8 @@ const RdsCompTreeStructure = forwardRef<HTMLDivElement, RdsCompTreeStructureProp
     props.showCollapsed ? FileType.getAllNodeIds(props.treeData ?? []) : []
   );
   const [hoveredNodeId, setHoveredNodeId] = useState<number | null>(null);
-  const [checkedNodeIds, setCheckedNodeIds] = useState<number[]>(props.checkedNodes || []);
+  const [internalCheckedNodeIds, setCheckedNodeIds] = useState<number[]>([]);
+  const checkedNodeIds = props.checkedNodes ?? internalCheckedNodeIds;
 
   const handleNodeClick = useCallback((id: number) => {
     setExpandedNodeIds((prevExpandedNodeIds) =>
@@ -58,7 +59,7 @@ const RdsCompTreeStructure = forwardRef<HTMLDivElement, RdsCompTreeStructureProp
 
   const maxLevel = useMemo(() => getMaxLevelFromEnum(props.level), [getMaxLevelFromEnum, props.level]);
   return (
-    <Box ref={ref} className={joinClassNames("rds-comp-tree-structure", props.className)} sx={props.sx} style={props.style}>
+    <Box ref={ref} role="tree" className={joinClassNames("rds-comp-tree-structure", props.className)} sx={props.sx} style={props.style}>
       {props.treeData?.map((node: TreeNode) => (
         <ResolvedTreeNodeRow
           key={node.id}

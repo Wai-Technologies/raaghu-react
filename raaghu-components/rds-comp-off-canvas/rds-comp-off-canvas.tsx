@@ -1,6 +1,6 @@
-import React, { type ReactNode, useState } from "react";
+import React, { type ReactNode, useId, useState } from "react";
 import { Drawer, Box } from "@mui/material";
-import { Close } from "@mui/icons-material";
+import Close from "@mui/icons-material/Close";
 import RdsButton from "../../raaghu-elements/rds-button/rds-button";
 import RdsIconButton from "../../raaghu-elements/rds-icon-button/rds-icon-button";
 import "./rds-comp-off-canvas.scss";
@@ -23,6 +23,13 @@ export interface RdsCompOffcanvasProps extends RdsStylingProps {
   showPrimaryButton?: boolean;
   showSecondaryButton?: boolean;
   showTertiaryButton?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  trigger?: ReactNode | null;
+  openButtonLabel?: string;
+  cancelButtonLabel?: string;
+  saveButtonLabel?: string;
+  restoreButtonLabel?: string;
 }
 const RdsCompOffcanvas = React.forwardRef<HTMLDivElement, RdsCompOffcanvasProps>(function RdsCompOffcanvas({
   placement = RdsOffcanvasPlacement.End,
@@ -31,7 +38,7 @@ const RdsCompOffcanvas = React.forwardRef<HTMLDivElement, RdsCompOffcanvasProps>
   preventEscapeKey = true,
   offId,
   canvasTitle,
-  offcanvaswidth = 650,
+  offcanvaswidth,
   onShow,
   onClose,
   children,
@@ -40,19 +47,33 @@ const RdsCompOffcanvas = React.forwardRef<HTMLDivElement, RdsCompOffcanvasProps>
   showPrimaryButton = false,
   showSecondaryButton = false,
   showTertiaryButton = false,
+  open,
+  onOpenChange,
+  trigger,
+  openButtonLabel = "Open Off Canvas",
+  cancelButtonLabel = "CANCEL",
+  saveButtonLabel = "SAVE",
+  restoreButtonLabel = "RESTORE TO DEFAULT",
   sx,
   style,
 }, ref) {
   const [internalOpen, setInternalOpen] = useState(false);
-  const drawerOpen = internalOpen;
+  const titleId = useId();
+  const isStatic = backDrop === RdsOffcanvasBackDrop.Static;
+  const isControlled = open !== undefined;
+  const drawerOpen = isControlled ? open : internalOpen;
+  const setOpen = (next: boolean) => {
+    if (!isControlled) setInternalOpen(next);
+    onOpenChange?.(next);
+  };
   const handleOpen = () => {
     if (onclick) onclick(true);
-    setInternalOpen(true);
+    setOpen(true);
     if (onShow) onShow();
   };
   const handleClose = () => {
     if (onClose) onClose();
-    setInternalOpen(false);
+    setOpen(false);
   };
   const getAnchor = () => {
     switch (placement) {
@@ -69,44 +90,43 @@ const RdsCompOffcanvas = React.forwardRef<HTMLDivElement, RdsCompOffcanvasProps>
     }
   };
   const isCanvasTitle = canvasTitle !== "" && canvasTitle !== undefined;
-  const getBackdropProps = () => {
-    if (backDrop === RdsOffcanvasBackDrop.False) {
-      return { hideBackdrop: true };
-    }
-    if (backDrop === RdsOffcanvasBackDrop.Static) {
-      return { 
-        disableEscapeKeyDown: true,
-        onBackdropClick: (event: React.SyntheticEvent) => {
-          event.stopPropagation();
-        }
-      };
-    }
-    return {};
-  };
   return (
     <>
       <div className="offcanvas-text">
-          <div
-            className="offcanvas_btn"
-            onClick={handleOpen}>
-            <RdsButton text="Open Off Canvas" style="filled" size="medium" onClick={handleOpen}/>
-          </div>        
+          {trigger === undefined ? (
+            <div className="offcanvas_btn">
+              <RdsButton text={openButtonLabel} style="filled" size="medium" onClick={handleOpen}/>
+            </div>
+          ) : trigger === null ? null : (
+            <span className="offcanvas_trigger" onClick={handleOpen}>{trigger}</span>
+          )}
         <Drawer
           anchor={getAnchor()}
           open={drawerOpen}
-          onClose={handleClose}
-          disableEscapeKeyDown={!preventEscapeKey}
-          {...getBackdropProps()}
+          onClose={(_, reason) => {
+            if (isStatic && reason === "backdropClick") return;
+            handleClose();
+          }}
+          disableEscapeKeyDown={isStatic || !preventEscapeKey}
+          hideBackdrop={backDrop === RdsOffcanvasBackDrop.False}
+          slotProps={{
+            paper: {
+              "aria-labelledby": isCanvasTitle ? titleId : undefined,
+              ...(offcanvaswidth !== undefined && (getAnchor() === "left" || getAnchor() === "right")
+                ? { sx: { width: offcanvaswidth, maxWidth: "100vw" } }
+                : {}),
+            },
+          }}
           className={`offcanvas-drawer placement-${placement}`}
           id={offId}>
           <Box className={`offcanvas-container ${scrolling ? 'scrolling' : ''}`}>
             <Box className={`offcanvas-header ${isCanvasTitle ? '' : 'no-title'}`}>
               {isCanvasTitle ? (
                 <div className="offcanvas-title-wrap">
-                  <span className="offcanvas-title text-uppercase">{canvasTitle}</span>
+                  <span id={titleId} className="offcanvas-title text-uppercase">{canvasTitle}</span>
                 </div>
               ) : null}
-              <div className="offcanvas-close-wrap" id="close-btn">
+              <div className="offcanvas-close-wrap">
                 <RdsIconButton onClick={handleClose} tooltip={"Close"} className="offcanvas-close-button">
                   <Close />
                 </RdsIconButton>
@@ -123,11 +143,11 @@ const RdsCompOffcanvas = React.forwardRef<HTMLDivElement, RdsCompOffcanvasProps>
                 {children}
               </div>
               {(showPrimaryButton || showSecondaryButton || showTertiaryButton) && (
-                <Box className="d-flex justify-content-start mt-auto offcanvas-margin offcanvas-footer" id="offcanvas-btns">
+                <Box className="d-flex justify-content-start mt-auto offcanvas-margin offcanvas-footer">
                   <Box className="tertiary-button-container">
                     {showTertiaryButton && (
                       <RdsButton
-                        text="RESTORE TO DEFAULT"
+                        text={restoreButtonLabel}
                         style="transparent"
                         size="medium"
                         layout="text-only"
@@ -139,12 +159,12 @@ const RdsCompOffcanvas = React.forwardRef<HTMLDivElement, RdsCompOffcanvasProps>
                   </Box>
                   <Box className="secondary-button-container">
                     {showSecondaryButton && (
-                      <RdsButton text="CANCEL" style="outlined" size="medium" onClick={handleClose} className="offcanvas-cancel-btn" disableRipple sx={{ minWidth: 0, width: 'auto' }}/>
+                      <RdsButton text={cancelButtonLabel} style="outlined" size="medium" onClick={handleClose} className="offcanvas-cancel-btn" disableRipple sx={{ minWidth: 0, width: 'auto' }}/>
                     )}
                   </Box>
                   <Box className="primary-button-container">
                     {showPrimaryButton && (
-                      <RdsButton text="SAVE" style="filled" size="medium" onClick={handleClose} className="offcanvas-action-btn" disableRipple sx={{ minWidth: 0, width: 'auto' }} />
+                      <RdsButton text={saveButtonLabel} style="filled" size="medium" onClick={handleClose} className="offcanvas-action-btn" disableRipple sx={{ minWidth: 0, width: 'auto' }} />
                     )}
                   </Box>
                 </Box>

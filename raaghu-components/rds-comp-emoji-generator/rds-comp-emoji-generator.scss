@@ -8,7 +8,7 @@
   background-color: var(--rds-background-paper);
   border-radius: var(--rds-border-radius-lg);
   overflow: hidden;
-  width: var(--rds-emoji-generator-width);
+  width: min(var(--rds-emoji-generator-width), 100%);
   height: var(--rds-emoji-generator-height);
   box-shadow: var(--rds-elevation-2);
   gap: 0;
@@ -197,7 +197,7 @@
     }
 
     &--selected {
-      box-shadow: 0 2px 8px var(--rds-color-primary-30);
+      box-shadow: var(--rds-shadow-geo-y2-b8) var(--rds-color-primary-30);
     }
 
     .MuiChip-icon {

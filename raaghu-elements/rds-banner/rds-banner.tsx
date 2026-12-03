@@ -1,7 +1,7 @@
 import React from 'react';
 import { Alert as MuiAlert, AlertProps, IconButton } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import { Close } from '@mui/icons-material';
+import Close from '@mui/icons-material/Close';
 import {
   resolveBannerMainText,
   resolveBannerClasses,

@@ -614,3 +614,15 @@ describe('RdsCompMap', () => {
     });
   });
 });
+
+describe('RdsCompMap audit fixes', () => {
+  it('reads the CSS variables once per theme, not on every render', () => {
+    const spy = jest.spyOn(window, 'getComputedStyle');
+    const props: RdsCompMapProps = { mapList: [{ country: 'US', value: 1 }], color: '#f00' };
+    const { rerender } = render(<RdsCompMap {...props} />);
+    const afterFirst = spy.mock.calls.length;
+    rerender(<RdsCompMap {...props} title="again" />);
+    expect(spy.mock.calls.length).toBe(afterFirst);
+    spy.mockRestore();
+  });
+});

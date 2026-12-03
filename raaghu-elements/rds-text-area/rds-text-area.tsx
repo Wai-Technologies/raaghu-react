@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useState } from "react";
 import Box from "@mui/material/Box";
 import { joinClassNames, type RdsStylingPropsWithoutStyle } from "../shared/utils/styling-props";
+import { warnDeprecatedProp } from "../shared/utils/deprecation";
 import "./rds-text-area.scss";
 
 export enum TextareaState {
@@ -46,6 +47,7 @@ export interface RdsTextAreaProps extends RdsStylingPropsWithoutStyle {
 }
 
 const RdsTextArea = React.forwardRef<HTMLDivElement, RdsTextAreaProps>(function RdsTextArea(props, ref): React.JSX.Element {
+  if (props.state !== undefined) warnDeprecatedProp('RdsTextArea', 'state', '`disabled` and `selected`');
   const baseState = props.disabled
     ? TextareaState.Disabled
     : props.selected
@@ -73,14 +75,19 @@ const RdsTextArea = React.forwardRef<HTMLDivElement, RdsTextAreaProps>(function 
     setCurrentState(baseState);
   }, [baseState]);
 
+  const [prevValue, setPrevValue] = useState(props.value);
+  if (props.value !== prevValue) {
+    setPrevValue(props.value);
+    if (props.isMandatory && touched && props.value !== undefined) {
+      setIsMandatoryValid(props.value.trim().length > 0);
+    }
+  }
+
   useEffect(() => {
     if (!props.isMandatory) {
       setIsMandatoryValid(true);
-    } else if (touched && props.value !== undefined) {
-      // Re-validate a controlled value after interaction; uncontrolled input is validated in change/blur.
-      setIsMandatoryValid(props.value.trim().length > 0);
     }
-  }, [props.isMandatory, props.value, touched]);
+  }, [props.isMandatory]);
 
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const inputValue = e.target.value;

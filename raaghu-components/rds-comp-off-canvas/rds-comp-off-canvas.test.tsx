@@ -10,7 +10,7 @@ import { axe } from 'jest-axe';
 jest.mock('./rds-comp-off-canvas.scss', () => ({}));
 
 jest.mock('@mui/material', () => ({
-  Drawer: ({ children, anchor, open, _onClose, _onBackdropClick, className, id, ...props }: any) => (
+  Drawer: ({ children, anchor, open, onClose: _onClose, hideBackdrop: _hb, disableEscapeKeyDown: _de, slotProps, className, id, ...props }: any) => (
     open ? (
       <div
         data-testid="drawer"
@@ -18,6 +18,9 @@ jest.mock('@mui/material', () => ({
         data-open={open}
         className={className}
         id={id}
+        aria-labelledby={slotProps?.paper?.["aria-labelledby"]}
+        data-paper-width={slotProps?.paper?.sx?.width}
+        data-paper-maxwidth={slotProps?.paper?.sx?.maxWidth}
         {...props}
       >
         {children}
@@ -32,9 +35,7 @@ jest.mock('@mui/material', () => ({
   ),
 }));
 
-jest.mock('@mui/icons-material', () => ({
-  Close: () => <span data-testid="close-icon">×</span>,
-}));
+jest.mock('@mui/icons-material/Close', () => ({ __esModule: true, default: () => <span data-testid="close-icon">×</span> }));
 
 jest.mock('../../raaghu-elements/rds-button/rds-button', () => {
   return function MockRdsButton({ text, onClick, className, style, size, ...props }: any) {
@@ -216,6 +217,22 @@ describe('RdsCompOffcanvas', () => {
         const drawer = screen.getByTestId('drawer');
         expect(drawer).toHaveAttribute('data-open', 'true');
       });
+    });
+
+    it('calls onShow once per open click', async () => {
+      const onShow = jest.fn();
+      render(<RdsCompOffcanvas {...defaultProps} onShow={onShow} />);
+      fireEvent.click(screen.getByTestId('rds-button-open-off-canvas'));
+      expect(onShow).toHaveBeenCalledTimes(1);
+    });
+
+    it('labels the drawer with the title', async () => {
+      render(<RdsCompOffcanvas {...defaultProps} />);
+      fireEvent.click(screen.getByTestId('rds-button-open-off-canvas'));
+      const drawer = await screen.findByTestId('drawer');
+      const id = drawer.getAttribute('aria-labelledby');
+      expect(id).toBeTruthy();
+      expect(document.getElementById(id as string)).toHaveTextContent(defaultProps.canvasTitle);
     });
 
     it('should prevent backdrop click when static', async () => {
@@ -945,5 +962,42 @@ describe('RdsCompOffcanvas', () => {
       const results = await axe(container);
       expect(results).toHaveNoViolations();
     });
+  });
+});
+
+describe('RdsCompOffcanvas API additions', () => {
+  const base = { placement: RdsOffcanvasPlacement.End, backDrop: RdsOffcanvasBackDrop.True, offId: 'x', canvasTitle: 'T' };
+  it('applies offcanvaswidth only when passed', () => {
+    const { unmount } = render(<RdsCompOffcanvas {...base} open />);
+    expect(screen.getByTestId('drawer')).not.toHaveAttribute('data-paper-width');
+    unmount();
+    render(<RdsCompOffcanvas {...base} offcanvaswidth={400} open />);
+    expect(screen.getByTestId('drawer')).toHaveAttribute('data-paper-width', '400');
+    expect(screen.getByTestId('drawer')).toHaveAttribute('data-paper-maxwidth', '100vw');
+  });
+  it('supports controlled open and onOpenChange', () => {
+    const onOpenChange = jest.fn();
+    render(<RdsCompOffcanvas {...base} open={false} onOpenChange={onOpenChange} />);
+    expect(screen.queryByTestId('drawer')).toBeNull();
+    fireEvent.click(screen.getByText('Open Off Canvas'));
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(screen.queryByTestId('drawer')).toBeNull();
+  });
+  it('supports custom trigger, hidden trigger and labels', () => {
+    const { unmount } = render(<RdsCompOffcanvas {...base} trigger={<b>Go</b>} />);
+    expect(screen.queryByText('Open Off Canvas')).toBeNull();
+    fireEvent.click(screen.getByText('Go'));
+    expect(screen.getByTestId('drawer')).toBeInTheDocument();
+    unmount();
+    render(<RdsCompOffcanvas {...base} trigger={null} open showPrimaryButton showSecondaryButton showTertiaryButton
+      cancelButtonLabel="Nope" saveButtonLabel="Store" restoreButtonLabel="Reset" />);
+    expect(screen.queryByText('Open Off Canvas')).toBeNull();
+    expect(screen.getByText('Nope')).toBeInTheDocument();
+    expect(screen.getByText('Store')).toBeInTheDocument();
+    expect(screen.getByText('Reset')).toBeInTheDocument();
+  });
+  it('supports a custom open button label', () => {
+    render(<RdsCompOffcanvas {...base} openButtonLabel="Launch" />);
+    expect(screen.getByText('Launch')).toBeInTheDocument();
   });
 });

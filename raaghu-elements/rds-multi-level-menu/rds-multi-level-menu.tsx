@@ -3,6 +3,7 @@ import Box from '@mui/material/Box';
 import RdsButton from '../rds-button/rds-button';
 import { joinClassNames, type RdsStylingProps } from '../shared/utils/styling-props';
 import { MultiLevelMenuPanel } from './rds-multi-level-menu.helpers';
+import { warnDeprecatedProp } from '../shared/utils/deprecation';
 import './rds-multi-level-menu.scss';
 
 export type MenuOption = {
@@ -29,14 +30,15 @@ export const RdsMultiLevelMenu = React.forwardRef<HTMLDivElement, RdsMultiLevelM
   options,
   type = 'expandable',
   size = 'default',
-  state: stateProp = 'default',
+  state: stateProp,
   selected = false,
   onSelect,
   className,
   sx,
   style,
 }, ref) {
-  const state = selected ? 'selected' : stateProp;
+  if (stateProp !== undefined) warnDeprecatedProp('RdsMultiLevelMenu', 'state', '`selected`');
+  const state = selected ? 'selected' : (stateProp ?? 'default');
   const [anchorEls, setAnchorEls] = useState<(null | HTMLElement)[]>([null]);
   const [openIndexes, setOpenIndexes] = useState<number[]>([]);
   // Full index path of the selected option (e.g. [2, 0] = first child of the third root option).

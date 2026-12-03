@@ -15,7 +15,7 @@ const RdsCompAiGradientTextWithIcon = React.forwardRef<HTMLDivElement, RdsCompAi
   return (
     <Box ref={ref} className={joinClassNames("rds-gradient-text-with-icon", props.className)} sx={props.sx} style={props.style}>
       {props.showImage && (
-        <img src={props.logoUrl} className="rds-gradient-text-with-icon__logo" />
+        <img src={props.logoUrl} alt="" className="rds-gradient-text-with-icon__logo" />
       )}
 
       {props.showIcon && props.logo}

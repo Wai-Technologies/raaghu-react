@@ -55,3 +55,10 @@ $rds-bottom-navigation-mobile-breakpoint: 568px;
   cursor: not-allowed;
 }
 
+@media (max-width: 360px) {
+  .rds-bottom-navigation {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+  }
+}

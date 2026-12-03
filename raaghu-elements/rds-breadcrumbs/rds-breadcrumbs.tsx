@@ -227,6 +227,7 @@ const RdsBreadcrumbs = React.forwardRef<HTMLElement, RdsBreadcrumbsProps>(functi
               className={`${typographyClass.trim()}${isItemDisabled ? ' rds-breadcrumbs__item--disabled' : ''}`}
               onClick={isItemDisabled ? undefined : () => setSelectedIdx(index)}
               aria-disabled={isItemDisabled || undefined}
+              aria-current={isLast || item.active ? 'page' : undefined}
               style={{ cursor: isItemDisabled ? 'default' : 'pointer' }}
             >
               {showIcon && (item.showIcon !== false) && getIconComponent(item.icon, icon, index, item.label)}
@@ -241,6 +242,7 @@ const RdsBreadcrumbs = React.forwardRef<HTMLElement, RdsBreadcrumbsProps>(functi
           <Link
             key={item.href ?? item.label}
             color="inherit"
+            {...(item.href ? {} : { component: 'button', type: 'button' })}
             href={isItemDisabled ? undefined : item.href}
             aria-disabled={isItemDisabled || undefined}
             tabIndex={isItemDisabled ? -1 : undefined}

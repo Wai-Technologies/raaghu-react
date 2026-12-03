@@ -105,6 +105,9 @@ jobs:
       - name: Check raw style values in TypeScript
         run: node scripts/check-raw-values-in-ts.mjs
 
+      - name: Check undefined --rds-* custom properties
+        run: node scripts/check-undefined-rds-vars.mjs
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:

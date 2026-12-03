@@ -42,6 +42,6 @@
 }
 @include bp.between(mobile-lg, 896) {
   .rds-range .MuiSlider-root {
-    width: var(--rds-range-slider-width-tablet);
+    width: min(var(--rds-range-slider-width-tablet), 100%);
   }
 }

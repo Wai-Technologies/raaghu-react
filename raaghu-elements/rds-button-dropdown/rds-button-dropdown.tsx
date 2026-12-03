@@ -10,6 +10,7 @@ import RdsAvatar from '../rds-avatar/rds-avatar';
 import RdsSearch from '../rds-search/rds-search';
 import { mergeSx, styleToSx, type RdsStylingProps } from '../shared/utils/styling-props';
 import { forwardRefWithIndexSignature } from '../shared/utils/forward-ref';
+import { warnDeprecatedProp } from '../shared/utils/deprecation';
 
 /** Dropdown menu min-width per button size (medium keeps the original 176px). */
 const MENU_MIN_WIDTH: Record<'small' | 'medium' | 'large', number> = {
@@ -73,7 +74,7 @@ const RdsButtonDropdown = forwardRefWithIndexSignature<HTMLButtonElement, RdsBut
   options,
   multiSelect = false,
   ui,
-  state = 'default',
+  state,
   disabled = false,
   selected: selectedProp = false,
   rightIcon,
@@ -82,7 +83,7 @@ const RdsButtonDropdown = forwardRefWithIndexSignature<HTMLButtonElement, RdsBut
   layout = 'icon+text',
   styleType = 'primary',
   shape = 'rectangle',
-  buttonState = 'default',
+  buttonState,
   className,
   menuClassName,
   onChange,
@@ -90,6 +91,13 @@ const RdsButtonDropdown = forwardRefWithIndexSignature<HTMLButtonElement, RdsBut
   style: inlineStyle,
   ...legacyProps
 }, ref) {
+  if (state !== undefined) warnDeprecatedProp('RdsButtonDropdown', 'state', '`selected`');
+  if (buttonState !== undefined) warnDeprecatedProp('RdsButtonDropdown', 'buttonState', '`disabled` and `selected`');
+  if (legacyProps['showSearch'] !== undefined) warnDeprecatedProp('RdsButtonDropdown', 'showSearch', '`ui.search`');
+  if (legacyProps['showUserAvatar'] !== undefined) warnDeprecatedProp('RdsButtonDropdown', 'showUserAvatar', '`ui.avatar`');
+  if (legacyProps['showRadio'] !== undefined) warnDeprecatedProp('RdsButtonDropdown', 'showRadio', '`ui.selection`');
+  if (legacyProps['isShowLeftIcon'] !== undefined) warnDeprecatedProp('RdsButtonDropdown', 'isShowLeftIcon', '`ui.leftIcon`');
+  if (legacyProps['isShowRightIcon'] !== undefined) warnDeprecatedProp('RdsButtonDropdown', 'isShowRightIcon', '`ui.rightIcon`');
   const legacyShowSearch = typeof legacyProps['showSearch'] === 'boolean' ? (legacyProps['showSearch'] as boolean) : undefined;
   const legacyShowUserAvatar = typeof legacyProps['showUserAvatar'] === 'boolean' ? (legacyProps['showUserAvatar'] as boolean) : undefined;
   const legacyShowRadio = typeof legacyProps['showRadio'] === 'boolean' ? (legacyProps['showRadio'] as boolean) : undefined;
@@ -128,12 +136,9 @@ const RdsButtonDropdown = forwardRefWithIndexSignature<HTMLButtonElement, RdsBut
 
   const handleOptionChange = (id: string | number) => {
     if (multiSelect) {
-      setSelected(prev => {
-        const exists = prev.includes(id);
-        const next = exists ? prev.filter(i => i !== id) : [...prev, id];
-        onChange?.(next as string[]);
-        return next;
-      });
+      const next = selected.includes(id) ? selected.filter(i => i !== id) : [...selected, id];
+      setSelected(next);
+      onChange?.(next as string[]);
     } else {
       setSelected([id]);
       onChange?.(id.toString());

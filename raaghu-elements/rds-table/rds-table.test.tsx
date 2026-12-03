@@ -865,3 +865,56 @@ describe('RdsTable page props and select-all', () => {
     expect(onRowSelect).toHaveBeenCalledWith(['1', '2', '3', '4', '5']);
   });
 });
+
+describe('RdsTable server paging, row keys and a11y', () => {
+  const cols: RdsTableColumn[] = [{ id: 'name', label: 'Name' }];
+
+  it('shows server-paged rows when totalRows exceeds rows (EL-RX-03)', () => {
+    const rows = [{ id: 'a', name: 'Row A' }, { id: 'b', name: 'Row B' }];
+    renderWithTheme(
+      <RdsTable columns={cols} rows={rows} pagination pageSize={5} page={2} totalRows={50} />
+    );
+    expect(screen.getByText('Row A')).toBeInTheDocument();
+    expect(screen.getByText('Row B')).toBeInTheDocument();
+  });
+
+  it('clamps page when rows shrink (EL-RX-03)', () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({ id: String(i), name: `Row ${i}` }));
+    const { rerender } = renderWithTheme(
+      <RdsTable columns={cols} rows={many} pagination pageSize={5} page={2} />
+    );
+    rerender(
+      <ThemeProvider theme={createTheme()}>
+        <RdsTable columns={cols} rows={many.slice(0, 3)} pagination pageSize={5} page={2} />
+      </ThemeProvider>
+    );
+    expect(screen.getByText('Row 0')).toBeInTheDocument();
+  });
+
+  it('supports id 0, missing id and custom getRowKey (EDGE-01)', () => {
+    const onRowSelect = jest.fn();
+    const rows = [{ id: 0, name: 'Zero' }, { name: 'NoId' }];
+    renderWithTheme(<RdsTable columns={cols} rows={rows} selectable onRowSelect={onRowSelect} selectedRows={['0']} />);
+    const boxes = screen.getAllByRole('checkbox');
+    expect(boxes[1]).toBeChecked();
+    expect(boxes[2]).not.toBeChecked();
+    fireEvent.click(boxes[2]);
+    expect(onRowSelect).toHaveBeenCalledWith(['0', 1]);
+  });
+
+  it('uses getRowKey for selection (EDGE-01)', () => {
+    const onRowSelect = jest.fn();
+    const rows = [{ uid: 'u1', name: 'One' }];
+    renderWithTheme(
+      <RdsTable columns={cols} rows={rows} selectable onRowSelect={onRowSelect} getRowKey={(r) => r['uid'] as string} />
+    );
+    fireEvent.click(screen.getByLabelText('Select row 1'));
+    expect(onRowSelect).toHaveBeenCalledWith(['u1']);
+  });
+
+  it('labels row and select-all checkboxes (A11Y-06)', () => {
+    renderWithTheme(<RdsTable columns={cols} rows={[{ id: 1, name: 'A' }]} selectable />);
+    expect(screen.getByLabelText('Select all rows')).toBeInTheDocument();
+    expect(screen.getByLabelText('Select row 1')).toBeInTheDocument();
+  });
+});

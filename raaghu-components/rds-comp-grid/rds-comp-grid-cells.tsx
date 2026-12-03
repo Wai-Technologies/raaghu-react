@@ -12,12 +12,10 @@ import {
   ListItemIcon,
   ListItemText,
 } from '@mui/material';
-import {
-  MoreVert as MoreIcon,
-  Edit as EditIcon,
-  Delete as DeleteIcon,
-  Visibility as ViewIcon,
-} from '@mui/icons-material';
+import MoreIcon from '@mui/icons-material/MoreVert';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import ViewIcon from '@mui/icons-material/Visibility';
 import type { RdsCompGridColumn, RdsCompGridAction, GridRow } from './rds-comp-grid';
 import { HTML_CELL_SX } from './rds-comp-grid-helpers';
 

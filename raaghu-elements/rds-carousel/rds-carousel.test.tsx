@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import RdsCarousel, { RdsCarouselProps } from './rds-carousel';
 import '@testing-library/jest-dom';
@@ -668,5 +668,59 @@ describe('RdsCarousel', () => {
       expect(screen.getByText('T1')).toBeInTheDocument();
       expect(screen.getByText('S1')).toBeInTheDocument();
     });
+  });
+});
+
+describe('RdsCarousel audit fixes', () => {
+  const slides = (n: number) => Array.from({ length: n }, (_, i) => <div key={i}>Slide {i + 1}</div>);
+
+  it('clamps the active slide when children shrink', () => {
+    const { container, rerender } = render(<RdsCarousel>{slides(3)}</RdsCarousel>);
+    fireEvent.click(screen.getByLabelText('Next slide'));
+    fireEvent.click(screen.getByLabelText('Next slide'));
+    rerender(<RdsCarousel>{slides(2)}</RdsCarousel>);
+    const indicators = container.querySelectorAll('.rds-carousel__indicator');
+    expect(indicators).toHaveLength(2);
+    expect(indicators[1]).toHaveClass('rds-carousel__indicator__active');
+  });
+
+  it('follows the state prop without a ref write during render', () => {
+    const { container, rerender } = render(<RdsCarousel state="1">{slides(3)}</RdsCarousel>);
+    rerender(<RdsCarousel state="3">{slides(3)}</RdsCarousel>);
+    expect(container.querySelectorAll('.rds-carousel__indicator')[2]).toHaveClass('rds-carousel__indicator__active');
+  });
+
+  it('does not invent placeholder titles', () => {
+    render(<RdsCarousel style="with title">{slides(2)}</RdsCarousel>);
+    expect(screen.queryByText('Card Title')).not.toBeInTheDocument();
+  });
+
+  it('renders indicators with unique keys', () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    render(<RdsCarousel>{[<div key="a">1</div>, <div key="b">2</div>]}</RdsCarousel>);
+    expect(spy.mock.calls.some((c) => String(c[0]).includes('same key'))).toBe(false);
+    spy.mockRestore();
+  });
+});
+
+describe('RdsCarousel a11y semantics', () => {
+  const slides = [<div key="a">A</div>, <div key="b">B</div>, <div key="c">C</div>];
+
+  it('renders dots as labelled buttons and hides inactive slides', () => {
+    const { container } = render(<RdsCarousel>{slides}</RdsCarousel>);
+    fireEvent.click(screen.getByRole('button', { name: 'Go to slide 2' }));
+    const items = container.querySelectorAll('.rds-carousel__slide');
+    expect(items[1]).not.toHaveAttribute('aria-hidden');
+    expect(items[0]).toHaveAttribute('aria-hidden', 'true');
+    expect(items[0]).toHaveAttribute('inert');
+  });
+
+  it('pauses autoplay while hovered', () => {
+    jest.useFakeTimers();
+    const { container } = render(<RdsCarousel autoPlay autoPlayInterval={1000}>{slides}</RdsCarousel>);
+    fireEvent.mouseEnter(container.firstChild as Element);
+    act(() => { jest.advanceTimersByTime(3000); });
+    expect(container.querySelectorAll('.rds-carousel__slide')[0]).not.toHaveAttribute('aria-hidden');
+    jest.useRealTimers();
   });
 });

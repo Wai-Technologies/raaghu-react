@@ -719,18 +719,18 @@
   color: var(--rds-text-primary);
 }
 
-body[data-bs-theme="dark"],
-.MuiMenu-list,
-.MuiAutocomplete-listbox,
-.MuiSelect-root .MuiMenu-list,
+.rds-kanban-board-container .MuiMenu-list,
+.rds-kanban-board-container .MuiAutocomplete-listbox,
+.rds-kanban-board-container .MuiList-root,
+.rds-kanban-board-container .MuiMenuList-root,
+.rds-kanban-board-container .MuiSelect-select,
+.rds-kanban-board-container .MuiPaper-root,
+.rds-kanban-board-container [role="listbox"],
+.rds-kanban-board-container [role="menu"],
+.rds-kanban-board__select-menu,
 .rds-kanban-board__select-menu .MuiMenu-list,
+.rds-kanban-board__autocomplete-paper,
 .rds-kanban-board__autocomplete-paper .MuiAutocomplete-listbox,
-.MuiList-root,
-.MuiMenuList-root,
-.MuiSelect-select,
-.MuiPaper-root,
-[role="listbox"],
-[role="menu"],
 .kanban-board *,
 .rds-kanban-board-container * {
   &::-webkit-scrollbar {
@@ -752,16 +752,11 @@ body[data-bs-theme="dark"],
   overflow: -moz-scrollbars-none;
 }
 
-.MuiPopover-root,
-.MuiMenu-root,
-.MuiPopover-paper,
-.MuiMenu-paper,
-.MuiPaper-elevation8,
-.MuiPaper-elevation16,
-div[role="presentation"],
-ul[role="listbox"],
-div[role="menu"],
-.MuiModal-root {
+.rds-kanban-board-container .MuiMenu-root,
+.rds-kanban-board-container .MuiMenu-paper,
+.rds-kanban-board__menu-paper,
+.rds-kanban-board__select-menu,
+.rds-kanban-board__autocomplete-paper {
   scrollbar-width: none;
   -ms-overflow-style: none;
 
@@ -782,21 +777,15 @@ div[role="menu"],
   }
 }
 
-.css-1umw9bq-MuiSvgIcon-root {
+:where(.rds-kanban-board-container) .MuiSvgIcon-root {
   fill: var(--rds-text-disabled);
 }
 
-.css-120dh41-MuiSvgIcon-root {
-  fill: var(--rds-text-disabled);
-}
-
-body[data-bs-theme="dark"],
-html[data-bs-theme="dark"],
-body[data-theme="dark"],
-html[data-theme="dark"],
-.theme-dark,
-.dark-theme,
-.rds-theme--dark {
+[data-theme="dark"] :where(.rds-kanban-board-container),
+[data-bs-theme="dark"] :where(.rds-kanban-board-container),
+.theme-dark :where(.rds-kanban-board-container),
+.dark-theme :where(.rds-kanban-board-container),
+.rds-theme--dark :where(.rds-kanban-board-container) {
   .kanban-board {
     &__card {
       background-color: var(--rds-background-paper, transparent);

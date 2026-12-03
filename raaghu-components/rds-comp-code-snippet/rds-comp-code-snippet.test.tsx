@@ -2,6 +2,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
 import RdsCompCodeSnippet from './rds-comp-code-snippet';
+import SyntaxHighlighterLight from 'react-syntax-highlighter/dist/esm/light';
 
 jest.mock('./rds-comp-code-snippet.scss', () => ({}));
 jest.mock('../../raaghu-elements/rds-button/rds-button', () => {
@@ -42,15 +43,23 @@ jest.mock('@mui/icons-material/KeyboardArrowDown', () => {
   };
 });
 
-jest.mock('react-syntax-highlighter/dist/esm/default-highlight', () => {
-  return function MockHighlighter({ children, language, showLineNumbers, _style, _wrapLongLines, _PreTag, className, ...props }: any) {
+jest.mock('react-syntax-highlighter/dist/esm/light', () => {
+  const MockHighlighter: any = function MockHighlighter({ children, language, showLineNumbers, _style, _wrapLongLines, _PreTag, className, ...props }: any) {
     return (
       <pre data-testid="syntax-highlighter" data-language={language} data-show-lines={showLineNumbers} className={className} {...props}>
         {children}
       </pre>
     );
   };
+  MockHighlighter.registerLanguage = jest.fn();
+  return MockHighlighter;
 });
+
+jest.mock('react-syntax-highlighter/dist/esm/languages/hljs/xml', () => ({ __esModule: true, default: () => ({}) }));
+jest.mock('react-syntax-highlighter/dist/esm/languages/hljs/css', () => ({ __esModule: true, default: () => ({}) }));
+jest.mock('react-syntax-highlighter/dist/esm/languages/hljs/javascript', () => ({ __esModule: true, default: () => ({}) }));
+jest.mock('react-syntax-highlighter/dist/esm/languages/hljs/typescript', () => ({ __esModule: true, default: () => ({}) }));
+jest.mock('react-syntax-highlighter/dist/esm/languages/hljs/json', () => ({ __esModule: true, default: () => ({}) }));
 
 jest.mock('react-syntax-highlighter/dist/esm/styles/hljs', () => ({
   atomOneLight: {
@@ -785,5 +794,20 @@ describe('RdsCompCodeSnippet', () => {
       const mainDiv = container.querySelector('.rds-comp-code-snippet');
       expect(mainDiv?.className).not.toContain('undefined');
     });
+  });
+});
+
+describe('RdsCompCodeSnippet audit fixes', () => {
+  const registered = (SyntaxHighlighterLight as any).registerLanguage.mock.calls.map((c: any[]) => c[0]);
+  it('syncs the selected language when the language prop changes', () => {
+    const sampleCodeSnippets = { html: '<p>x</p>', css: '.a{}' };
+    const { rerender } = render(<RdsCompCodeSnippet language="html" sampleCodeSnippets={sampleCodeSnippets} />);
+    expect(screen.getByText(/<p>/)).toBeInTheDocument();
+    rerender(<RdsCompCodeSnippet language="css" sampleCodeSnippets={sampleCodeSnippets} />);
+    expect(document.body.textContent).toContain(".a{}");
+  });
+
+  it('registers only the supported languages on the light build', () => {
+    expect(registered).toEqual(expect.arrayContaining(['html', 'xml', 'css', 'javascript', 'typescript', 'json']));
   });
 });

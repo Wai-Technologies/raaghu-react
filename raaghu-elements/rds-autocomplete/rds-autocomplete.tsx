@@ -5,6 +5,7 @@ import Radio from '@mui/material/Radio';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { mergeSx } from '../shared/utils/styling-props';
+import { warnDeprecatedProp } from '../shared/utils/deprecation';
 import './rds-autocomplete.scss';
 
 export interface RdsAutocompleteProps<T> extends Omit<AutocompleteProps<T, boolean, false, false>, 'renderInput' | 'ref'> {
@@ -45,7 +46,7 @@ const RdsAutocomplete = React.forwardRef(function RdsAutocomplete<T extends { la
   showHintText = false,
   selectSize = 'medium',
   controlStyle = 'default',
-  state = 'default',
+  state: stateProp,
   expanded: expandedProp,
   selected: selectedProp,
   isShowCheckbox = false,
@@ -64,6 +65,8 @@ const RdsAutocomplete = React.forwardRef(function RdsAutocomplete<T extends { la
   sx,
   ...props
 }: RdsAutocompleteProps<T>, ref: React.ForwardedRef<HTMLDivElement>) {
+  if (stateProp !== undefined) warnDeprecatedProp('RdsAutocomplete', 'state', '`expanded`, `selected` and `disabled`');
+  const state = stateProp ?? 'default';
   const isExpanded = expandedProp ?? state === 'expanded';
   const isSelected = selectedProp ?? state === 'selected';
   const isDisabled = Boolean(props.disabled) || state === 'disabled';
@@ -73,20 +76,16 @@ const RdsAutocomplete = React.forwardRef(function RdsAutocomplete<T extends { la
       ? (isSelected && props.options ? [props.options[0] as T] : [])
       : (isSelected && props.options ? (props.options[0] as T) : null);
   });
-  const isFirstRender = React.useRef(true);
   const isValueControlled = valueProp !== undefined;
-
-  React.useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
+  const [prevSync, setPrevSync] = React.useState({ isSelected, options: props.options, allowMultiple });
+  if (prevSync.isSelected !== isSelected || (isSelected && prevSync.options !== props.options) || prevSync.allowMultiple !== allowMultiple) {
+    setPrevSync({ isSelected, options: props.options, allowMultiple });
     if (isSelected && props.options) {
       setSelectedValue(allowMultiple ? [props.options[0] as T] : (props.options[0] as T));
     } else {
       setSelectedValue(allowMultiple ? [] : null);
     }
-  }, [isSelected, props.options, allowMultiple]);
+  }
 
   const [open, setOpen] = React.useState(isExpanded);
   
@@ -226,8 +225,9 @@ const RdsAutocomplete = React.forwardRef(function RdsAutocomplete<T extends { la
 
         popupIcon={popupIcon}
         renderInput={(params) => {
+          const effectiveValue = isValueControlled ? valueProp : selectedValue;
           const shouldShowPlaceholder = allowMultiple
-            ? (Array.isArray(selectedValue) ? selectedValue.length === 0 : !selectedValue)
+            ? (Array.isArray(effectiveValue) ? effectiveValue.length === 0 : !effectiveValue)
             : true;
 
           return (

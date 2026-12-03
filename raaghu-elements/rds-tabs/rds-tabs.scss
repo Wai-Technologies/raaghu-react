@@ -220,7 +220,7 @@
   border-top-color: var(--rds-color-hover-bg);
 }
 
-.css-jhczcq-MuiTabs-root{
+.rds-tabs.MuiTabs-root{
   overflow: visible;
 }
 
@@ -239,7 +239,7 @@
   width: var(--rds-tabs-tab-max-width);
 }
 
-.css-1usuzwp-MuiButtonBase-root-MuiTab-root{
+:where(.rds-tabs) .MuiTab-root{
   --rds-tabs-tab-max-width: 150px;
   overflow: visible;
   max-width: var(--rds-tabs-tab-max-width);
@@ -335,8 +335,7 @@
    font-size: 1.2em;
 }
 
-.css-nowihk-MuiButtonBase-root-MuiTab-root,
-.css-r0euln-MuiButtonBase-root-MuiTab-root {
+:where(.rds-tabs) .MuiTab-root {
   --rds-tabs-tab-max-width: 150px;
   max-width: var(--rds-tabs-tab-max-width);
 }
@@ -357,8 +356,7 @@
   width: var(--rds-tabs-tab-max-width);
 }
 
-.css-gb4ru6,
-.css-1ar1kv5 {
+.rds-tabs .MuiTabs-indicator {
   background-color: unset;
 }
 

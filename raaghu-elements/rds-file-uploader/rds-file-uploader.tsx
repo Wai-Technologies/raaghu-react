@@ -71,6 +71,8 @@ const RdsFileUploader = React.forwardRef<HTMLDivElement, RdsFileUploaderProps>(f
     multiple,
     onFilesChange,
     onUpload,
+    accept,
+    disabled,
   });
 
   if (mode === 'standard') {

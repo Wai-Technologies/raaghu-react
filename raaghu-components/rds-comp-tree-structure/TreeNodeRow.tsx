@@ -1,4 +1,4 @@
-import { type MouseEvent, type ChangeEvent } from 'react';
+import { type MouseEvent, type ChangeEvent, type FocusEvent } from 'react';
 import clsx from 'clsx';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import FolderIcon from '@mui/icons-material/Folder';
@@ -32,6 +32,14 @@ export const TreeNodeRow = ({
 }) => {
   const isExpanded = expandedNodeIds.includes(node.id);
   const isHovered = hoveredNodeId === node.id;
+  const isExpandable = Boolean(node.children && node.children.length > 0 && level < maxLevel);
+  const nodeLabel = props.text || node.name;
+
+  const handleFocus = () => setHoveredNodeId(node.id);
+
+  const handleBlur = (e: FocusEvent<HTMLElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHoveredNodeId(null);
+  };
 
   const handleChevronClick = (e: MouseEvent) => {
     e.stopPropagation();
@@ -74,7 +82,12 @@ export const TreeNodeRow = ({
   };
 
   return (
-    <div className="rds-comp-tree-structure__node-container">
+    <div
+      className="rds-comp-tree-structure__node-container"
+      role="treeitem"
+      aria-level={level}
+      aria-expanded={isExpandable ? isExpanded : undefined}
+    >
       <div
         className={clsx(
           'rds-comp-tree-structure__node',
@@ -86,6 +99,8 @@ export const TreeNodeRow = ({
           className="rds-comp-tree-structure__node-content"
           onMouseEnter={(e) => handleMouseEnter(e as any)}
           onMouseLeave={(e) => handleMouseLeave(e as any)}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
         >
           {(node.children && level < maxLevel && props.showChewron) && (
             <button
@@ -96,6 +111,7 @@ export const TreeNodeRow = ({
               )}
               onClick={handleChevronClick}
               aria-label="Toggle node"
+              aria-expanded={isExpanded}
             >
               <ChevronRightIcon />
             </button>
@@ -111,6 +127,7 @@ export const TreeNodeRow = ({
                 status={props.checkedNodes?.includes(node.id) ? 'checked' : 'unchecked'}
                 showText={false}
                 size="small"
+                aria-label={`Select ${nodeLabel}`}
               />
             </div>
           )}
@@ -176,6 +193,7 @@ export const TreeNodeRow = ({
       {isExpanded && node.children && level < maxLevel && node.children.map((child: TreeNode) => (
         <div
           className="rds-comp-tree-structure__node-children"
+          role="group"
           key={child.id}
           style={{ overflow: 'visible' }}
         >

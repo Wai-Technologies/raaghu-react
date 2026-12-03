@@ -57,6 +57,7 @@ const RdsCompTextEditor = React.forwardRef<HTMLDivElement, RdsCompTextEditorProp
     const [deps, setDeps] = useState<EditorDeps | null>(null);
     const [editorState, setEditorState] = useState<DraftEditorStateInstance | null>(null);
     const [isTouch, setIsTouch] = useState(false);
+    const [loadError, setLoadError] = useState(false);
     const editorRef = useRef<unknown>(null);
     const lastEmittedRef = useRef<string | undefined>(undefined);
 
@@ -79,7 +80,7 @@ const RdsCompTextEditor = React.forwardRef<HTMLDivElement, RdsCompTextEditorProp
             const htmlToDraft = ((htmlToDraftMod as Record<string, unknown>).default ?? htmlToDraftMod) as EditorDeps['htmlToDraft'];
 
             setDeps({ EditorState, convertToRaw, ContentState, Editor, draftToHtml, htmlToDraft });
-        });
+        }).catch(() => setLoadError(true));
     }, []);
 
     useEffect(() => {
@@ -110,6 +111,7 @@ const RdsCompTextEditor = React.forwardRef<HTMLDivElement, RdsCompTextEditorProp
     };
 
     const isEmpty = () => {
+        if (loadError) return !props.value || props.value.trim() === '';
         if (!deps || !editorState) return true;
         return editorState.getCurrentContent().getPlainText().trim() === '';
     };
@@ -139,7 +141,21 @@ const RdsCompTextEditor = React.forwardRef<HTMLDivElement, RdsCompTextEditorProp
                 </Label>
             )}
             <Box ref={ref} id={props.id} className={joinClassNames(`rds-comp-text-editor ${stateClass}`, props.className)} sx={props.sx} style={props.style}>
-                {!deps || !editorState ? (
+                {loadError ? (
+                    <textarea
+                        className="rds-comp-text-editor__fallback"
+                        style={{ width: '100%', minHeight: editorMinHeight, resize: isResizable ? 'vertical' : 'none' }}
+                        value={props.value ?? ''}
+                        placeholder={props.placeholder}
+                        readOnly={props.readOnly || isDisabled}
+                        disabled={isDisabled}
+                        aria-label={props.label ?? props.placeholder ?? 'Text editor'}
+                        onChange={(e) => {
+                            setIsTouch(true);
+                            props.onChange?.(e.target.value, { ops: [{ insert: e.target.value }] }, 'user', null);
+                        }}
+                    />
+                ) : !deps || !editorState ? (
                     <div
                         className="rds-comp-text-editor__skeleton"
                         style={{ minHeight: editorMinHeight }}

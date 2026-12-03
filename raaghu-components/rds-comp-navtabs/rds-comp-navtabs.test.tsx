@@ -90,4 +90,29 @@ describe('RdsCompNavtabs', () => {
       expect(results).toHaveNoViolations();
     });
   });
+
+  describe('Tab semantics (A11Y-19)', () => {
+    it('uses tablist/tab roles and marks only the active tab', () => {
+      render(
+        <RdsCompNavtabs
+          type="tabs"
+          activeNavTabId={1}
+          navtabsItems={[
+            { id: 1, label: 'One' },
+            { id: 2, label: 'Two', disabled: true, count: 0 },
+          ]}
+        />
+      );
+      expect(screen.getByRole('tablist')).toBeInTheDocument();
+      const [one, two] = screen.getAllByRole('tab');
+      expect(one).toHaveAttribute('aria-selected', 'true');
+      expect(one).toHaveAttribute('aria-current', 'page');
+      expect(two).toHaveAttribute('aria-selected', 'false');
+      expect(two).not.toHaveAttribute('aria-current');
+      fireEvent.click(two);
+      expect(two).toHaveAttribute('aria-selected', 'false');
+      expect(two.textContent).toBe('Two');
+    });
+  });
+
 });

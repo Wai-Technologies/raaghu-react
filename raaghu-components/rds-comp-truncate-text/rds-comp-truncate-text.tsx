@@ -57,7 +57,7 @@ const RdsCompTruncateText = React.forwardRef<HTMLDivElement, RdsCompTruncateText
       style={style}
     >
       {state === TruncateTextState.Hover && isHovered && text.length > maxLength ? (
-        <RdsTooltip label={text} title={text} style="bottom" arrow>
+        <RdsTooltip label={text} title={text} placement="bottom" arrow>
           <span>{displayText}</span>
         </RdsTooltip>
       ) : (

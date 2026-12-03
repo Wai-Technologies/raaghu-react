@@ -1,4 +1,4 @@
-import { forwardRef, useState, type ChangeEvent, type FocusEvent } from 'react';
+import { forwardRef, useState, type ChangeEvent, type FocusEvent, type KeyboardEvent } from 'react';
 import { Box, IconButton, InputBase, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
@@ -46,8 +46,8 @@ const RdsCounter = forwardRef<HTMLDivElement, RdsCounterProps>(function RdsCount
   onChange,
   defaultValue,
   min = 0,
-  max = Infinity,
-  step = 1,
+  max: maxProp = Infinity,
+  step: stepProp = 1,
   disabled = false,
   size = 'medium',
   showInput = true,
@@ -64,6 +64,8 @@ const RdsCounter = forwardRef<HTMLDivElement, RdsCounterProps>(function RdsCount
   sx,
   style,
 }, ref) {
+  const max = maxProp < min ? min : maxProp;
+  const step = stepProp > 0 ? stepProp : 1;
   const isControlled = typeof value === 'number' && typeof onChange === 'function';
   const [internalValue, setInternalValue] = useState<number | undefined>(
     typeof defaultValue === 'number' ? defaultValue : undefined
@@ -100,6 +102,10 @@ const RdsCounter = forwardRef<HTMLDivElement, RdsCounterProps>(function RdsCount
       updateValue(undefined);
       return;
     }
+    if (raw === '-' && min < 0) {
+      setDraft('-');
+      return;
+    }
     if (!/^-?\d+$/.test(raw)) return;
     const newValue = parseInt(raw, 10);
     if (newValue >= min && newValue <= max) {
@@ -107,6 +113,19 @@ const RdsCounter = forwardRef<HTMLDivElement, RdsCounterProps>(function RdsCount
       updateValue(newValue);
     } else if (canReachRange(newValue, min, max)) {
       setDraft(String(newValue));
+    }
+  };
+
+  const atMin = typeof currentValue === 'number' && currentValue <= min;
+  const atMax = typeof currentValue === 'number' && currentValue >= max;
+
+  const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!atMax) handleIncrement();
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (!atMin) handleDecrement();
     }
   };
 
@@ -139,6 +158,7 @@ const RdsCounter = forwardRef<HTMLDivElement, RdsCounterProps>(function RdsCount
         value={draft ?? (typeof currentValue === 'number' ? currentValue : '')}
         onChange={handleInputChange}
         onBlur={handleInputBlur}
+        onKeyDown={handleInputKeyDown}
         disabled={effectiveDisabled}
         className={clsx(
           'rds-counter__input',
@@ -148,7 +168,7 @@ const RdsCounter = forwardRef<HTMLDivElement, RdsCounterProps>(function RdsCount
         )}
         inputProps={{
           inputMode: 'numeric',
-          pattern: '[0-9]*',
+          pattern: min < 0 ? '-?[0-9]*' : '[0-9]*',
           min,
           max,
           'aria-label': titleText ? `${titleText} value` : 'counter value',
@@ -171,15 +191,17 @@ const RdsCounter = forwardRef<HTMLDivElement, RdsCounterProps>(function RdsCount
   const decButton = (
     <IconButton
       aria-label="Decrease value"
-      onClick={handleDecrement}
-  disabled={effectiveDisabled || (typeof currentValue === 'number' ? currentValue <= min : false)}
+      onClick={atMin ? undefined : handleDecrement}
+      disabled={effectiveDisabled}
+      aria-disabled={atMin || effectiveDisabled ? true : undefined}
+      disableRipple={atMin}
       size={size === 'small' ? 'small' : 'medium'}
       className={clsx(
         'rds-counter__button',
         'rds-counter__button--decrement',
         `rds-counter__button--${variant}`,
         `rds-counter__button--${size}`,
-        (effectiveDisabled || (typeof currentValue === 'number' && currentValue <= min)) && 'rds-counter__button--disabled',
+        (effectiveDisabled || atMin) && 'rds-counter__button--disabled',
       )}
     >
       <RemoveIcon className={`rds-counter__icon rds-counter__icon--${variant} rds-counter__icon--${size}`} />
@@ -188,15 +210,17 @@ const RdsCounter = forwardRef<HTMLDivElement, RdsCounterProps>(function RdsCount
   const incButton = (
     <IconButton
       aria-label="Increase value"
-      onClick={handleIncrement}
-  disabled={effectiveDisabled || (typeof currentValue === 'number' ? currentValue >= max : false)}
+      onClick={atMax ? undefined : handleIncrement}
+      disabled={effectiveDisabled}
+      aria-disabled={atMax || effectiveDisabled ? true : undefined}
+      disableRipple={atMax}
       size={size === 'small' ? 'small' : 'medium'}
       className={clsx(
         'rds-counter__button',
         'rds-counter__button--increment',
         `rds-counter__button--${variant}`,
         `rds-counter__button--${size}`,
-        (effectiveDisabled || (typeof currentValue === 'number' && currentValue >= max)) && 'rds-counter__button--disabled',
+        (effectiveDisabled || atMax) && 'rds-counter__button--disabled',
       )}
     >
       <AddIcon className={`rds-counter__icon rds-counter__icon--${variant} rds-counter__icon--${size}`} />

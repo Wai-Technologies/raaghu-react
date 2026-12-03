@@ -823,3 +823,24 @@ describe('RdsPopover', () => {
     });
   });
 });
+
+describe('RdsPopover slotProps.paper merging', () => {
+  it('keeps the internal paper class and merges consumer paper props', () => {
+    const anchor = document.createElement('div');
+    document.body.appendChild(anchor);
+    renderWithTheme(
+      <RdsPopover
+        isOpen
+        onClose={jest.fn()}
+        anchorEl={anchor}
+        slotProps={{ paper: { className: 'mine', sx: { color: 'red' }, 'data-x': 'y' } as any }}
+      >
+        Content
+      </RdsPopover>
+    );
+    const paper = document.querySelector('.rds-popover__paper') as HTMLElement;
+    expect(paper).toHaveClass('mine');
+    expect(paper).toHaveAttribute('data-x', 'y');
+    document.body.removeChild(anchor);
+  });
+});

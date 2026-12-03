@@ -282,8 +282,8 @@ const RdsCompAudioPlayer = React.forwardRef<HTMLDivElement, AudioPlayerProps>(fu
         <Box ref={ref} className={joinClassNames("rds-comp-audio-player__edition-container", className)} sx={sx} style={style}>
           <audio ref={audioRef} src={src} />
           <div className="rds-comp-audio-player__edition-buttons-top">
-            <RdsButton color="primary" size="medium" text="Cancel" layout="text-only" shape="rectangle" state="default" style="transparent" onClick={handleCancel} />
-            <RdsButton color="primary" size="medium" text="Save" layout="text-only" shape="rectangle" state="default"  style="filled" onClick={handleSave} />
+            <RdsButton color="primary" size="medium" text="Cancel" layout="text-only" shape="rectangle" style="transparent" onClick={handleCancel} />
+            <RdsButton color="primary" size="medium" text="Save" layout="text-only" shape="rectangle" style="filled" onClick={handleSave} />
           </div>
           <div className="rds-comp-audio-player__edition-timemarks">
             {[...Array(timeMarks.count)].map((_, i) => (<span key={`timemark-${timeMarks.interval}-${i}`} className="rds-comp-audio-player__edition-timemark">{formatTimeMark(i * timeMarks.interval)}</span>))}

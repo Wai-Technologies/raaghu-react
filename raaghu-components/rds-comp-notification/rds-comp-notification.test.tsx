@@ -39,9 +39,7 @@ jest.mock('@mui/material', () => ({
   ),
 }));
 
-jest.mock('@mui/icons-material', () => ({
-  Close: () => <span data-testid="close-icon">×</span>,
-}));
+jest.mock('@mui/icons-material/Close', () => ({ __esModule: true, default: () => <span data-testid="close-icon">×</span> }));
 
 jest.mock('../../raaghu-elements', () => ({
   RdsButton: ({ text, onClick, className, style, color, size }: any) => (

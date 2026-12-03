@@ -80,13 +80,21 @@ const RdsAlert = forwardRefWithIndexSignature<HTMLDivElement, RdsAlertProps>(fun
   if (type !== undefined) warnDeprecatedProp('RdsAlert', 'type', '`color`');
   if (severity !== undefined) warnDeprecatedProp('RdsAlert', 'severity', '`color`');
   const legacyShowIcon = typeof props['showIcon'] === 'boolean' ? (props['showIcon'] as boolean) : undefined;
+  if (legacyShowIcon !== undefined) warnDeprecatedProp('RdsAlert', 'showIcon', '`content.icon`');
   const legacyShowTitle = typeof props['showTitle'] === 'boolean' ? (props['showTitle'] as boolean) : undefined;
+  if (legacyShowTitle !== undefined) warnDeprecatedProp('RdsAlert', 'showTitle', '`content.title`');
   const legacyShowDescription = typeof props['showDescription'] === 'boolean' ? (props['showDescription'] as boolean) : undefined;
+  if (legacyShowDescription !== undefined) warnDeprecatedProp('RdsAlert', 'showDescription', '`content.description`');
   const legacyMultiline = typeof props['multiline'] === 'boolean' ? (props['multiline'] as boolean) : undefined;
+  if (legacyMultiline !== undefined) warnDeprecatedProp('RdsAlert', 'multiline', '`content.multiline`');
   const legacyShowLink = typeof props['showLink'] === 'boolean' ? (props['showLink'] as boolean) : undefined;
+  if (legacyShowLink !== undefined) warnDeprecatedProp('RdsAlert', 'showLink', '`actions.link`');
   const legacyShowSecondary = typeof props['showSecondary'] === 'boolean' ? (props['showSecondary'] as boolean) : undefined;
+  if (legacyShowSecondary !== undefined) warnDeprecatedProp('RdsAlert', 'showSecondary', '`actions.secondary`');
   const legacyShowPrimary = typeof props['showPrimary'] === 'boolean' ? (props['showPrimary'] as boolean) : undefined;
+  if (legacyShowPrimary !== undefined) warnDeprecatedProp('RdsAlert', 'showPrimary', '`actions.primary`');
   const legacyShowButtons = typeof props['showButtons'] === 'boolean' ? (props['showButtons'] as boolean) : undefined;
+  if (legacyShowButtons !== undefined) warnDeprecatedProp('RdsAlert', 'showButtons', '`actions.visibility`');
 
   const showIcon = content?.icon ? content.icon === 'visible' : (legacyShowIcon ?? true);
   const showTitle = content?.title ? content.title === 'visible' : (legacyShowTitle ?? false);

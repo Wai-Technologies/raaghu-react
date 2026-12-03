@@ -124,6 +124,10 @@ const RdsCompToast = forwardRefWithIndexSignature<HTMLDivElement, RdsCompToastPr
     const showDismiss = props.chrome?.dismiss ? props.chrome.dismiss === 'visible' : (legacyShowDismiss ?? false);
     const showSubText = props.chrome?.subText ? props.chrome.subText === 'visible' : (legacyShowSubText ?? false);
 
+    if (legacyShowHeader !== undefined) warnDeprecatedProp('RdsCompToast', 'showHeader', '`chrome.header`');
+    if (legacyShowLeading !== undefined) warnDeprecatedProp('RdsCompToast', 'showLeading', '`chrome.leading`');
+    if (legacyShowDismiss !== undefined) warnDeprecatedProp('RdsCompToast', 'showDismiss', '`chrome.dismiss`');
+    if (legacyShowSubText !== undefined) warnDeprecatedProp('RdsCompToast', 'showSubText', '`chrome.subText`');
     if (props.severity !== undefined) warnDeprecatedProp('RdsCompToast', 'severity', '`color`');
     if (props.state !== undefined) warnDeprecatedProp('RdsCompToast', 'state', '`color`');
     const resolvedState =

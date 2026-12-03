@@ -1,10 +1,14 @@
 import { eSignaturePenColors } from '../../raaghu-react-themes/tokens/design-tokens';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Box, Typography, IconButton, Paper } from '@mui/material';
-import { Brush, Save, Delete, Undo } from '@mui/icons-material';
+import Brush from '@mui/icons-material/Brush';
+import Save from '@mui/icons-material/Save';
+import Delete from '@mui/icons-material/Delete';
+import Undo from '@mui/icons-material/Undo';
 import { RdsESignatureUpload, RdsESignatureChoose } from './rds-comp-e-signature-modes';
 import './rds-comp-e-signature.scss';
 import { joinClassNames, type RdsStylingProps } from '../../raaghu-elements/shared/utils/styling-props';
+import { warnDeprecatedProp } from '../../raaghu-elements/shared/utils/deprecation';
 
 export interface RdsCompESignatureProps extends RdsStylingProps {
   mode?: 'draw' | 'upload' | 'choose';
@@ -36,6 +40,7 @@ const RdsCompESignature = React.forwardRef<HTMLDivElement, RdsCompESignatureProp
   disabledFooterMessage = 'Another method already selected',
   onSignatureChange,
   onSave,
+  signatureData,
   predefinedSignatures = [
     { id: '1', name: 'Style 1', style: 'cursive', fullName: 'John Doe', initials: 'J.D' },
     { id: '2', name: 'Style 2', style: 'print', fullName: 'John Doe', initials: 'J.D' },
@@ -52,6 +57,7 @@ const RdsCompESignature = React.forwardRef<HTMLDivElement, RdsCompESignatureProp
   sx,
   style,
 }, ref) {
+  if (signatureData !== undefined) warnDeprecatedProp('RdsCompESignature', 'signatureData', 'nothing (it has no effect)');
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isDrawingRef = useRef(false);
   const [selectedColor, setSelectedColor] = useState(penColor);
@@ -224,6 +230,8 @@ const RdsCompESignature = React.forwardRef<HTMLDivElement, RdsCompESignatureProp
         )}
         <canvas
           ref={canvasRef}
+          role="img"
+          aria-label={type === 'initials' ? 'Initials drawing area' : 'Signature drawing area'}
           className="rds-e-signature__canvas"
           onPointerDown={startDrawing}
           onPointerMove={draw}
@@ -237,14 +245,18 @@ const RdsCompESignature = React.forwardRef<HTMLDivElement, RdsCompESignatureProp
           {colourSwatch && (
             <Box className="rds-e-signature__color-palette">
                   {colors.map((color, index) => (
-                  <Box
+                  <button
                     key={color}
+                    type="button"
                     className={`rds-e-signature__color-button ${selectedColor === color ? 'rds-e-signature__color-button--selected' : ''}`}
+                    style={{ padding: 0, font: 'inherit', color: 'inherit' }}
                     onClick={() => setSelectedColor(color)}
+                    aria-label={`Pen colour ${color}`}
+                    aria-pressed={selectedColor === color}
                     data-color={color}
                   >
-                  {selectedColor === color && <span className="rds-e-signature__checkmark">✓</span>}
-                </Box>
+                  {selectedColor === color && <span className="rds-e-signature__checkmark" aria-hidden="true">✓</span>}
+                </button>
               ))}
             </Box>
           )}
