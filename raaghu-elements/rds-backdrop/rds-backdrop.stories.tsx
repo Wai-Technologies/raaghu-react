@@ -7,6 +7,7 @@ const meta: Meta<typeof RdsBackdrop> = {
   title: 'Elements/Backdrop',
   component: RdsBackdrop,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'fullscreen',
     docs: {

@@ -8,6 +8,7 @@ const meta: Meta<typeof RdsTooltip> = {
   title: 'Elements/Tooltip',
   component: RdsTooltip,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'centered',
     controls: {

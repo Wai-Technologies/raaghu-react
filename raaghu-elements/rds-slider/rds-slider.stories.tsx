@@ -6,6 +6,7 @@ const meta: Meta<typeof RdsSlider> = {
   title: 'Elements/Slider',
   component: RdsSlider,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
   },

@@ -397,7 +397,7 @@
 
 // ---- variant="icon": bullet shown for items without their own icon ----
 .rds-list__bullet.MuiSvgIcon-root {
-  font-size: var(--rds-list-bullet-size, 10px);
+  font-size: var(--rds-list-bullet-size);
   color: var(--rds-text-secondary);
 }
 
@@ -415,8 +415,8 @@
 
 // ---- variant="firebase": dark navigation list ----
 .rds-list__surface--firebase.MuiPaper-root {
-  background-color: var(--rds-list-firebase-bg, rgb(16, 42, 67));
-  color: var(--rds-list-firebase-text, rgba(255, 255, 255, 0.9));
+  background-color: var(--rds-list-firebase-bg);
+  color: var(--rds-list-firebase-text, color-mix(in srgb, var(--rds-neutral-0) 90%, transparent));
   box-shadow: none;
   border-radius: 0;
 }
@@ -441,32 +441,32 @@
 
     &:hover,
     &.Mui-focusVisible {
-      background-color: rgba(255, 255, 255, 0.08);
+      background-color: var(--rds-list-firebase-hover-bg, color-mix(in srgb, var(--rds-neutral-0) 8%, transparent));
     }
   }
 
   .rds-list__content-primary {
-    color: var(--rds-list-firebase-text, rgba(255, 255, 255, 0.9));
+    color: var(--rds-list-firebase-text, color-mix(in srgb, var(--rds-neutral-0) 90%, transparent));
     font-size: var(--rds-font-size-sm);
     font-weight: var(--rds-font-weight-medium);
   }
 
   .rds-list__content-secondary {
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--rds-list-firebase-text-secondary, color-mix(in srgb, var(--rds-neutral-0) 60%, transparent));
   }
 
   .rds-list__icon,
   .rds-list__icon .MuiSvgIcon-root,
   .rds-list__firebase-icon {
-    color: rgba(255, 255, 255, 0.75);
+    color: var(--rds-list-firebase-icon, color-mix(in srgb, var(--rds-neutral-0) 75%, transparent));
   }
 
   .rds-list__item--selected,
   .rds-list__item--selected .MuiListItemButton-root {
-    background-color: rgba(255, 255, 255, 0.16);
+    background-color: var(--rds-list-firebase-selected-bg, color-mix(in srgb, var(--rds-neutral-0) 16%, transparent));
   }
 
   .rds-list__divider {
-    border-color: rgba(255, 255, 255, 0.12);
+    border-color: var(--rds-list-firebase-divider, color-mix(in srgb, var(--rds-neutral-0) 12%, transparent));
   }
 }

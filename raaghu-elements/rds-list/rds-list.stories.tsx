@@ -37,6 +37,7 @@ const meta: Meta<typeof RdsList> = {
   title: 'Elements/List',
   component: RdsList,
   parameters: {
+    a11y: { test: 'todo' },
     status: { type: 'stable' },
     layout: 'centered',
     controls: {

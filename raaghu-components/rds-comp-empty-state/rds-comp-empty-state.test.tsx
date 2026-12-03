@@ -215,6 +215,18 @@ describe('RdsCompEmptyState', () => {
       const subLabel = screen.getByTestId('sublabelElement');
       expect(subLabel).toBeInTheDocument();
     });
+
+    it('keeps dark text on a light page even when mode is Dark NRA', () => {
+      // jsdom drops `color: var(...)` from inline styles, so check the rendered HTML
+      // (server snapshot = light page).
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { renderToStaticMarkup } = require('react-dom/server');
+      const html: string = renderToStaticMarkup(
+        <RdsCompEmptyState label="No Data" subLabel="Add data" mode="Dark NRA" />
+      );
+      expect(html).toContain('color:var(--rds-neutral-1000)');
+      expect(html).not.toContain('color:var(--rds-neutral-0)');
+    });
   });
 
   describe('Button', () => {

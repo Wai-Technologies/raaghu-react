@@ -87,6 +87,7 @@ const meta: Meta<typeof RdsCompCodeSnippet> = {
   title: 'Components/Code Snippet',
   component: RdsCompCodeSnippet,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
   },

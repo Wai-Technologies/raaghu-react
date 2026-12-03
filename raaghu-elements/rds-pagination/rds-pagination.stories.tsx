@@ -6,6 +6,7 @@ const meta: Meta<typeof RdsPagination> = {
   title: 'Elements/Pagination',
   component: RdsPagination,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
   },

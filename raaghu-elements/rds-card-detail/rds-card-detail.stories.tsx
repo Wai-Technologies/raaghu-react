@@ -6,6 +6,7 @@ const meta: Meta<typeof RdsCardDetail> = {
   title: 'Elements/Card Detail',
   component: RdsCardDetail,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'centered',
   },

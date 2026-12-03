@@ -6,6 +6,7 @@ const meta: Meta<typeof RdsToggleButton> = {
   title: 'Elements/Toggle Button',
   component: RdsToggleButton,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'centered',
   },

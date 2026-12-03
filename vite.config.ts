@@ -17,6 +17,9 @@ export default defineConfig(({ command }) => {
       },
     },
     build: {
+      // Keep in sync with "browserslist" in package.json.
+      target: ['chrome107', 'edge107', 'firefox104', 'safari16'],
+      cssTarget: ['chrome107', 'edge107', 'firefox104', 'safari16'],
       lib: {
         entry: path.resolve(__dirname, 'index.ts'),
         name: 'RaaghuReact',
@@ -27,6 +30,8 @@ export default defineConfig(({ command }) => {
         external: ['react', 'react-dom', '@mui/material', '@emotion/react', '@emotion/styled'],
         output: {
           interop: 'auto',
+          // Ship source maps without embedding the original sources.
+          sourcemapExcludeSources: true,
           globals: {
             react: 'React',
             'react-dom': 'ReactDOM',

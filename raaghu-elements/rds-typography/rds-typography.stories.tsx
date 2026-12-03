@@ -4,6 +4,7 @@ const meta: Meta<typeof RdsTypography> = {
   title: 'Elements/Typography',
   component: RdsTypography,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
      controls: {

@@ -1,6 +1,15 @@
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import Chart, { ChartConfiguration } from "chart.js/auto";
-import { applyChartThemeColors, chartTextColor, chartMutedColor, chartFont, cloneChartOptions } from "../chart-utils";
+import {
+    applyChartThemeColors,
+    chartTextColor,
+    chartMutedColor,
+    chartFont,
+    cloneChartOptions,
+    copyChartData,
+    useChartInstance,
+    useChartThemeMode,
+} from "../chart-utils";
 import Box from "@mui/material/Box";
 import { joinClassNames, type RdsStylingProps } from "../../raaghu-elements/shared/utils/styling-props";
 import "./rds-comp-chart-gauge.scss";
@@ -21,69 +30,30 @@ const RdsCompGaugeChart = React.forwardRef<HTMLDivElement, RdsCompGaugeProps>(fu
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const CanvasId = props.id;
 
-    const [themeMode, setThemeMode] = React.useState(() => {
-        if (typeof document !== 'undefined') {
-            return document.documentElement.dataset.theme || 'light';
-        }
-        return 'light';
-    });
+    const themeMode = useChartThemeMode();
+    // Read by the centre-text plugin at draw time so title changes only need an update.
+    const centerTextRef = useRef({ title: "", subTitle: "" });
 
-    React.useEffect(() => {
-        if (typeof window === 'undefined') return;
-        const observer = new MutationObserver(() => {
-            setThemeMode(document.documentElement.dataset.theme || 'light');
-        });
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-        return () => observer.disconnect();
-    }, []);
-
-    useEffect(() => {
-        const ctx = canvasRef.current?.getContext("2d");
-        if (!ctx) return;
-
-        const title    = props.titleText    || "";
-        const subTitle = props.subTitleText || "";
-
-        const centerText = {
-            id: "gaugeText",
-            beforeDraw(chart: Chart) {
-                const { ctx: c, chartArea: { top, width, height } } = chart;
-
-                const primaryColor = chartTextColor();
-                const mutedColor   = chartMutedColor();
-
-                c.save();
-                c.font = chartFont('bold', 'xl');
-                c.textAlign = "center";
-                c.fillStyle = primaryColor;
-                c.fillText(title, width / 2, top + (height / 1.5));
-                c.restore();
-
-                c.save();
-                c.font = chartFont('medium', 'md');
-                c.textAlign = "center";
-                c.fillStyle = mutedColor;
-                c.fillText(subTitle, width / 2, top + (height / 1.2));
-                c.restore();
-            }
+    const buildGaugeConfig = () => {
+        centerTextRef.current = {
+            title: props.titleText || "",
+            subTitle: props.subTitleText || "",
         };
 
         const chartOptions = cloneChartOptions(props.options || {}) as any;
-        
+
         const useValue = props.value !== undefined && !props.dataSets?.length;
         const datasets = useValue
             ? [{ data: [props.value as number, Math.max((props.maxValue ?? 100) - (props.value as number), 0)] }]
             : props.dataSets;
-        const chartData = { labels: props.labels, datasets };
+        const chartData = copyChartData(props.labels, datasets as typeof props.dataSets);
         if (!chartOptions.data) {
             chartOptions.data = chartData;
         }
-        
+
         applyChartThemeColors(chartOptions, []);
 
-        const gaugeCanvas = new Chart(ctx, {
-            type: "doughnut",
-            plugins: [centerText],
+        return {
             data: chartData,
             options: {
                 ...chartOptions,
@@ -105,15 +75,52 @@ const RdsCompGaugeChart = React.forwardRef<HTMLDivElement, RdsCompGaugeProps>(fu
                     },
                 },
             },
-        });
+        };
+    };
 
-        if (gaugeCanvas !== null) {
+    useChartInstance(
+        canvasRef,
+        buildGaugeConfig,
+        (ctx, built) => {
+        const centerText = {
+            id: "gaugeText",
+            beforeDraw(chart: Chart) {
+                const { ctx: c, chartArea: { top, width, height } } = chart;
+                const { title, subTitle } = centerTextRef.current;
+
+                const primaryColor = chartTextColor();
+                const mutedColor   = chartMutedColor();
+
+                c.save();
+                c.font = chartFont('bold', 'xl');
+                c.textAlign = "center";
+                c.fillStyle = primaryColor;
+                c.fillText(title, width / 2, top + (height / 1.5));
+                c.restore();
+
+                c.save();
+                c.font = chartFont('medium', 'md');
+                c.textAlign = "center";
+                c.fillStyle = mutedColor;
+                c.fillText(subTitle, width / 2, top + (height / 1.2));
+                c.restore();
+            }
+        };
+
+        return new Chart(ctx, {
+            type: "doughnut",
+            plugins: [centerText],
+            data: built.data,
+            options: built.options,
+        });
+        },
+        [props.id],
+        [props.labels, props.options, props.dataSets, props.titleText, props.subTitleText, props.value, props.maxValue, themeMode],
+        (gaugeCanvas) => {
             gaugeCanvas.canvas.style.width  = "45vh";
             gaugeCanvas.canvas.style.height = "45vh";
         }
-
-        return () => { gaugeCanvas.destroy(); };
-    }, [props.labels, props.options, props.dataSets, props.titleText, props.subTitleText, props.value, props.maxValue, themeMode]);
+    );
 
     return (
         <Box ref={ref} className={joinClassNames("rds-comp-chart-gauge", props.className)} sx={props.sx} style={props.style}>

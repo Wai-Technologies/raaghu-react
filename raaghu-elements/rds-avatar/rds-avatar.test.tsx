@@ -266,6 +266,20 @@ describe('RdsAvatar', () => {
       const dot = container.querySelector('.rds-avatar__dot--bottom');
       expect(dot).toHaveAttribute('aria-label', 'active status bottom');
     });
+
+    it.each([
+      ['smallest', '0.6'],
+      ['small', '0.8'],
+      ['medium', '1'],
+      ['large', '1.2'],
+      ['largest', '1.6'],
+    ] as const)('scales the dot with size="%s"', (size, scale) => {
+      const { container } = render(
+        <RdsAvatar {...defaultProps} size={size} activeDotTop={true} />
+      );
+      const dot = container.querySelector('.rds-avatar__dot--top') as HTMLElement;
+      expect(dot.style.getPropertyValue('--dot-scale')).toBe(scale);
+    });
   });
 
   describe('Name and Designation', () => {

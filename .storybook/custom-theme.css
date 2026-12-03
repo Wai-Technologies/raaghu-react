@@ -224,14 +224,16 @@ body.theme-dark .docs-story {
   color: #e6eaf2 !important;
 }
 
-[data-theme="dark"] .sbdocs a,
-[data-theme="dark"] .sbdocs code,
-[data-theme="dark"] .sbdocs h1,
-[data-theme="dark"] .sbdocs h2,
-[data-theme="dark"] .sbdocs h3,
-[data-theme="dark"] .sbdocs h4,
-[data-theme="dark"] .sbdocs h5,
-[data-theme="dark"] .sbdocs h6 {
+/* Docs-page text only: `:not(.docs-story *)` keeps these `!important` colours out of
+   the rendered component previews, so components keep their own colours (as on Canvas). */
+[data-theme="dark"] .sbdocs a:not(.docs-story *),
+[data-theme="dark"] .sbdocs code:not(.docs-story *),
+[data-theme="dark"] .sbdocs h1:not(.docs-story *),
+[data-theme="dark"] .sbdocs h2:not(.docs-story *),
+[data-theme="dark"] .sbdocs h3:not(.docs-story *),
+[data-theme="dark"] .sbdocs h4:not(.docs-story *),
+[data-theme="dark"] .sbdocs h5:not(.docs-story *),
+[data-theme="dark"] .sbdocs h6:not(.docs-story *) {
   color: #eef3ff !important;
 }
 
@@ -251,8 +253,8 @@ body.theme-dark .docs-story {
   padding: 1px 5px !important;
 }
 
-[data-theme="dark"] .sbdocs p,
-[data-theme="dark"] .sbdocs li,
+[data-theme="dark"] .sbdocs p:not(.docs-story *),
+[data-theme="dark"] .sbdocs li:not(.docs-story *),
 [data-theme="dark"] .sbdocs .sbdocs-p,
 [data-theme="dark"] .sbdocs .sbdocs-li,
 [data-theme="dark"] .sbdocs .docblock-meta,

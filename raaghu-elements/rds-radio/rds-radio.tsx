@@ -117,7 +117,8 @@ const RdsRadio = React.forwardRef<HTMLFieldSetElement, RdsRadioProps & { 'data-t
     }
 
     if (layout === 'icon with bottom label') {
-      const radioId = `rds-radio-${option.value}`;
+      // Scoped by the per-instance `useId` so two groups with the same option values never share ids.
+      const radioId = `rds-radio-${groupId}-${option.value}`;
       return (
         <Box
           key={option.value}
@@ -138,7 +139,7 @@ const RdsRadio = React.forwardRef<HTMLFieldSetElement, RdsRadioProps & { 'data-t
               name={groupName}
               onChange={(event) => {
                 if (finalDisabled || typeof selected !== 'undefined') return;
-                if (props.value === undefined && defaultValue !== undefined) setInnerValue(option.value);
+                if (props.value === undefined) setInnerValue(option.value);
                 props.onChange?.(event, option.value);
               }}
               className="rds-radio__option"

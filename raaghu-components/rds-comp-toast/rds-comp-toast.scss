@@ -270,6 +270,18 @@
     height: var(--rds-spacing-22);
     box-shadow: none;
     outline: none;
+    position: relative;
+
+    // WCAG 2.5.8: extend the hit area to at least 24x24 without changing the visual size.
+    &::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--rds-spacing-lg-px));
+      height: max(100%, var(--rds-spacing-lg-px));
+      transform: translate(-50%, -50%);
+    }
 
     &:hover {
       color: var(--rds-color-on-surface);

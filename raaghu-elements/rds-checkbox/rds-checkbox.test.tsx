@@ -288,7 +288,7 @@ describe('RdsCheckbox', () => {
 
     it('should update checked state when clicked', () => {
       renderWithTheme(
-        <RdsCheckbox {...defaultProps} status="unchecked" />
+        <RdsCheckbox {...defaultProps} defaultChecked={false} />
       );
       const checkbox = screen.getByRole('checkbox') as HTMLInputElement;
       expect(checkbox.checked).toBe(false);
@@ -298,7 +298,7 @@ describe('RdsCheckbox', () => {
 
     it('should toggle checked state on multiple clicks', () => {
       renderWithTheme(
-        <RdsCheckbox {...defaultProps} status="unchecked" />
+        <RdsCheckbox {...defaultProps} defaultChecked={false} />
       );
       const checkbox = screen.getByRole('checkbox') as HTMLInputElement;
       expect(checkbox.checked).toBe(false);
@@ -741,5 +741,70 @@ describe('RdsCheckbox — keyboard navigation', () => {
     const checkbox = screen.getByRole('checkbox');
     checkbox.focus();
     expect(checkbox).toHaveFocus();
+  });
+});
+describe('RdsCheckbox controlled / uncontrolled (EL-RX-09)', () => {
+  it('honours defaultChecked and toggles when uncontrolled', () => {
+    renderWithTheme(<RdsCheckbox labeltext="A" defaultChecked />);
+    const box = screen.getByRole('checkbox') as HTMLInputElement;
+    expect(box.checked).toBe(true);
+    fireEvent.click(box);
+    expect(box.checked).toBe(false);
+  });
+
+  it('is controlled by status: clicking calls onChange but does not change the value', () => {
+    const onChange = jest.fn();
+    renderWithTheme(<RdsCheckbox labeltext="A" status="unchecked" onChange={onChange} />);
+    const box = screen.getByRole('checkbox') as HTMLInputElement;
+    fireEvent.click(box);
+    expect(onChange).toHaveBeenCalledWith(expect.anything(), true);
+    expect(box.checked).toBe(false);
+  });
+
+  it('is controlled by checked', () => {
+    const { rerender } = renderWithTheme(<RdsCheckbox labeltext="A" checked={false} onChange={() => {}} />);
+    const box = screen.getByRole('checkbox') as HTMLInputElement;
+    fireEvent.click(box);
+    expect(box.checked).toBe(false);
+    rerender(<ThemeProvider theme={theme}><RdsCheckbox labeltext="A" checked onChange={() => {}} /></ThemeProvider>);
+    expect(box.checked).toBe(true);
+  });
+
+  it('works with a parent that updates status', () => {
+    const Wrapper = () => {
+      const [on, setOn] = React.useState(false);
+      return <RdsCheckbox labeltext="A" status={on ? 'checked' : 'unchecked'} onChange={(_e, v) => setOn(v)} />;
+    };
+    renderWithTheme(<Wrapper />);
+    const box = screen.getByRole('checkbox') as HTMLInputElement;
+    fireEvent.click(box);
+    expect(box.checked).toBe(true);
+  });
+});
+
+describe('RdsCheckbox accessible name (AXE-03)', () => {
+  it('falls back to a default name without a label', () => {
+    renderWithTheme(<RdsCheckbox />);
+    expect(screen.getByRole('checkbox')).toHaveAttribute('aria-label', 'Checkbox');
+  });
+
+  it('forwards aria-label to the input', () => {
+    renderWithTheme(<RdsCheckbox aria-label="Select row" />);
+    expect(screen.getByRole('checkbox', { name: 'Select row' })).toBeInTheDocument();
+  });
+
+  it('uses labeltext as name when the text is hidden', () => {
+    renderWithTheme(<RdsCheckbox labeltext="Accept" showText={false} />);
+    expect(screen.getByRole('checkbox', { name: 'Accept' })).toBeInTheDocument();
+  });
+
+  it('does not add aria-label when a visible label exists', () => {
+    renderWithTheme(<RdsCheckbox labeltext="Accept" />);
+    expect(screen.getByRole('checkbox', { name: 'Accept' })).not.toHaveAttribute('aria-label');
+  });
+
+  it('has no axe violations without a label', async () => {
+    const { container } = renderWithTheme(<RdsCheckbox />);
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

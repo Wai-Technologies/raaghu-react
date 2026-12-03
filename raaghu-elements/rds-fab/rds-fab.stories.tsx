@@ -6,6 +6,7 @@ const meta: Meta<typeof RdsFab> = {
   title: 'Elements/Fab',
   component: RdsFab,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'centered',
   },

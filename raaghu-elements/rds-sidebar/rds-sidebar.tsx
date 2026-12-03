@@ -180,7 +180,7 @@ const RdsSidebar = forwardRef<HTMLDivElement, RdsSidebarProps>(function RdsSideb
   };
   const userName = user?.name ?? 'Jane Doe';
   const userSubtitle = user?.subtitle ?? 'Designation';
-  const [openMap, setOpenMap] = useState<Record<number, boolean>>({});
+  const [openMap, setOpenMap] = useState<Record<string, boolean>>({});
   const resolvedLogo = asReactNode(logo);
   const resolvedHeader = asReactNode(header);
   const resolvedFooter = asReactNode(footer);
@@ -211,8 +211,11 @@ const RdsSidebar = forwardRef<HTMLDivElement, RdsSidebarProps>(function RdsSideb
     return item.selected ?? item.active;
   };
 
-  const toggleOpen = (idx: number) => {
-    setOpenMap(prev => ({ ...prev, [idx]: !prev[idx] }));
+  // Keyed by a stable item key (not the index) so expansion follows the item when search filters the list.
+  const getItemKey = (item: RdsSidebarItem) => item.path ?? item.href ?? item.label;
+
+  const toggleOpen = (key: string) => {
+    setOpenMap(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
   const isCollapsed = typeOf === 'collapse' || typeOf === 'fixed';
@@ -407,7 +410,8 @@ const RdsSidebar = forwardRef<HTMLDivElement, RdsSidebarProps>(function RdsSideb
           </>
         )}
         <List className="rds-sidebar__nav-list">
-          {menuItems.map((item, index) => {
+          {menuItems.map((item) => {
+            const itemKey = getItemKey(item);
             const itemIcon = asReactNode(item.icon);
             const hasChildren = !!(item.children && item.children.length);
             const itemHref = !hasChildren ? (item.href || item.path) : undefined;
@@ -416,7 +420,7 @@ const RdsSidebar = forwardRef<HTMLDivElement, RdsSidebarProps>(function RdsSideb
                 {...(itemHref ? { component: 'a' as const, href: itemHref } : {})}
                 onClick={() => {
                   if (hasChildren) {
-                    toggleOpen(index);
+                    toggleOpen(itemKey);
                   } else {
                     item.onClick && item.onClick();
                   }
@@ -424,7 +428,7 @@ const RdsSidebar = forwardRef<HTMLDivElement, RdsSidebarProps>(function RdsSideb
                 disabled={item.disabled}
                 selected={isItemSelected(item)}
                 className={navButtonClasses}
-                aria-expanded={hasChildren ? !!openMap[index] : undefined}
+                aria-expanded={hasChildren ? !!openMap[itemKey] : undefined}
                 sx={{
                   minHeight: 'var(--rds-sidebar-nav-min-height)',
                   justifyContent: shouldShowIconsOnly ? 'center' : 'flex-start',
@@ -438,7 +442,7 @@ const RdsSidebar = forwardRef<HTMLDivElement, RdsSidebarProps>(function RdsSideb
                 )}
                 {showLabels && <ListItemText primary={item.label} />}
                 {hasChildren && !shouldShowIconsOnly && (
-                  (openMap[index]) ? <ExpandLess /> : <ExpandMore />
+                  (openMap[itemKey]) ? <ExpandLess /> : <ExpandMore />
                 )}
               </ListItemButton>
             );
@@ -459,7 +463,7 @@ const RdsSidebar = forwardRef<HTMLDivElement, RdsSidebarProps>(function RdsSideb
                   )}
                 </ListItem>
                 {hasChildren && (
-                  <Collapse in={!!openMap[index]} timeout="auto" unmountOnExit>
+                  <Collapse in={!!openMap[itemKey]} timeout="auto" unmountOnExit>
                     <List component="div" disablePadding>
                       {item.children!.map((child) => {
                         const childIcon = asReactNode(child.icon);

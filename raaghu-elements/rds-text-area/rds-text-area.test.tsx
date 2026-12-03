@@ -203,6 +203,28 @@ describe('RdsTextArea', () => {
   });
 
   describe('Mandatory Field Validation', () => {
+    it('should not show the required error before interaction (EL-RX-18)', () => {
+      render(<RdsTextArea isMandatory={true} label="Required Field" value="" dataTestId="test-textarea" />);
+      expect(screen.getByTestId('test-textarea')).toHaveAttribute('aria-invalid', 'false');
+      expect(screen.queryByText('Required Field is required')).not.toBeInTheDocument();
+    });
+
+    it('should keep an uncontrolled mandatory field valid after typing', () => {
+      render(<RdsTextArea isMandatory={true} label="Required Field" dataTestId="test-textarea" />);
+      const textarea = screen.getByTestId('test-textarea');
+      fireEvent.change(textarea, { target: { value: 'hello' } });
+      fireEvent.blur(textarea);
+      expect(screen.queryByText('Required Field is required')).not.toBeInTheDocument();
+    });
+
+    it('should keep a stable useId-based id across renders (EL-RX-17)', () => {
+      const { rerender } = render(<RdsTextArea label="Notes" dataTestId="test-textarea" />);
+      const first = screen.getByTestId('test-textarea').id;
+      expect(first).toMatch(/^rds-textarea-/);
+      rerender(<RdsTextArea label="Notes" dataTestId="test-textarea" placeholder="x" />);
+      expect(screen.getByTestId('test-textarea').id).toBe(first);
+    });
+
     it('should not show error for mandatory field with value', () => {
       render(<RdsTextArea isMandatory={true} value="some text" dataTestId="test-textarea" />);
       const textarea = screen.getByTestId('test-textarea');
@@ -212,11 +234,13 @@ describe('RdsTextArea', () => {
     it('should show error for mandatory field without value', () => {
       render(<RdsTextArea isMandatory={true} value="" dataTestId="test-textarea" />);
       const textarea = screen.getByTestId('test-textarea');
+      fireEvent.blur(textarea);
       expect(textarea).toHaveAttribute('aria-invalid', 'true');
     });
 
     it('should show error message for mandatory field', () => {
       render(<RdsTextArea isMandatory={true} label="Required Field" value="" dataTestId="test-textarea" />);
+      fireEvent.blur(screen.getByTestId('test-textarea'));
       expect(screen.getByText('Required Field is required')).toBeInTheDocument();
     });
 
@@ -238,6 +262,7 @@ describe('RdsTextArea', () => {
       const { rerender } = render(
         <RdsTextArea isMandatory={true} label="Required Field" value="" dataTestId="test-textarea" />
       );
+      fireEvent.blur(screen.getByTestId('test-textarea'));
       expect(screen.getByText('Required Field is required')).toBeInTheDocument();
       
       rerender(
@@ -249,6 +274,7 @@ describe('RdsTextArea', () => {
     it('should consider whitespace-only value as invalid', () => {
       render(<RdsTextArea isMandatory={true} value="   " dataTestId="test-textarea" />);
       const textarea = screen.getByTestId('test-textarea');
+      fireEvent.blur(textarea);
       expect(textarea).toHaveAttribute('aria-invalid', 'true');
     });
   });
@@ -343,6 +369,7 @@ describe('RdsTextArea', () => {
           dataTestId="test-textarea"
         />
       );
+      fireEvent.blur(screen.getByTestId('test-textarea'));
       expect(screen.getByText(/is required/)).toBeInTheDocument();
       
       rerender(

@@ -15,6 +15,7 @@ const meta: Meta<typeof RdsIconButton> = {
   title: 'Elements/IconButton',
   component: RdsIconButton,
   parameters: {
+    a11y: { test: 'todo' },
     status: { type: 'stable' },
     layout: 'padded',
     controls: {

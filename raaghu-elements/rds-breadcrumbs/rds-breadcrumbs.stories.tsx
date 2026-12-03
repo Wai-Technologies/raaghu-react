@@ -6,6 +6,7 @@ const meta: Meta<typeof RdsBreadcrumbs> = {
   title: 'Elements/Breadcrumbs',
   component: RdsBreadcrumbs,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
   },

@@ -10,6 +10,7 @@ const meta: Meta = {
     title: "Components/Details Pane",
     component: RdsCompDetailsPane,
     parameters: {
+            a11y: { test: 'todo' },
             status: { type: 'stable' },
         layout: 'padded',
     },

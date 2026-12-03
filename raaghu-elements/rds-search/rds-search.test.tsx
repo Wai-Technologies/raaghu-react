@@ -329,7 +329,7 @@ describe('RdsSearch', () => {
       );
       
       const input = screen.getByRole('textbox');
-      fireEvent.keyPress(input, { key: 'Enter', code: 'Enter', charCode: 13 });
+      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
       
       expect(handleSearch).toHaveBeenCalledWith('search term');
     });
@@ -345,7 +345,7 @@ describe('RdsSearch', () => {
       );
       
       const input = screen.getByRole('textbox');
-      fireEvent.keyPress(input, { key: 'a', code: 'KeyA', charCode: 97 });
+      fireEvent.keyDown(input, { key: 'a', code: 'KeyA' });
       
       expect(handleSearch).not.toHaveBeenCalled();
     });
@@ -810,9 +810,11 @@ describe('RdsSearch', () => {
       const searchButtons = screen.getAllByLabelText('search');
       fireEvent.click(searchButtons[0]);
 
-      await waitFor(() => {
-        expect(handleSearch).toHaveBeenCalledWith('test');
-      }, { timeout: 200 });
+      // A manual search cancels the pending debounced call (EL-RX-08): exactly one call,
+      // with the current `value` prop (unchanged here because onChange is a no-op).
+      await new Promise(resolve => setTimeout(resolve, 200));
+      expect(handleSearch).toHaveBeenCalledTimes(1);
+      expect(handleSearch).toHaveBeenCalledWith('');
     });
   });
 
@@ -917,7 +919,7 @@ describe('RdsSearch', () => {
       );
 
       const input = screen.getByRole('textbox');
-      fireEvent.keyPress(input, { key: 'Enter', code: 'Enter', charCode: 13 });
+      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
 
       expect(input).toBeInTheDocument();
     });
@@ -985,5 +987,45 @@ describe('RdsSearch audit fixes', () => {
   it('forwards data-testid to the root .rds-search', () => {
     render(<RdsSearch value="" onChange={jest.fn()} data-testid="global-search" />);
     expect(screen.getByTestId('global-search')).toHaveClass('rds-search');
+  });
+});
+describe('RdsSearch EL-RX-08 debounce cancellation', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('does not fire a stale debounced onSearch after clear', () => {
+    const onSearch = jest.fn();
+    render(<RdsSearch value="abc" onChange={jest.fn()} onSearch={onSearch} debounce={300} />);
+    const input = screen.getByRole('textbox');
+    fireEvent.change(input, { target: { value: 'abcd' } });
+    fireEvent.click(screen.getByLabelText('clear'));
+    jest.advanceTimersByTime(500);
+    expect(onSearch).not.toHaveBeenCalled();
+  });
+
+  it('fires onSearch once on Enter while a debounce is pending', () => {
+    const onSearch = jest.fn();
+    render(<RdsSearch value="abc" onChange={jest.fn()} onSearch={onSearch} debounce={300} />);
+    const input = screen.getByRole('textbox');
+    fireEvent.change(input, { target: { value: 'abcd' } });
+    fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
+    jest.advanceTimersByTime(500);
+    expect(onSearch).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores Enter during IME composition', () => {
+    const onSearch = jest.fn();
+    render(<RdsSearch value="abc" onChange={jest.fn()} onSearch={onSearch} />);
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter', isComposing: true });
+    expect(onSearch).not.toHaveBeenCalled();
+  });
+
+  it('still calls a consumer onKeyDown', () => {
+    const onKeyDown = jest.fn();
+    const onSearch = jest.fn();
+    render(<RdsSearch value="abc" onChange={jest.fn()} onSearch={onSearch} onKeyDown={onKeyDown} />);
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' });
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(onSearch).toHaveBeenCalledWith('abc');
   });
 });

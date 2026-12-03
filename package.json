@@ -56,21 +56,18 @@
     "raaghu-pages"
   ],
   "files": [
-    "dist/",
-    "raaghu-components/",
-    "raaghu-elements/",
-    "raaghu-layouts/",
-    "raaghu-react-themes/",
-    "utils/",
-    "index.ts",
+    "dist",
     "README.md",
-    "LICENSE",
-    "!**/*.stories.*",
-    "!**/*.story.*",
-    "!**/.storybook/",
-    "!**/*.test.*",
-    "!**/*.spec.*",
-    "!**/stories/"
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "browserslist": [
+    ">0.5%",
+    "last 2 versions",
+    "Firefox ESR",
+    "not dead"
   ],
   "scripts": {
     "size": "size-limit",
@@ -91,9 +88,9 @@
     "test:storybook:coverage": "vitest --coverage",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "chromatic": "chromatic --project-token=chpt_e0908206295b243",
-    "chromatic:build": "npm run build-storybook && chromatic --project-token=chpt_e0908206295b243",
-    "chromatic:test": "chromatic --project-token=chpt_e0908206295b243 --exit-once-uploaded",
+    "chromatic": "chromatic",
+    "chromatic:build": "npm run build-storybook && chromatic",
+    "chromatic:test": "chromatic --exit-once-uploaded",
     "pages": "npm run dev -w raaghu-pages",
     "pages:dev": "npm run dev -w raaghu-pages",
     "pages:build": "npm run build -w raaghu-pages",
@@ -225,16 +222,16 @@
   },
   "size-limit": [
     {
-      "name": "Elements (all)",
-      "path": "raaghu-elements/index.ts",
-      "limit": "500 kB",
+      "name": "Library (all, ESM)",
+      "path": "dist/raaghu-react.es.mjs",
+      "limit": "1200 kB",
       "import": "*"
     },
     {
-      "name": "Components (all)",
-      "path": "raaghu-components/index.ts",
-      "limit": "500 kB",
-      "import": "*"
+      "name": "RdsButton only (ESM)",
+      "path": "dist/raaghu-react.es.mjs",
+      "limit": "60 kB",
+      "import": "{ RdsButton }"
     },
     {
       "name": "Themes",

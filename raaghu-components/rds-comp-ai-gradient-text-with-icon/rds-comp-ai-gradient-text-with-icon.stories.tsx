@@ -6,6 +6,7 @@ const meta: Meta = {
     title: "Components/AI ChatBox/Gradient Text With Icon",
     component: RdsCompAiGradientTextWithIcon,
     parameters: {
+            a11y: { test: 'todo' },
             status: { type: 'stable' },
         layout: 'padded',
     },

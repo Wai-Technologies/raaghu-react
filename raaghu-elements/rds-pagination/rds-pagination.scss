@@ -47,3 +47,24 @@
     border-bottom-color: var(--rds-text-disabled);
   }
 }
+
+// A11Y-09: the selected-item rules above reset `outline: none` with higher
+// specificity than the generic `:focus-visible` ring, so keyboard focus on the
+// current page was invisible. Restore the ring for selected items.
+.rds-pagination .MuiPaginationItem-root.Mui-selected:focus-visible,
+.rds-pagination .MuiPaginationItem-root.Mui-selected.Mui-focusVisible {
+  outline: var(--rds-pagination-focus-ring-width) solid var(--rds-color-primary);
+  outline-offset: var(--rds-pagination-focus-ring-offset);
+}
+
+// RSP-01: on narrow viewports let the page list wrap instead of overflowing the page.
+@media (max-width: 480px) {
+  .rds-pagination {
+    max-width: 100%;
+  }
+
+  .rds-pagination .MuiPagination-ul {
+    flex-wrap: wrap;
+    row-gap: var(--rds-spacing-xs);
+  }
+}

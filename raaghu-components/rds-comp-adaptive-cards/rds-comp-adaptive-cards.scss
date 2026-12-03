@@ -1751,7 +1751,7 @@
   width: 100%;
   height: auto;
   padding: calc(var(--rds-spacing-xs) * 1.5) var(--rds-spacing-md);
-  line-height: 1.75;
+  line-height: var(--rds-line-height-button);
 }
 
 .rds-adaptive-cards--football-scorecard .rds-card__content-wrapper {

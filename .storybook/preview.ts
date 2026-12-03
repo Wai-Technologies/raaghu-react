@@ -87,7 +87,7 @@ const preview: Preview = {
       },
     },
     chromatic: {
-      viewports: [375, 768, 1920],
+      viewports: [320, 768, 1280],
       delay: 1000,
       diffThreshold: 0.2,
       pauseAnimationAtEnd: true,
@@ -96,13 +96,13 @@ const preview: Preview = {
       config: {},
 
       options: {
-        checks: {
-          'color-contrast': { enabled: false },
-        },
         restoreScroll: true,
       },
 
-      test: 'off'
+      // 'error' fails the a11y check in the test runner / Vitest addon.
+      // Stories with known violations opt out with `parameters.a11y.test = 'todo'`
+      // in their meta until they are fixed.
+      test: 'error'
     },
     badgesConfig: {
       stable: {
@@ -146,6 +146,8 @@ const preview: Preview = {
         React.createElement(Story),
       );
     },
+    // Outermost decorator: surfaces impure renders / missing effect cleanups in development.
+    (Story) => React.createElement(React.StrictMode, null, React.createElement(Story)),
   ],
 };
 

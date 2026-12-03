@@ -306,6 +306,7 @@ const meta: Meta<typeof RdsAppBar> = {
   title: 'Elements/AppBar',
   component: RdsAppBar,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
     controls: {

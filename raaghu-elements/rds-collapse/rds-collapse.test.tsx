@@ -738,4 +738,55 @@ describe('RdsCollapse', () => {
       expect(collapse).toBeInTheDocument();
     });
   });
+
+  describe('Controlled / uncontrolled (EL-RX-10)', () => {
+    it('uses defaultExpanded as the initial uncontrolled state', () => {
+      renderWithTheme(<RdsCollapse title="T" defaultExpanded>Content</RdsCollapse>);
+      const button = screen.getByRole('button');
+      expect(button).toHaveAttribute('aria-expanded', 'true');
+      fireEvent.click(button);
+      expect(button).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('treats expanded + onToggle as authoritative (controlled)', () => {
+      const onToggle = jest.fn();
+      renderWithTheme(<RdsCollapse title="T" expanded={false} onToggle={onToggle}>Content</RdsCollapse>);
+      const button = screen.getByRole('button');
+      fireEvent.click(button);
+      expect(onToggle).toHaveBeenCalledWith(true);
+      // parent did not update `expanded`, so it stays collapsed
+      expect(button).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('follows the controlled expanded prop when the parent updates it', () => {
+      const Controlled = () => {
+        const [open, setOpen] = React.useState(false);
+        return <RdsCollapse title="T" expanded={open} onToggle={setOpen}>Content</RdsCollapse>;
+      };
+      renderWithTheme(<Controlled />);
+      const button = screen.getByRole('button');
+      fireEvent.click(button);
+      expect(button).toHaveAttribute('aria-expanded', 'true');
+      fireEvent.click(button);
+      expect(button).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('keeps legacy behaviour for expanded without onToggle (toggles and resets on prop change)', () => {
+      const { rerender } = renderWithTheme(<RdsCollapse title="T" expanded={false}>Content</RdsCollapse>);
+      const button = screen.getByRole('button');
+      fireEvent.click(button);
+      expect(button).toHaveAttribute('aria-expanded', 'true');
+      rerender(
+        <ThemeProvider theme={theme}>
+          <RdsCollapse title="T" expanded={true}>Content</RdsCollapse>
+        </ThemeProvider>
+      );
+      rerender(
+        <ThemeProvider theme={theme}>
+          <RdsCollapse title="T" expanded={false}>Content</RdsCollapse>
+        </ThemeProvider>
+      );
+      expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'false');
+    });
+  });
 });

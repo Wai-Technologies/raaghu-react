@@ -20,6 +20,7 @@ const meta: Meta<typeof RdsButtonDropdown> = {
   title: 'Elements/Button Dropdown',
   component: RdsButtonDropdown,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
   },

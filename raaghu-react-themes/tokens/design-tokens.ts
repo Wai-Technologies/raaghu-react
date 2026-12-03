@@ -775,6 +775,12 @@ componentTokens.table = {
   }
 };
 
+/** RdsList — variant="firebase" dark navigation surface and bullet marker size. */
+componentTokens.list = {
+  firebaseBg: '#102a43',
+  bulletSize: '10px',
+};
+
 /**
  * Surface / UI chrome tokens — named semantic aliases used by build-rds-css-vars.ts.
  * These are NOT raw palette entries; they carry intent (e.g. "code background").

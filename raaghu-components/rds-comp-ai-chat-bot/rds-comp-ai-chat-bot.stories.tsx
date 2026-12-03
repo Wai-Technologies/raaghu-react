@@ -6,6 +6,7 @@ const meta: Meta = {
   title: "Components/AI ChatBox/AI Chat Bot",
   component: RdsCompAiChatBot,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     docs:{
     }

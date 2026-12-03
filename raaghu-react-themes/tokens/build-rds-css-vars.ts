@@ -139,6 +139,8 @@ function sharedCssVars(): Record<string, string> {
     '--rds-line-height-comfortable': String(typographyTokens.lineHeight.comfortable),
     '--rds-line-height-relaxed': String(typographyTokens.lineHeight.relaxed),
     '--rds-line-height-loose': String(typographyTokens.lineHeight.loose),
+    /** MUI Button's default line-height (theme.typography.button). */
+    '--rds-line-height-button': '1.75',
     '--rds-font-weight-thin': String(typographyTokens.fontWeight.thin),
     '--rds-font-weight-light': String(typographyTokens.fontWeight.light),
     '--rds-font-weight-regular': String(typographyTokens.fontWeight.normal),
@@ -781,6 +783,9 @@ function sharedCssVars(): Record<string, string> {
     '--rds-primary-500': colorTokens.primary[500],
     '--rds-primary-800': colorTokens.primary[800],
     '--rds-info-600': infoPaletteTokens[600],
+    // Colour-picker preset swatches (cyan / teal accents next to the info family).
+    '--rds-info-variant': utilityColorTokens.cyanLight,
+    '--rds-info-contrast': utilityColorTokens.cyanDark,
     '--rds-neutral-0': white,
     '--rds-neutral-1000': black,
     '--rds-primary-rgb': '60,152,255',
@@ -927,6 +932,15 @@ function sharedCssVars(): Record<string, string> {
     '--rds-primary-color': 'var(--rds-primary-main)',
     '--rds-overlay-hover': 'var(--rds-action-hover)',
     '--rds-stack-divider-color': 'var(--rds-border-default)',
+    // RdsList variant="firebase": always a dark navy surface, so text/overlays are white-based in both modes.
+    '--rds-list-bullet-size': componentTokens.list?.bulletSize || '10px',
+    '--rds-list-firebase-bg': componentTokens.list?.firebaseBg,
+    '--rds-list-firebase-text': 'color-mix(in srgb, var(--rds-neutral-0) 90%, transparent)',
+    '--rds-list-firebase-text-secondary': 'color-mix(in srgb, var(--rds-neutral-0) 60%, transparent)',
+    '--rds-list-firebase-icon': 'color-mix(in srgb, var(--rds-neutral-0) 75%, transparent)',
+    '--rds-list-firebase-hover-bg': 'color-mix(in srgb, var(--rds-neutral-0) 8%, transparent)',
+    '--rds-list-firebase-selected-bg': 'color-mix(in srgb, var(--rds-neutral-0) 16%, transparent)',
+    '--rds-list-firebase-divider': 'color-mix(in srgb, var(--rds-neutral-0) 12%, transparent)',
   };
 }
 

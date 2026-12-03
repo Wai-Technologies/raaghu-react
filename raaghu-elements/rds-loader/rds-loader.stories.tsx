@@ -17,6 +17,7 @@ const meta: Meta<typeof RdsLoader> = {
   title: 'Elements/Loader',
   component: RdsLoader,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'centered',
   },

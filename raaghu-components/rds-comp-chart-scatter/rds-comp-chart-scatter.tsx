@@ -1,10 +1,11 @@
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import Box from "@mui/material/Box";
 import Chart, { ChartConfiguration } from "chart.js/auto";
 import {
   applyChartThemeColors,
   attachChartData,
   cloneChartOptions,
+  useChartInstance,
   useChartThemeMode,
 } from "../chart-utils";
 import "./rds-comp-chart-scatter.scss";
@@ -91,38 +92,33 @@ const RdsCompScatterChart = React.forwardRef<HTMLDivElement, RdsCompScatterChart
   sx,
   style,
 }, ref) {
-  const chartRef = useRef<Chart | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const themeMode = useChartThemeMode();
+  const resolvedChartType = resolveScatterChartType(chartType);
 
-  useEffect(() => {
-    chartRef.current?.destroy();
-
-    const ctx = canvasRef.current?.getContext("2d");
-    if (!ctx) return;
-
-    const resolvedChartType = resolveScatterChartType(chartType);
-    const chartOptions = cloneChartOptions(options);
-    const chartData = {
-      labels,
-      datasets: dataSets.map((dataset) =>
-        normalizeScatterDataset(dataset, resolvedChartType)
-      ),
-    };
-
-    attachChartData(chartOptions as { data?: unknown }, chartData);
-    applyChartThemeColors(chartOptions as any);
-
-    chartRef.current = new Chart(ctx, {
-      type: resolvedChartType,
-      data: chartData as any,
-      options: chartOptions,
-    });
-
-    return () => {
-      chartRef.current?.destroy();
-    };
-  }, [id, labels, options, dataSets, themeMode, chartType]);
+  useChartInstance(
+    canvasRef,
+    () => {
+      const chartOptions = cloneChartOptions(options);
+      const chartData = attachChartData(chartOptions as { data?: unknown }, {
+        labels,
+        datasets: dataSets.map((dataset) =>
+          normalizeScatterDataset(dataset, resolvedChartType)
+        ),
+      });
+      applyChartThemeColors(chartOptions as any);
+      return { data: chartData as any, options: chartOptions };
+    },
+    (ctx, built) =>
+      new Chart(ctx, {
+        type: resolvedChartType,
+        data: built.data,
+        options: built.options,
+      }),
+    // The chart type cannot be changed in place, so it recreates the chart.
+    [id, resolvedChartType],
+    [labels, options, dataSets, themeMode]
+  );
 
   return (
     <Box ref={ref} className={joinClassNames("rds-comp-chart-scatter", className)} sx={sx} style={style}>

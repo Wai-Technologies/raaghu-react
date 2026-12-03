@@ -31,6 +31,7 @@ const meta: Meta<typeof RdsCompAppShell> = {
   title: "Application Shells",
   component: RdsCompAppShell,
   parameters: {
+    a11y: { test: 'todo' },
     layout: "fullscreen",
     docs: {
       description: {

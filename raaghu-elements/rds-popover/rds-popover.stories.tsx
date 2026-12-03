@@ -8,6 +8,7 @@ const meta: Meta<typeof RdsPopover> = {
   title: 'Elements/Popover',
   component: RdsPopover,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'centered',
   },

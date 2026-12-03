@@ -13,6 +13,7 @@ const meta: Meta<typeof RdsFileUploader> = {
   title: 'Elements/File Uploader',
   component: RdsFileUploader,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'centered',
     controls: {

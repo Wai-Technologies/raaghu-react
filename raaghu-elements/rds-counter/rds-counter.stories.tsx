@@ -7,6 +7,7 @@ const meta: Meta<typeof RdsCounter> = {
   title: 'Elements/Counter',
   component: RdsCounter,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'centered',
     controls: {

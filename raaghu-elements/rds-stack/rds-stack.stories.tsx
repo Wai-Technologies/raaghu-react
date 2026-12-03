@@ -9,6 +9,7 @@ const meta: Meta<typeof RdsStack> = {
   title: 'Elements/Stack',
   component: RdsStack,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'centered',
     controls: {

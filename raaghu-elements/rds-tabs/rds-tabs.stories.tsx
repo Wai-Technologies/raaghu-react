@@ -9,6 +9,7 @@ const meta: Meta<typeof RdsTabs> = {
   title: 'Elements/Tabs',
   component: RdsTabs,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
     controls: {

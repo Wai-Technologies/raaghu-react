@@ -8,6 +8,7 @@ const meta: Meta<typeof RdsLayout> = {
   title: 'Elements/Layout',
   component: RdsLayout,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'fullscreen',
   },

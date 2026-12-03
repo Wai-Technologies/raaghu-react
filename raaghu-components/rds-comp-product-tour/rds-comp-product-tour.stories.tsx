@@ -4,6 +4,7 @@ const meta: Meta = {
     title: "Components/Product Tour",
     component: RdsCompProductTour,
     parameters: {
+            a11y: { test: 'todo' },
             status: { type: 'stable' },
         layout: "padded",
     },

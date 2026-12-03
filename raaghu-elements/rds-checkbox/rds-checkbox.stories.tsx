@@ -1,15 +1,30 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useArgs } from 'storybook/preview-api';
 import RdsCheckbox from './rds-checkbox';
 
 const meta: Meta<typeof RdsCheckbox> = {
   title: 'Elements/Checkbox',
   component: RdsCheckbox,
   parameters: {
+        a11y: { test: 'todo' },
         status: { type: 'stable' },
     layout: 'padded',
   controls: { exclude: ['cssStyle', 'slots', 'slotProps', 'component'] },
   },
   tags: ['autodocs', 'stable'],
+  // `status` is controlled: write the toggled value back to the story args so the canvas stays interactive.
+  render: function InteractiveCheckbox(args) {
+    const [, updateArgs] = useArgs();
+    return (
+      <RdsCheckbox
+        {...args}
+        onChange={(event, checked) => {
+          if (args.status !== undefined) updateArgs({ status: checked ? 'checked' : 'unchecked' });
+          args.onChange?.(event, checked);
+        }}
+      />
+    );
+  },
   argTypes: {
     labeltext: {
       control: 'text',
