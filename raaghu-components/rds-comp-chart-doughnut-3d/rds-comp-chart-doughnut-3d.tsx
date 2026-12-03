@@ -131,9 +131,9 @@ export interface RdsCompDoughnut3DProps
 }
 
 const SIZE_HEIGHT: Record<'small' | 'medium' | 'large', string> = {
-  small: '240px',
-  medium: '300px',
-  large: '360px',
+  small: 'var(--rds-comp-chart-doughnut-3d-height-sm)',
+  medium: 'var(--rds-comp-chart-doughnut-3d-height-md)',
+  large: 'var(--rds-comp-chart-doughnut-3d-height-lg)',
 };
 
 function cssSize(value: string | number | undefined): string | undefined {

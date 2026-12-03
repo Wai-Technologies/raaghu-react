@@ -553,7 +553,7 @@ export function createChart3DDoughnutScene(
       // Bottom labels (Yellow) clear the extrusion, but stay beside the slice — not under it.
       const depthClear = isBottom ? depthY * 0.55 + (isNarrow ? 12 : 16) : 0;
       let labelX = alignRight ? elbow.x + labelPad : elbow.x - labelPad;
-      let labelY = elbow.y + depthClear;
+      const labelY = elbow.y + depthClear;
       if (width > 0) {
         if (alignRight) {
           // Anchor at text start — must sit right of the rim.
