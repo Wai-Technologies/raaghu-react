@@ -3,7 +3,9 @@
   "include": [
     "global.d.ts",
     "charts-3d.ts",
+    "raaghu-components/chart-3d-shared",
     "raaghu-components/rds-comp-chart-3d-pie",
+    "raaghu-components/rds-comp-chart-3d-pyramid",
     "types"
   ],
   "exclude": ["**/*.figma.ts", "**/*.figma.tsx"],

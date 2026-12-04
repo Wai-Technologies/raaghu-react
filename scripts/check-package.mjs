@@ -14,8 +14,10 @@ const BUDGETS = {
   tarballBytes: 1_500_000,
   unpackedBytes: 6_600_000,
   // Raised 1_170 -> 1_182 for the charts-3d subpath (new entry plus its component, chart
-  // helpers and type declarations). Tarball and unpacked sizes are still within budget.
-  fileCount: 1_182,
+  // helpers and type declarations), then 1_182 -> 1_206 for the 3D pyramid chart and shared
+  // helpers, then 1_206 -> 1_210 when both 3D pie and pyramid ship on charts-3d. Tarball and
+  // unpacked sizes are still within budget.
+  fileCount: 1_210,
   cssBytes: 860_000,
   largestFileBytes: 200_000,
 };

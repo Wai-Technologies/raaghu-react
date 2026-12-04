@@ -273,7 +273,7 @@ Components that need a specialised library live in their own entry point. Instal
 | Import from | Components | Also install |
 | --- | --- | --- |
 | `@waiin/raaghu-react/charts` | `RdsComp*Chart` (13 charts) | `chart.js` |
-| `@waiin/raaghu-react/charts-3d` | `RdsComp3DPieChart` | `three` `@react-three/fiber` |
+| `@waiin/raaghu-react/charts-3d` | `RdsComp3DPieChart`, `RdsComp3DPyramidChart` | `three` `@react-three/fiber` |
 | `@waiin/raaghu-react/date` | `RdsCompDatepicker`, `RdsCompContribution` | `@mui/x-date-pickers` `dayjs` |
 | `@waiin/raaghu-react/editor` | `RdsCompTextEditor` | `lexical` `@lexical/react` `@lexical/rich-text` `@lexical/list` `@lexical/link` `@lexical/html` `@lexical/selection` |
 | `@waiin/raaghu-react/kanban` | `RdsCompKanbanBoard` | `@dnd-kit/core` `@dnd-kit/sortable` `@dnd-kit/utilities` |
