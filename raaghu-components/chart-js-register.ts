@@ -17,6 +17,7 @@ import {
   RadarController,
   RadialLinearScale,
   ScatterController,
+  SubTitle,
   Title,
   Tooltip,
 } from 'chart.js';
@@ -37,7 +38,14 @@ const commonPlugins = [Legend, Tooltip, Title, Filler] as const;
 
 /** Bar and stacked bar charts. */
 export function registerBarChart(): void {
-  registerChartParts('bar', BarController, BarElement, ...cartesianScales, ...commonPlugins);
+  registerChartParts(
+    'bar',
+    BarController,
+    BarElement,
+    ...cartesianScales,
+    ...commonPlugins,
+    SubTitle,
+  );
 }
 
 /** Line chart. */

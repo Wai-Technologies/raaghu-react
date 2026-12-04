@@ -564,6 +564,9 @@ const _componentTokensBase = {
       defaultHeight: '76vh',
       tabletHeight: '600px',
       pieHeight: '335px',
+      historicHeight: '400px',
+      /** Tall enough for 4 regions + bottom legend on narrow viewports. */
+      historicMobileHeight: '460px',
       dataset: {
         ds1Bg: '#4BC0C0',
         ds1Border: '#4BC0C0',

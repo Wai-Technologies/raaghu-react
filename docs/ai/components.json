@@ -1904,6 +1904,12 @@
       ],
       "props": [
         {
+          "name": "color",
+          "type": "OverridableStringUnion<\"success\" | \"error\" | \"info\" | \"warning\" | Color, FabPropsColorOverrides>",
+          "required": false,
+          "description": "FAB color. `'info'` is deprecated; use `'primary'`."
+        },
+        {
           "name": "label",
           "type": "string",
           "required": false,
@@ -8996,12 +9002,30 @@
         "chart.js"
       ],
       "source": "raaghu-components/rds-comp-chart-bar/rds-comp-chart-bar.tsx",
+      "inheritsFrom": [
+        "CommonProps",
+        "StyledComponentProps",
+        "BoxOwnProps"
+      ],
       "props": [
         {
           "name": "ariaLabel",
           "type": "string",
           "required": false,
           "description": "Accessible label of the chart."
+        },
+        {
+          "name": "customTooltip",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "When true, uses the Raaghu HTML accent tooltip instead of the default Chart.js tooltip.\nIgnored if `options.plugins.tooltip.external` is already set."
+        },
+        {
+          "name": "customTooltipOptions",
+          "type": "Omit<BarChartExternalTooltipOptions, \"valueSuffix\">",
+          "required": false,
+          "description": "Extra options for {@link customTooltip}."
         },
         {
           "name": "data",
@@ -9034,16 +9058,22 @@
           "description": "Chart.js options (never mutated). `responsive` and `maintainAspectRatio` default to `true` / `false`."
         },
         {
+          "name": "plugins",
+          "type": "Plugin<\"bar\", AnyObject>[]",
+          "required": false,
+          "description": "Optional Chart.js plugins (e.g. end value labels)."
+        },
+        {
           "name": "ref",
           "type": "Ref<HTMLDivElement>",
           "required": false,
-          "description": "Ref forwarded to the root `<div>`."
+          "description": "Ref forwarded to the root {@link RdsBox}."
         },
         {
-          "name": "sx",
-          "type": "SxProps<Theme>",
+          "name": "tooltipValueSuffix",
+          "type": "string",
           "required": false,
-          "description": "MUI system styles applied to the root element."
+          "description": "Suffix for custom tooltip values (e.g. `\" million\"`)."
         },
         {
           "name": "width",
