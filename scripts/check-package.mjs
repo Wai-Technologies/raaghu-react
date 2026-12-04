@@ -10,11 +10,12 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
+/** Raised for the tree grid (`@waiin/raaghu-react/treegrid`): about +320 kB tarball, +1.05 MB unpacked, +316 files, +17 kB CSS. */
 const BUDGETS = {
-  tarballBytes: 1_500_000,
-  unpackedBytes: 6_600_000,
-  fileCount: 1_170,
-  cssBytes: 860_000,
+  tarballBytes: 1_900_000,
+  unpackedBytes: 7_800_000,
+  fileCount: 1_520,
+  cssBytes: 890_000,
   largestFileBytes: 200_000,
 };
 
