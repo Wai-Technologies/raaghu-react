@@ -1,0 +1,1605 @@
+// RdsTreeGrid styles. Theme by overriding the --rtg-* custom properties on `.rtg`
+// (or any ancestor). No Syncfusion CSS is required.
+
+.rtg {
+  --rtg-font-family: inherit;
+  --rtg-font-size: 13px;
+  --rtg-text: var(--rds-text-primary);
+  --rtg-muted: var(--rds-text-secondary);
+  --rtg-bg: var(--rds-background-paper);
+  --rtg-header-bg: color-mix(in srgb, var(--rds-primary-main) 6%, var(--rds-background-paper));
+  --rtg-header-text: var(--rds-text-secondary);
+  --rtg-header-weight: var(--rds-font-weight-semibold);
+  --rtg-border: var(--rds-divider);
+  --rtg-row-hover: color-mix(in srgb, var(--rds-primary-main) 5%, var(--rds-background-paper));
+  --rtg-row-selected: color-mix(in srgb, var(--rds-primary-main) 12%, var(--rds-background-paper));
+  --rtg-group-bg: var(--rds-background-surface);
+  // Pinned-left edge shadow (shown while scrolled) and the clip keeping it on the outer side.
+  --rtg-pinned-shadow: var(--rds-spacing-xs) 0 var(--rds-spacing-compact) var(--rds-spacing-neg-4) color-mix(in srgb, var(--rds-color-black) 18%, transparent);
+  --rtg-pinned-shadow-clip: inset(0 -16px 0 0);
+  --rtg-accent: var(--rds-primary-main);
+  --rtg-cell-padding-x: var(--rds-spacing-sm);
+  --rtg-resize-handle: var(--rds-primary-main);
+  --rtg-focus: var(--rds-primary-main);
+
+  // Zoom (set inline by the grid, 0.5–2): scales text, padding and chrome. Column widths and row
+  // heights are scaled in the layout maths.
+  --rtg-zoom: 1;
+  --rtg-pad-x: calc(var(--rtg-cell-padding-x) * var(--rtg-zoom));
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  font-family: var(--rtg-font-family);
+  font-size: calc(var(--rtg-font-size) * var(--rtg-zoom));
+  color: var(--rtg-text);
+  background: var(--rtg-bg);
+  border: var(--rds-border-width-thin) solid var(--rtg-border);
+  box-sizing: border-box;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+}
+
+// Density: compact / comfortable cell padding (row heights come from the layout maths).
+.rtg--density-compact {
+  --rtg-cell-padding-x: var(--rds-spacing-compact);
+  --rtg-header-min-height: 32px;
+}
+
+.rtg--density-comfortable {
+  --rtg-cell-padding-x: var(--rds-spacing-cozy);
+  --rtg-header-min-height: 46px;
+}
+
+.rtg--resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+// Scroll-scaled bodies (1M+ rows): the rendered rows live in this window, which the grid moves
+// on every scroll event.
+.rtg__rows-window {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  width: 100%;
+  will-change: transform;
+}
+
+.rtg__scroller {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  outline: none;
+  // Isolate layout/paint work to the scroll viewport.
+  contain: content;
+  // Lets full-width rows size to the visible viewport (100cqw) with no JS measuring.
+  container-type: inline-size;
+}
+
+// Focus ring on the grid frame (an inset ring on the scroller is hidden behind the sticky
+// header / pinned cells — only one edge would show). The active cell carries the exact focus.
+.rtg:has(> .rtg__scroller:focus-visible) {
+  outline: var(--rds-border-width-medium) solid var(--rtg-focus);
+  outline-offset: var(--rds-spacing-neg-1);
+}
+
+.rtg__header {
+  position: sticky;
+  top: 0;
+  z-index: var(--rds-z-index-layer-3);
+  width: max-content;
+  min-width: 100%;
+  background: var(--rtg-header-bg);
+}
+
+.rtg__header-row,
+.rtg__row {
+  display: flex;
+  flex-wrap: nowrap;
+}
+
+.rtg__header-cell,
+.rtg__cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 0 var(--rtg-pad-x);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border-inline-end: var(--rds-border-width-thin) solid var(--rtg-border);
+  border-bottom: var(--rds-border-width-thin) solid var(--rtg-border);
+}
+
+.rtg__header-cell {
+  min-height: calc(var(--rtg-header-min-height, var(--rds-size-40)) * var(--rtg-zoom));
+  color: var(--rtg-header-text);
+  font-weight: var(--rtg-header-weight);
+  background: var(--rtg-header-bg);
+  user-select: none;
+}
+
+.rtg__header-cell--sortable {
+  cursor: pointer;
+}
+
+.rtg__header-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rtg__sort-icon {
+  flex: 0 0 auto;
+  margin-inline-start: var(--rds-spacing-xs);
+  color: var(--rtg-accent);
+}
+
+.rtg__sort-index {
+  margin-inline-start: var(--rds-spacing-xxs);
+  font-size: 10px;
+  color: var(--rtg-accent);
+}
+
+// Fully inside the cell: the cell clips overflow, so a handle straddling the border
+// would be half unreachable (the next cell owns those pixels).
+.rtg__resize-handle {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  z-index: var(--rds-z-index-layer-1);
+  width: var(--rds-size-sm);
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+
+  // Hovered handle, or the one being dragged — never every column at once.
+  .rtg:not(.rtg--resizing) &:hover,
+  &[data-rtg-resize-active] {
+    background: linear-gradient(
+      to right,
+      transparent 5px,
+      var(--rtg-resize-handle) 5px,
+      var(--rtg-resize-handle) 7px,
+      transparent 7px
+    );
+  }
+}
+
+// Full-height line at the edge of the column being resized (Syncfusion `.e-rhelper`). Added to the
+// root only while a resize drag is in progress; `left` is set from script. Sits just inside the
+// edge, over the cell border, and above the sticky header / pinned cells.
+.rtg__resize-guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 6;
+  width: var(--rtg-resize-guide-width, 2px);
+  background: var(--rtg-resize-guide, var(--rtg-resize-handle));
+  opacity: var(--rtg-resize-guide-opacity, 1);
+  transform: translateX(-100%);
+  pointer-events: none;
+
+  .rtg--rtl & {
+    transform: none;
+  }
+}
+
+.rtg__header-cell {
+  // Keep header text clear of the resize handle.
+  padding-right: calc(var(--rtg-pad-x) + var(--rds-spacing-xs));
+}
+
+.rtg__body {
+  position: relative;
+}
+
+// Set for ~120ms after each scroll event (see useVirtualRanges): skips hover hit-testing.
+.rtg__scroller--scrolling .rtg__body {
+  pointer-events: none;
+}
+
+.rtg__row {
+  background: var(--rtg-bg);
+  // Limit layout/style invalidation to the row (sticky cells are unaffected).
+  contain: layout style;
+}
+
+// `externalScroll`: the page scrolls vertically; the grid grows to its content and keeps only
+// horizontal scrolling (frozen columns stay sticky inside it). The header is moved by JS
+// (translateY) to stay at the top of the page's scroll parent.
+.rtg--external-scroll {
+  > .rtg__scroller {
+    flex: 0 0 auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .rtg__header {
+    position: relative;
+    will-change: transform;
+  }
+
+  .rtg__row {
+    // scrollToRow / keyboard: stop below the pinned header, not under it.
+    scroll-margin-top: var(--rtg-sticky-offset, 0px);
+  }
+}
+
+// `externalScroll.scrollX: 'parent'`: the scroll parent scrolls both ways. The grid does not clip,
+// so the header (top) and frozen columns (left) are plain CSS sticky against the page — pinned by
+// the compositor, never a frame behind the content.
+.rtg--external-scroll-x-parent {
+  > .rtg__scroller {
+    overflow: visible;
+  }
+
+  .rtg__header {
+    position: sticky;
+    top: var(--rtg-sticky-top, 0px);
+    z-index: 6;
+    will-change: auto;
+  }
+}
+
+// `allowCellPopups`: popups rendered inside cells (not portaled) must not be clipped by paint
+// containment, and `position: fixed` inside them must refer to the viewport, not the row.
+.rtg--cell-popups {
+  > .rtg__scroller,
+  .rtg__row {
+    contain: none;
+  }
+
+  // The row with focus or an open popup paints above the rows after it (and their pinned cells),
+  // but below the sticky header (z-index 3).
+  .rtg__row:focus-within,
+  .rtg__row:has([aria-expanded='true']) {
+    z-index: var(--rds-z-index-layer-2);
+  }
+
+  &:not(.rtg--virtual) .rtg__row:focus-within,
+  &:not(.rtg--virtual) .rtg__row:has([aria-expanded='true']) {
+    position: relative;
+  }
+
+  // Cells clip their text (ellipsis); the cell holding the popup lets it out and paints above
+  // its row neighbours.
+  .rtg__cell:focus-within,
+  .rtg__cell:has([aria-expanded='true']) {
+    overflow: visible;
+    z-index: var(--rds-z-index-layer-3);
+  }
+
+  // …but a scrolling cell never paints over the pinned cells: scrolled under them it would show
+  // on top (e.g. an open inline editor). Pinned cells sit one layer up; a lifted scrolling cell
+  // only rises above the other scrolling cells; and each scrolling cell is its own stacking
+  // context, so z-indexes inside its content (inputs, selects) cannot climb over the pinned ones.
+  .rtg__row > .rtg__cell--pinned-left,
+  .rtg__row > .rtg__cell--pinned-right {
+    z-index: var(--rds-z-index-layer-2);
+  }
+
+  .rtg__row > .rtg__cell:not(.rtg__cell--pinned-left):not(.rtg__cell--pinned-right) {
+    isolation: isolate;
+
+    &:focus-within,
+    &:has([aria-expanded='true']) {
+      z-index: var(--rds-z-index-layer-1);
+    }
+  }
+
+  .rtg__row > .rtg__cell--pinned-left,
+  .rtg__row > .rtg__cell--pinned-right {
+    &:focus-within,
+    &:has([aria-expanded='true']) {
+      z-index: var(--rds-z-index-layer-3);
+    }
+  }
+
+  // `overflow` cells stay above the pinned cells their content runs over.
+  .rtg__row > .rtg__cell.rtg__cell--overflow {
+    z-index: var(--rds-z-index-layer-3);
+  }
+}
+
+.rtg--hover .rtg__row:hover,
+.rtg--hover .rtg__row:hover > .rtg__cell--pinned-left,
+.rtg--hover .rtg__row:hover > .rtg__cell--pinned-right {
+  background: var(--rtg-row-hover);
+}
+
+.rtg__row--selected,
+.rtg__row--selected > .rtg__cell--pinned-left,
+.rtg__row--selected > .rtg__cell--pinned-right {
+  background: var(--rtg-row-selected);
+}
+
+.rtg__row--group,
+.rtg__row--group > .rtg__cell {
+  background: var(--rtg-group-bg);
+  font-weight: var(--rds-font-weight-semibold);
+  cursor: pointer;
+}
+
+.rtg__cell--group-label {
+  overflow: visible;
+}
+
+// Pinned (frozen) columns: sticky within the scroller. Background must be opaque.
+.rtg__cell--pinned-left,
+.rtg__cell--pinned-right {
+  position: sticky;
+  z-index: var(--rds-z-index-layer-1);
+  background: inherit;
+}
+
+// Header row has no background of its own, so `inherit` would be transparent and
+// scrolled center headers would show through the frozen ones.
+.rtg__header-cell.rtg__cell--pinned-left,
+.rtg__header-cell.rtg__cell--pinned-right {
+  z-index: var(--rds-z-index-layer-2);
+  background: var(--rtg-header-bg);
+}
+
+// Pinned-left edge shadow: only while columns are scrolled under the pinned ones
+// (`data-rtg-scrolled-x` on the scroller, set by the grid).
+//
+// Not drawn on the last pinned cell: a translucent shadow there makes that cell's (sticky,
+// composited) layer non-opaque, and Chrome then drops its text to greyscale anti-aliasing — the
+// pinned text visibly changed weight ("trembled") each time the scroll left / returned to 0.
+// Instead each row (and the header row) gets a transparent sticky block as wide as the pinned
+// columns: the first flex item, its negative margin gives the space back (no cell moves), under
+// the pinned cells and over the scrolling ones. It carries the shadow, clipped to its outer side.
+// Rows opt out with `rtg__row--no-pinned-shadow` (e.g. via `getRowClassName`).
+.rtg__scroller[data-rtg-scrolled-x] {
+  .rtg__header-row,
+  .rtg__row:not(.rtg__row--full-width):not(.rtg__row--detail):not(.rtg__row--no-pinned-shadow) {
+    &::after {
+      content: '';
+      order: -1;
+      flex: 0 0 var(--rtg-w-left);
+      align-self: stretch;
+      width: var(--rtg-w-left);
+      margin-inline-end: calc(-1 * var(--rtg-w-left));
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: var(--rds-z-index-layer-1);
+      box-shadow: var(--rtg-pinned-shadow);
+      clip-path: var(--rtg-pinned-shadow-clip);
+      pointer-events: none;
+    }
+  }
+}
+
+.rtg__cell--pinned-right-first {
+  box-shadow: calc(-1 * var(--rds-spacing-xs)) 0 var(--rds-spacing-compact) var(--rds-spacing-neg-4) color-mix(in srgb, var(--rds-color-black) 18%, transparent);
+}
+
+// `overflow` columns: the content draws over the cells to its right. The cell keeps its width
+// (and its sticky offset when pinned); it is lifted above the pinned cells that follow it in the
+// row, which would otherwise paint over the overflow.
+.rtg__cell--overflow {
+  z-index: var(--rds-z-index-layer-3);
+  overflow: visible;
+  text-overflow: clip;
+
+  > .rtg__cell-content {
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+
+.rtg__cell--overflow:not(.rtg__cell--pinned-left):not(.rtg__cell--pinned-right) {
+  position: relative;
+}
+
+.rtg__cell--center {
+  justify-content: center;
+  text-align: center;
+}
+
+.rtg__cell--right {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.rtg__cell--tree {
+  gap: var(--rds-spacing-xxs);
+}
+
+.rtg__indent {
+  flex: 0 0 auto;
+}
+
+// Tree connector lines (`treeLines` prop, or <TreeLines> in any `position: relative` box).
+.rtg {
+  --rtg-tree-line: var(--rds-text-disabled);
+}
+
+.rtg-tree-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+// Built-in tree column: levels start at the cell's content edge.
+.rtg-tree-lines--cell {
+  inset-inline-start: var(--rtg-pad-x);
+}
+
+.rtg-tree-lines__v,
+.rtg-tree-lines__drop {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-inline-start: var(--rds-border-width-thin) dashed var(--rtg-tree-line);
+}
+
+.rtg-tree-lines__v--half {
+  bottom: 50%;
+}
+
+// From under the parent's toggle down to the row edge (meets the first child's elbow).
+.rtg-tree-lines__drop {
+  top: calc(50% + 7px * var(--rtg-zoom, 1));
+}
+
+.rtg-tree-lines__h {
+  position: absolute;
+  top: 50%;
+  height: 0;
+  border-top: var(--rds-border-width-thin) dashed var(--rtg-tree-line);
+}
+
+.rtg-tree-lines--solid .rtg-tree-lines__v,
+.rtg-tree-lines--solid .rtg-tree-lines__drop,
+.rtg-tree-lines--solid .rtg-tree-lines__h {
+  border-style: solid;
+}
+
+.rtg__cell-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rtg__toggle,
+.rtg__toggle-spacer {
+  --rtg-toggle-size: calc(20px * var(--rtg-zoom));
+  flex: 0 0 var(--rtg-toggle-size);
+  width: var(--rtg-toggle-size);
+  height: var(--rtg-toggle-size);
+}
+
+.rtg__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--rtg-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--rds-border-radius-sm);
+  cursor: pointer;
+
+  svg {
+    transition: transform 120ms ease;
+  }
+
+  &:hover {
+    color: var(--rtg-text);
+    background: var(--rds-action-hover);
+  }
+}
+
+.rtg__toggle--expanded svg {
+  transform: rotate(90deg);
+}
+
+.rtg__spacer {
+  flex: 0 0 auto;
+}
+
+// Full-width row: one cell pinned to the visible viewport (stays put on horizontal scroll).
+.rtg__cell--full-width {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: var(--rds-z-index-layer-1);
+  display: block;
+  width: 100cqw;
+  padding: 0;
+  white-space: normal;
+  border-inline-end: 0;
+}
+
+.rtg__empty {
+  position: sticky;
+  inset-inline-start: 0;
+  padding: var(--rds-spacing-lg) var(--rds-spacing-md);
+  color: var(--rtg-muted);
+  text-align: center;
+}
+
+.rtg__loading {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--rds-background-paper) 60%, transparent);
+}
+
+.rtg__spinner {
+  width: var(--rds-size-28);
+  height: var(--rds-size-28);
+  border: var(--rds-border-width-thick) solid var(--rtg-border);
+  border-top-color: var(--rtg-accent);
+  border-radius: 50%;
+  animation: rtg-spin 0.8s linear infinite;
+}
+
+@keyframes rtg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.rtg__pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rds-spacing-sm);
+  padding: var(--rds-spacing-compact) var(--rds-spacing-sm);
+  border-top: var(--rds-border-width-thin) solid var(--rtg-border);
+}
+
+.rtg__pager-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--rds-spacing-3);
+  color: var(--rtg-muted);
+}
+
+.rtg__visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rtg__toggle svg,
+  .rtg__spinner {
+    transition: none;
+    animation-duration: 2s;
+  }
+}
+
+// ---------------------------------------------------------------- keyboard focus
+.rtg {
+  --rtg-active-outline: var(--rds-border-width-medium) solid var(--rtg-focus);
+  --rtg-dirty: color-mix(in srgb, var(--rds-warning-main) 16%, transparent);
+  --rtg-dirty-mark: var(--rds-warning-main);
+  --rtg-error: var(--rds-error-main);
+  --rtg-drop: var(--rtg-accent);
+  --rtg-drop-invalid: var(--rds-error-main);
+}
+
+// Only while the grid has keyboard focus (clicks still set the active cell silently).
+.rtg__scroller:focus .rtg__cell--active {
+  outline: var(--rtg-active-outline);
+  outline-offset: var(--rds-spacing-neg-2);
+}
+
+// ---------------------------------------------------------------- editing
+.rtg__cell--editing {
+  padding: var(--rds-spacing-xxs) var(--rds-spacing-xs);
+  overflow: visible;
+}
+
+.rtg__editor {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.rtg__editor-input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  max-height: var(--rds-size-xl);
+  padding: var(--rds-spacing-xxs) var(--rds-spacing-compact);
+  font: inherit;
+  color: inherit;
+  background: var(--rtg-bg);
+  border: var(--rds-border-width-thin) solid var(--rtg-border);
+  border-radius: var(--rds-border-radius-sm);
+  outline: none;
+
+  &:focus {
+    border-color: var(--rtg-accent);
+    box-shadow: 0 0 0 1px var(--rtg-accent);
+  }
+}
+
+textarea.rtg__editor-input {
+  max-height: none;
+  resize: none;
+}
+
+.rtg__editor-checkbox {
+  width: var(--rds-size-md);
+  height: var(--rds-size-md);
+  margin: 0 auto;
+}
+
+.rtg__editor--error .rtg__editor-input,
+.rtg__cell--invalid .rtg__editor-input {
+  border-color: var(--rtg-error);
+  box-shadow: 0 0 0 1px var(--rtg-error);
+}
+
+.rtg__row--editing {
+  z-index: var(--rds-z-index-layer-2);
+}
+
+.rtg__cell--dirty {
+  background: var(--rtg-dirty);
+  box-shadow: inset 3px 0 0 var(--rtg-dirty-mark);
+}
+
+.rtg__row--deleted > .rtg__cell {
+  color: var(--rtg-muted);
+  text-decoration: line-through;
+  background: color-mix(in srgb, var(--rds-error-main) 12%, transparent);
+}
+
+.rtg__dialog-field {
+  display: grid;
+  gap: var(--rds-spacing-xs);
+}
+
+.rtg__dialog-label {
+  font-size: var(--rds-font-size-xs);
+  color: var(--rtg-muted);
+}
+
+.rtg__dialog-error {
+  font-size: var(--rds-font-size-xs);
+  color: var(--rtg-error);
+}
+
+// ---------------------------------------------------------------- row drag
+.rtg__cell--drag {
+  justify-content: center;
+  padding: 0;
+}
+
+.rtg__drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--rds-size-20);
+  height: var(--rds-size-lg);
+  color: var(--rtg-muted);
+  cursor: grab;
+  border-radius: var(--rds-border-radius-sm);
+  touch-action: none;
+
+  &:hover {
+    color: var(--rtg-text);
+    background: var(--rds-action-hover);
+  }
+}
+
+.rtg__drag-handle--dragging {
+  cursor: grabbing;
+  opacity: 0.4;
+}
+
+.rtg__drop-indicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  pointer-events: none;
+
+  &--before,
+  &--after {
+    height: 0;
+    border-top: var(--rds-border-width-medium) solid var(--rtg-drop);
+    transform: translateY(-1px);
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: var(--rds-spacing-neg-5);
+      inset-inline-start: var(--rds-spacing-xxs);
+      width: var(--rds-size-sm);
+      height: var(--rds-size-sm);
+      border: var(--rds-border-width-medium) solid var(--rtg-drop);
+      border-radius: 50%;
+      background: var(--rtg-bg);
+    }
+  }
+
+  &--inside {
+    border: var(--rds-border-width-medium) solid var(--rtg-drop);
+    border-radius: var(--rds-border-radius-sm);
+    background: color-mix(in srgb, var(--rtg-drop) 8%, transparent);
+  }
+
+  &--invalid {
+    border-color: var(--rtg-drop-invalid);
+
+    &::before {
+      border-color: var(--rtg-drop-invalid);
+    }
+  }
+}
+
+.rtg__drag-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rds-spacing-sm);
+  max-width: 320px;
+  padding: var(--rds-spacing-compact) var(--rds-spacing-cozy);
+  font-size: var(--rtg-font-size, 13px);
+  color: var(--rtg-text, var(--rds-text-primary));
+  background: var(--rds-background-paper);
+  border: var(--rds-border-width-thin) solid var(--rds-border-default);
+  border-radius: var(--rds-radius-md);
+  box-shadow: var(--rds-box-shadow-md);
+  cursor: grabbing;
+  pointer-events: none;
+
+  &--invalid {
+    border-color: var(--rds-error-main);
+    cursor: not-allowed;
+  }
+}
+
+.rtg__drag-preview-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rtg__drag-preview-count {
+  padding: 0 var(--rds-spacing-compact);
+  font-size: var(--rds-font-size-2xs);
+  font-weight: var(--rds-font-weight-semibold);
+  color: var(--rds-primary-contrast-text);
+  background: var(--rds-primary-main);
+  border-radius: 10px;
+}
+
+// ---------------------------------------------------------------- header extras
+.rtg__header-menu {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--rds-size-20);
+  height: var(--rds-size-20);
+  margin-inline-start: var(--rds-spacing-xxs);
+  padding: 0;
+  color: var(--rtg-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--rds-border-radius-sm);
+  cursor: pointer;
+  opacity: 0;
+
+  .rtg__header-cell:hover &,
+  &:focus-visible,
+  &[aria-expanded='true'] {
+    opacity: 1;
+  }
+
+  &:hover {
+    color: var(--rtg-text);
+    background: var(--rds-action-hover);
+  }
+}
+
+@media (hover: none) {
+  .rtg__header-menu {
+    opacity: 1;
+  }
+}
+
+.rtg__filter-indicator {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: var(--rds-size-12);
+  height: var(--rds-size-12);
+  margin-inline-start: var(--rds-spacing-xs);
+  color: var(--rtg-accent);
+}
+
+.rtg__header-cell--draggable {
+  cursor: grab;
+}
+
+.rtg__header-cell--drop-before {
+  box-shadow: inset 3px 0 0 var(--rtg-drop);
+}
+
+.rtg__header-cell--drop-after {
+  box-shadow: inset -3px 0 0 var(--rtg-drop);
+}
+
+// ---------------------------------------------------------------- filter bar
+.rtg__filter-row {
+  background: var(--rtg-header-bg);
+}
+
+.rtg__filter-cell {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: var(--rds-spacing-micro) var(--rds-spacing-xs);
+  background: var(--rtg-header-bg);
+  border-right: var(--rds-border-width-thin) solid var(--rtg-border);
+  border-bottom: var(--rds-border-width-thin) solid var(--rtg-border);
+
+  &.rtg__cell--pinned-left,
+  &.rtg__cell--pinned-right {
+    position: sticky;
+    z-index: var(--rds-z-index-layer-2);
+  }
+}
+
+.rtg__filter-input {
+  width: 100%;
+  min-width: 0;
+  height: 26px;
+  padding: var(--rds-spacing-xxs) var(--rds-spacing-compact);
+  font: inherit;
+  font-weight: var(--rds-font-weight-normal);
+  background: var(--rtg-bg);
+  border: var(--rds-border-width-thin) solid var(--rtg-border);
+  border-radius: var(--rds-border-radius-sm);
+  outline: none;
+
+  &:focus {
+    border-color: var(--rtg-accent);
+  }
+}
+
+// ---------------------------------------------------------------- panels / popovers
+.rtg__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rds-spacing-xs);
+  padding: var(--rds-spacing-compact) var(--rds-spacing-sm);
+  border-bottom: var(--rds-border-width-thin) solid var(--rtg-border);
+}
+
+.rtg__group-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rds-spacing-xs);
+  min-height: var(--rds-size-40);
+  padding: var(--rds-spacing-compact) var(--rds-spacing-sm);
+  background: var(--rtg-group-bg);
+  border-bottom: var(--rds-border-width-thin) solid var(--rtg-border);
+
+  &--over {
+    outline: var(--rds-border-width-medium) dashed var(--rtg-drop);
+    outline-offset: var(--rds-spacing-neg-4);
+  }
+}
+
+.rtg__group-panel-hint {
+  color: var(--rtg-muted);
+  font-size: var(--rds-font-size-xs);
+}
+
+.rtg__group-chip-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rds-spacing-xs);
+}
+
+.rtg__group-sep {
+  color: var(--rtg-muted);
+}
+
+.rtg__filter-panel,
+.rtg__chooser {
+  display: grid;
+  gap: var(--rds-spacing-sm);
+  width: 280px;
+  padding: 0 0 var(--rds-spacing-sm);
+}
+
+.rtg__chooser {
+  padding: var(--rds-spacing-3) var(--rds-spacing-3) var(--rds-spacing-sm);
+}
+
+.rtg__filter-panel-body {
+  display: grid;
+  gap: var(--rds-spacing-cozy);
+  padding: var(--rds-spacing-3) var(--rds-spacing-3) 0;
+}
+
+.rtg__filter-values,
+.rtg__chooser-list {
+  display: grid;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.rtg__filter-panel-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--rds-spacing-compact);
+  padding: 0 var(--rds-spacing-3);
+}
+
+// ---------------------------------------------------------------- footer
+.rtg__footer {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--rds-z-index-layer-3);
+  width: max-content;
+  min-width: 100%;
+  background: var(--rtg-header-bg);
+}
+
+.rtg__footer-row {
+  background: var(--rtg-header-bg);
+  font-weight: var(--rds-font-weight-semibold);
+}
+
+.rtg__footer-cell {
+  min-height: 34px;
+  border-top: var(--rds-border-width-thin) solid var(--rtg-border);
+
+  &.rtg__cell--pinned-left,
+  &.rtg__cell--pinned-right {
+    background: var(--rtg-header-bg);
+  }
+}
+
+// ---------------------------------------------------------------- detail rows
+.rtg__cell--detail {
+  background: var(--rtg-group-bg);
+}
+
+// ---------------------------------------------------------------- RTL (enableRtl)
+.rtg--rtl {
+  .rtg__toggle svg {
+    transform: scaleX(-1);
+  }
+  .rtg__toggle--expanded svg {
+    transform: rotate(90deg);
+  }
+  // Pinned "left" columns sit on the right: the edge shadow falls to the left.
+  --rtg-pinned-shadow: var(--rds-spacing-neg-4) 0 var(--rds-spacing-compact) var(--rds-spacing-neg-4) color-mix(in srgb, var(--rds-color-black) 18%, transparent);
+  --rtg-pinned-shadow-clip: inset(0 0 0 -16px);
+  .rtg__cell--pinned-right-first {
+    box-shadow: var(--rds-spacing-xs) 0 var(--rds-spacing-compact) var(--rds-spacing-neg-4) color-mix(in srgb, var(--rds-color-black) 18%, transparent);
+  }
+  .rtg__header-cell--drop-before {
+    box-shadow: inset -3px 0 0 var(--rtg-drop);
+  }
+  .rtg__header-cell--drop-after {
+    box-shadow: inset 3px 0 0 var(--rtg-drop);
+  }
+  .rtg__cell--dirty {
+    box-shadow: inset -3px 0 0 var(--rtg-dirty-mark);
+  }
+}
+
+// ---------------------------------------------------------------- stacked headers
+.rtg__header-row--group .rtg__header-cell--group {
+  justify-content: center;
+  min-height: var(--rds-size-xl);
+  border-bottom: var(--rds-border-width-thin) solid var(--rtg-border);
+}
+
+.rtg__header-cell--group-empty {
+  border-bottom-color: transparent;
+}
+
+// ---------------------------------------------------------------- frozen rows
+.rtg__frozen-rows {
+  background: var(--rtg-bg);
+  box-shadow: 0 var(--rds-spacing-xxs) var(--rds-spacing-xs) var(--rds-spacing-neg-2) color-mix(in srgb, var(--rds-color-black) 18%, transparent);
+
+  > .rtg__row {
+    position: relative;
+  }
+}
+
+// ---------------------------------------------------------------- text wrap / clip
+.rtg--wrap-content .rtg__cell,
+.rtg__cell--wrap {
+  align-items: flex-start;
+  padding-top: var(--rds-spacing-compact);
+  padding-bottom: var(--rds-spacing-compact);
+  white-space: normal;
+  overflow-wrap: anywhere;
+
+  .rtg__cell-content {
+    white-space: normal;
+  }
+}
+
+.rtg--wrap-content .rtg__row:not(.rtg__row--full-width) {
+  height: auto;
+}
+
+.rtg--wrap-header .rtg__header-cell,
+.rtg__header-cell.rtg__cell--wrap {
+  white-space: normal;
+  align-items: flex-end;
+
+  .rtg__header-content {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.rtg__cell--clip,
+.rtg__cell--clip .rtg__cell-content {
+  text-overflow: clip;
+}
+
+// ---------------------------------------------------------------- grid lines / alt rows
+.rtg__row--alt,
+.rtg__row--alt > .rtg__cell--pinned-left,
+.rtg__row--alt > .rtg__cell--pinned-right {
+  background: var(--rtg-alt-row, var(--rds-background-surface));
+}
+
+.rtg--lines-horizontal .rtg__cell,
+.rtg--lines-horizontal .rtg__header-cell {
+  border-inline-end-color: transparent;
+}
+
+.rtg--lines-vertical .rtg__cell {
+  border-bottom-color: transparent;
+}
+
+.rtg--lines-none .rtg__cell,
+.rtg--lines-none .rtg__header-cell {
+  border-color: transparent;
+}
+
+.rtg--lines-both .rtg__cell,
+.rtg--lines-both .rtg__header-cell {
+  border-inline-end: var(--rds-border-width-thin) solid var(--rtg-border);
+  border-bottom: var(--rds-border-width-thin) solid var(--rtg-border);
+}
+
+// ---------------------------------------------------------------- cell selection
+.rtg--cell-select .rtg__body {
+  user-select: none;
+}
+
+.rtg__cell--range,
+.rtg__row > .rtg__cell--range.rtg__cell--pinned-left,
+.rtg__row > .rtg__cell--range.rtg__cell--pinned-right {
+  background: var(--rtg-range, color-mix(in srgb, var(--rds-primary-main) 18%, transparent));
+  box-shadow: inset 0 0 0 1px var(--rtg-accent);
+}
+
+// ---------------------------------------------------------------- checkbox / commands
+.rtg__cell--check {
+  justify-content: center;
+  padding: 0;
+}
+
+.rtg__checkbox {
+  width: var(--rds-size-md);
+  height: var(--rds-size-md);
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--rtg-accent);
+}
+
+.rtg__commands {
+  display: inline-flex;
+  gap: var(--rds-spacing-xxs);
+}
+
+.rtg__command {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: var(--rtg-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--rds-border-radius-sm);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--rtg-text);
+    background: var(--rds-action-hover);
+  }
+
+  &--delete:hover:not(:disabled) {
+    color: var(--rtg-error);
+  }
+
+  &--save {
+    color: var(--rds-success-main);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+// ---------------------------------------------------------------- summary / new rows
+.rtg__row--summary,
+.rtg__row--summary > .rtg__cell {
+  background: var(--rtg-summary-bg, var(--rds-background-surface));
+  font-weight: var(--rds-font-weight-semibold);
+}
+
+.rtg__row--new > .rtg__cell {
+  background: var(--rtg-new-row, color-mix(in srgb, var(--rds-success-main) 14%, transparent));
+}
+
+// ---------------------------------------------------------------- merged cells
+.rtg__cell--span {
+  z-index: var(--rds-z-index-layer-1);
+  align-items: center;
+  background: var(--rtg-bg);
+}
+
+.rtg__cell--covered {
+  visibility: hidden;
+}
+
+// ---------------------------------------------------------------- lazy load / infinite scroll
+.rtg__toggle--loading {
+  cursor: progress;
+}
+
+.rtg__toggle-spinner,
+.rtg__spinner--small {
+  display: inline-block;
+  width: var(--rds-size-12);
+  height: var(--rds-size-12);
+  border: var(--rds-border-width-medium) solid var(--rtg-border);
+  border-top-color: var(--rtg-accent);
+  border-radius: 50%;
+  animation: rtg-spin 0.8s linear infinite;
+}
+
+.rtg__loading-more {
+  position: sticky;
+  inset-inline-start: 0;
+  bottom: 0;
+  z-index: var(--rds-z-index-layer-3);
+  display: flex;
+  align-items: center;
+  gap: var(--rds-spacing-sm);
+  width: 100cqw;
+  padding: var(--rds-spacing-compact) var(--rds-spacing-3);
+  font-size: var(--rds-font-size-xs);
+  color: var(--rtg-muted);
+  background: var(--rtg-header-bg);
+  border-top: var(--rds-border-width-thin) solid var(--rtg-border);
+}
+
+.rtg__filter-loading {
+  display: flex;
+  align-items: center;
+  gap: var(--rds-spacing-sm);
+  color: var(--rtg-muted);
+}
+
+// ---------------------------------------------------------------- row template / vertical
+.rtg__row-template {
+  position: sticky;
+  inset-inline-start: 0;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.rtg--vertical .rtg__header {
+  display: none;
+}
+
+.rtg__row--vertical {
+  width: 100cqw !important;
+}
+
+.rtg__card {
+  display: grid;
+  gap: var(--rds-spacing-xxs);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--rds-spacing-sm) var(--rds-spacing-3);
+  border-bottom: var(--rds-border-width-thin) solid var(--rtg-border);
+
+  .rtg__cell {
+    position: static;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 0;
+    border: 0;
+  }
+}
+
+.rtg__card-line {
+  display: grid;
+  grid-template-columns: minmax(90px, 35%) 1fr;
+  gap: var(--rds-spacing-sm);
+  align-items: center;
+  min-height: var(--rds-size-lg);
+}
+
+.rtg__card-label {
+  color: var(--rtg-muted);
+  font-size: var(--rds-font-size-xs);
+}
+
+.rtg__card-value {
+  min-width: 0;
+}
+
+.rtg__submenu-arrow {
+  margin-inline-start: var(--rds-spacing-3);
+  color: var(--rtg-muted);
+}
+
+// ---------------------------------------------------------------- tooltip (`tooltip` prop)
+// Portaled to <body> (outside `.rtg`): global class names, no grid variables.
+.rtg__tooltip {
+  position: fixed;
+  z-index: var(--rds-z-index-tooltip);
+  pointer-events: none;
+}
+
+.rtg__tooltip--default {
+  max-width: 320px;
+  padding: var(--rds-spacing-xs) var(--rds-spacing-sm);
+  font-size: var(--rds-font-size-xs);
+  line-height: var(--rds-line-height-comfortable);
+  color: var(--rds-color-white);
+  white-space: pre-line;
+  background: color-mix(in srgb, var(--rds-grey-900) 92%, transparent);
+  border-radius: var(--rds-border-radius-sm);
+}
+
+// ---------------------------------------------------------------- horizontal scrollbar
+// (`horizontalScrollbar` prop). Default look; a host `className` restyles it.
+.rtg__hscrollbar {
+  box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.rtg__hscrollbar--portal {
+  width: 100%;
+}
+
+.rtg__hscrollbar--sticky {
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  background: var(--rtg-bg);
+}
+
+.rtg__hscrollbar-inner {
+  height: 1px;
+}
+
+.rtg__hscrollbar--empty.rtg__hscrollbar--sticky {
+  display: none;
+}
+
+// Row drag preview `preview: 'row'`: the row snapshot is the whole preview (no chip chrome).
+.rtg__drag-preview--row {
+  display: block;
+  gap: 0;
+  max-width: none;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.rtg__drag-row-snapshot {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rtg {
+  --rtg-radius: var(--rds-border-radius-md);
+  --rtg-header-line: color-mix(in srgb, var(--rds-primary-main) 40%, var(--rds-divider));
+  --rtg-selected-bar: var(--rtg-accent);
+  --rtg-summary-bar: color-mix(in srgb, var(--rds-primary-main) 55%, transparent);
+  --rtg-footer-bg: color-mix(in srgb, var(--rds-primary-main) 8%, var(--rds-background-paper));
+
+  border-radius: var(--rtg-radius);
+  box-shadow: var(--rds-box-shadow-xs);
+  font-variant-numeric: tabular-nums;
+
+  &:not(.rtg--cell-popups) {
+    overflow: clip;
+  }
+}
+
+.rtg__header-cell {
+  letter-spacing: var(--rds-letter-spacing-wide);
+}
+
+.rtg__header > .rtg__header-row:last-child > * {
+  border-bottom-color: var(--rtg-header-line);
+}
+
+.rtg__row--parent[data-depth='0'] > .rtg__cell {
+  font-weight: var(--rds-font-weight-semibold);
+}
+
+.rtg__row--parent .rtg__toggle {
+  color: var(--rtg-accent);
+
+  &:hover {
+    color: var(--rtg-accent);
+    background: color-mix(in srgb, var(--rds-primary-main) 12%, transparent);
+  }
+}
+
+.rtg__row--selected > .rtg__cell:first-child {
+  box-shadow: inset var(--rds-border-width-thick) 0 0 var(--rtg-selected-bar);
+}
+
+.rtg__row--summary > .rtg__cell:first-child,
+.rtg__row--group > .rtg__cell:first-child {
+  box-shadow: inset var(--rds-border-width-thick) 0 0 var(--rtg-summary-bar);
+}
+
+.rtg--rtl {
+  .rtg__row--selected > .rtg__cell:first-child {
+    box-shadow: inset calc(-1 * var(--rds-border-width-thick)) 0 0 var(--rtg-selected-bar);
+  }
+
+  .rtg__row--summary > .rtg__cell:first-child,
+  .rtg__row--group > .rtg__cell:first-child {
+    box-shadow: inset calc(-1 * var(--rds-border-width-thick)) 0 0 var(--rtg-summary-bar);
+  }
+}
+
+.rtg__scroller:focus .rtg__cell--active {
+  border-radius: var(--rds-border-radius-xs);
+}
+
+.rtg__footer,
+.rtg__footer-row,
+.rtg__footer-cell,
+.rtg__footer-cell.rtg__cell--pinned-left,
+.rtg__footer-cell.rtg__cell--pinned-right {
+  background: var(--rtg-footer-bg);
+}
+
+.rtg__footer-row {
+  font-weight: var(--rds-font-weight-bold);
+}
+
+.rtg__footer-cell {
+  border-top-color: var(--rtg-header-line);
+}
+
+.rtg__toolbar {
+  background: var(--rtg-bg);
+
+  .MuiButton-root {
+    border-radius: var(--rds-border-radius-pill);
+    text-transform: none;
+
+    &:hover {
+      background: color-mix(in srgb, var(--rds-primary-main) 8%, transparent);
+    }
+
+    &.Mui-disabled {
+      background: transparent;
+    }
+  }
+
+  .MuiIconButton-root:hover {
+    background: color-mix(in srgb, var(--rds-primary-main) 8%, transparent);
+  }
+
+  .MuiOutlinedInput-root {
+    border-radius: var(--rds-border-radius-pill);
+    background: var(--rds-background-surface);
+  }
+}
+
+.rtg__filter-input {
+  color: var(--rtg-text);
+  background: var(--rds-background-surface);
+  border-color: transparent;
+
+  &:hover {
+    border-color: var(--rtg-border);
+  }
+
+  &:focus {
+    background: var(--rtg-bg);
+    border-color: var(--rtg-accent);
+    box-shadow: 0 0 0 var(--rds-spacing-micro) color-mix(in srgb, var(--rds-primary-main) 18%, transparent);
+  }
+}
+
+.rtg__scroller,
+.rtg__hscrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rds-color-scrollbar-thumb) transparent;
+}
+
+.rtg__header-cell--sortable:hover {
+  background: color-mix(in srgb, var(--rds-primary-main) 10%, var(--rds-background-paper));
+}
+
+.rtg__header-cell[aria-sort] {
+  color: var(--rtg-accent);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: var(--rds-border-width-medium);
+    background: var(--rtg-accent);
+    pointer-events: none;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .rtg__header {
+    animation: rtg-header-shadow linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0 var(--rds-spacing-lg);
+  }
+
+  @keyframes rtg-header-shadow {
+    from {
+      box-shadow: none;
+    }
+
+    to {
+      box-shadow: 0 var(--rds-spacing-xxs) var(--rds-spacing-compact) var(--rds-spacing-neg-2) color-mix(in srgb, var(--rds-color-black) 22%, transparent);
+    }
+  }
+}
+
+.rtg__pager {
+  .MuiPaginationItem-root {
+    border-radius: var(--rds-border-radius-pill);
+  }
+
+  .MuiPaginationItem-root.Mui-selected {
+    color: var(--rds-primary-contrast-text);
+    background: var(--rds-primary-main);
+
+    &:hover {
+      background: var(--rds-primary-dark);
+    }
+  }
+}
+
+.rtg__editor-input {
+  &:focus {
+    box-shadow: 0 0 0 var(--rds-spacing-micro) color-mix(in srgb, var(--rds-primary-main) 18%, transparent);
+  }
+}
+
+.rtg__editor--error .rtg__editor-input,
+.rtg__cell--invalid .rtg__editor-input {
+  box-shadow: 0 0 0 var(--rds-spacing-micro) color-mix(in srgb, var(--rds-error-main) 18%, transparent);
+}
+
+.rtg__row--editing {
+  outline: var(--rds-border-width-medium) solid var(--rtg-accent);
+  outline-offset: var(--rds-spacing-neg-2);
+}
+
+.rtg__cell--dirty,
+.rtg--rtl .rtg__cell--dirty {
+  background: color-mix(in srgb, var(--rds-warning-main) 8%, transparent);
+  box-shadow: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    width: var(--rds-spacing-sm);
+    height: var(--rds-spacing-sm);
+    background: var(--rtg-dirty-mark);
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+    pointer-events: none;
+  }
+}
+
+.rtg--rtl .rtg__cell--dirty::after {
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.rtg__loading {
+  backdrop-filter: blur(var(--rds-spacing-xxs));
+}
+
+.rtg__empty {
+  padding: var(--rds-spacing-xl) var(--rds-spacing-md);
+  font-weight: var(--rds-font-weight-medium);
+}
+
+.rtg__drag-preview {
+  border-color: color-mix(in srgb, var(--rds-primary-main) 35%, var(--rds-divider));
+  border-inline-start: var(--rds-border-width-thick) solid var(--rds-primary-main);
+  border-radius: var(--rds-border-radius-md);
+
+  &--invalid {
+    border-color: var(--rds-error-main);
+  }
+}
+
+.rtg__drag-preview--row {
+  border: 0;
+}
+
+.rtg__drag-preview-count {
+  border-radius: var(--rds-border-radius-pill);
+}
+
+.rtg__drag-row-snapshot {
+  border-radius: var(--rds-border-radius-sm);
+}
+
+.rtg__tooltip--default {
+  padding: var(--rds-spacing-compact) var(--rds-spacing-cozy);
+  border-radius: var(--rds-border-radius-md);
+  box-shadow: var(--rds-box-shadow-md);
+}
+
+.rtg__tip-anchor {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.rtg__toolbar-zoom {
+  display: inline-flex;
+  align-items: center;
+}

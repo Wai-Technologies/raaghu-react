@@ -15,7 +15,6 @@ interface DayExtraProps {
 }
 
 interface HeaderExtraProps {
-  withNav?: boolean;
   locale?: string;
 }
 
@@ -60,7 +59,6 @@ const DatepickerHeader = ({
   minDate,
   maxDate,
   disabled,
-  withNav,
   locale,
 }: PickersCalendarHeaderProps & HeaderExtraProps) => {
   const month = currentMonth as Dayjs;
@@ -71,67 +69,37 @@ const DatepickerHeader = ({
   const startYear = min ? min.year() : currentYear - 100;
   const endYear = max ? max.year() : currentYear + 100;
   const years = Array.from({ length: Math.max(0, endYear - startYear) + 1 }, (_, i) => startYear + i);
-  const prevDisabled = disabled || (!!min && !month.subtract(1, "month").endOf("month").isAfter(min));
-  const nextDisabled = disabled || (!!max && !month.add(1, "month").startOf("month").isBefore(max));
-
-  const selects = (
-    <>
-      <select
-        value={month.month()}
-        onChange={(event) => onMonthChange(month.month(Number(event.target.value)))}
-        className="rds-datepicker__header-select rds-datepicker__header-select--month"
-        aria-label="Month"
-        disabled={disabled}
-      >
-        {months.map((name, index) => (
-          <option key={name} value={index}>
-            {name}
-          </option>
-        ))}
-      </select>
-      <select
-        value={month.year()}
-        onChange={(event) => onMonthChange(month.year(Number(event.target.value)))}
-        className="rds-datepicker__header-select rds-datepicker__header-select--year"
-        aria-label="Year"
-        disabled={disabled}
-      >
-        {years.map((year) => (
-          <option key={year} value={year}>
-            {year}
-          </option>
-        ))}
-      </select>
-    </>
-  );
 
   return (
-    <div className={clsx("rds-datepicker__custom-header", withNav && "rds-datepicker__custom-header--with-nav")}>
-      {withNav ? (
-        <div className="rds-datepicker__custom-header-group">
-          <button
-            type="button"
-            className="rds-datepicker__nav-btn rds-datepicker__nav-btn--previous"
-            onClick={() => onMonthChange(month.subtract(1, "month"))}
-            disabled={prevDisabled}
-            aria-label="Previous Month"
-          >
-            <span className="rds-datepicker__nav-icon rds-datepicker__nav-icon--previous" aria-hidden="true" />
-          </button>
-          {selects}
-          <button
-            type="button"
-            className="rds-datepicker__nav-btn rds-datepicker__nav-btn--next"
-            onClick={() => onMonthChange(month.add(1, "month"))}
-            disabled={nextDisabled}
-            aria-label="Next Month"
-          >
-            <span className="rds-datepicker__nav-icon rds-datepicker__nav-icon--next" aria-hidden="true" />
-          </button>
-        </div>
-      ) : (
-        <div className="rds-datepicker__custom-header-controls">{selects}</div>
-      )}
+    <div className="rds-datepicker__custom-header">
+      <div className="rds-datepicker__custom-header-controls">
+        <select
+          value={month.month()}
+          onChange={(event) => onMonthChange(month.month(Number(event.target.value)))}
+          className="rds-datepicker__header-select rds-datepicker__header-select--month"
+          aria-label="Month"
+          disabled={disabled}
+        >
+          {months.map((name, index) => (
+            <option key={name} value={index}>
+              {name}
+            </option>
+          ))}
+        </select>
+        <select
+          value={month.year()}
+          onChange={(event) => onMonthChange(month.year(Number(event.target.value)))}
+          className="rds-datepicker__header-select rds-datepicker__header-select--year"
+          aria-label="Year"
+          disabled={disabled}
+        >
+          {years.map((year) => (
+            <option key={year} value={year}>
+              {year}
+            </option>
+          ))}
+        </select>
+      </div>
     </div>
   );
 };
@@ -224,7 +192,7 @@ export const DatepickerCalendar = ({
               isRange,
               onPick: pick,
             } as Partial<PickersDayProps>,
-            ...(customHeader ? { calendarHeader: { withNav: !multiMonth, locale } as object } : {}),
+            ...(customHeader ? { calendarHeader: { locale } as object } : {}),
           }}
         />
       ))}
