@@ -1,12 +1,153 @@
 @use '../../raaghu-react-themes/tokens/breakpoints' as bp;
 
+/* Layout (flex / width / position) lives on RdsBox — SCSS is tokens only. */
 .rds-comp-chart-bar {
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    font-family: var(--rds-font-family-base);
+    color: var(--rds-text-primary);
+
+    &__plot {
+        canvas {
+            background-color: transparent;
+        }
+    }
+
+    &--historic {
+        min-width: var(--rds-breakpoint-280);
+        max-width: var(--rds-breakpoint-800);
+        margin: var(--rds-spacing-md) auto;
+
+        .rds-comp-chart-bar__plot {
+            height: var(--rds-comp-chart-bar-historic-height);
+        }
+
+        .rds-chart-accessible-alternative__summary {
+            background: var(--rds-background-surface);
+            border-radius: var(--rds-border-radius-none) var(--rds-border-radius-sm) var(--rds-border-radius-sm) var(--rds-border-radius-none);
+            border-inline-start: var(--rds-border-width-medium) solid var(--rds-primary-main);
+            font-size: var(--rds-font-size-xs);
+            font-style: italic;
+            padding: var(--rds-spacing-sm) var(--rds-spacing-md);
+            margin: var(--rds-spacing-xl) var(--rds-spacing-sm) var(--rds-spacing-md);
+            color: var(--rds-text-secondary);
+        }
+
+        table {
+            max-width: var(--rds-breakpoint-800);
+            margin: var(--rds-spacing-sm) auto;
+            border-collapse: collapse;
+            border: var(--rds-border-width-thin) solid var(--rds-color-border);
+            text-align: center;
+            font-family: var(--rds-font-family-base);
+            color: var(--rds-text-primary);
+
+            caption {
+                padding: var(--rds-spacing-md) 0;
+                font-size: var(--rds-font-size-lg);
+                color: var(--rds-text-secondary);
+            }
+
+            th,
+            td {
+                padding: var(--rds-spacing-sm);
+            }
+
+            th {
+                font-weight: var(--rds-font-weight-semibold);
+            }
+
+            thead tr,
+            tbody tr:nth-child(even) {
+                background: var(--rds-neutral-50);
+            }
+        }
+
+        @include bp.down(sm) {
+            --rds-comp-chart-bar-historic-height: var(--rds-comp-chart-bar-historic-mobile-height);
+            margin: var(--rds-spacing-sm) auto;
+            padding-inline: var(--rds-spacing-sm);
+
+            .rds-comp-chart-bar__plot {
+                height: var(--rds-comp-chart-bar-historic-mobile-height);
+            }
+        }
+    }
+
+    /* Uses RDS tooltip tokens — white surface + dark text in dark mode. */
+    &__hover-tooltip {
+        position: absolute;
+        z-index: var(--rds-z-index-tooltip);
+        min-width: var(--rds-tooltip-min-width);
+        max-width: min(var(--rds-tooltip-max-width), calc(100% - var(--rds-spacing-md)));
+        padding: var(--rds-spacing-sm) var(--rds-spacing-md);
+        border: var(--rds-tooltip-border-width) solid var(--rds-tooltip-border);
+        border-radius: var(--rds-border-radius-md);
+        background-color: var(--rds-tooltip-bg);
+        background-clip: padding-box;
+        isolation: isolate;
+        color: var(--rds-tooltip-color);
+        font-family: var(--rds-font-family-base);
+        font-size: var(--rds-font-size-sm);
+        line-height: var(--rds-line-height-tight);
+        opacity: 0;
+        pointer-events: none;
+        /* Drop-shadow follows the arrow shape (box-shadow would not). */
+        filter: drop-shadow(var(--rds-tooltip-arrow-shadow));
+        transition: opacity var(--rds-transition-fast) var(--rds-transition-timing);
+
+        /* Arrow pointing at the bar (left side). */
+        &::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: var(--rds-spacing-sm);
+            height: var(--rds-spacing-sm);
+            background-color: var(--rds-tooltip-bg);
+            border-left: var(--rds-tooltip-border-width) solid var(--rds-tooltip-border);
+            border-bottom: var(--rds-tooltip-border-width) solid var(--rds-tooltip-border);
+            transform: translate(calc(-50% - var(--rds-tooltip-arrow-offset)), -50%) rotate(45deg);
+        }
+    }
+
+    &__hover-tooltip-accent {
+        top: var(--rds-spacing-sm);
+        bottom: var(--rds-spacing-sm);
+        left: var(--rds-spacing-xs);
+        width: var(--rds-border-width-thick);
+        border-radius: var(--rds-border-radius-full);
+    }
+
+    &__hover-tooltip-body {
+        padding-inline-start: var(--rds-spacing-md);
+    }
+
+    &__hover-tooltip-header {
+        color: color-mix(in srgb, var(--rds-tooltip-color) 72%, transparent);
+        font-weight: var(--rds-font-weight-medium);
+        margin-block-end: var(--rds-spacing-xs);
+    }
+
+    &__hover-tooltip-rows {
+        gap: var(--rds-spacing-xs);
+    }
+
+    &__hover-tooltip-row {
+        gap: var(--rds-spacing-sm);
+    }
+
+    &__hover-tooltip-series {
+        color: color-mix(in srgb, var(--rds-tooltip-color) 72%, transparent);
+        font-size: var(--rds-font-size-xs);
+    }
+
+    /* Same token as readable label text — avoids near-white value on white bg. */
+    &__hover-tooltip-value {
+        color: var(--rds-tooltip-color);
+        font-weight: var(--rds-font-weight-bold);
+    }
 
     @include bp.between(md, lg) {
-        canvas {
+        &:not(.rds-comp-chart-bar--historic) .rds-comp-chart-bar__plot {
             height: var(--rds-comp-chart-bar-tablet-height);
         }
     }

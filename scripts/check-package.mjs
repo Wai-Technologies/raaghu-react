@@ -13,9 +13,9 @@ import path from 'node:path';
 const BUDGETS = {
   tarballBytes: 1_500_000,
   unpackedBytes: 6_600_000,
-  // Raised 1_170 -> 1_182 for the charts-3d subpath (new entry plus its component, chart
-  // helpers and type declarations). Tarball and unpacked sizes are still within budget.
-  fileCount: 1_182,
+  // Raised 1_182 -> 1_210 for RdsCompCylinder3dChart publish output (component + plugin +
+  // tokens/docs) on top of charts-3d. Tarball and unpacked sizes are still within budget.
+  fileCount: 1_210,
   cssBytes: 860_000,
   largestFileBytes: 200_000,
 };

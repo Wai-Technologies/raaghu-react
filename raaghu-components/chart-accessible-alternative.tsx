@@ -187,7 +187,10 @@ export function ChartAccessibleAlternative({
   return (
     <>
       {trimmedDescription ? (
-        <p id={chartSummaryElementId(summaryId)} className="rds-chart-accessible-alternative__summary">
+        <p
+          id={chartSummaryElementId(summaryId)}
+          className="rds-chart-accessible-alternative__summary"
+        >
           {description}
         </p>
       ) : null}

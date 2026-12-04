@@ -570,6 +570,9 @@ const _componentTokensBase = {
       defaultHeight: '76vh',
       tabletHeight: '600px',
       pieHeight: '335px',
+      historicHeight: '400px',
+      /** Tall enough for 4 regions + bottom legend on narrow viewports. */
+      historicMobileHeight: '460px',
       dataset: {
         ds1Bg: '#4BC0C0',
         ds1Border: '#4BC0C0',
@@ -581,7 +584,13 @@ const _componentTokensBase = {
     },
     boolean: {
       size: '20vh'
-    }
+    },
+    cylinder3d: {
+      /** Default plot height for the 3D cylinder chart. */
+      height: '400px',
+      /** Narrow viewports: enough height for the 3D scene + age labels. */
+      heightMobile: '340px',
+    },
   },
   accordion: {
     summary: {
