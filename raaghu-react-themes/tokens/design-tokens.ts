@@ -1,3 +1,7 @@
+import { pie3dTokens } from './pie3d-tokens';
+
+export { pie3dTokens };
+
 /**
  * Design Tokens for Raaghu Design System
  * These tokens define the foundation of the design system
@@ -464,6 +468,7 @@ export const breakpointTokens = {
   xl: '1536px',
 };
 
+
 const _componentTokensBase = {
   button: {
     height: {
@@ -558,6 +563,7 @@ const _componentTokensBase = {
     autocompleteMaxWidth: '260px',
   },
   chart: {
+    pie3d: pie3dTokens,
     bar: {
       barchart1Height: '65vh',
       histogramSize: '50px',

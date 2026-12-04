@@ -25,6 +25,7 @@
     "types",
     "index.ts",
     "charts.ts",
+    "charts-3d.ts",
     "editor.ts",
     "date.ts",
     "kanban.ts",
