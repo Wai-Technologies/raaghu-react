@@ -9653,6 +9653,106 @@
       ]
     },
     {
+      "name": "RdsComp3DPieChart",
+      "kind": "component",
+      "import": "import { RdsComp3DPieChart } from '@waiin/raaghu-react/charts-3d';",
+      "requires": [
+        "three",
+        "@react-three/fiber"
+      ],
+      "source": "raaghu-components/rds-comp-chart-3d-pie/rds-comp-chart-3d-pie.tsx",
+      "props": [
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"3D pie chart\"",
+          "description": "Accessible label of the chart."
+        },
+        {
+          "name": "data",
+          "type": "RdsComp3DPieData",
+          "required": true,
+          "description": "Slice names and values."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "Optional visible summary; chart data is also exposed in a screen-reader table."
+        },
+        {
+          "name": "height",
+          "type": "string | number",
+          "required": false,
+          "description": "Largest height of the chart area (number = px). On a narrow screen the area shrinks to a\nsquare that fits the width, so the pie is not clipped. Defaults to `--rds-comp-chart-3d-pie-height`.\nPass `width` as well to set an exact box."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Id of the root element."
+        },
+        {
+          "name": "legend",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Show a legend above the chart, with one entry per slice."
+        },
+        {
+          "name": "options",
+          "type": "RdsComp3DPieOptions",
+          "required": false,
+          "description": "3D settings (`depth`, `alpha`, `sliced`)."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref forwarded to the root `<div>`."
+        },
+        {
+          "name": "size",
+          "type": "\"small\" | \"medium\" | \"large\"",
+          "required": false,
+          "description": "Chart size. Sets the height from the `--rds-comp-chart-3d-pie-height-small`, `--rds-comp-chart-3d-pie-height`\nor `--rds-comp-chart-3d-pie-height-large` token, and a fixed square on phones. When omitted the chart\nuses the medium height and fills the width of a phone. An explicit `height` or `width` wins on larger screens."
+        },
+        {
+          "name": "sliceLabels",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Show each slice's name on the chart, with a short leader line from the slice.\nThe pie is drawn a little smaller so the labels fit around it."
+        },
+        {
+          "name": "subtitle",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Optional line under the title, for example a data source. May contain a link."
+        },
+        {
+          "name": "sx",
+          "type": "SxProps<Theme>",
+          "required": false,
+          "description": "MUI system styles applied to the root element."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "Optional title shown above the chart."
+        },
+        {
+          "name": "width",
+          "type": "string | number",
+          "required": false,
+          "description": "Width of the chart area (number = px). Defaults to the container width."
+        }
+      ],
+      "deprecatedProps": []
+    },
+    {
       "name": "RdsComp3DPyramidChart",
       "kind": "component",
       "import": "import { RdsComp3DPyramidChart } from '@waiin/raaghu-react/charts-3d';",

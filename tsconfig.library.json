@@ -34,6 +34,7 @@
     "**/*.figma.ts",
     "**/*.figma.tsx",
     "raaghu-components/chart-3d-shared",
+    "raaghu-components/rds-comp-chart-3d-pie",
     "raaghu-components/rds-comp-chart-3d-pyramid"
   ]
 }
