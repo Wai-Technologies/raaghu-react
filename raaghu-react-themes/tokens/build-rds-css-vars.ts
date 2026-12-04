@@ -76,6 +76,7 @@ function sharedCssVars(): Record<string, string> {
     '--rds-breakpoint-400': extendedBreakpointTokens['400'],
     '--rds-breakpoint-420': extendedBreakpointTokens['420'],
     '--rds-breakpoint-430': extendedBreakpointTokens['430'],
+    '--rds-breakpoint-480': extendedBreakpointTokens['480'],
     '--rds-breakpoint-514': extendedBreakpointTokens['514'],
     '--rds-breakpoint-568': extendedBreakpointTokens['568'],
     '--rds-breakpoint-576': extendedBreakpointTokens['576'],
