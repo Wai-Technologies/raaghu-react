@@ -178,15 +178,93 @@ function buildSlices(
 
 function placeTooltip(el: HTMLElement, localX: number, localY: number): void {
   const stage = el.offsetParent as HTMLElement | null;
+  const chart = stage?.querySelector(
+    '.rds-comp-chart-doughnut-3d__container',
+  ) as HTMLElement | null;
   const stageW = stage?.clientWidth ?? el.parentElement?.clientWidth ?? 0;
   const stageH = stage?.clientHeight ?? el.parentElement?.clientHeight ?? 0;
-  const tipW = el.offsetWidth || 160;
-  const tipH = el.offsetHeight || 64;
   const pad = 8;
-  const left = Math.min(Math.max(localX + pad, pad), Math.max(stageW - tipW - pad, pad));
-  const top = Math.min(Math.max(localY - tipH - pad, pad), Math.max(stageH - tipH - pad, pad));
+
+  // Mobile: tip must fit inside the stage so it is never clipped by the viewport.
+  const maxTipW = Math.max(stageW - pad * 2, 0);
+  if (maxTipW > 0) el.style.maxWidth = `${maxTipW}px`;
+
+  const tipW = Math.min(el.offsetWidth || 160, maxTipW || 160);
+  const tipH = el.offsetHeight || 64;
+
+  const stageRect = stage?.getBoundingClientRect();
+  const chartRect = chart?.getBoundingClientRect();
+  const chartLeft =
+    chart && stageRect && chartRect ? chartRect.left - stageRect.left : 0;
+  const chartTop =
+    chart && stageRect && chartRect ? chartRect.top - stageRect.top : 0;
+  const chartW = chart?.clientWidth ?? stageW;
+  const chartH = chart?.clientHeight ?? stageH;
+  const cx = chartLeft + chartW / 2;
+  const cy = chartTop + chartH / 2;
+  const outerR = Math.min(chartW, chartH) * 0.5;
+  const ringLeft = cx - outerR;
+  const ringRight = cx + outerR;
+  const ringTop = cy - outerR;
+
+  const viewportW =
+    typeof window !== 'undefined' ? window.innerWidth : stageW;
+  const stageLeft = stageRect?.left ?? 0;
+  const spaceRightInStage = Math.max(stageW - ringRight - pad, 0);
+  const spaceLeftInStage = Math.max(ringLeft - pad, 0);
+  const spaceRightInView = Math.max(viewportW - (stageLeft + ringRight) - pad, 0);
+  const spaceLeftInView = Math.max(stageLeft + ringLeft - pad, 0);
+  const canRight = Math.min(spaceRightInStage, spaceRightInView) >= tipW;
+  const canLeft = Math.min(spaceLeftInStage, spaceLeftInView) >= tipW;
+
+  const preferRight = chartLeft + localX >= cx;
+  let left: number;
+  let top: number;
+  let side: 'left' | 'right' | 'bottom';
+
+  if (preferRight && canRight) {
+    left = ringRight + pad;
+    side = 'right';
+  } else if (!preferRight && canLeft) {
+    left = ringLeft - tipW - pad;
+    side = 'left';
+  } else if (canRight) {
+    left = ringRight + pad;
+    side = 'right';
+  } else if (canLeft) {
+    left = ringLeft - tipW - pad;
+    side = 'left';
+  } else {
+    // Narrow / mobile: no side room — keep tip fully on-screen above the ring.
+    left = Math.min(
+      Math.max(chartLeft + localX - tipW / 2, pad),
+      Math.max(stageW - tipW - pad, pad),
+    );
+    top = Math.max(pad, Math.min(ringTop - tipH - pad, stageH - tipH - pad));
+    side = 'bottom';
+    el.style.left = `${left}px`;
+    el.style.top = `${top}px`;
+    el.dataset.tooltipSide = side;
+    return;
+  }
+
+  const pointerY = chartTop + localY;
+  top = Math.min(
+    Math.max(pointerY - tipH / 2, pad),
+    Math.max(stageH - tipH - pad, pad),
+  );
+
+  // Final clamp — entire tip stays inside the stage (and viewport).
+  const minLeft = Math.max(pad, pad - stageLeft);
+  const maxLeft = Math.min(
+    stageW - tipW - pad,
+    viewportW - tipW - pad - stageLeft,
+  );
+  left = Math.min(Math.max(left, minLeft), Math.max(maxLeft, minLeft));
+
   el.style.left = `${left}px`;
   el.style.top = `${top}px`;
+  el.dataset.tooltipSide = side;
 }
 
 /**
@@ -289,6 +367,11 @@ const RdsCompDoughnutChart3D = ({
   const themedDatasets = resolveDatasetColors(resolved.datasets);
   const primaryDataset = themedDatasets[0];
   const slices = buildSlices(resolved.labels, primaryDataset);
+  const sliceTotal = slices.reduce((sum, slice) => sum + Math.max(slice.value, 0), 0);
+  const hoverPercent =
+    hoverSlice && sliceTotal > 0
+      ? ((hoverSlice.value / sliceTotal) * 100).toFixed(1)
+      : null;
   const legendVisible = showLegend ?? !showDataLabels;
 
   const describedBy = chartAccessibleDescribedBy(
@@ -521,9 +604,9 @@ const RdsCompDoughnutChart3D = ({
             role="tooltip"
             display="flex"
             flexDirection="column"
-            gap="var(--rds-spacing-xs)"
+            gap="var(--rds-spacing-xxs)"
             position="absolute"
-            zIndex="var(--rds-z-index-layer-2)"
+            zIndex="var(--rds-z-index-tooltip)"
             sx={{ pointerEvents: 'none' }}
           >
             <RdsBox className="rds-comp-chart-doughnut-3d__tooltip-header">
@@ -547,9 +630,13 @@ const RdsCompDoughnutChart3D = ({
               >
                 {primaryDataset?.label ?? primaryDataset?.name ?? 'Value'}
                 {': '}
-                <strong className="rds-comp-chart-doughnut-3d__tooltip-value">
-                  {hoverSlice.value}
-                </strong>
+                <RdsBox
+                  component="span"
+                  className="rds-comp-chart-doughnut-3d__tooltip-value"
+                >
+                  {hoverSlice.value.toLocaleString()}
+                  {hoverPercent != null ? ` (${hoverPercent}%)` : ''}
+                </RdsBox>
               </RdsBox>
             </RdsBox>
           </RdsBox>
