@@ -27,7 +27,7 @@
         },
         {
           "name": "color",
-          "type": "OverridableStringUnion<\"error\" | \"inherit\" | \"primary\" | \"secondary\" | \"success\" | \"info\" | \"warning\", ButtonPropsColorOverrides>",
+          "type": "OverridableStringUnion<\"inherit\" | \"primary\" | \"secondary\" | \"success\" | \"error\" | \"info\" | \"warning\", ButtonPropsColorOverrides>",
           "required": false,
           "default": "primary",
           "description": "Button color. `'info'` is deprecated; use `'primary'`."
@@ -275,7 +275,7 @@
       "props": [
         {
           "name": "component",
-          "type": "(ElementType & \"symbol\") | (ElementType & \"object\") | (ElementType & \"text\") | (ElementType & \"style\") | (ElementType & \"button\") | ... 386 more ...",
+          "type": "(ElementType & \"symbol\") | (ElementType & \"object\") | (ElementType & \"text\") | (ElementType & \"style\") | (ElementType & \"button\") | ... 175 more ...",
           "required": false,
           "description": "Root element or component to render, e.g. `\"a\"` together with `href` for a link chip."
         }
@@ -1308,7 +1308,7 @@
         },
         {
           "name": "color",
-          "type": "\"error\" | \"primary\" | \"secondary\" | \"success\" | \"info\" | \"warning\" | \"light\" | \"default\" | \"danger\" | \"tertiary\"",
+          "type": "\"primary\" | \"secondary\" | \"success\" | \"error\" | \"info\" | \"warning\" | \"default\" | \"danger\" | \"light\" | \"tertiary\"",
           "required": false,
           "description": "Palette used for standalone / BEM styling.\nPrefer this over `colorVariant`. `'danger'` is deprecated; use `'error'`."
         },
@@ -1359,7 +1359,7 @@
         },
         {
           "name": "variant",
-          "type": "OverridableStringUnion<\"dot\" | \"standard\", BadgePropsVariantOverrides> | BadgeStyleVariant",
+          "type": "OverridableStringUnion<\"standard\" | \"dot\", BadgePropsVariantOverrides> | BadgeStyleVariant",
           "required": false,
           "description": "MUI badge variant (`standard` | `dot`), or the visual style (`primary` | `outline` | `transparent`). Preferred over `styleType`."
         }
@@ -1594,7 +1594,7 @@
         },
         {
           "name": "variant",
-          "type": "\"default\" | \"standard\" | \"confirm\"",
+          "type": "\"standard\" | \"default\" | \"confirm\"",
           "required": false,
           "default": "default",
           "description": "`confirm` is the centred layout with primary/secondary buttons."
@@ -1905,7 +1905,7 @@
       "props": [
         {
           "name": "color",
-          "type": "OverridableStringUnion<\"error\" | \"success\" | \"info\" | \"warning\" | Color, FabPropsColorOverrides>",
+          "type": "OverridableStringUnion<\"success\" | \"error\" | \"info\" | \"warning\" | Color, FabPropsColorOverrides>",
           "required": false,
           "description": "FAB color. `'info'` is deprecated; use `'primary'`."
         },
@@ -2532,7 +2532,7 @@
         },
         {
           "name": "color",
-          "type": "\"error\" | \"primary\" | \"secondary\" | \"success\" | \"info\" | \"warning\"",
+          "type": "\"primary\" | \"secondary\" | \"success\" | \"error\" | \"info\" | \"warning\"",
           "required": false,
           "default": "primary",
           "description": "Palette color of the indicator."
@@ -2551,7 +2551,7 @@
         },
         {
           "name": "mode",
-          "type": "\"buffer\" | \"indeterminate\" | \"determinate\" | \"query\"",
+          "type": "\"indeterminate\" | \"determinate\" | \"buffer\" | \"query\"",
           "required": false,
           "description": "Progress mode: determinate, indeterminate, buffer or query."
         },
@@ -3252,7 +3252,7 @@
       "props": [
         {
           "name": "color",
-          "type": "OverridableStringUnion<\"error\" | \"primary\" | \"secondary\" | \"success\" | \"info\" | \"warning\" | \"default\", SwitchPropsColorOverrides>",
+          "type": "OverridableStringUnion<\"primary\" | \"secondary\" | \"success\" | \"error\" | \"info\" | \"warning\" | \"default\", SwitchPropsColorOverrides>",
           "required": false,
           "default": "'primary'",
           "description": "Switch color. `'info'` is deprecated; use `'primary'`."
@@ -3557,7 +3557,7 @@
       "props": [
         {
           "name": "color",
-          "type": "OverridableStringUnion<\"error\" | \"primary\" | \"secondary\" | \"success\" | \"info\" | \"warning\" | \"standard\", ToggleButtonGroupPropsColorOverrides>",
+          "type": "OverridableStringUnion<\"primary\" | \"secondary\" | \"success\" | \"error\" | \"info\" | \"warning\" | \"standard\", ToggleButtonGroupPropsColorOverrides>",
           "required": false,
           "description": "Color of the selected button. `'info'` is deprecated; use `'primary'`."
         },
@@ -3746,7 +3746,7 @@
         },
         {
           "name": "indicatorVariant",
-          "type": "\"line\" | \"circle\"",
+          "type": "\"circle\" | \"line\"",
           "required": false,
           "description": "Indicator shape. Takes precedence over `type`."
         },
@@ -3789,7 +3789,7 @@
         },
         {
           "name": "type",
-          "type": "\"line\" | \"circle\"",
+          "type": "\"circle\" | \"line\"",
           "required": false,
           "description": "Indicator shape (Figma \"Type\")."
         },
@@ -3980,7 +3980,7 @@
         },
         {
           "name": "color",
-          "type": "\"error\" | \"primary\" | \"secondary\" | \"success\" | \"info\" | \"warning\"",
+          "type": "\"primary\" | \"secondary\" | \"success\" | \"error\" | \"info\" | \"warning\"",
           "required": false,
           "default": "'primary'",
           "description": "Theme color of the MUI progress indicator. `'info'` is deprecated; use `'primary'`."
@@ -4038,7 +4038,7 @@
         },
         {
           "name": "variant",
-          "type": "\"linear\" | \"circular\"",
+          "type": "\"circular\" | \"linear\"",
           "required": false,
           "default": "'circular'",
           "description": "Loader shape for the MUI-based loaders."
@@ -4470,7 +4470,7 @@
         },
         {
           "name": "variant",
-          "type": "\"default\" | \"compact\"",
+          "type": "\"compact\" | \"default\"",
           "required": false,
           "default": "default",
           "description": "Visual variant of the counter."
@@ -4748,7 +4748,7 @@
         },
         {
           "name": "mode",
-          "type": "\"default\" | \"standard\"",
+          "type": "\"standard\" | \"default\"",
           "required": false,
           "default": "standard",
           "description": "Rendering mode: the standard view or the default drop-zone view."
@@ -5966,7 +5966,7 @@
         },
         {
           "name": "backDrop",
-          "type": "\"static\" | \"true\" | \"false\" | RdsOffcanvasBackDrop",
+          "type": "\"true\" | \"false\" | \"static\" | RdsOffcanvasBackDrop",
           "required": false,
           "default": "RdsOffcanvasBackDrop.True",
           "description": "Backdrop behavior: shown, hidden, or static (clicking it does not close and Escape is disabled)."
@@ -6792,7 +6792,7 @@
         },
         {
           "name": "variant",
-          "type": "\"default\" | \"compact\"",
+          "type": "\"compact\" | \"default\"",
           "required": false,
           "description": "Layout variant of the picker."
         }
@@ -7793,7 +7793,7 @@
         },
         {
           "name": "color",
-          "type": "\"error\" | \"primary\" | \"secondary\" | \"success\" | \"info\" | \"warning\" | \"light\" | \"danger\" | \"dark\"",
+          "type": "\"primary\" | \"secondary\" | \"success\" | \"error\" | \"info\" | \"warning\" | \"danger\" | \"light\" | \"dark\"",
           "required": false,
           "description": "Color of the trigger button."
         },
@@ -8514,7 +8514,7 @@
         },
         {
           "name": "template",
-          "type": "\"matrix\" | \"sections\" | \"basic\" | \"highlight\" | \"board\" | \"boxify\" | \"cardify\" | \"collage\" | \"gridify\" | \"mosaic\" | \"nexus\" | \"pinboard\" | \"snapshots\" | \"splitz\" | \"spotlight\" | \"stacks\" | \"dashboard\" | \"relaxed\"",
+          "type": "\"sections\" | \"basic\" | \"highlight\" | \"board\" | \"boxify\" | \"cardify\" | \"collage\" | \"gridify\" | \"matrix\" | \"mosaic\" | \"nexus\" | \"pinboard\" | \"snapshots\" | \"splitz\" | \"spotlight\" | \"stacks\" | \"dashboard\" | \"relaxed\"",
           "required": false,
           "description": "Renders the predefined layout template."
         },
@@ -8891,6 +8891,131 @@
       ]
     },
     {
+      "name": "RdsCompDoughnutChart3D",
+      "kind": "component",
+      "import": "import { RdsCompDoughnutChart3D } from '@waiin/raaghu-react/charts';",
+      "source": "raaghu-components/rds-comp-chart-doughnut-3d/rds-comp-chart-doughnut-3d.tsx",
+      "description": "3D doughnut chart with Canvas 2D rendering, Raaghu theming,\naccessibility alternatives, and shared chart prop conventions.",
+      "props": [
+        {
+          "name": "alpha",
+          "type": "number",
+          "required": false,
+          "default": "45",
+          "description": "3D tilt angle in degrees."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": false,
+          "description": "Accessible label of the chart. Defaults to \"3D doughnut chart\" plus title/subtitle when set."
+        },
+        {
+          "name": "data",
+          "type": "RdsCompDoughnut3DData",
+          "required": false,
+          "description": "Chart data (labels and datasets)."
+        },
+        {
+          "name": "depth",
+          "type": "number",
+          "required": false,
+          "default": "45",
+          "description": "Extrusion depth of the doughnut (typical range 20–80)."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "Optional visible summary; chart data is also exposed in a screen-reader table."
+        },
+        {
+          "name": "enableHover",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Enable slice hover highlight / tooltip. Does not change 3D tilt or depth."
+        },
+        {
+          "name": "height",
+          "type": "string | number",
+          "required": false,
+          "description": "Chart height (number = px, or CSS size such as `66vh`).\nOverrides {@link size} when set."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Id of the chart container element."
+        },
+        {
+          "name": "innerSize",
+          "type": "string | number",
+          "required": false,
+          "default": "35%",
+          "description": "Inner hole size (`\"35%\"`, `0.35`, or px-like numbers such as `100`)."
+        },
+        {
+          "name": "options",
+          "type": "RdsCompDoughnut3DOptions",
+          "required": false,
+          "description": "Optional scene overrides (never mutated).\nPrefer dedicated props (`alpha`, `depth`, `innerSize`, `title`, `subtitle`) when possible."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref forwarded to the root {@link RdsBox}."
+        },
+        {
+          "name": "showDataLabels",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Show colour-name callout labels with coloured connectors\n(true = show, false = hide). Uses slice labels (e.g. Red, Orange)."
+        },
+        {
+          "name": "showLegend",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Show the colour-name legend. Defaults to `true` when callouts are off."
+        },
+        {
+          "name": "size",
+          "type": "\"small\" | \"medium\" | \"large\"",
+          "required": false,
+          "default": "medium",
+          "description": "Preset chart size. Sets height unless `height` is also provided."
+        },
+        {
+          "name": "subtitle",
+          "type": "string",
+          "required": false,
+          "description": "Visible chart subtitle under the title."
+        },
+        {
+          "name": "sx",
+          "type": "SxProps<Theme>",
+          "required": false,
+          "description": "MUI system styles applied to the root {@link RdsBox}."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "Visible chart title above the canvas."
+        },
+        {
+          "name": "width",
+          "type": "string | number",
+          "required": false,
+          "description": "Chart width (number = px, or CSS size)."
+        }
+      ],
+      "deprecatedProps": []
+    },
+    {
       "name": "RdsCompGaugeChart",
       "kind": "component",
       "import": "import { RdsCompGaugeChart } from '@waiin/raaghu-react/charts';",
@@ -9183,7 +9308,7 @@
         },
         {
           "name": "data",
-          "type": "ChartData<keyof ChartTypeRegistry, (number | [number, number] | Point | BubbleDataPoint | null)[], unknown>",
+          "type": "ChartData<keyof ChartTypeRegistry, (number | Point | [number, number] | BubbleDataPoint | null)[], unknown>",
           "required": false,
           "description": "Chart.js data (labels and datasets). Takes precedence over `labels` and `dataSets`. Set `type: \"line\"` on a dataset to draw it as a line over the bars."
         },
@@ -9428,7 +9553,7 @@
         },
         {
           "name": "data",
-          "type": "ChartData<keyof ChartTypeRegistry, (number | [number, number] | Point | BubbleDataPoint | null)[], unknown>",
+          "type": "ChartData<keyof ChartTypeRegistry, (number | Point | [number, number] | BubbleDataPoint | null)[], unknown>",
           "required": false,
           "description": "Chart.js data (labels and datasets). Takes precedence over `labels` and `dataSets`."
         },

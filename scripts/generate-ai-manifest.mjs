@@ -23,6 +23,11 @@ const BARRELS = [
   ['component', 'video.ts', 'video', ['react-player']],
   ['component', 'map.ts', 'map', ['react-svg-worldmap']],
 ];
+/** Per-export peer overrides when a charts barrel entry needs a different engine. */
+const PEER_OVERRIDES = {
+  // Canvas 2D — no extra peer (still listed under /charts).
+  RdsCompDoughnutChart3D: [],
+};
 const EXPORT_RE = /export\s*\{\s*default\s+as\s+(\w+)\s*(?:,[^}]*)?\}\s*from\s*['"](\.[^'"]+)['"]/g;
 
 function readExports() {
@@ -36,7 +41,15 @@ function readExports() {
       if (deprecated.has(name)) continue;
       const base = path.join(path.dirname(path.join(ROOT, barrel)), rel);
       const file = ['.tsx', '.ts', '/index.tsx', '/index.ts'].map((ext) => base + ext).find(fs.existsSync);
-      if (file) entries.push({ kind, name, file, subpath, peers });
+      if (file) {
+        entries.push({
+          kind,
+          name,
+          file,
+          subpath,
+          peers: PEER_OVERRIDES[name] ?? peers,
+        });
+      }
     }
   }
   return entries;
@@ -86,7 +99,7 @@ function generateComponents() {
       name,
       kind,
       import: `import { ${name} } from '${pkg.name}${subpath ? `/${subpath}` : ''}';`,
-      ...(peers ? { requires: peers } : {}),
+      ...(peers?.length ? { requires: peers } : {}),
       source: rel,
       ...(doc?.description ? { description: doc.description } : {}),
       ...(muiBase.length ? { inheritsFrom: muiBase } : {}),

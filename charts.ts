@@ -2,6 +2,7 @@ export { default as RdsCompAreaChart } from './raaghu-components/rds-comp-chart-
 export { default as RdsCompLineChart } from './raaghu-components/rds-comp-chart-line/rds-comp-chart-line';
 export { default as RdsCompPieChart } from './raaghu-components/rds-comp-chart-pie/rds-comp-chart-pie';
 export { default as RdsCompDoughnutChart } from './raaghu-components/rds-comp-chart-doughnut/rds-comp-chart-doughnut';
+export { default as RdsCompDoughnutChart3D } from './raaghu-components/rds-comp-chart-doughnut-3d/rds-comp-chart-doughnut-3d';
 export { default as RdsCompGaugeChart } from './raaghu-components/rds-comp-chart-gauge/rds-comp-chart-gauge';
 export { default as RdsCompBarChart } from './raaghu-components/rds-comp-chart-bar/rds-comp-chart-bar';
 export { default as RdsCompBooleanChart } from './raaghu-components/rds-comp-chart-boolean/rds-comp-chart-boolean';
@@ -16,6 +17,12 @@ export type { RdsCompAreaChartProps } from './raaghu-components/rds-comp-chart-a
 export type { RdsCompLineProps } from './raaghu-components/rds-comp-chart-line/rds-comp-chart-line';
 export type { RdsCompPieProps } from './raaghu-components/rds-comp-chart-pie/rds-comp-chart-pie';
 export type { RdsCompDoughnutProps } from './raaghu-components/rds-comp-chart-doughnut/rds-comp-chart-doughnut';
+export type {
+  RdsCompDoughnut3DProps,
+  RdsCompDoughnut3DData,
+  RdsCompDoughnut3DDataset,
+  RdsCompDoughnut3DOptions,
+} from './raaghu-components/rds-comp-chart-doughnut-3d/rds-comp-chart-doughnut-3d';
 export type { RdsCompGaugeProps } from './raaghu-components/rds-comp-chart-gauge/rds-comp-chart-gauge';
 export type { RdsCompBarChartProps } from './raaghu-components/rds-comp-chart-bar/rds-comp-chart-bar';
 export type { RdsCompBooleanChartProps } from './raaghu-components/rds-comp-chart-boolean/rds-comp-chart-boolean';
