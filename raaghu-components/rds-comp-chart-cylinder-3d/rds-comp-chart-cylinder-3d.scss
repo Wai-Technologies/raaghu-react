@@ -1,0 +1,47 @@
+/* Layout (flex / width / position) lives on RdsBox — SCSS is tokens only. */
+.rds-comp-chart-cylinder-3d {
+  font-family: var(--rds-font-family-base);
+  color: var(--rds-text-primary);
+  width: var(--rds-comp-chart-cylinder-3d-width);
+  max-width: var(--rds-comp-chart-cylinder-3d-max-width);
+  min-width: var(--rds-spacing-none);
+  box-sizing: var(--rds-comp-chart-cylinder-3d-box-sizing);
+
+  &__plot {
+    height: var(--rds-comp-chart-cylinder-3d-height);
+    width: var(--rds-comp-chart-cylinder-3d-width);
+    max-width: var(--rds-comp-chart-cylinder-3d-max-width);
+    min-width: var(--rds-spacing-none);
+    box-sizing: var(--rds-comp-chart-cylinder-3d-box-sizing);
+    margin-inline: var(--rds-comp-chart-cylinder-3d-margin-inline);
+
+    /* Matches --rds-breakpoint-480 */
+    @media (max-width: 480px) {
+      height: var(--rds-comp-chart-cylinder-3d-height-mobile);
+    }
+
+    canvas {
+      display: var(--rds-comp-chart-cylinder-3d-canvas-display);
+      width: var(--rds-comp-chart-cylinder-3d-width);
+      max-width: var(--rds-comp-chart-cylinder-3d-max-width);
+      height: var(--rds-comp-chart-cylinder-3d-canvas-height);
+      background-color: color-mix(
+        in srgb,
+        var(--rds-color-black) 0%,
+        transparent
+      );
+    }
+  }
+}
+
+/* Story shell: fill available width up to the desktop cap; never overflow mobile. */
+.rds-comp-chart-cylinder-3d-story {
+  width: min(
+    calc(100vw - var(--rds-spacing-xl-px)),
+    var(--rds-breakpoint-800)
+  );
+  max-width: var(--rds-comp-chart-cylinder-3d-max-width);
+  min-width: var(--rds-spacing-none);
+  margin-inline: var(--rds-comp-chart-cylinder-3d-margin-inline);
+  box-sizing: var(--rds-comp-chart-cylinder-3d-box-sizing);
+}

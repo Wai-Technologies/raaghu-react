@@ -501,6 +501,42 @@ function sharedCssVars(): Record<string, string> {
     '--rds-comp-chart-bar-dataset-bg': componentTokens.chart?.bar?.dataset?.datasetBg,
     '--rds-comp-chart-bar-dataset-border': componentTokens.chart?.bar?.dataset?.datasetBorder,
     '--rds-comp-chart-boolean-size': componentTokens.chart?.boolean?.size || '20vh',
+    '--rds-comp-chart-cylinder-3d-height':
+      componentTokens.chart?.cylinder3d?.height || '400px',
+    '--rds-comp-chart-cylinder-3d-height-mobile':
+      componentTokens.chart?.cylinder3d?.heightMobile || '340px',
+    '--rds-comp-chart-cylinder-3d-width':
+      componentTokens.chart?.cylinder3d?.width || '100%',
+    '--rds-comp-chart-cylinder-3d-max-width':
+      componentTokens.chart?.cylinder3d?.maxWidth || '100%',
+    '--rds-comp-chart-cylinder-3d-canvas-height':
+      componentTokens.chart?.cylinder3d?.canvasHeight || '100%',
+    '--rds-comp-chart-cylinder-3d-box-sizing':
+      componentTokens.chart?.cylinder3d?.boxSizing || 'border-box',
+    '--rds-comp-chart-cylinder-3d-canvas-display':
+      componentTokens.chart?.cylinder3d?.canvasDisplay || 'block',
+    '--rds-comp-chart-cylinder-3d-margin-inline':
+      componentTokens.chart?.cylinder3d?.marginInline || 'auto',
+    '--rds-comp-chart-cylinder-3d-color-1':
+      componentTokens.chart?.cylinder3d?.colors?.[0],
+    '--rds-comp-chart-cylinder-3d-color-2':
+      componentTokens.chart?.cylinder3d?.colors?.[1],
+    '--rds-comp-chart-cylinder-3d-color-3':
+      componentTokens.chart?.cylinder3d?.colors?.[2],
+    '--rds-comp-chart-cylinder-3d-color-4':
+      componentTokens.chart?.cylinder3d?.colors?.[3],
+    '--rds-comp-chart-cylinder-3d-color-5':
+      componentTokens.chart?.cylinder3d?.colors?.[4],
+    '--rds-comp-chart-cylinder-3d-color-6':
+      componentTokens.chart?.cylinder3d?.colors?.[5],
+    '--rds-comp-chart-cylinder-3d-color-7':
+      componentTokens.chart?.cylinder3d?.colors?.[6],
+    '--rds-comp-chart-cylinder-3d-color-8':
+      componentTokens.chart?.cylinder3d?.colors?.[7],
+    '--rds-comp-chart-cylinder-3d-color-9':
+      componentTokens.chart?.cylinder3d?.colors?.[8],
+    '--rds-comp-chart-cylinder-3d-color-10':
+      componentTokens.chart?.cylinder3d?.colors?.[9],
     '--rds-table-sticky-max-height': componentTokens.table?.stickyMaxHeight || '440px',
     '--rds-table-actions-width': componentTokens.table?.actionsWidth || '120px',
     '--rds-table-checkbox-size': componentTokens.table?.checkbox?.size || '18px',

@@ -9098,6 +9098,98 @@
       ]
     },
     {
+      "name": "RdsCompCylinder3dChart",
+      "kind": "component",
+      "import": "import { RdsCompCylinder3dChart } from '@waiin/raaghu-react/charts';",
+      "requires": [
+        "chart.js"
+      ],
+      "source": "raaghu-components/rds-comp-chart-cylinder-3d/rds-comp-chart-cylinder-3d.tsx",
+      "description": "Vertical column chart rendered as shaded 3D cylinders (Highcharts cylinder look)\non top of Chart.js scales, tooltips, and accessibility helpers.",
+      "inheritsFrom": [
+        "CommonProps",
+        "StyledComponentProps",
+        "BoxOwnProps"
+      ],
+      "props": [
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "required": false,
+          "description": "Accessible label of the chart."
+        },
+        {
+          "name": "data",
+          "type": "ChartData<\"bar\", (number | [number, number] | null)[], unknown>",
+          "required": false,
+          "description": "Chart.js data (labels and datasets). Takes precedence over `labels` and `dataSets`."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "Optional visible summary; chart data is also exposed in a screen-reader table."
+        },
+        {
+          "name": "height",
+          "type": "string | number",
+          "required": false,
+          "description": "Plot height (number = px). Defaults to the cylinder token height."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "description": "Id of the canvas element."
+        },
+        {
+          "name": "options",
+          "type": "_DeepPartialObject<CoreChartOptions<\"bar\"> & ElementChartOptions<\"bar\"> & PluginChartOptions<\"bar\"> & DatasetChartOptions<\"bar\"> & ScaleChartOptions<...> & BarControllerChartOptions>",
+          "required": true,
+          "description": "Chart.js options (never mutated). `responsive` and `maintainAspectRatio` default to `true` / `false`."
+        },
+        {
+          "name": "options3d",
+          "type": "Cylinder3dViewOptions",
+          "required": false,
+          "default": "{ enabled: true, alpha: 15, beta: 15, depth: 50, viewDistance: 25 }",
+          "description": "Highcharts-compatible 3D view (`alpha` / `beta` / `depth` / `viewDistance`)."
+        },
+        {
+          "name": "plugins",
+          "type": "Plugin<\"bar\", AnyObject>[]",
+          "required": false,
+          "description": "Extra Chart.js plugins merged after the built-in cylinder renderer."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref forwarded to the root {@link RdsBox}."
+        },
+        {
+          "name": "width",
+          "type": "string | number",
+          "required": false,
+          "description": "Plot width (number = px)."
+        }
+      ],
+      "deprecatedProps": [
+        {
+          "name": "chartLabel",
+          "use": "Use `ariaLabel` instead."
+        },
+        {
+          "name": "dataSets",
+          "use": "Use `data.datasets` instead."
+        },
+        {
+          "name": "labels",
+          "use": "Use `data.labels` instead."
+        }
+      ]
+    },
+    {
       "name": "RdsCompBooleanChart",
       "kind": "component",
       "import": "import { RdsCompBooleanChart } from '@waiin/raaghu-react/charts';",
