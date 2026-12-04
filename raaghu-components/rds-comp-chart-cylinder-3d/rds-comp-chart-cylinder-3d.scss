@@ -1,35 +1,32 @@
-/* Layout (flex / width / position) lives on RdsBox — SCSS is tokens only. */
+@use '../../raaghu-react-themes/tokens/breakpoints' as bp;
+
+/* Layout (flex / width / position) lives on RdsBox where possible. */
 .rds-comp-chart-cylinder-3d {
   font-family: var(--rds-font-family-base);
   color: var(--rds-text-primary);
-  width: var(--rds-comp-chart-cylinder-3d-width);
-  max-width: var(--rds-comp-chart-cylinder-3d-max-width);
+  width: 100%;
+  max-width: 100%;
   min-width: var(--rds-spacing-none);
-  box-sizing: var(--rds-comp-chart-cylinder-3d-box-sizing);
+  box-sizing: border-box;
 
   &__plot {
     height: var(--rds-comp-chart-cylinder-3d-height);
-    width: var(--rds-comp-chart-cylinder-3d-width);
-    max-width: var(--rds-comp-chart-cylinder-3d-max-width);
+    width: 100%;
+    max-width: 100%;
     min-width: var(--rds-spacing-none);
-    box-sizing: var(--rds-comp-chart-cylinder-3d-box-sizing);
-    margin-inline: var(--rds-comp-chart-cylinder-3d-margin-inline);
+    box-sizing: border-box;
+    margin-inline: auto;
 
-    /* Matches --rds-breakpoint-480 */
-    @media (max-width: 480px) {
+    @include bp.down(480) {
       height: var(--rds-comp-chart-cylinder-3d-height-mobile);
     }
 
     canvas {
-      display: var(--rds-comp-chart-cylinder-3d-canvas-display);
-      width: var(--rds-comp-chart-cylinder-3d-width);
-      max-width: var(--rds-comp-chart-cylinder-3d-max-width);
-      height: var(--rds-comp-chart-cylinder-3d-canvas-height);
-      background-color: color-mix(
-        in srgb,
-        var(--rds-color-black) 0%,
-        transparent
-      );
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+      background-color: transparent;
     }
   }
 }
@@ -40,8 +37,8 @@
     calc(100vw - var(--rds-spacing-xl-px)),
     var(--rds-breakpoint-800)
   );
-  max-width: var(--rds-comp-chart-cylinder-3d-max-width);
+  max-width: 100%;
   min-width: var(--rds-spacing-none);
-  margin-inline: var(--rds-comp-chart-cylinder-3d-margin-inline);
-  box-sizing: var(--rds-comp-chart-cylinder-3d-box-sizing);
+  margin-inline: auto;
+  box-sizing: border-box;
 }

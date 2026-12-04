@@ -1,5 +1,4 @@
 import type { ReactElement, ReactNode } from 'react';
-import RdsBox from '../raaghu-elements/rds-box/rds-box';
 import { VisuallyHidden } from '../raaghu-elements/shared/components/visually-hidden';
 
 /** Minimal Chart.js dataset shape for building accessible data tables. */
@@ -186,22 +185,21 @@ export function ChartAccessibleAlternative({
   }
 
   return (
-    <RdsBox className="rds-chart-accessible-alternative">
+    <>
       {trimmedDescription ? (
-        <RdsBox
-          component="p"
+        <p
           id={chartSummaryElementId(summaryId)}
           className="rds-chart-accessible-alternative__summary"
         >
           {description}
-        </RdsBox>
+        </p>
       ) : null}
       {table ? (
         <VisuallyHidden>
           <ChartDataTable table={table} />
         </VisuallyHidden>
       ) : null}
-    </RdsBox>
+    </>
   );
 }
 

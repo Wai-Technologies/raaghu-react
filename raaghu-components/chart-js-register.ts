@@ -44,8 +44,12 @@ export function registerBarChart(): void {
     BarElement,
     ...cartesianScales,
     ...commonPlugins,
-    SubTitle,
   );
+}
+
+/** Registers Chart.js SubTitle once (for charts that show a subtitle). */
+export function registerChartSubTitle(): void {
+  registerChartParts('subtitle', SubTitle);
 }
 
 /** Line chart. */

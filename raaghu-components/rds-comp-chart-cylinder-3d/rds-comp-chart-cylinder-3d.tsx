@@ -8,7 +8,7 @@ import {
   type Plugin,
 } from "chart.js";
 import RdsBox, { type RdsBoxProps } from "../../raaghu-elements/rds-box/rds-box";
-import { registerBarChart } from "../chart-js-register";
+import { registerBarChart, registerChartSubTitle } from "../chart-js-register";
 import {
   applyCanvasSize,
   getCSSVar,
@@ -30,6 +30,7 @@ export type { Cylinder3dViewOptions };
 export { createCylinder3dPlugin };
 
 registerBarChart();
+registerChartSubTitle();
 
 /** Props for {@link RdsCompCylinder3dChart}. */
 export interface RdsCompCylinder3dChartProps
@@ -57,7 +58,7 @@ export interface RdsCompCylinder3dChartProps
   /** @deprecated Use `ariaLabel` instead. */
   chartLabel?: string;
   /**
-   * Highcharts-compatible 3D view (`alpha` / `beta` / `depth` / `viewDistance`).
+   * 3D view (`alpha` / `beta` / `depth` / `viewDistance`).
    * @default { enabled: true, alpha: 15, beta: 15, depth: 50, viewDistance: 25 }
    */
   options3d?: Cylinder3dViewOptions;
@@ -101,8 +102,8 @@ const applyCylinderCanvasSizing = (
 };
 
 /**
- * Vertical column chart rendered as shaded 3D cylinders (Highcharts cylinder look)
- * on top of Chart.js scales, tooltips, and accessibility helpers.
+ * Vertical column chart rendered as shaded 3D cylinders on top of Chart.js
+ * scales, tooltips, and accessibility helpers.
  */
 const RdsCompCylinder3dChart = ({
   data,

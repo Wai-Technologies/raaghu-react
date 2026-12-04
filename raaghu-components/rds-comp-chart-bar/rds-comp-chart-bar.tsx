@@ -58,6 +58,12 @@ export interface RdsCompBarChartProps
   tooltipValueSuffix?: string;
   /** Extra options for {@link customTooltip}. */
   customTooltipOptions?: Omit<BarChartExternalTooltipOptions, "valueSuffix">;
+  /**
+   * Layout mode. `historic` uses the historic population demo shell
+   * (stretch alignment, historic height tokens, summary styling).
+   * @default 'default'
+   */
+  layout?: "default" | "historic";
   /** Ref forwarded to the root {@link RdsBox}. */
   ref?: Ref<HTMLDivElement>;
 }
@@ -144,6 +150,7 @@ const RdsCompBarChart = ({
   customTooltip = false,
   tooltipValueSuffix,
   customTooltipOptions,
+  layout = "default",
   className,
   ref,
   sx,
@@ -186,9 +193,7 @@ const RdsCompBarChart = ({
         ? `${width}px`
         : String(width)
       : "100%";
-  const isHistoric = Boolean(
-    className && className.split(/\s+/).includes("rds-comp-chart-bar--historic"),
-  );
+  const isHistoric = layout === "historic";
 
   return (
     <RdsBox
@@ -202,6 +207,7 @@ const RdsCompBarChart = ({
       width={isHistoric ? "100%" : undefined}
       className={clsx(
         "rds-comp-chart-bar",
+        isHistoric && "rds-comp-chart-bar--historic",
         customTooltip && "rds-comp-chart-bar--custom-tooltip",
         className,
       )}

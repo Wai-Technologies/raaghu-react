@@ -586,38 +586,10 @@ const _componentTokensBase = {
       size: '20vh'
     },
     cylinder3d: {
-      /** Matches Highcharts cylinder demo container height. */
+      /** Default plot height for the 3D cylinder chart. */
       height: '400px',
-      /** Narrow viewports: enough height for the 3D scene + horizontal age labels. */
+      /** Narrow viewports: enough height for the 3D scene + age labels. */
       heightMobile: '340px',
-      /** Plot / canvas fill width (full parent). */
-      width: '100%',
-      /** Cap width to parent. */
-      maxWidth: '100%',
-      /** Canvas fill height inside the plot. */
-      canvasHeight: '100%',
-      /** Standard content-box model for the plot shell. */
-      boxSizing: 'border-box',
-      /** Canvas display mode. */
-      canvasDisplay: 'block',
-      /** Center the plot / story shell horizontally. */
-      marginInline: 'auto',
-      /**
-       * Highcharts default `colorByPoint` palette for the cylinder demo
-       * (https://www.highcharts.com/demo/highcharts/3d-cylinder).
-       */
-      colors: [
-        '#2caffe',
-        '#544fc5',
-        '#00e272',
-        '#fe6a35',
-        '#6b8abc',
-        '#d568fb',
-        '#2ee0ca',
-        '#fa4b42',
-        '#feb56a',
-        '#91e8e1',
-      ],
     },
   },
   accordion: {

@@ -803,6 +803,15 @@ describe('RdsCompBarChart', () => {
 });
 
 describe('audit fixes', () => {
+  it('applies historic layout via the layout prop, not className alone', () => {
+    const { container } = render(
+      <RdsCompBarChart {...defaultProps} layout="historic" />,
+    );
+    expect(container.querySelector('.rds-comp-chart-bar')).toHaveClass(
+      'rds-comp-chart-bar--historic',
+    );
+  });
+
   it('forwards className, ref and rest props to the root div', () => {
     const ref = React.createRef<HTMLDivElement>();
     const { container } = render(

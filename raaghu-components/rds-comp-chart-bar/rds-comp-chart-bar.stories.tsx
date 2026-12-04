@@ -12,7 +12,7 @@ import {
 import RdsCompBarChart from "./rds-comp-chart-bar";
 import "./rds-comp-chart-bar.scss";
 
-/** Highcharts demo colors: blue, purple, green. */
+/** Historic demo series colors: blue, purple, green. */
 const HISTORIC_SOLID = [
   CHART_NAMED_VARS.blueBright,
   CHART_NAMED_VARS.purple,
@@ -20,14 +20,14 @@ const HISTORIC_SOLID = [
 ] as const;
 
 /**
- * Highcharts-like candle size + gaps:
+ * Historic demo candle size + gaps:
  * ~15–16px thick, small gap between bars, larger gap between regions.
  */
 const HISTORIC_BAR_THICKNESS = 16;
 const HISTORIC_CATEGORY_PERCENTAGE = 0.72;
 const HISTORIC_BAR_PERCENTAGE = 0.7;
 
-/** Highcharts-like inactive series opacity. */
+/** Inactive series opacity for the historic demo. */
 const INACTIVE_OPACITY = 0.35;
 
 /** Match `--rds-breakpoint` / `extendedBreakpointTokens.sm`. */
@@ -497,7 +497,7 @@ function getOrCreateHistoricTooltip(chart: Chart<"bar">): HTMLDivElement {
     el.setAttribute("role", "tooltip");
     el.style.position = "absolute";
     el.style.pointerEvents = "none";
-    // Highcharts-like: Asia → Year 2021 + 4,695 million, green accent.
+    // Historic demo: Asia → Year 2021 + 4,695 million, green accent.
     el.innerHTML = `
       <span class="rds-comp-chart-bar__hover-tooltip-accent"></span>
       <div class="rds-box rds-comp-chart-bar__hover-tooltip-body">
@@ -589,7 +589,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** Pill radius ≈ half of 15px Highcharts candle. */
+/** Pill radius ≈ half of a 15px candle. */
 const HISTORIC_PILL_RADIUS = 8;
 
 const historicPlugins: Plugin<"bar">[] = [
@@ -599,9 +599,8 @@ const historicPlugins: Plugin<"bar">[] = [
 ];
 
 /**
- * Chart.js port of the Highcharts historic population bar demo:
- * horizontal bars, pill ends, end labels, series fade, accent tooltip.
- * Plugins live in `render` so Storybook CSF can index args.
+ * Historic world-population bar demo: horizontal bars, pill ends, end labels,
+ * series fade, accent tooltip. Plugins live in `render` so Storybook CSF can index args.
  */
 export const HistoricWorldPopulation: Story = {
   parameters: {
@@ -612,7 +611,7 @@ export const HistoricWorldPopulation: Story = {
   ),
   args: {
     id: "bar-chart-historic-world-population",
-    className: "rds-comp-chart-bar--historic",
+    layout: "historic",
     height: "var(--rds-comp-chart-bar-historic-height)",
     data: {
       labels: ["Africa", "America", "Asia", "Europe"],
@@ -624,7 +623,7 @@ export const HistoricWorldPopulation: Story = {
           hoverBackgroundColor: HISTORIC_SOLID[0],
           borderWidth: 0,
           borderRadius: HISTORIC_PILL_RADIUS,
-          // Flat at the axis; rounded tip like Highcharts.
+          // Flat at the axis; rounded tip.
           borderSkipped: "start",
         },
         {

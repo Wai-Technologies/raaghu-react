@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ChartOptions } from "chart.js";
 import RdsBox from "../../raaghu-elements/rds-box/rds-box";
+import { CHART_SERIES_VARS } from "../chart-utils";
 import RdsCompCylinder3dChart from "./rds-comp-chart-cylinder-3d";
 import "./rds-comp-chart-cylinder-3d.scss";
 
@@ -17,26 +18,13 @@ const AGE_GROUPS = [
   "90+",
 ] as const;
 
-const COVID_CASES = [
-  95321, 169339, 121105, 136046, 106800, 58041, 26766, 14291, 7065, 3283,
+/** Illustrative enrollment counts by age band (demo only). */
+const ENROLLMENT_BY_AGE = [
+  42000, 88000, 112000, 96000, 74000, 51000, 28000, 16000, 7500, 2100,
 ] as const;
 
-/** Highcharts default `colorByPoint` palette (via RDS cylinder tokens). */
-const CYLINDER_COLORS = [
-  "var(--rds-comp-chart-cylinder-3d-color-1)",
-  "var(--rds-comp-chart-cylinder-3d-color-2)",
-  "var(--rds-comp-chart-cylinder-3d-color-3)",
-  "var(--rds-comp-chart-cylinder-3d-color-4)",
-  "var(--rds-comp-chart-cylinder-3d-color-5)",
-  "var(--rds-comp-chart-cylinder-3d-color-6)",
-  "var(--rds-comp-chart-cylinder-3d-color-7)",
-  "var(--rds-comp-chart-cylinder-3d-color-8)",
-  "var(--rds-comp-chart-cylinder-3d-color-9)",
-  "var(--rds-comp-chart-cylinder-3d-color-10)",
-];
-
 /** Built outside story `args` so CSF indexing stays serializable. */
-const covidCylinderOptions: ChartOptions<"bar"> = {
+const enrollmentCylinderOptions: ChartOptions<"bar"> = {
   responsive: true,
   maintainAspectRatio: false,
   layout: {
@@ -48,7 +36,7 @@ const covidCylinderOptions: ChartOptions<"bar"> = {
     title: {
       display: true,
       align: "center",
-      text: "Number of confirmed COVID-19",
+      text: "Program enrollment by age group",
       color: "var(--rds-text-primary)",
       font: {
         size: 18,
@@ -60,6 +48,7 @@ const covidCylinderOptions: ChartOptions<"bar"> = {
     subtitle: {
       display: true,
       align: "center",
+      text: "Sample data for Storybook",
       color: "var(--rds-text-secondary)",
       font: {
         size: 12,
@@ -79,12 +68,11 @@ const covidCylinderOptions: ChartOptions<"bar"> = {
         label: (item) => {
           const value = item.parsed.y;
           if (value == null) return "";
-          return `Cases: ${value.toLocaleString()}`;
+          return `Enrolled: ${value.toLocaleString()}`;
         },
       },
     },
   },
-  // Prefer nearest point so remapped cylinder hit-boxes work with the plugin.
   interaction: {
     mode: "nearest",
     intersect: true,
@@ -104,15 +92,15 @@ const covidCylinderOptions: ChartOptions<"bar"> = {
     },
     y: {
       beginAtZero: true,
-      max: 200000,
+      max: 120000,
       title: {
         display: true,
-        text: "Reported cases",
+        text: "Enrolled members",
         color: "var(--rds-text-secondary)",
       },
       ticks: {
         color: "var(--rds-text-secondary)",
-        stepSize: 50000,
+        stepSize: 30000,
         callback: (value) => {
           const n = typeof value === "string" ? Number(value) : value;
           if (!Number.isFinite(n)) return value;
@@ -132,12 +120,11 @@ const meta = {
   component: RdsCompCylinder3dChart,
   parameters: {
     status: { type: "stable" },
-    // Center in the canvas (L/R + up/down) without forcing a fixed px width.
     layout: "centered",
     docs: {
       description: {
         component:
-          "3D cylinder column chart matching the [Highcharts 3D cylinder demo](https://www.highcharts.com/demo/highcharts/cylinder) (`options3d`: alpha 15, beta 15, depth 50, viewDistance 25). White surface, colorByPoint columns, perspective floor/walls. Import from `@waiin/raaghu-react/charts`.",
+          "3D cylinder column chart with perspective floor/walls and shaded cylinders. Configure the view with `options3d` (`alpha`, `beta`, `depth`, `viewDistance`). Import from `@waiin/raaghu-react/charts`.",
       },
     },
   },
@@ -153,7 +140,7 @@ const meta = {
     },
     options3d: {
       control: "object",
-      description: "Highcharts-compatible 3D view (alpha, beta, depth, viewDistance).",
+      description: "3D view (alpha, beta, depth, viewDistance).",
     },
     height: {
       control: "text",
@@ -182,7 +169,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** Highcharts cylinder demo (COVID by age) — sidebar label is Default only. */
+/** Default cylinder demo — sidebar label is Default only. */
 export const Default: Story = {
   render: (args) => (
     <RdsBox
@@ -192,7 +179,6 @@ export const Default: Story = {
       alignItems="stretch"
       justifyContent="center"
       minWidth={0}
-      // Never wider than the viewport (fixes mobile clip) — still capped at 800.
       sx={{
         width: "min(calc(100vw - var(--rds-spacing-xl-px)), var(--rds-breakpoint-800))",
         maxWidth: "100%",
@@ -200,12 +186,12 @@ export const Default: Story = {
         boxSizing: "border-box",
       }}
     >
-      <RdsCompCylinder3dChart {...args} options={covidCylinderOptions} />
+      <RdsCompCylinder3dChart {...args} options={enrollmentCylinderOptions} />
     </RdsBox>
   ),
   args: {
     id: "cylinder-3d-default",
-    ariaLabel: "Number of confirmed COVID-19 cases by age group",
+    ariaLabel: "Program enrollment by age group",
     height: "var(--rds-comp-chart-cylinder-3d-height)",
     options: {
       responsive: true,
@@ -222,9 +208,9 @@ export const Default: Story = {
       labels: [...AGE_GROUPS],
       datasets: [
         {
-          label: "Cases",
-          data: [...COVID_CASES],
-          backgroundColor: CYLINDER_COLORS,
+          label: "Enrolled",
+          data: [...ENROLLMENT_BY_AGE],
+          backgroundColor: [...CHART_SERIES_VARS.slice(0, AGE_GROUPS.length)],
           borderWidth: 0,
           barPercentage: 0.38,
           categoryPercentage: 0.62,

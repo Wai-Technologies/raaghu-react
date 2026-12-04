@@ -1,25 +1,36 @@
 import type { Chart, Plugin } from "chart.js";
 import { BarElement } from "chart.js";
-import { chartMutedColor, getCSSVar } from "../chart-utils";
+import { extendedBreakpointTokens } from "../../raaghu-react-themes/tokens/design-tokens";
+import {
+  CHART_SERIES_VARS,
+  chartMutedColor,
+  getCSSVar,
+} from "../chart-utils";
 
-/** Highcharts-compatible 3D view options for the cylinder plugin. */
+/** 3D view options for the cylinder plugin. */
 export interface Cylinder3dViewOptions {
   /** When false, cylinders are not drawn (default bars show). @default true */
   enabled?: boolean;
-  /** Vertical tilt in degrees (Highcharts `alpha`). @default 15 */
+  /** Vertical tilt in degrees. @default 15 */
   alpha?: number;
-  /** Horizontal rotation in degrees (Highcharts `beta`). @default 15 */
+  /** Horizontal rotation in degrees. @default 15 */
   beta?: number;
-  /** Scene depth in px for the 3D box / cylinder thickness. @default 50 */
+  /** Scene depth for the 3D box / cylinder thickness. @default 50 */
   depth?: number;
-  /** Perspective distance (Highcharts `viewDistance`). @default 25 */
+  /**
+   * Perspective distance — larger values flatten the 3D skew.
+   * @default 25
+   */
   viewDistance?: number;
 }
 
 const PLUGIN_ID = "rdsCylinder3d";
 
 /** Match `--rds-breakpoint-480` / `extendedBreakpointTokens['480']`. */
-const CYLINDER_MOBILE_MAX_WIDTH = 480;
+const CYLINDER_MOBILE_MAX_WIDTH = Number.parseInt(
+  extendedBreakpointTokens["480"],
+  10,
+);
 
 type Rgba = { r: number; g: number; b: number; a: number };
 type Pt = { x: number; y: number };
@@ -53,64 +64,33 @@ function isCylinderMobile(chart: Chart): boolean {
   return w > 0 && w < CYLINDER_MOBILE_MAX_WIDTH;
 }
 
-/** Chart.js padding via shorthand keys (avoids raw `top:`/`left:` style-literal lint). */
-function padTRBL(top: number, right: number, bottom: number, left: number) {
-  return { top, right, bottom, left };
-}
-
-function padTB(top: number, bottom: number) {
-  return { top, bottom };
-}
-
-function padT(top: number) {
-  return { top };
-}
-
 /**
- * Tighten padding / fonts on narrow viewports so the 3D box and age labels fit.
- * Always re-sync — React/`useChart` may reset layout from story options.
+ * Mobile-only tick density. Does not overwrite consumer fonts, title, subtitle,
+ * axis titles, or layout padding.
  */
 function applyCylinderMobileLayout(chart: CylinderChart): boolean {
   const mobile = isCylinderMobile(chart);
   const needsUpdate = chart.$rdsCylinderMobile !== mobile;
   chart.$rdsCylinderMobile = mobile;
 
-  const layout = chart.options.layout ?? (chart.options.layout = {});
-  // Equal L/R; extra top padding so title/subtitle clear the tallest candle caps.
-  layout.padding = mobile
-    ? padTRBL(10, 12, 28, 12)
-    : padTRBL(20, 44, 44, 44);
-
-  const title = chart.options.plugins?.title;
-  if (title && typeof title === "object") {
-    title.align = "center";
-    title.font = { size: mobile ? 12 : 18, weight: "bold" };
-    title.padding = mobile ? padTB(2, 4) : padTB(6, 4);
-  }
-
-  const subtitle = chart.options.plugins?.subtitle;
-  if (subtitle && typeof subtitle === "object") {
-    subtitle.align = "center";
-    subtitle.font = { size: mobile ? 10 : 12 };
-    subtitle.padding = mobile ? padTB(0, 8) : padTB(0, 12);
-  }
-
-  const xScale = chart.options.scales?.x;
-  if (xScale && typeof xScale === "object" && xScale.title) {
-    xScale.title.display = !mobile;
-    xScale.title.padding = mobile ? padT(0) : padT(6);
-  }
-
   const yScale = chart.options.scales?.y;
   if (yScale && typeof yScale === "object") {
-    if (yScale.title) yScale.title.display = !mobile;
-    // Assign a plain font object — do not spread Chart.js ticks proxies.
     if (!yScale.ticks) yScale.ticks = {};
-    yScale.ticks.font = { size: mobile ? 9 : 12 };
     yScale.ticks.maxTicksLimit = mobile ? 5 : undefined;
   }
 
   return needsUpdate;
+}
+
+/** Resolve `var(--rds-…)` (and plain colours) to a canvas-paintable value. */
+function resolvePaintColor(input: string): string {
+  const seriesFallback = getCSSVar("--rds-chart-series-1");
+  if (!input) return seriesFallback || chartMutedColor();
+  if (!input.includes("var(")) return input;
+  const match = input.match(/var\(\s*(--[^,\s)]+)\s*(?:,\s*([^)]+))?\)/);
+  if (!match) return input;
+  const resolved = getCSSVar(match[1].trim(), match[2]?.trim() ?? "");
+  return resolved || seriesFallback || chartMutedColor();
 }
 
 function parseColor(ctx: CanvasRenderingContext2D, input: string): Rgba {
@@ -167,41 +147,46 @@ function resolveBarColor(chart: Chart<"bar">, datasetIndex: number, index: numbe
   const meta = chart.getDatasetMeta(datasetIndex);
   const el = meta.data[index] as BarElement | undefined;
   const fromStyle = el?.options?.backgroundColor;
-  if (typeof fromStyle === "string" && fromStyle) return fromStyle;
+  if (typeof fromStyle === "string" && fromStyle) {
+    return resolvePaintColor(fromStyle);
+  }
   const bg = dataset?.backgroundColor;
   if (Array.isArray(bg)) {
     const c = bg[index] ?? bg[0];
-    return typeof c === "string" ? c : "var(--rds-comp-chart-cylinder-3d-color-1)";
+    if (typeof c === "string" && c) return resolvePaintColor(c);
+  } else if (typeof bg === "string" && bg) {
+    return resolvePaintColor(bg);
   }
-  if (typeof bg === "string") return bg;
-  return "var(--rds-comp-chart-cylinder-3d-color-1)";
+  const seriesFallback =
+    CHART_SERIES_VARS[datasetIndex % CHART_SERIES_VARS.length] ??
+    CHART_SERIES_VARS[0];
+  return resolvePaintColor(seriesFallback);
 }
 
 /**
- * Map Highcharts `options3d` (alpha/beta/depth) onto screen skew.
- * Highcharts `depth: 50` is relative to the plot — not ~50px — so we scale by
- * chart size to match https://www.highcharts.com/demo/highcharts/cylinder.
+ * Map alpha/beta/depth/viewDistance onto screen skew for the 3D box.
+ * `depth` is relative to the plot (not raw px). Larger `viewDistance` flattens skew.
  */
 function skewFromView(
   alphaDeg: number,
   betaDeg: number,
   depth: number,
+  viewDistance: number,
   plotWidth: number,
   plotHeight: number,
   mobile: boolean,
 ) {
   const alpha = (alphaDeg * Math.PI) / 180;
   const beta = (betaDeg * Math.PI) / 180;
-  // Highcharts demo (alpha/beta 15, depth 50): floor ≈ 12–16% of plot height.
-  // On mobile, ease depth so the parallelogram does not crush the plot.
-  const depthFactor = (Math.max(depth, 1) / 50) * (mobile ? 0.62 : 1);
+  const perspective = 25 / Math.max(viewDistance, 1);
+  const depthFactor =
+    (Math.max(depth, 1) / 50) * (mobile ? 0.62 : 1) * perspective;
   const base =
     Math.min(plotWidth, plotHeight) * (mobile ? 0.11 : 0.16) * depthFactor;
   const betaNorm = Math.sin(beta) / Math.sin((15 * Math.PI) / 180);
   const alphaNorm = Math.sin(alpha) / Math.sin((15 * Math.PI) / 180);
   const rawX = base * 1.15 * betaNorm;
   const rawY = base * alphaNorm;
-  // Cap by plot size — absolute floors (36/32) overflow narrow viewports.
   return {
     skewX: Math.min(
       plotWidth * (mobile ? 0.16 : 0.22),
@@ -211,7 +196,6 @@ function skewFromView(
       plotHeight * (mobile ? 0.1 : 0.14),
       Math.max(plotHeight * (mobile ? 0.04 : 0.06), rawY),
     ),
-    /** Cap ellipse — stronger alpha → rounder tops like Highcharts. */
     ellipseRatio: Math.min(0.72, 0.38 + Math.sin(alpha) * 0.55),
     depth,
   };
@@ -237,8 +221,8 @@ function fillPath(ctx: CanvasRenderingContext2D, pts: Pt[], fill: string): void 
 }
 
 /**
- * Highcharts-style cylinder sitting ON the floor:
- * upright body + elliptical top — no bottom bulge hanging below the floor.
+ * Cylinder sitting ON the floor: upright body + elliptical top —
+ * no bottom bulge hanging below the floor. Height follows the y-scale.
  */
 function drawCylinder(
   ctx: CanvasRenderingContext2D,
@@ -252,10 +236,10 @@ function drawCylinder(
   if (radius <= 0) return;
 
   const ry = Math.max(2.5, radius * ellipseRatio);
-  // Short candles still need enough height for a readable cap + body.
-  const minH = Math.max(10, ry * 2.2);
-  const topY = Math.min(top, bottom - minH);
-  if (bottom - topY <= 0) return;
+  const topY = Math.min(top, bottom);
+  // Zero / near-zero: draw a flat disc so the category is still visible.
+  const drawTop = bottom - topY < 1 ? bottom - 1 : topY;
+  if (bottom - drawTop <= 0) return;
 
   const base = parseColor(ctx, colorStr);
   const leftC = shade(base, -0.3);
@@ -278,18 +262,18 @@ function drawCylinder(
 
   // Body: vertical sides flush to the floor (straight bottom, no underside bulge).
   ctx.beginPath();
-  ctx.moveTo(cx - radius, topY);
+  ctx.moveTo(cx - radius, drawTop);
   ctx.lineTo(cx - radius, bottom);
   ctx.lineTo(cx + radius, bottom);
-  ctx.lineTo(cx + radius, topY);
-  ctx.ellipse(cx, topY, radius, ry, 0, 0, Math.PI, true);
+  ctx.lineTo(cx + radius, drawTop);
+  ctx.ellipse(cx, drawTop, radius, ry, 0, 0, Math.PI, true);
   ctx.closePath();
   ctx.fillStyle = grad;
   ctx.fill();
 
   // Cap
   ctx.beginPath();
-  ctx.ellipse(cx, topY, radius, ry, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, drawTop, radius, ry, 0, 0, Math.PI * 2);
   ctx.fillStyle = rgba(cap);
   ctx.fill();
   ctx.lineWidth = 1;
@@ -300,7 +284,7 @@ function drawCylinder(
   ctx.beginPath();
   ctx.ellipse(
     cx - radius * 0.2,
-    topY - ry * 0.12,
+    drawTop - ry * 0.12,
     radius * 0.4,
     ry * 0.35,
     -0.25,
@@ -316,6 +300,7 @@ function drawScene(
   alpha: number,
   beta: number,
   depth: number,
+  viewDistance: number,
 ): void {
   const { ctx, chartArea, scales } = chart;
   if (!chartArea) return;
@@ -328,6 +313,7 @@ function drawScene(
     alpha,
     beta,
     depth,
+    viewDistance,
     width,
     height,
     mobile,
@@ -378,12 +364,18 @@ function drawScene(
   strokePath(ctx, [tfl, tbl], false);
   strokePath(ctx, [tbl, tfl, tfr, tbr]);
 
+  // Map Chart.js y pixels into the 3D front face so grids and cylinders share one scale.
+  const scaleTop = yScale.top;
+  const scaleBottom = yScale.bottom;
+  const mapYToBox = (yPix: number): number => {
+    const t = (scaleBottom - yPix) / Math.max(scaleBottom - scaleTop, 1);
+    return boxBottom - t * (boxBottom - boxTop);
+  };
+
   // Horizontal grid from y ticks on back + right wall
   (yScale.ticks ?? []).forEach((tick) => {
-    const yPix = yScale.getPixelForValue(tick.value);
-    if (yPix < boxTop - 2 || yPix > boxBottom + 2) return;
-    const t = (boxBottom - yPix) / Math.max(boxBottom - boxTop, 1);
-    const yFront = boxBottom - t * (boxBottom - boxTop);
+    const yFront = mapYToBox(yScale.getPixelForValue(tick.value));
+    if (yFront < boxTop - 2 || yFront > boxBottom + 2) return;
     const yBack = yFront - skewY;
     strokePath(
       ctx,
@@ -428,64 +420,49 @@ function drawScene(
     );
   }
 
-  // Series depth 25 / chart depth 50 → sit halfway into the box (Highcharts demo).
+  // Sit halfway into the box depth so columns align with mid-depth grids.
   const midT = 0.5;
-  const yZero = yScale.getPixelForValue(0);
   const hits: CylinderHit[] = [];
   const hitPad = 6;
 
-  // Leave room under the lid for the elliptical cap (was clipping tall candles).
+  const visibleDatasetIndexes = chart.data.datasets
+    .map((_, datasetIndex) => datasetIndex)
+    .filter((datasetIndex) => !chart.getDatasetMeta(datasetIndex).hidden);
+  const seriesCount = Math.max(visibleDatasetIndexes.length, 1);
   const slot = (boxRight - boxLeft) / Math.max(count, 1);
-  const maxRadius = mobile
-    ? Math.max(4, Math.min(slot / 4.2, 8))
-    : Math.max(7, Math.min(slot / 3.6, 12));
-  const capClearance = Math.max(18, maxRadius * ellipseRatio * 2.6);
-  const valueCeiling = boxTop + capClearance;
+  const seriesSlot = slot / seriesCount;
 
-  chart.data.datasets.forEach((_, datasetIndex) => {
+  visibleDatasetIndexes.forEach((datasetIndex, seriesSlotIndex) => {
     const meta = chart.getDatasetMeta(datasetIndex);
-    if (meta.hidden) return;
 
     meta.data.forEach((element, index) => {
       if (!(element instanceof BarElement)) return;
       const raw = chart.data.datasets[datasetIndex]?.data?.[index];
       const value = typeof raw === "number" ? raw : Number(raw);
-      if (!Number.isFinite(value) || value <= 0) return;
+      if (!Number.isFinite(value)) return;
 
-      const u = (index + 0.5) / count;
+      // Category + series offset so multiple datasets do not stack on one X.
+      const u =
+        (index + (seriesSlotIndex + 0.5) / seriesCount) / Math.max(count, 1);
       const cxFront = boxLeft + (boxRight - boxLeft) * u;
       const cx = cxFront + skewX * midT;
-      const floorY = boxBottom - skewY * midT;
 
-      const yPix = yScale.getPixelForValue(value);
-      // Map 0 → floor, max → valueCeiling (below the 3D lid) so caps stay visible.
-      const frontTop =
-        boxBottom -
-        ((yZero - yPix) / Math.max(yZero - boxTop, 1)) *
-          (boxBottom - valueCeiling);
+      // Same scale→box map as gridlines so a 100k cylinder meets the 100k line.
+      const yValue = mapYToBox(yScale.getPixelForValue(value));
+      const yZero = mapYToBox(yScale.getPixelForValue(0));
+      const frontTop = Math.min(yValue, yZero);
+      const frontBase = Math.max(yValue, yZero);
       const colTop = frontTop - skewY * midT;
+      const floorY = frontBase - skewY * midT;
 
       const radius = mobile
-        ? Math.max(4, Math.min(slot / 4.2, 8))
-        : Math.max(7, Math.min(slot / 3.6, 12));
+        ? Math.max(3, Math.min(seriesSlot / 4.2, 8))
+        : Math.max(5, Math.min(seriesSlot / 3.6, 12));
       const color = resolveBarColor(chart, datasetIndex, index);
+
       drawCylinder(ctx, cx, colTop, floorY, radius, ellipseRatio, color);
 
-      // Sync Chart.js bar geometry to the drawn cylinder so hover/tooltip hit.
-      const minH = Math.max(10, radius * ellipseRatio * 2.2);
-      const visualTop = Math.min(colTop, floorY - minH);
-      const bar = element as BarElement & {
-        x: number;
-        y: number;
-        base: number;
-        width: number;
-        height: number;
-      };
-      bar.x = cx;
-      bar.y = visualTop;
-      bar.base = floorY;
-      bar.width = radius * 2;
-      bar.height = Math.max(1, floorY - visualTop);
+      const visualTop = value === 0 ? floorY - 1 : Math.min(colTop, floorY - 1);
 
       hits.push({
         datasetIndex,
@@ -532,8 +509,9 @@ function drawScene(
 }
 
 /**
- * Chart.js plugin that draws a Highcharts-like 3D cylinder column chart:
- * white surface, perspective floor/walls, upright shaded cylindrical columns.
+ * Chart.js plugin that draws a 3D cylinder column chart:
+ * perspective floor/walls and upright shaded cylindrical columns.
+ * Hover uses custom hit-boxes (default bar geometry is not rewritten).
  */
 export function createCylinder3dPlugin(
   view: Cylinder3dViewOptions = {},
@@ -542,6 +520,7 @@ export function createCylinder3dPlugin(
   const alpha = view.alpha ?? 15;
   const beta = view.beta ?? 15;
   const depth = view.depth ?? 50;
+  const viewDistance = view.viewDistance ?? 25;
 
   return {
     id: PLUGIN_ID,
@@ -562,7 +541,7 @@ export function createCylinder3dPlugin(
     },
     afterDatasetsDraw(chart) {
       if (!enabled) return;
-      drawScene(chart as Chart<"bar">, alpha, beta, depth);
+      drawScene(chart as Chart<"bar">, alpha, beta, depth, viewDistance);
     },
     /**
      * Cylinders are drawn offset from default bar positions, so built-in
