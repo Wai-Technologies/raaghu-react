@@ -15,6 +15,7 @@ const BARRELS = [
   ['component', 'raaghu-components/index.ts'],
   ['layout', 'raaghu-layouts/index.ts'],
   ['component', 'charts.ts', 'charts', ['chart.js']],
+  ['component', 'charts-3d.ts', 'charts-3d', ['three', '@react-three/fiber']],
   ['component', 'date.ts', 'date', ['@mui/x-date-pickers', 'dayjs']],
   ['component', 'editor.ts', 'editor', ['lexical', '@lexical/react', '@lexical/rich-text', '@lexical/list', '@lexical/link', '@lexical/html', '@lexical/selection']],
   ['component', 'kanban.ts', 'kanban', ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities']],

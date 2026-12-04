@@ -59,6 +59,16 @@
         "default": "./dist/charts.cjs"
       }
     },
+    "./charts-3d": {
+      "import": {
+        "types": "./dist/charts-3d.d.mts",
+        "default": "./dist/charts-3d.mjs"
+      },
+      "require": {
+        "types": "./dist/charts-3d.d.ts",
+        "default": "./dist/charts-3d.cjs"
+      }
+    },
     "./editor": {
       "import": {
         "types": "./dist/editor.d.mts",
@@ -136,6 +146,9 @@
     "*": {
       "charts": [
         "./dist/charts.d.ts"
+      ],
+      "charts-3d": [
+        "./dist/charts-3d.d.ts"
       ],
       "editor": [
         "./dist/editor.d.ts"
@@ -234,7 +247,7 @@
     "clean": "rimraf node_modules dist storybook-static package-lock.json",
     "clean:install": "npm run clean && npm install",
     "type-check": "tsc --noEmit --project tsconfig.library.json",
-    "type-check:all": "tsc --noEmit --project tsconfig.library.json",
+    "type-check:all": "tsc --noEmit --project tsconfig.library.json && tsc --noEmit --project tsconfig.charts-3d.json",
     "prepublishOnly": "npm run build && npm run type-check:declarations && npm test -- --ci --maxWorkers=2",
     "test:visual:all": "npm run test:storybook"
   },
@@ -260,6 +273,7 @@
     "@mui/lab": "^7.0.1-beta.25",
     "@mui/material": "^7.3.11",
     "@mui/x-date-pickers": "^8.10.2",
+    "@react-three/fiber": "^9.8.2",
     "@size-limit/preset-small-lib": "^12.1.0",
     "@storybook/addon-a11y": "^10.6.2",
     "@storybook/addon-coverage": "^3.0.1",
@@ -277,6 +291,7 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.6",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^4.6.0",
     "@vitest/browser": "^4.1.12",
     "@vitest/runner": "^4.1.12",
@@ -311,6 +326,7 @@
     "stylelint": "^16.26.1",
     "stylelint-config-standard-scss": "^14.0.0",
     "stylelint-scss": "^6.14.0",
+    "three": "^0.187.0",
     "ts-jest": "^29.1.2",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.35.1",
@@ -332,6 +348,8 @@
     "@mui/x-date-pickers": "^8.10.0",
     "dayjs": "^1.11.13",
     "chart.js": "^4.5.0",
+    "@react-three/fiber": "^9.8.2",
+    "three": ">=0.156.0",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
@@ -357,6 +375,12 @@
       "optional": true
     },
     "chart.js": {
+      "optional": true
+    },
+    "@react-three/fiber": {
+      "optional": true
+    },
+    "three": {
       "optional": true
     },
     "@dnd-kit/core": {
@@ -473,6 +497,23 @@
       "limit": "8.5 kB",
       "ignore": [
         "chart.js",
+        "clsx",
+        "@emotion/react",
+        "@emotion/styled",
+        "@mui/icons-material",
+        "@mui/material",
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "name": "Charts-3d subpath (deps + peers external)",
+      "path": "dist/charts-3d.mjs",
+      "import": "*",
+      "limit": "8.5 kB",
+      "ignore": [
+        "three",
+        "@react-three/fiber",
         "clsx",
         "@emotion/react",
         "@emotion/styled",

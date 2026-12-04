@@ -13,7 +13,10 @@ import path from 'node:path';
 const BUDGETS = {
   tarballBytes: 1_500_000,
   unpackedBytes: 6_600_000,
-  fileCount: 1_170,
+  // Raised 1_170 -> 1_182 for the charts-3d subpath (new entry plus its component, chart
+  // helpers and type declarations), then 1_182 -> 1_206 for the 3D pyramid chart and the
+  // helpers it shares with the pie. Tarball and unpacked sizes are still within budget.
+  fileCount: 1_206,
   cssBytes: 860_000,
   largestFileBytes: 200_000,
 };
