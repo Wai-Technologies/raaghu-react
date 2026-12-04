@@ -6,10 +6,10 @@ import {
   resolveChartData,
   useChartThemeMode,
 } from './chart-utils';
-import { isDarkMode } from '../raaghu-react-themes/src/provider/theme-utils';
+import { isDarkMode } from '../raaghu-react-themes/src/provider/dark-mode';
 import { renderHook } from '@testing-library/react';
 
-jest.mock('../raaghu-react-themes/src/provider/theme-utils', () => ({
+jest.mock('../raaghu-react-themes/src/provider/dark-mode', () => ({
   isDarkMode: jest.fn(() => false),
 }));
 
