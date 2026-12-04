@@ -77,6 +77,26 @@ export const pyramid3dTokens = {
   lightAmbient: '1',
   /** Ambient light in dark mode. */
   lightAmbientDark: '1.2',
-  /** Key (directional) light. */
+  /** Key (directional) light intensity. */
   lightKey: '2.2',
+  /** Key light X position in scene units. */
+  lightKeyX: '0',
+  /** Key light Y position in scene units. */
+  lightKeyY: '3',
+  /** Key light Z position in scene units. */
+  lightKeyZ: '6',
+  /** Minimum canvas device pixel ratio. */
+  dprMin: '1',
+  /** Maximum canvas device pixel ratio. */
+  dprMax: '2',
+  /** Stop hover animation when within this distance of the target value. */
+  motionEpsilon: '0.001',
+  /** Smallest cosine when fitting pyramid height at steep tilt, so division stays stable. */
+  minCos: '0.05',
+  /** Iteration count for the pyramid height fit solver. */
+  fitPasses: '4',
+  /** Vertical midpoint used with `centerY` to place the pyramid in the view, as a fraction from the top. */
+  verticalMid: '0.5',
+  /** Height segments for each slice mesh. One segment keeps each slice a single cylinder. */
+  sliceHeightSegments: '1',
 };

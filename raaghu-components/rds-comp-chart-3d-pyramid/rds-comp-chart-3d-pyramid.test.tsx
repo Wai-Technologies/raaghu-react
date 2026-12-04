@@ -201,7 +201,10 @@ describe('RdsComp3DPyramidChart', () => {
       renderPyramid();
       const scene = lastScene();
       expect(scene.gl).toEqual({ alpha: true, antialias: true });
-      expect(scene.dpr).toEqual([1, 2]);
+      expect(scene.dpr).toEqual([
+        Number(pyramid3dTokens.dprMin),
+        Number(pyramid3dTokens.dprMax),
+      ]);
       expect(scene.frameloop).toBe('demand');
     });
 
@@ -217,7 +220,11 @@ describe('RdsComp3DPyramidChart', () => {
       const [ambient, directional, tilt] = lastScene().children as SceneChild[];
       expect(ambient.type).toBe('ambientLight');
       expect(directional.type).toBe('directionalLight');
-      expect(directional.props.position).toEqual([0, 3, 6]);
+      expect(directional.props.position).toEqual([
+        Number(pyramid3dTokens.lightKeyX),
+        Number(pyramid3dTokens.lightKeyY),
+        Number(pyramid3dTokens.lightKeyZ),
+      ]);
       expect(tilt.type).toBe('group');
       expect(scaleGroup().type).toBe('group');
     });

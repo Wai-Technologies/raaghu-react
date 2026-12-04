@@ -133,11 +133,19 @@ const CAMERA_DISTANCE = Number(pyramid3d.cameraDistance);
 const CAMERA_FOV = Number(pyramid3d.cameraFov);
 const PYRAMID_CAMERA = { position: [0, 0, CAMERA_DISTANCE] as [number, number, number], fov: CAMERA_FOV };
 const RADIAL_SEGMENTS = Number(pyramid3d.radialSegments);
+const SLICE_HEIGHT_SEGMENTS = Number(pyramid3d.sliceHeightSegments);
 const UNIT = 1;
-const MOTION_EPSILON = 0.001;
+const MOTION_EPSILON = Number(pyramid3d.motionEpsilon);
 const MIN_HEIGHT_SHARE = Number(pyramid3d.minHeightShare);
-const MIN_COS = 0.05;
-const FIT_PASSES = 4;
+const MIN_COS = Number(pyramid3d.minCos);
+const FIT_PASSES = Number(pyramid3d.fitPasses);
+const VERTICAL_MID = Number(pyramid3d.verticalMid);
+const LIGHT_KEY_POSITION = [
+  Number(pyramid3d.lightKeyX),
+  Number(pyramid3d.lightKeyY),
+  Number(pyramid3d.lightKeyZ),
+] as [number, number, number];
+const CANVAS_DPR = [Number(pyramid3d.dprMin), Number(pyramid3d.dprMax)] as [number, number];
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 const defaultFormatValue = (value: number) => value.toLocaleString("en-US");
@@ -381,7 +389,7 @@ function PyramidLayout({ tiltRef, scaleRef, labelsRef, slices, alpha, withLabels
       radius: radiusPx * unitsPerPx,
       tilt: tiltRadians,
       available: HEIGHT_RATIO * visibleHeight,
-      centre: (0.5 - CENTER_Y) * visibleHeight,
+      centre: (VERTICAL_MID - CENTER_Y) * visibleHeight,
     });
 
     const growth = INTRO_START_SCALE + (1 - INTRO_START_SCALE) * eased;
@@ -407,7 +415,14 @@ function SliceMesh({ slice, color, hovered, dimmed, animate, onHover }: SliceMes
   const materialRef = useRef<THREE.MeshStandardMaterial>(null);
   const motion = useRef({ pop: hovered ? 1 : 0, opacity: 1 });
   const geometryArgs = useMemo<ConstructorParameters<typeof THREE.CylinderGeometry>>(
-    () => [radiusAt(slice.top), radiusAt(slice.bottom), slice.top - slice.bottom, RADIAL_SEGMENTS, 1, true],
+    () => [
+      radiusAt(slice.top),
+      radiusAt(slice.bottom),
+      slice.top - slice.bottom,
+      RADIAL_SEGMENTS,
+      SLICE_HEIGHT_SEGMENTS,
+      true,
+    ],
     [slice.bottom, slice.top],
   );
 
@@ -696,12 +711,12 @@ const RdsComp3DPyramidChart = ({
         {slices.length > 0 ? (
           <Canvas
             camera={PYRAMID_CAMERA}
-            dpr={[1, 2]}
+            dpr={CANVAS_DPR}
             gl={{ alpha: true, antialias: true }}
             frameloop="demand"
           >
             <ambientLight intensity={lightIntensity} />
-            <directionalLight position={[0, 3, 6]} intensity={LIGHT_KEY} />
+            <directionalLight position={LIGHT_KEY_POSITION} intensity={LIGHT_KEY} />
             <group ref={tiltRef}>
               <group ref={scaleRef}>
                 {slices.map((slice) => (

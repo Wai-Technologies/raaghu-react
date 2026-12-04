@@ -57,6 +57,7 @@ const MAX_BASE_TO_HEIGHT = num(pyramid3dTokens.maxBaseToHeight);
 const baseRadiusPx = (width: number, height: number) =>
   Math.min((WIDTH_RATIO * width) / 2, (MAX_BASE_TO_HEIGHT * HEIGHT_RATIO * height) / 2);
 const CENTER_Y = num(pyramid3dTokens.centerY);
+const VERTICAL_MID = num(pyramid3dTokens.verticalMid);
 const MIN_RADIUS_RATIO = num(pyramid3dTokens.minRadiusRatio);
 const EDGE_MARGIN = num(pyramid3dTokens.edgeMargin);
 const LABEL_GAP = num(pyramid3dTokens.labelGap);
@@ -318,7 +319,7 @@ describe('fitPyramidToHeight', () => {
   const D = PYRAMID_CAMERA.position[2];
   const nearer = (z: number) => D / (D - z);
   const AVAILABLE = HEIGHT_RATIO * VISIBLE_HEIGHT;
-  const CENTRE = (0.5 - CENTER_Y) * VISIBLE_HEIGHT;
+  const CENTRE = (VERTICAL_MID - CENTER_Y) * VISIBLE_HEIGHT;
   const RADIUS = baseRadiusPx(CANVAS_WIDTH, CANVAS_HEIGHT) * UNITS_PER_PX;
   const TOP = CENTRE + AVAILABLE / 2;
   const BOTTOM = CENTRE - AVAILABLE / 2;
