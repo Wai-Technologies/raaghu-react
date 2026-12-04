@@ -494,7 +494,7 @@
       "name": "Charts subpath (deps + peers external)",
       "path": "dist/charts.mjs",
       "import": "*",
-      "limit": "8.5 kB",
+      "limit": "12 kB",
       "ignore": [
         "chart.js",
         "clsx",

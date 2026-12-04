@@ -555,9 +555,10 @@ export function createCylinder3dPlugin(
         chart.update("none");
       }
     },
-    beforeDatasetDraw(chart) {
+    beforeDatasetDraw() {
       if (!enabled) return;
-      if (chart.config.type === "bar") return false;
+      // Suppress default bars; cylinders are drawn in afterDatasetsDraw.
+      return false;
     },
     afterDatasetsDraw(chart) {
       if (!enabled) return;
