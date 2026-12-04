@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.library.json",
+  "include": [
+    "global.d.ts",
+    "charts-3d.ts",
+    "raaghu-components/rds-comp-chart-3d-pie",
+    "types"
+  ],
+  "exclude": ["**/*.figma.ts", "**/*.figma.tsx"],
+  "compilerOptions": {
+    "noEmit": true
+  }
+}

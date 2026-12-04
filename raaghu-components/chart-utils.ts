@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { ChartArea, ChartType, Plugin } from 'chart.js';
 import { warnDeprecatedProp } from '../raaghu-elements/shared/utils/deprecation';
-import { isDarkMode } from '../raaghu-react-themes/src/provider/theme-utils';
+import { isDarkMode } from '../raaghu-react-themes/src/provider/dark-mode';
 
 /** Snapshot key for chart re-renders; uses the shared theme helper (G3-005). */
 function getChartThemeMode(): string {
