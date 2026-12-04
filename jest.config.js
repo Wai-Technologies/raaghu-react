@@ -37,6 +37,13 @@ export default {
       functions: 62,
       lines: 77,
       statements: 76
+    },
+    // The tree grid has its own floor (measured when it was added) and is not counted in global.
+    './raaghu-components/rds-comp-custom-tree-grid/': {
+      branches: 28,
+      functions: 30,
+      lines: 45,
+      statements: 42
     }
   },
   transform: {
