@@ -14,7 +14,7 @@ import path from 'node:path';
 const BUDGETS = {
   tarballBytes: 1_900_000,
   unpackedBytes: 7_800_000,
-  fileCount: 1_520,
+  fileCount: 1_532,
   cssBytes: 890_000,
   largestFileBytes: 200_000,
 };

@@ -66,7 +66,7 @@ function prependStaticTokensCss(): Plugin {
 function addUseClientDirective(): Plugin {
   const directive = '"use client";\n';
   const subpathEntries =
-    'index|charts|editor|date|kanban|timeline|video|map|lottie|treegrid';
+    'index|charts|charts-3d|editor|date|kanban|timeline|video|map|lottie|treegrid';
   const isClientModule = (fileName: string) =>
     !fileName.includes('vendor') &&
     (/\/rds-[^/]+\/rds-[^/]+\.(mjs|cjs)$/.test(fileName) ||
@@ -103,6 +103,7 @@ export default defineConfig(() => {
         entry: {
           index: path.resolve(__dirname, 'index.ts'),
           charts: path.resolve(__dirname, 'charts.ts'),
+          'charts-3d': path.resolve(__dirname, 'charts-3d.ts'),
           editor: path.resolve(__dirname, 'editor.ts'),
           date: path.resolve(__dirname, 'date.ts'),
           kanban: path.resolve(__dirname, 'kanban.ts'),
