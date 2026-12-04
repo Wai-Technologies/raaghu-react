@@ -44,6 +44,17 @@ type HistoricChart = Chart<"bar"> & {
   $rdsHistoricMobile?: boolean;
 };
 
+/** Chart.js stores these at runtime; they are missing from `LegendElement` typings. */
+type LegendHitBox = { left: number; top: number; width: number; height: number };
+type LegendWithHitBoxes = NonNullable<Chart<"bar">["legend"]> & {
+  legendHitBoxes?: LegendHitBox[];
+};
+
+/** `getElementsAtEventForMode` is typed for DOM `Event`; plugins receive `ChartEvent`. */
+function asDomEvent(event: ChartEvent): Event {
+  return (event.native ?? event) as Event;
+}
+
 function resolveCssColor(input: string): string {
   if (!input.includes("var(")) return input;
   const match = input.match(/var\((--[\w-]+)\)/);
@@ -74,7 +85,7 @@ function legendSeriesAtEvent(
   chart: Chart<"bar">,
   event: ChartEvent | undefined,
 ): number | null {
-  const legend = chart.legend;
+  const legend = chart.legend as LegendWithHitBoxes | undefined;
   if (!legend?.legendHitBoxes?.length || event?.x == null || event?.y == null) {
     return null;
   }
@@ -133,8 +144,9 @@ function barUnderPointer(
   if (legendSeriesAtEvent(chart, event) != null) return null;
   if (isOverLegendArea(chart, event)) return null;
 
+  const domEvent = asDomEvent(event);
   const exact = chart.getElementsAtEventForMode(
-    event,
+    domEvent,
     "nearest",
     { axis: "xy", intersect: true },
     false,
@@ -142,7 +154,7 @@ function barUnderPointer(
   const near =
     exact[0] ??
     chart.getElementsAtEventForMode(
-      event,
+      domEvent,
       "nearest",
       { axis: "y", intersect: false },
       false,
