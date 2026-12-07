@@ -581,7 +581,12 @@ const _componentTokensBase = {
     },
     boolean: {
       size: '20vh'
-    }
+    },
+    doughnut3d: {
+      heightSm: '240px',
+      heightMd: '300px',
+      heightLg: '360px',
+    },
   },
   accordion: {
     summary: {
