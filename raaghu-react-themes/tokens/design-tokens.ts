@@ -1,6 +1,7 @@
 import { pie3dTokens } from './pie3d-tokens';
+import { pyramid3dTokens } from './pyramid3d-tokens';
 
-export { pie3dTokens };
+export { pie3dTokens, pyramid3dTokens };
 
 /**
  * Design Tokens for Raaghu Design System
@@ -564,6 +565,7 @@ const _componentTokensBase = {
   },
   chart: {
     pie3d: pie3dTokens,
+    pyramid3d: pyramid3dTokens,
     bar: {
       barchart1Height: '65vh',
       histogramSize: '50px',

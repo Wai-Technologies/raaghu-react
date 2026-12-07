@@ -27,12 +27,14 @@
     "utils",
     "types"
   ],
-  // The 3D pie is type-checked by tsconfig.charts-3d.json (`npm run type-check:all`). @react-three/fiber adds
-  // global JSX typings that make unrelated components fail with TS2590 ("union type too complex"), so the
-  // folder must stay out of this program. `npm run type-check` alone does not check it.
+  // The 3D charts are type-checked by tsconfig.charts-3d.json (`npm run type-check:all`). @react-three/fiber adds
+  // global JSX typings that make unrelated components fail with TS2590 ("union type too complex"), so these
+  // folders must stay out of this program. `npm run type-check` alone does not check them.
   "exclude": [
     "**/*.figma.ts",
     "**/*.figma.tsx",
-    "raaghu-components/rds-comp-chart-3d-pie"
+    "raaghu-components/chart-3d-shared",
+    "raaghu-components/rds-comp-chart-3d-pie",
+    "raaghu-components/rds-comp-chart-3d-pyramid"
   ]
 }

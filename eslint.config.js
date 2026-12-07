@@ -73,6 +73,7 @@ export default tseslint.config([
     files: ['**/*.{ts,tsx}'],
     ignores: [
       'raaghu-components/rds-comp-chart-*/**',
+      'raaghu-components/chart-3d-shared/**',
       'raaghu-components/chart-utils.ts',
       'raaghu-components/chart-js-register.ts',
       'raaghu-components/use-chart.ts',

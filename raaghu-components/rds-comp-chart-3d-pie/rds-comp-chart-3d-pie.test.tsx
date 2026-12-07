@@ -5,7 +5,7 @@ import { axe } from 'jest-axe';
 import { renderToString } from 'react-dom/server';
 import { Canvas } from '@react-three/fiber';
 import RdsComp3DPieChart, { type RdsComp3DPieProps } from './rds-comp-chart-3d-pie';
-import { easeOutCubic } from './pie-intro-easing';
+import { easeOutCubic } from '../chart-3d-shared/chart-3d-easing';
 
 jest.mock('./rds-comp-chart-3d-pie.scss', () => ({}));
 
