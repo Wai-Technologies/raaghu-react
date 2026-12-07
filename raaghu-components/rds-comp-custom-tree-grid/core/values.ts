@@ -31,7 +31,6 @@ export function formatCellValue<T extends GridRowData>(
     const df = getDateFormatter(column);
     if (df && !Number.isNaN(d.getTime())) return df.format(d);
   }
-  // Same locale as parsing (parseLocaleDate), so a copied date pastes back to the same day.
   if (value instanceof Date)
     return Number.isNaN(value.getTime()) ? '' : value.toLocaleDateString(getGridFormatLocale());
   return String(value);
@@ -39,7 +38,6 @@ export function formatCellValue<T extends GridRowData>(
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
-/** Coerce to a comparable primitive. Dates → epoch ms; numeric strings stay strings unless typed. */
 export function toComparable(value: unknown, type?: GridColumn['type']): number | string | null {
   if (isEmptyValue(value)) return null;
   if (value instanceof Date) return value.getTime();
@@ -56,7 +54,6 @@ export function toComparable(value: unknown, type?: GridColumn['type']): number 
   return String(value);
 }
 
-/** Total order; empty values sort last in ascending order. */
 export function compareComparable(a: number | string | null, b: number | string | null): number {
   if (a === b) return 0;
   if (a === null) return 1;

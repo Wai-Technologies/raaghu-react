@@ -1,8 +1,3 @@
-/**
- * Built-in toolbar (Syncfusion `toolbar={['Add', 'Edit', 'Delete', 'Update', 'Cancel', 'Search',
- * 'ExpandAll', 'CollapseAll', 'Indent', 'Outdent', 'ColumnChooser', 'ExcelExport', 'PdfExport',
- * 'CsvExport', 'Print']}`). Mix in your own nodes: `toolbar={['search', <MyButton key="x" />]}`.
- */
 import Badge from '@mui/material/Badge';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
@@ -84,12 +79,10 @@ export interface HiddenRowEntry {
 
 export interface GridToolbarProps {
   items: readonly ToolbarItem[];
-  /** @default 'text' */
   variant?: ToolbarVariant;
   search: string;
   onSearch: (text: string) => void;
   hasSelection: boolean;
-  /** An edit session is open, or batch changes are pending. */
   pending: boolean;
   pendingCount: number;
   canAdd: boolean;
@@ -114,7 +107,6 @@ export interface GridToolbarProps {
   onZoomStep: (direction: 1 | -1) => void;
   density: GridDensity;
   onDensity: (density: GridDensity) => void;
-  /** Built lazily: only when the hidden-rows menu opens. */
   getHiddenRows: () => HiddenRowEntry[];
   hiddenCount: number;
   onShowRows: (keys: RowKey[]) => void;
@@ -124,7 +116,6 @@ interface ToolButtonProps {
   iconOnly: boolean;
   label: string;
   icon: ReactNode;
-  /** Count shown on the icon in icon-only mode. */
   badge?: number;
   disabled?: boolean;
   onClick: (e: MouseEvent<HTMLButtonElement>) => void;
@@ -242,7 +233,6 @@ function HiddenRowsMenu(
   const t = useGridText();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [entries, setEntries] = useState<HiddenRowEntry[]>([]);
-  // Closes itself when the last hidden row is shown.
   const open = Boolean(anchor) && p.hiddenCount > 0;
   return (
     <>

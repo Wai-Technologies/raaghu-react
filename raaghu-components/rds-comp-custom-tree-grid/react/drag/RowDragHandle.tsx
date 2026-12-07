@@ -1,7 +1,3 @@
-/**
- * Drag handle for one row. The grid renders it in its drag column (`rowDragFeature()`); put it
- * in your own cell template instead with `rowDragFeature({ handleColumn: false })`.
- */
 import { useDraggable } from '@dnd-kit/core';
 import type { MouseEvent, ReactNode } from 'react';
 import type { RowKey } from '../../core/types';
@@ -54,7 +50,6 @@ export function RowDragHandle({
       ref={setNodeRef}
       {...attributes}
       {...listeners}
-      // Keyboard focus stays on the grid; the handle is a pointer affordance.
       tabIndex={-1}
       role="button"
       aria-label={ariaLabel}
@@ -66,7 +61,6 @@ export function RowDragHandle({
       className={['rtg__drag-handle', isDragging && 'rtg__drag-handle--dragging', className]
         .filter(Boolean)
         .join(' ')}
-      // Do not start selection / editing from the handle.
       onClick={(e) => e.stopPropagation()}
       onDoubleClick={(e) => e.stopPropagation()}
     >

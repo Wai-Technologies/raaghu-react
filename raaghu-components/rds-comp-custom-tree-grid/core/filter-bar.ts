@@ -1,4 +1,3 @@
-/** Filter-bar input syntax (framework-free). */
 import { parseBooleanText, parseLocaleNumber } from './format';
 import type { ColumnFilter, FilterOperator } from './types';
 

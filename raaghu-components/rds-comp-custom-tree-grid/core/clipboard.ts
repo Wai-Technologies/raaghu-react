@@ -1,5 +1,3 @@
-/** Clipboard text (tab-separated, Excel compatible). */
-
 const needsQuote = /["\t\r\n]/;
 
 export function toTsv(matrix: ReadonlyArray<ReadonlyArray<string>>): string {

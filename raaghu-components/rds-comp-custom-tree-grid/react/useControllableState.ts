@@ -1,9 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
 
-/**
- * Controlled-or-uncontrolled state. When `value` is provided the parent owns it;
- * otherwise internal state is used. `onChange` fires in both modes.
- */
 export function useControllableState<V>(
   value: V | undefined,
   defaultValue: V | (() => V),

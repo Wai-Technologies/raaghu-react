@@ -32,18 +32,12 @@ export interface GridHeaderProps<T extends GridRowData> {
   sortEnabled: boolean;
   resizeEnabled: boolean;
   onResizePointerDown: (field: string, event: ReactPointerEvent<HTMLElement>) => void;
-  /** Double-click a resize handle → autofit (Syncfusion `autoFitColumns`). */
   onAutoFit?: (field: string) => void;
-  /** Column menu button handler (columnMenuFeature). */
   onOpenMenu?: (field: string, anchor: HTMLElement) => void;
   filteredFields: ReadonlySet<string>;
-  /** Headers can be dragged (reorder and/or group panel). */
   draggable: boolean;
-  /** Reorder on drop (columnReorderFeature); null = drag only feeds the group panel. */
   onReorder: ((field: string, beforeField: string | null) => void) | null;
-  /** Stacked header rows (outermost first). */
   groupRows?: readonly HeaderSegment[][];
-  /** Native `title` on header cells (off when the grid shows its own tooltip). */
   nativeTitle?: boolean;
 }
 
@@ -64,20 +58,17 @@ function GroupHeaderRow({
 }: {
   segments: readonly HeaderSegment[];
   level: number;
-  /** Leaf field → layout column (for its CSS width / offset variables). */
   byField: ReadonlyMap<string, { index: number }>;
 }) {
   const rtl = useGridRtl();
   return (
     <div role="row" aria-rowindex={level + 1} className="rtg__header-row rtg__header-row--group">
       {segments.map((seg) => {
-        // Widths / offsets come from the column CSS variables so a live resize moves them too.
         const indexes = seg.fields
           .map((f) => byField.get(f)?.index)
           .filter((i): i is number => i !== undefined);
         const w = indexes.length ? columnsWidthStyle(indexes) : `${seg.width}px`;
         const style: CSSProperties = { width: w, minWidth: w, maxWidth: w };
-        // Left pins stick at the first leaf's offset; right pins at the rightmost leaf's.
         const pinIndex = seg.pin === 'left' ? indexes[0] : indexes[indexes.length - 1];
         const offset = pinIndex === undefined ? seg.offset : columnOffsetVar(pinIndex);
         if (seg.pin === 'left') style[rtl ? 'right' : 'left'] = offset;
@@ -167,7 +158,6 @@ function GridHeaderInner<T extends GridRowData>(props: GridHeaderProps<T>) {
                 e.dataTransfer.dropEffect = 'move';
                 const rect = e.currentTarget.getBoundingClientRect();
                 const firstHalf = e.clientX < rect.left + rect.width / 2;
-                // "before" = start side, which is the right half in RTL.
                 const side = firstHalf !== rtl ? 'before' : 'after';
                 setDropMark((m) =>
                   m?.field === column.field && m.side === side ? m : { field: column.field, side }
@@ -186,7 +176,6 @@ function GridHeaderInner<T extends GridRowData>(props: GridHeaderProps<T>) {
                 const idx = order.indexOf(column.field);
                 const beforeField =
                   mark?.side === 'after' ? (order[idx + 1] ?? null) : column.field;
-                // Dropping right where it already sits is a no-op.
                 if (beforeField === field) return;
                 props.onReorder!(field, beforeField);
               }

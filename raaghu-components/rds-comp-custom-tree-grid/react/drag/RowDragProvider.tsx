@@ -1,12 +1,3 @@
-/**
- * Row drag & drop on dnd-kit (Syncfusion `allowRowDragAndDrop`, `rowDropSettings.targetID`).
- *
- * Works with virtualization: the drop target is hit-tested from the pointer position against
- * the rendered rows (no droppable per row) and re-evaluated while dnd-kit auto-scrolls. Grids
- * sharing a `dropGroup` accept rows from each other: the source grid hit-tests the grid under
- * the pointer; the target grid's `onRowDrop` receives `external: true` and the source grid's
- * `onRowDragOut` fires so the row can be removed there.
- */
 import {
   DndContext,
   DragOverlay,
@@ -141,7 +132,6 @@ interface Hover {
   height: number;
 }
 
-/** A grid that can receive rows from other grids in its drop group. */
 interface DropTarget {
   gridId: string;
   group: string;
@@ -156,11 +146,8 @@ interface DropTarget {
 const registry = new Map<string, DropTarget>();
 
 function rowAt(body: HTMLElement, y: number): { el: HTMLElement; rect: DOMRect } | null {
-  // A sticky header covers the rows scrolled under it: the pointer there is over the header,
-  // not over a drop target.
   const header = body.parentElement?.querySelector<HTMLElement>(':scope > .rtg__header');
   if (header && y < header.getBoundingClientRect().bottom) return null;
-  // Rows sit directly in the body, or in its rows window when the scroll is scaled (1M+ rows).
   for (const el of body.querySelectorAll<HTMLElement>(
     ':scope > [data-rtg-row], :scope > .rtg__rows-window > [data-rtg-row]'
   )) {
@@ -172,7 +159,6 @@ function rowAt(body: HTMLElement, y: number): { el: HTMLElement; rect: DOMRect }
 
 const ROW_SELECTOR = ':scope > [data-rtg-row], :scope > .rtg__rows-window > [data-rtg-row]';
 
-/** Rendered row with the largest bottom edge (the last one on screen). */
 function lastRowEl(body: HTMLElement): HTMLElement | null {
   let best: HTMLElement | null = null;
   let bottom = -Infinity;
@@ -225,15 +211,8 @@ export function RowDragProvider<T extends GridRowData>(props: RowDragProviderPro
   sourcesRef.current = sources;
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const cancelled = useRef(false);
-  /** The last evaluated drop target was refused (by `canDrop` / `dropPosition` / placement). */
   const hoverInvalid = useRef(false);
-  /**
-   * Drop verdict for the preview / host: the pointer is over no valid drop target (outside the
-   * grid included). False until the first evaluation, and kept while hovering the source
-   * (keepHoverOverSource).
-   */
   const [previewInvalid, setPreviewInvalid] = useState(false);
-  /** Real pointer position during a drag (screen px), from document pointer moves. */
   const livePointer = useRef<{ x: number; y: number } | null>(null);
   const livePointerListener = useRef<((e: PointerEvent) => void) | null>(null);
   const trackLivePointer = (on: boolean) => {
@@ -248,16 +227,13 @@ export function RowDragProvider<T extends GridRowData>(props: RowDragProviderPro
       livePointer.current = { x: e.clientX, y: e.clientY };
     };
     livePointerListener.current = listener;
-    // Capture phase: runs before dnd-kit's own listener dispatches onDragMove.
     document.addEventListener('pointermove', listener, { capture: true, passive: true });
   };
   useEffect(() => () => trackLivePointer(false), []);
   const expandTimer = useRef<{ key: RowKey; timer: number } | null>(null);
-  /** Pending drop: args + which grid receives it. */
   const pendingRef = useRef<{ args: RowDropArgs<T>; target: DropTarget | null } | null>(null);
   const foreignHover = useRef<DropTarget | null>(null);
 
-  // Register as a drop target for other grids in the same group.
   useEffect(() => {
     const group = props.dropGroup;
     if (!group) return;
@@ -294,7 +270,6 @@ export function RowDragProvider<T extends GridRowData>(props: RowDragProviderPro
     if (!p || !src || !body) return;
     const P = propsRef.current;
 
-    // Which grid is under the pointer: this one, or another grid in the drop group.
     let target: DropTarget | null = null;
     let targetBody: HTMLElement = body;
     const own = body.getBoundingClientRect();
@@ -318,14 +293,11 @@ export function RowDragProvider<T extends GridRowData>(props: RowDragProviderPro
     const targetState = target ? target.getState() : (state as RowDragState<GridRowData>);
     const lookup = (s: RowDragState<GridRowData>, k: RowKey | undefined) => {
       if (k === undefined) return undefined;
-      // O(1) through the grid's row index (a linear find over 1M rows per pointer move is not).
       const i = s.rowIndex?.get(k);
       return i !== undefined ? s.rows[i] : s.rows.find((r) => r.key === k);
     };
     let hit = rowAt(targetBody, p.y);
     let belowLastRow = false;
-    // Drop zone under the last row (rowDragFeature({ dropBelowLastRow })): the pointer is in this
-    // grid's viewport but below its last row → target the last data row, "after".
     if (!hit && !target && P.dropBelowLastRow) {
       const sc = scrollerRef.current?.getBoundingClientRect();
       const last = lastRowEl(body);
@@ -343,15 +315,11 @@ export function RowDragProvider<T extends GridRowData>(props: RowDragProviderPro
       setHover(null);
       if (target) target.setHover(null);
       pendingRef.current = null;
-      // A release here is refused like a refused target (`reason: 'invalid'`), matching the
-      // invalid preview the user already sees.
       hoverInvalid.current = true;
       setPreviewInvalid(true);
       clearExpandTimer();
     };
     if (!hit || !vrow || vrow.node.kind !== 'data') return miss();
-    // Over the dragged rows themselves (keepHoverOverSource): neutral — no indicator, no invalid
-    // preview, and no pending drop, so releasing here never applies the previously hovered target.
     if (P.keepHoverOverSource && !target && src.includes(vrow.key)) {
       setHover(null);
       pendingRef.current = null;
@@ -365,14 +333,11 @@ export function RowDragProvider<T extends GridRowData>(props: RowDragProviderPro
     let position: DropPosition = belowLastRow
       ? 'after'
       : positionFor(rel, target ? target.allowReparent() : P.allowReparent);
-    // Never drag a child twice: when a parent and its child are both picked, the parent carries it
-    // (applies to drops into another grid too, where resolveExternalDrop keeps keys as given).
     const sources = normalizeSourceKeys(state.model, src);
     const sourceRows = sources
       .map((k) => state.model.nodes.get(k)?.data)
       .filter((r): r is T => r !== undefined);
 
-    // Host-defined placement (e.g. the Bowler's seam bands): may move the target and position.
     if (P.dropPosition) {
       const decided = P.dropPosition({
         targetRow: vrow.node.data as T,
@@ -401,13 +366,11 @@ export function RowDragProvider<T extends GridRowData>(props: RowDragProviderPro
         vrow = moved;
         key = moved.key;
         position = decided.position;
-        // The indicator follows the row the host chose (when it is rendered).
         const el = rowElement(targetBody, key);
         if (el) hit = { el, rect: el.getBoundingClientRect() };
       }
     }
 
-    // Placement indexes are in source (data) order — what moveRows / insertRows splice into.
     const placement = target
       ? resolveExternalDrop(targetState.model, sources, key, position)
       : resolveDrop(state.model, sources, key, position);
@@ -434,8 +397,6 @@ export function RowDragProvider<T extends GridRowData>(props: RowDragProviderPro
     hoverInvalid.current = args === null;
     pendingRef.current = args ? { args, target } : null;
     setPreviewInvalid(args === null);
-    // Rects are screen px; the indicator is positioned in layout px. They differ when an ancestor
-    // is CSS-transformed (e.g. a page-level `transform: scale()` zoom).
     const bodyRect = targetBody.getBoundingClientRect();
     const scale =
       targetBody.offsetHeight > 0 && bodyRect.height > 0
@@ -456,7 +417,6 @@ export function RowDragProvider<T extends GridRowData>(props: RowDragProviderPro
     }
     setHover(next);
 
-    // Expand a collapsed parent after hovering "inside" it for a moment.
     if (position === 'inside' && vrow.hasChildren && !vrow.expanded && P.expandOnHoverMs > 0) {
       if (expandTimer.current?.key !== key) {
         clearExpandTimer();
@@ -469,12 +429,10 @@ export function RowDragProvider<T extends GridRowData>(props: RowDragProviderPro
         };
       }
     } else if (expandTimer.current) {
-      // Moved to another row, or to before/after on the same row: do not expand.
       clearExpandTimer();
     }
   }, [bodyRef, scrollerRef, setHover]);
 
-  // Tell the host when the drop verdict changes (e.g. to style its own drag chrome).
   const onDragValidityChange = props.onDragValidityChange;
   const dragging = sources !== null;
   const dragInvalid = dragging && previewInvalid;
@@ -482,7 +440,6 @@ export function RowDragProvider<T extends GridRowData>(props: RowDragProviderPro
     if (dragging) onDragValidityChange?.(dragInvalid);
   }, [dragging, dragInvalid, onDragValidityChange]);
 
-  // Frame-stepped edge auto-scroll (RowDragOptions.autoScroll): replaces dnd-kit's.
   const autoScrollEdge = props.autoScroll?.edgePx;
   const autoScrollSpeed = props.autoScroll?.maxSpeedPx;
   useEffect(() => {
@@ -495,7 +452,6 @@ export function RowDragProvider<T extends GridRowData>(props: RowDragProviderPro
       const p = pointer.current;
       if (!p) return;
       const r = el.getBoundingClientRect();
-      // The visible part of the container (it may extend past the viewport).
       const top = Math.max(r.top, 0);
       const bottom = Math.min(r.bottom, window.innerHeight);
       const max = el.scrollHeight - el.clientHeight;
@@ -511,14 +467,12 @@ export function RowDragProvider<T extends GridRowData>(props: RowDragProviderPro
       }
       if (!d) return;
       el.scrollTop = Math.max(0, Math.min(max, el.scrollTop + d));
-      // Rows moved under a still pointer.
       evaluate();
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [sources, autoScrollEdge, autoScrollSpeed, scrollerRef, evaluate]);
 
-  // Auto-scroll moves rows under a still pointer → re-evaluate on scroll.
   useEffect(() => {
     if (!sources) return;
     const scroller = scrollerRef.current;
@@ -553,9 +507,6 @@ export function RowDragProvider<T extends GridRowData>(props: RowDragProviderPro
 
   const onDragMove = (e: DragMoveEvent) => {
     if (cancelled.current) return;
-    // dnd-kit's `delta` includes the scroll of the active node's scroll ancestors, so activator +
-    // delta drifts from the real pointer once anything scrolls mid-drag (wheel, auto-scroll):
-    // the drop target would be hit-tested that many px away. Use the live pointer instead.
     const ev = e.activatorEvent as PointerEvent;
     pointer.current = livePointer.current ?? {
       x: ev.clientX + e.delta.x,
@@ -625,11 +576,6 @@ export function RowDragProvider<T extends GridRowData>(props: RowDragProviderPro
   const rowPreview = props.preview === 'row';
   const rowSnapshot = customPreview === undefined && rowPreview;
 
-  // The overlay is `position: fixed` at screen coordinates. Rendered inside the grid, an ancestor
-  // with `transform` (e.g. a page zoom via `scale()`), `filter` or `contain: paint` becomes its
-  // containing block and the preview lands offset / scaled. Rendering it in <body> keeps it under
-  // the pointer. It therefore does not inherit the grid's CSS variables or ancestor-scoped styles:
-  // style `renderDragPreview` content with global class names.
   const overlay = (
     <DragOverlay dropAnimation={null}>
       {dragging && dragRows.length > 0 ? (

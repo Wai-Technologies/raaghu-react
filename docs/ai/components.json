@@ -10921,7 +10921,7 @@
         },
         {
           "name": "gridLines",
-          "type": "\"none\" | \"both\" | \"horizontal\" | \"vertical\" | \"default\"",
+          "type": "\"default\" | \"none\" | \"both\" | \"horizontal\" | \"vertical\"",
           "required": false,
           "description": "Cell borders (Syncfusion `gridLines`)."
         },

@@ -31,7 +31,6 @@ import { useGridText, type GridLocaleText } from './locale';
 import type { RowSpans } from './spans';
 import type { RdsTreeGridProps, RowTemplateContext } from './types';
 
-/** Inline edit state for the one row being edited (other rows get undefined → stay memoized). */
 export interface RowEditView {
   field: string | null;
   focusField: string | null;
@@ -44,11 +43,8 @@ export interface GridRowProps<T extends GridRowData> {
   vrow: VisibleRow<T>;
   layout: ColumnLayout<T>;
   colRange: VisibleRange;
-  /** Absolute top offset (virtualized) — undefined renders in normal flow. */
   top: number | undefined;
-  /** Fixed height, or undefined for content-sized (measured) rows. */
   height: number | undefined;
-  /** Floor for content-sized rows (dynamic row height mode). */
   minHeight?: number;
   selected: boolean;
   treeColumnField: string | undefined;
@@ -62,28 +58,19 @@ export interface GridRowProps<T extends GridRowData> {
   renderDetailRow: RdsTreeGridProps<T>['renderDetailRow'];
   rowTemplate: RdsTreeGridProps<T>['rowTemplate'];
   measureRef: ((el: HTMLDivElement | null) => void) | undefined;
-  /** Cell-id prefix (aria-activedescendant). */
   idPrefix: string;
-  /** Field of the keyboard-active cell when it is in this row. */
   activeField: string | undefined;
   edit: RowEditView | undefined;
   editActions: EditActions;
-  /** Pending batch values for this row. */
   batchChanges: Readonly<Record<string, unknown>> | undefined;
   deleted: boolean;
-  /** New (unsaved) row. */
   isNew?: boolean;
-  /** Selected cell range in this row (layout column indexes, inclusive). */
   cellRange?: { from: number; to: number };
-  /** Merged cells touching this row. */
   spans?: RowSpans;
-  /** Grid default `clipMode`. */
   clipMode: 'clip' | 'ellipsis' | 'ellipsisWithTooltip';
-  /** Card layout (Syncfusion `rowRenderingMode: 'Vertical'`). */
   vertical: boolean;
   alt: boolean;
   loadingChildren: boolean;
-  /** Draw tree connector lines in the tree column. */
   treeLines?: 'dashed' | 'solid';
 }
 
@@ -153,7 +140,6 @@ function renderDataCell<T extends GridRowData>(
   const { column } = rc;
   const span = props.spans?.get(column.field);
   if (span === 'covered') {
-    // Row-span covered cells keep their width (layout); col-span covered cells are absorbed.
     const colCovered = isColCovered(props.spans!, rc, layout);
     return colCovered ? null : (
       <div
@@ -252,7 +238,6 @@ function renderDataCell<T extends GridRowData>(
               expanded={vrow.expanded}
               hasChildren={vrow.hasChildren}
               step={indent}
-              // Centre of the 20px expand toggle (it scales with zoom).
               origin="calc(10px * var(--rtg-zoom, 1))"
               variant={props.treeLines}
               className="rtg-tree-lines--cell"
@@ -277,7 +262,6 @@ function renderDataCell<T extends GridRowData>(
   );
 }
 
-/** A covered cell that sits right of a col-spanning cell in the same row is not rendered. */
 function isColCovered<T extends GridRowData>(
   spans: RowSpans,
   rc: ResolvedColumn<T>,
@@ -343,7 +327,6 @@ function GridRowInner<T extends GridRowData>(props: GridRowProps<T>) {
     (dataNode !== null &&
       props.renderFullWidthRow !== undefined &&
       props.isFullWidthRow?.(dataNode.data) === true);
-  // Group label goes in the tree column (else the first real column — never the drag column).
   const labelField =
     props.treeColumnField ??
     layout.columns.find(
@@ -407,7 +390,6 @@ function GridRowInner<T extends GridRowData>(props: GridRowProps<T>) {
       </div>
     );
   } else if (dataNode && props.vertical) {
-    // Card layout: one label/value line per column.
     const rowData = props.batchChanges
       ? applyDraft(
           layout.columns.map((c) => c.column),
@@ -446,7 +428,6 @@ function GridRowInner<T extends GridRowData>(props: GridRowProps<T>) {
       </div>
     );
   } else {
-    // Pending batch values are shown in place (the source data is untouched until saveBatch).
     const rowData =
       dataNode && props.batchChanges
         ? applyDraft(
@@ -546,15 +527,11 @@ function GridRowInner<T extends GridRowData>(props: GridRowProps<T>) {
     style.top = 0;
     style.transform = `translateY(${top}px)`;
   }
-  // A merged cell reaching into the next rows must paint above them.
   if (hasRowSpan) {
-    // Lift the row so its tall cell paints over the rows below. z-index needs a positioned
-    // box: non-virtualized rows are in normal flow, so make them relative.
     style.zIndex = 2;
     if (style.position === undefined) style.position = 'relative';
   }
   if (height !== undefined) style.height = height;
-  // Full-width rows are content-sized: their rowHeight is only a layout estimate, not a floor.
   else if (props.minHeight !== undefined && !fullWidth) style.minHeight = props.minHeight;
 
   return (

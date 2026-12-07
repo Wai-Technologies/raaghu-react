@@ -1,11 +1,3 @@
-/**
- * Row drag & drop rules (framework-free).
- *
- * `resolveDrop` turns "dragged rows + hovered row + position" into a placement the consumer can
- * apply (new parent + index among siblings), rejecting illegal moves (onto itself or into its
- * own subtree). `moveRows` applies a placement to nested (`childrenField`) or flat
- * (`parentIdField`) data without mutating it.
- */
 import { createRowKeyGetter } from './row-model';
 import type { GridRowData, RowKey, RowModel, TreeMapping } from './types';
 
@@ -38,7 +30,6 @@ function isAncestorOrSelf<T extends GridRowData>(
   return false;
 }
 
-/** Drop picks whose ancestor is also picked (moving the ancestor moves them). */
 export function normalizeSourceKeys<T extends GridRowData>(
   model: RowModel<T>,
   keys: readonly RowKey[]
@@ -54,7 +45,6 @@ export function normalizeSourceKeys<T extends GridRowData>(
   });
 }
 
-/** Children in source (data) order — the order `moveRows` / `insertRows` index into. */
 const sourceChildren = <T extends GridRowData>(
   model: RowModel<T>,
   p: RowKey | null
@@ -80,7 +70,6 @@ export function resolveDrop<T extends GridRowData>(
   if (!target) return null;
   const sources = normalizeSourceKeys(model, sourceKeys);
   if (sources.length === 0) return null;
-  // Target inside (or equal to) a dragged subtree → illegal.
   for (const s of sources) if (isAncestorOrSelf(model, s, targetKey)) return null;
 
   const children = (p: RowKey | null) => sourceChildren(model, p);
@@ -160,7 +149,6 @@ export function moveRows<T extends GridRowData>(
   );
 }
 
-/** The moved block keeps the user's selection order (O(n) with a key map). */
 function inSelectionOrder<T extends GridRowData>(
   rows: readonly T[],
   keys: readonly RowKey[],
@@ -205,21 +193,18 @@ export function insertRows<T extends GridRowData>(
     return insert(data);
   }
 
-  // Flat (parentIdField or plain list): order of siblings = order in the array.
   const parentOf = (row: T): RowKey | null => {
     if (!parentIdField) return null;
     const v = (row as Record<string, unknown>)[parentIdField];
     return v === null || v === undefined || v === '' ? null : String(v);
   };
   const rest = data;
-  // Write the parent's own id value (number ids stay numbers), not its string row key.
   let parentId: unknown = placement.parentKey;
   if (parentIdField && placement.parentKey !== null && typeof mapping.rowKey !== 'function') {
     const parentRow = rest.find((r) => keyOf(r) === placement.parentKey);
     if (parentRow) parentId = (parentRow as Record<string, unknown>)[mapping.rowKey as string];
   }
   const moved = rows.map((r) => (parentIdField ? ({ ...r, [parentIdField]: parentId } as T) : r));
-  // Find the array position of the index-th sibling under the new parent.
   let seen = 0;
   let insertAt = rest.length;
   let lastSiblingPos = -1;
@@ -233,10 +218,8 @@ export function insertRows<T extends GridRowData>(
     lastSiblingPos = i;
   }
   if (insertAt === rest.length && lastSiblingPos >= 0) {
-    // Append after the last sibling's whole block (keeps flat lists roughly grouped).
     insertAt = lastSiblingPos + 1;
     if (parentIdField) {
-      // Skip past the last sibling's descendants: collect its subtree in one O(n) pass.
       const childrenOf = new Map<RowKey, RowKey[]>();
       for (const r of rest) {
         const p = parentOf(r);
@@ -258,7 +241,6 @@ export function insertRows<T extends GridRowData>(
       while (insertAt < rest.length && subtree.has(keyOf(rest[insertAt]))) insertAt++;
     }
   } else if (insertAt === rest.length && placement.parentKey !== null) {
-    // No siblings yet: right after the parent.
     const pIdx = rest.findIndex((r) => keyOf(r) === placement.parentKey);
     if (pIdx >= 0) insertAt = pIdx + 1;
   }

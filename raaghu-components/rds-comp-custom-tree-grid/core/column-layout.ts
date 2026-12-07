@@ -1,7 +1,3 @@
-/**
- * Column layout: resolve widths, pin (frozen) regions, sticky offsets, and the visible
- * window of center columns for horizontal virtualization.
- */
 import type { GridColumn, GridRowData, ResolvedColumn } from './types';
 import type { VisibleRange } from './virtualizer';
 
@@ -30,28 +26,11 @@ export interface ColumnLayout<T extends GridRowData = GridRowData> {
   byField: Map<string, ResolvedColumn<T>>;
 }
 
-/**
- * Stretch the columns when together they are narrower than the grid, so no blank space is left
- * after the last column. Only the rendered widths change; `baseWidth` (what resizing starts from
- * and what is reported / persisted) keeps the stored value.
- *
- * - `all`: every column × the same factor (an HTML `width: 100%` table — Syncfusion's look).
- * - `center`: pinned columns keep their width; the scrolling ones share the space.
- */
 export interface ColumnFill {
-  /** Width to fill, in the same px as the rendered widths (after `scale`). */
   width: number;
   mode: 'all' | 'center';
 }
 
-/**
- * @param frozenColumns Syncfusion-style count: the first N visible columns are pinned left
- *   (in addition to any column with `frozen: 'left'`).
- * @param widthOverrides Resized widths keyed by field (at 100% zoom).
- * @param scale Zoom factor: rendered widths are the stored widths × scale (`baseWidth` keeps
- *   the unscaled value).
- * @param fill Stretch to this width when the columns are narrower (see `ColumnFill`).
- */
 export function resolveColumnLayout<T extends GridRowData>(
   columns: readonly GridColumn<T>[],
   widthOverrides: Readonly<Record<string, number>> = {},
@@ -108,7 +87,6 @@ export function resolveColumnLayout<T extends GridRowData>(
     all.push(r);
   }
   const centerWidth = x - leftWidth;
-  // Right-pinned offsets are measured from the right edge (CSS `right:`).
   const rightResolved = rightCols.map((column) => ({ column, width: widthOf(column) }));
   let fromRight = 0;
   const rightOffsets: number[] = new Array(rightResolved.length);
@@ -143,7 +121,6 @@ export function resolveColumnLayout<T extends GridRowData>(
   };
 }
 
-/** Rendered-width function with the `fill` stretch applied (or `widthOf` when none applies). */
 function stretchToFill<T extends GridRowData>(
   leftCols: readonly GridColumn<T>[],
   centerCols: readonly GridColumn<T>[],
@@ -195,15 +172,9 @@ export function columnCssVars<T extends GridRowData>(
   return vars;
 }
 
-/** `var(--rtg-cw-N)` for a resolved column. */
 export const columnWidthVar = (index: number) => `var(--rtg-cw-${index})`;
-/** `var(--rtg-co-N)` for a resolved column. */
 export const columnOffsetVar = (index: number) => `var(--rtg-co-${index})`;
 
-/**
- * Visible window over `layout.center` for a horizontal scroll position.
- * Pinned regions cover part of the viewport, so only the middle strip counts.
- */
 export function getVisibleColumnRange<T extends GridRowData>(
   layout: ColumnLayout<T>,
   scrollLeft: number,
@@ -214,7 +185,6 @@ export function getVisibleColumnRange<T extends GridRowData>(
   if (n === 0) return { start: 0, end: 0 };
   const viewStart = layout.leftWidth + scrollLeft;
   const viewEnd = scrollLeft + Math.max(0, viewportWidth) - layout.rightWidth;
-  // Binary search first center column whose right edge passes viewStart.
   let lo = 0;
   let hi = n - 1;
   while (lo < hi) {

@@ -14,6 +14,7 @@ import path from 'node:path';
 const BUDGETS = {
   tarballBytes: 1_900_000,
   unpackedBytes: 7_800_000,
+  // 1_170 -> 1_182 for the charts-3d subpath, then +338 for the tree grid.
   fileCount: 1_532,
   cssBytes: 890_000,
   largestFileBytes: 200_000,

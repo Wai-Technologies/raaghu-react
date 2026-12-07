@@ -1,8 +1,3 @@
-/**
- * Grid-owned tooltip (`tooltip` prop): one tooltip, portaled to <body>, that follows the pointer
- * over header and body cells. The host decides the content per cell (`tooltip.content`), so it can
- * show cut-off text, fixed labels, or row-specific hints — without native `title` attributes.
- */
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import type { GridColumn, GridRowData, RowKey } from '../core/types';
@@ -12,7 +7,6 @@ const DEFAULT_OFFSET = 12;
 
 type Shown = { content: ReactNode; text: string | null; x: number; y: number } | null;
 
-/** Text wider than its box: the content wrapper (or the cell) clips it. */
 export function isGridCellTruncated(cell: HTMLElement): boolean {
   const content =
     cell.querySelector<HTMLElement>(':scope > .rtg__header-content, :scope > .rtg__cell-content') ??
@@ -36,7 +30,6 @@ export function GridTooltipLayer<T extends GridRowData>({
 }: GridTooltipLayerProps<T>) {
   const [shown, setShown] = useState<Shown>(null);
   const tipRef = useRef<HTMLDivElement | null>(null);
-  // Latest callbacks without re-binding the listeners on every render.
   const live = useRef({ options, getRow, getColumn });
   live.current = { options, getRow, getColumn };
 
@@ -55,7 +48,6 @@ export function GridTooltipLayer<T extends GridRowData>({
       const y = e.clientY + offset;
       const text = typeof content === 'string' ? content : null;
       setShown((prev) => {
-        // Same text: move the element only (no re-render per pointer move).
         if (prev && text !== null && prev.text === text && tipRef.current) {
           tipRef.current.style.left = `${x}px`;
           tipRef.current.style.top = `${y}px`;

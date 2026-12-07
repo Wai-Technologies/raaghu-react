@@ -1,7 +1,3 @@
-/**
- * Row drag & drop feature. Carries its dnd-kit components, so grids without
- * `rowDragFeature()` do not bundle dnd-kit.
- */
 import type { ComponentType, ReactNode } from 'react';
 import { RowDragProvider, type RowDragProviderProps } from '../react/drag/RowDragProvider';
 import { RowDragHandle, type RowDragHandleProps } from '../react/drag/RowDragHandle';

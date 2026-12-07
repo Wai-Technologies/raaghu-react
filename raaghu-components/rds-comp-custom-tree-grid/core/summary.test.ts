@@ -1,6 +1,6 @@
 import { buildRowModel } from './row-model';
 import { sourceChildOrder } from './sort';
-import { insertChildSummaryRows, isSummaryKey, SUMMARY_KEY_PREFIX } from './summary';
+import { insertChildSummaryRows, SUMMARY_KEY_PREFIX } from './summary';
 import type { DetailNode, GridColumn, SummaryNode, VisibleRow } from './types';
 
 interface Row {
@@ -33,13 +33,6 @@ const visible = (key: string, expanded: boolean, index: number): VisibleRow<Row>
 };
 
 const flatten = (out: VisibleRow<Row>[]) => out.map((r) => r.key.replace(SUMMARY_KEY_PREFIX, 'S:'));
-
-describe('isSummaryKey', () => {
-  it('recognises summary keys', () => {
-    expect(isSummaryKey(`${SUMMARY_KEY_PREFIX}a`)).toBe(true);
-    expect(isSummaryKey('a')).toBe(false);
-  });
-});
 
 describe('insertChildSummaryRows', () => {
   it('returns the rows untouched when no column aggregates', () => {

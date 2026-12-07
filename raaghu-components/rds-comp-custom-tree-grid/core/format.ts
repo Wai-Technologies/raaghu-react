@@ -1,7 +1,3 @@
-/**
- * Column number / date formats (Syncfusion `format: 'N2' | 'C2' | 'P1'`). Formatters are cached
- * per column object — creating an Intl formatter per cell is expensive.
- */
 import type { GridColumn, GridRowData } from './types';
 
 let NUMBER_CACHE = new WeakMap<object, Intl.NumberFormat | null>();
@@ -15,7 +11,6 @@ let dateOrder: Array<'year' | 'month' | 'day'> | null = null;
 export function setGridFormatLocale(next: string | undefined): void {
   if (next === locale) return;
   locale = next;
-  // Formatters cached for the old locale must not be reused.
   NUMBER_CACHE = new WeakMap();
   DATE_CACHE = new WeakMap();
   EXCEL_FMT_CACHE = new WeakMap();
@@ -23,7 +18,6 @@ export function setGridFormatLocale(next: string | undefined): void {
   dateOrder = null;
 }
 
-/** Locale used for formatting and parsing (undefined = the browser's). */
 export function getGridFormatLocale(): string | undefined {
   return locale;
 }
@@ -39,22 +33,14 @@ function numberSeparators(): { group: string; decimal: string } {
   return separators;
 }
 
-/**
- * Parse number text the way the grid displays it in the current locale: group separators,
- * currency symbols and spaces are ignored, the locale's decimal mark is honoured and a trailing
- * "%" divides by 100 ("1.234,5" in de-DE → 1234.5, "$2,013.50" → 2013.5, "37%" → 0.37).
- * Returns null for empty text and NaN when the text is not a number.
- */
 export function parseLocaleNumber(text: string): number | null {
   const t = text.trim();
   if (t === '') return null;
   const { group, decimal } = numberSeparators();
   const percent = t.endsWith('%');
   let s = t;
-  // Group separators may be a (narrow) no-break space in some locales.
   for (const g of [group, ' ', ' ', ' ']) s = s.split(g).join('');
   if (decimal !== '.') s = s.split(decimal).join('.');
-  // Drop currency symbols / codes ("$", "€", "EUR") and anything else that is not part of a number.
   s = s.replace(/[^0-9.+-]/g, '');
   if (!/^[+-]?\d*\.?\d+$|^[+-]?\d+\.?$/.test(s)) return NaN;
   const n = Number(s);
@@ -75,17 +61,11 @@ function localeDateOrder(): Array<'year' | 'month' | 'day'> {
 
 const localDate = (y: number, m: number, d: number): Date | null => {
   const date = new Date(y, m - 1, d);
-  // Reject overflow such as 31 Feb.
   return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d
     ? date
     : null;
 };
 
-/**
- * Parse date text as a local calendar date: "YYYY-MM-DD" (date inputs, ISO), full ISO
- * timestamps, the locale's numeric order ("22/11/2001" in en-GB, "11/22/2001" in en-US) and
- * month-name forms such as "Mar 4, 2026". Returns null when the text is not a date.
- */
 export function parseLocaleDate(text: string): Date | null {
   const t = text.trim();
   if (t === '') return null;
@@ -103,7 +83,6 @@ export function parseLocaleDate(text: string): Date | null {
     if (v.year < 100) v.year += 2000;
     return localDate(v.year, v.month, v.day);
   }
-  // Month-name forms ("Mar 4, 2026"); keep only the calendar day.
   const d = new Date(t);
   return Number.isNaN(d.getTime())
     ? null
@@ -113,7 +92,6 @@ export function parseLocaleDate(text: string): Date | null {
 const TRUE_TEXT = new Set(['true', 'yes', 'y', '1', 'on']);
 const FALSE_TEXT = new Set(['false', 'no', 'n', '0', 'off']);
 
-/** Parse boolean text ("true"/"false", "yes"/"no", "1"/"0", "on"/"off"); null if it is neither. */
 export function parseBooleanText(text: string): boolean | null {
   const t = text.trim().toLowerCase();
   if (TRUE_TEXT.has(t)) return true;
@@ -176,10 +154,6 @@ export function getDateFormatter<T extends GridRowData>(
 let plainAggregate: Intl.NumberFormat | null = null;
 let plainAggregateLocale: string | undefined;
 
-/**
- * Text for an aggregate value (group rows, child-summary rows, footer, exports). Uses the
- * column's `numberFormat` so a currency column totals as currency; `count` stays a plain number.
- */
 export function formatAggregate<T extends GridRowData>(
   column: GridColumn<T>,
   value: unknown,
@@ -198,7 +172,6 @@ export function formatAggregate<T extends GridRowData>(
   return plainAggregate.format(value);
 }
 
-/** Excel number format for a column (keeps numbers numeric in the sheet). Cached per column. */
 export function excelNumFmt<T extends GridRowData>(column: GridColumn<T>): string | undefined {
   if (EXCEL_FMT_CACHE.has(column)) return EXCEL_FMT_CACHE.get(column);
   const fmt = computeExcelNumFmt(column);

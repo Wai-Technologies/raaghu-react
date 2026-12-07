@@ -1,8 +1,3 @@
-/**
- * Detail rows (Syncfusion `detailTemplate`): a full-width row inserted directly under an open
- * data row. Opening/closing one never touches the data or the row model — only the visible
- * list is rebuilt (O(visible rows)).
- */
 import type { DetailNode, GridRowData, RowKey, VisibleRow } from './types';
 
 export const DETAIL_KEY_PREFIX = '\u0000d:';
@@ -15,10 +10,6 @@ export function isDetailKey(key: RowKey): boolean {
   return key.startsWith(DETAIL_KEY_PREFIX);
 }
 
-/**
- * Insert a detail row after every visible data row whose key is in `openKeys`. Rows keep their
- * `index` (position in the full visible list); a detail row shares its owner's index.
- */
 export function insertDetailRows<T extends GridRowData>(
   rows: VisibleRow<T>[],
   openKeys: ReadonlySet<RowKey>

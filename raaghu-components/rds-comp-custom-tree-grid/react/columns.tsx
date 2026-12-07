@@ -1,4 +1,3 @@
-/** Ready-made column definitions. */
 import type { GridColumn, GridRowData } from '../core/types';
 import { CommandButtons, type CommandButton } from './BuiltInCells';
 

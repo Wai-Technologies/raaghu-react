@@ -1,20 +1,9 @@
-/**
- * Tree-aware multi-column sort: children are sorted within their own parent,
- * hierarchy is preserved. Stable (ties fall back to source order).
- *
- * Performance: sort keys are extracted once per node (Schwartzian transform),
- * so a 100k-row sort costs one value read per row per sort column.
- */
 import { compareComparable, getCellValue, toComparable } from './values';
 import type { GridColumn, GridRowData, RowKey, RowModel, SortDescriptor } from './types';
 
 /** parentKey (or `null` for roots) → ordered child keys. */
 export type ChildOrder = Map<RowKey | null, RowKey[]>;
 
-/**
- * Child order without sorting (source order), restricted to `included` when provided and
- * without `excluded` rows (hidden rows; their subtrees become unreachable with them).
- */
 export function sourceChildOrder<T extends GridRowData>(
   model: RowModel<T>,
   included?: ReadonlySet<RowKey> | null,
@@ -52,8 +41,6 @@ export function sortChildOrder<T extends GridRowData>(
       sorted.set(parent, keys);
       continue;
     }
-    // Column-wise arrays + a permutation (no per-row entry objects): at 1M rows this halves
-    // the sort time and the garbage it leaves behind.
     const n = keys.length;
     const rows: T[] = new Array(n);
     const src = new Float64Array(n);
@@ -79,10 +66,6 @@ export function sortChildOrder<T extends GridRowData>(
 
 type Comparator<T extends GridRowData> = GridColumn<T>['sortComparator'];
 
-/**
- * Comparator over row positions. Empty values stay last in both directions; ties keep source
- * order. One numeric (or date) column — the common case — compares a Float64Array.
- */
 function comparatorFor<T extends GridRowData>(
   vals: ReadonlyArray<ReadonlyArray<number | string | null>>,
   rows: readonly T[],
@@ -100,7 +83,6 @@ function comparatorFor<T extends GridRowData>(
     return (a, b) => {
       const va = num[a];
       const vb = num[b];
-      // NaN marks an empty value (NaN !== NaN).
       if (va !== va) return vb !== vb ? src[a] - src[b] : 1;
       if (vb !== vb) return -1;
       const d = va - vb;

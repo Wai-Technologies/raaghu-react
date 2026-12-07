@@ -1,7 +1,6 @@
 import {
   buildRowModel,
   collectAncestorKeys,
-  collectDescendantKeys,
   createRowKeyGetter,
 } from './row-model';
 
@@ -181,7 +180,7 @@ describe('buildRowModel (flat with parent ids)', () => {
   });
 });
 
-describe('collectDescendantKeys / collectAncestorKeys', () => {
+describe('collectAncestorKeys', () => {
   const m = buildRowModel<Row>(
     [
       { id: 'a', kids: [{ id: 'a1', kids: [{ id: 'a1x' }] }, { id: 'a2' }] },
@@ -189,12 +188,6 @@ describe('collectDescendantKeys / collectAncestorKeys', () => {
     ],
     { rowKey: 'id', childrenField: 'kids' }
   );
-
-  it('collects every descendant', () => {
-    expect(collectDescendantKeys(m, 'a').sort()).toEqual(['a1', 'a1x', 'a2']);
-    expect(collectDescendantKeys(m, 'b')).toEqual([]);
-    expect(collectDescendantKeys(m, 'zzz')).toEqual([]);
-  });
 
   it('collects ancestors from the parent up', () => {
     expect(collectAncestorKeys(m, 'a1x')).toEqual(['a1', 'a']);

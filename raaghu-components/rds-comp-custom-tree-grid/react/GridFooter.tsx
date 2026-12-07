@@ -1,4 +1,3 @@
-/** Sticky footer row with column aggregates (Syncfusion aggregate footer). */
 import { memo, type ReactNode } from 'react';
 import type { ColumnLayout } from '../core/column-layout';
 import { formatAggregate } from '../core/format';

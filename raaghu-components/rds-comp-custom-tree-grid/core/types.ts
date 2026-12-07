@@ -1,9 +1,3 @@
-/**
- * RdsTreeGrid core types — framework-free (no React imports except type-only ReactNode).
- *
- * PORTABILITY: everything under `rds-comp-tree-grid/` may import only `react`, `react-dom`,
- * `@mui/*` and `@dnd-kit/*`. Never import app code (react-core, pages, utils, elements).
- */
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 
 /** Any row object. Rows are never mutated by the grid. */
@@ -247,7 +241,6 @@ export interface GridColumn<T extends GridRowData = GridRowData> {
   /** Aggregate shown on group rows. */
   aggregate?: AggregateType | AggregateFn;
 
-  // ---- editing (editingFeature)
   /** Built-in editor (default from `type`: number → number, date → date, boolean → checkbox). */
   editType?: EditType;
   /** Options for `editType: 'select'` (also used by the filter value list). */
@@ -262,7 +255,6 @@ export interface GridColumn<T extends GridRowData = GridRowData> {
   /** Initial value for rows created with `addRow`. */
   defaultValue?: unknown;
 
-  // ---- footer (footerFeature)
   /** Footer aggregate (Syncfusion `AggregateColumnDirective`). */
   footerAggregate?: AggregateType | AggregateFn;
   /** Footer template; receives the aggregate value. */

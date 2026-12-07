@@ -1,7 +1,3 @@
-/**
- * Group-by drop area (Syncfusion `groupSettings.showDropArea`). Drag a column header here to
- * group by it; chips show the grouping order and ungroup on ×.
- */
 import Chip from '@mui/material/Chip';
 import { useState } from 'react';
 import type { GridColumn, GridRowData } from '../../core/types';

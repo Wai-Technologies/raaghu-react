@@ -1,12 +1,3 @@
-/**
- * State persistence (Syncfusion `enablePersistence`): sort, filter, grouping, paging, column
- * order / visibility / widths, zoom, density and hidden rows are saved to localStorage under
- * `persistKey` and restored on mount (only for state the consumer does not control).
- *
- * Stored state is untrusted: it can be from an older grid version, hand-edited, or refer to
- * columns that no longer exist. Everything is shape-checked on load and unknown columns are
- * dropped, so bad storage can never break the grid; at worst a setting is not restored.
- */
 import type {
   ColumnFilter,
   FilterOperator,
@@ -30,11 +21,9 @@ export interface PersistedGridState {
   hiddenRowKeys?: RowKey[];
 }
 
-/** Hidden-row keys kept in storage (newest wins); keeps a stray "hide all" from filling storage. */
 const MAX_PERSISTED_HIDDEN = 5000;
 
 const PREFIX = 'rtg:';
-/** Bump when the stored shape changes incompatibly; older entries are then ignored. */
 const VERSION = 1;
 
 const OPERATORS = new Set<FilterOperator>([
@@ -61,7 +50,6 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 const intIn = (v: unknown, min: number, max: number): number | undefined =>
   typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max ? v : undefined;
 
-/** Keep only well-formed entries that refer to current columns. */
 export function sanitizeGridState(
   raw: unknown,
   fields: ReadonlySet<string>
@@ -109,7 +97,6 @@ export function sanitizeGridState(
   if (typeof raw.zoom === 'number' && Number.isFinite(raw.zoom)) out.zoom = clampZoom(raw.zoom);
   if (isDensity(raw.density)) out.density = raw.density;
   if (Array.isArray(raw.hiddenRowKeys)) {
-    // Row keys are not checked against the data: rows can load later (paging, lazy children).
     out.hiddenRowKeys = raw.hiddenRowKeys
       .filter((k): k is RowKey => typeof k === 'string')
       .slice(-MAX_PERSISTED_HIDDEN);

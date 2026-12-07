@@ -1,17 +1,8 @@
-/**
- * Row virtualization math (framework-free).
- *
- * Fixed-height fast path is pure arithmetic. Variable heights (edit rows, detail rows,
- * group bands, measured rows) use a prefix-sum array — O(n) to build (~1ms per 100k rows)
- * and O(log n) to look up the row at a scroll offset.
- */
-
 export interface RowLayout {
   count: number;
   totalSize: number;
   offsetOf: (index: number) => number;
   sizeOf: (index: number) => number;
-  /** Index of the row containing `y` (clamped to [0, count-1]; -1 when empty). */
   indexAt: (y: number) => number;
 }
 
@@ -42,7 +33,6 @@ export function createVariableRowLayout(
       if (count === 0) return -1;
       if (y <= 0) return 0;
       if (y >= totalSize) return count - 1;
-      // Largest i with offsets[i] <= y.
       let lo = 0;
       let hi = count - 1;
       while (lo < hi) {

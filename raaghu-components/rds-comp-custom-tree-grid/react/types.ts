@@ -212,7 +212,6 @@ export interface RdsTreeGridProps<T extends GridRowData> extends TreeMapping<T>,
   indent?: number;
   enableHover?: boolean;
 
-  // Expansion (controlled or uncontrolled; kept by row key across data changes)
   /**
    * Controlled expansion: exactly these rows are expanded. Keys of rows that are not in `data`
    * yet are kept, so a row can be listed before its children arrive. Give a new array/Set to
@@ -230,23 +229,19 @@ export interface RdsTreeGridProps<T extends GridRowData> extends TreeMapping<T>,
   onRowExpanded?: (row: T, rowKey: RowKey) => void;
   onRowCollapsed?: (row: T, rowKey: RowKey) => void;
 
-  // Sort (controlled or uncontrolled)
   sort?: readonly SortDescriptor[];
   defaultSort?: readonly SortDescriptor[];
   onSortChange?: (sort: SortDescriptor[]) => void;
 
-  // Filter
   filter?: FilterState;
   defaultFilter?: FilterState;
   onFilterChange?: (filter: FilterState) => void;
 
-  // Group
   groupBy?: readonly string[];
   defaultGroupBy?: readonly string[];
   onGroupByChange?: (groupBy: string[]) => void;
   groupRowLabel?: (ctx: GroupRowContext) => ReactNode;
 
-  // Paging
   page?: number;
   defaultPage?: number;
   pageSize?: number;
@@ -254,12 +249,10 @@ export interface RdsTreeGridProps<T extends GridRowData> extends TreeMapping<T>,
   /** Server paging: total number of counted units on the server. */
   totalCount?: number;
 
-  // Selection
   selectedKeys?: ReadonlySet<RowKey>;
   defaultSelectedKeys?: Iterable<RowKey>;
   onSelectionChange?: (keys: Set<RowKey>) => void;
 
-  // Column sizing / order / visibility (controlled or uncontrolled)
   columnWidths?: Readonly<Record<string, number>>;
   defaultColumnWidths?: Readonly<Record<string, number>>;
   /** Widths changed (resize release, autofit, `setColumnWidth`). Required to control `columnWidths`. */
@@ -274,7 +267,6 @@ export interface RdsTreeGridProps<T extends GridRowData> extends TreeMapping<T>,
   defaultColumnVisibility?: Readonly<Record<string, boolean>>;
   onColumnVisibilityChange?: (visibility: Record<string, boolean>) => void;
 
-  // Detail rows (Syncfusion `detailTemplate`) — full-width row under an open data row
   detailRowKeys?: ReadonlySet<RowKey>;
   defaultDetailRowKeys?: Iterable<RowKey>;
   onDetailRowKeysChange?: (keys: Set<RowKey>) => void;
@@ -282,7 +274,6 @@ export interface RdsTreeGridProps<T extends GridRowData> extends TreeMapping<T>,
   /** Height estimate until a detail row is measured (default 200). */
   detailRowHeight?: number;
 
-  // Row drag & drop (rowDragFeature)
   /**
    * Decide the drop position from the pointer yourself (replaces the default 25/50/25% bands):
    * return a position, another target row + position, or null for "no drop here". Use it for
@@ -309,7 +300,6 @@ export interface RdsTreeGridProps<T extends GridRowData> extends TreeMapping<T>,
    */
   onDragValidityChange?: (invalid: boolean) => void;
 
-  // Editing extras (events come from EditEvents)
   editDialogTitle?: (session: EditSession<T>) => ReactNode;
 
   /** Built-in toolbar items and/or your own nodes (Syncfusion `toolbar`). */
@@ -327,7 +317,6 @@ export interface RdsTreeGridProps<T extends GridRowData> extends TreeMapping<T>,
   keyboardNavigation?: boolean;
   onActiveCellChange?: (cell: ActiveCell | null) => void;
 
-  // Events (Syncfusion parity names in comments)
   onRowClick?: (args: RowEventArgs<T>) => void;
   /** Syncfusion `recordDoubleClick`. */
   onRowDoubleClick?: (args: RowEventArgs<T>) => void;
@@ -346,7 +335,6 @@ export interface RdsTreeGridProps<T extends GridRowData> extends TreeMapping<T>,
   isFullWidthRow?: (row: T) => boolean;
   renderFullWidthRow?: (ctx: FullWidthRowContext<T>) => ReactNode;
 
-  // ---------------------------------------------------------------- look & layout
   /** Translated UI text (Syncfusion `locale` + `L10n.load`); missing keys stay English. */
   localeText?: Partial<GridLocaleText>;
   /** Right-to-left layout (Syncfusion `enableRtl`). */
@@ -372,7 +360,6 @@ export interface RdsTreeGridProps<T extends GridRowData> extends TreeMapping<T>,
   /** Replace the markup of every data row (Syncfusion `rowTemplate`). */
   rowTemplate?: (ctx: RowTemplateContext<T>) => ReactNode;
 
-  // ---------------------------------------------------------------- zoom & density
   /**
    * Zoom factor, 0.5–2 (controlled). Scales column widths, row heights, text and padding;
    * stored column widths stay at 100%. Toolbar item `'zoom'` or `ref.zoomIn()` change it.
@@ -388,7 +375,6 @@ export interface RdsTreeGridProps<T extends GridRowData> extends TreeMapping<T>,
   defaultDensity?: GridDensity;
   onDensityChange?: (density: GridDensity) => void;
 
-  // ---------------------------------------------------------------- hidden rows
   /**
    * Rows the user hid (controlled). A hidden row takes its subtree with it and leaves the view,
    * selection, select-all, footer totals and view exports until shown again. Keys that are not
@@ -398,7 +384,6 @@ export interface RdsTreeGridProps<T extends GridRowData> extends TreeMapping<T>,
   defaultHiddenRowKeys?: Iterable<RowKey>;
   onHiddenRowKeysChange?: (keys: Set<RowKey>) => void;
 
-  // ---------------------------------------------------------------- behaviour
   /** Right-click menu (Syncfusion `contextMenuItems`): built-in ids and/or custom items with sub-menus. */
   contextMenuItems?: ReadonlyArray<ContextMenuEntry<T>>;
   /** Ctrl+C includes the header row (Syncfusion `copyHierarchyMode` / `clipboard` headers). */
@@ -426,7 +411,6 @@ export interface RdsTreeGridProps<T extends GridRowData> extends TreeMapping<T>,
 
 /** Imperative API — covers the Syncfusion TreeGrid methods used by the bowler grids. */
 export interface TreeGridApi<T extends GridRowData> {
-  // tree
   expandByKey: (key: RowKey) => void;
   collapseByKey: (key: RowKey) => void;
   toggleByKey: (key: RowKey) => void;
@@ -434,7 +418,6 @@ export interface TreeGridApi<T extends GridRowData> {
   collapseAll: () => void;
   isExpanded: (key: RowKey) => boolean;
   getExpandedKeys: () => RowKey[];
-  // records
   /** Data of the rows currently in the view (after filter/sort/page). */
   getCurrentViewRecords: () => T[];
   getVisibleRows: () => readonly VisibleRow<T>[];
@@ -443,12 +426,10 @@ export interface TreeGridApi<T extends GridRowData> {
   /** Index in the current view, or -1 (Syncfusion `getRowIndexByPrimaryKey`). */
   getRowIndexByKey: (key: RowKey) => number;
   getRowElement: (key: RowKey) => HTMLElement | null;
-  // scroll
   scrollToRow: (key: RowKey, align?: 'start' | 'center' | 'end' | 'nearest') => void;
   scrollToTop: () => void;
   getScrollState: () => { top: number; left: number };
   restoreScroll: (state: { top: number; left: number }) => void;
-  // columns
   getColumnByField: (field: string) => GridColumn<T> | undefined;
   getColumnLayout: () => ColumnLayout<T>;
   getColumnWidths: () => Record<string, number>;
@@ -460,7 +441,6 @@ export interface TreeGridApi<T extends GridRowData> {
   /** Reset order, visibility and widths to the `columns` prop. */
   resetColumns: () => void;
   openColumnChooser: (anchor?: HTMLElement) => void;
-  // data ops
   setSort: (sort: SortDescriptor[]) => void;
   clearSort: () => void;
   setFilter: (filter: FilterState) => void;
@@ -469,20 +449,16 @@ export interface TreeGridApi<T extends GridRowData> {
   search: (text: string) => void;
   setGroupBy: (groupBy: string[]) => void;
   setPage: (page: number, pageSize?: number) => void;
-  // selection
   /** Select by row key, or by row index in the current view (Syncfusion `selectRow(index)`). */
   selectRow: (keyOrIndex: RowKey | number, additive?: boolean) => void;
   selectAll: () => void;
   clearSelection: () => void;
   getSelectedKeys: () => RowKey[];
   getSelectedRecords: () => T[];
-  // keyboard focus
   getActiveCell: () => ActiveCell | null;
   focusCell: (rowKey: RowKey, field?: string) => void;
-  // detail rows
   toggleDetailRow: (key: RowKey, open?: boolean) => void;
   getDetailRowKeys: () => RowKey[];
-  // editing (editingFeature)
   startEdit: (key: RowKey, field?: string) => void;
   /** Save the open edit (Syncfusion `endEdit`). Resolves false when validation/save failed. */
   endEdit: () => Promise<boolean>;
@@ -498,14 +474,12 @@ export interface TreeGridApi<T extends GridRowData> {
   saveBatch: () => Promise<boolean>;
   cancelBatch: () => void;
   getBatchChanges: () => BatchSaveArgs<T>;
-  // export (libraries load on first use)
   exportToExcel: (options?: ExportOptions) => Promise<Blob>;
   exportToPdf: (options?: ExportOptions) => Promise<Blob>;
   exportToCsv: (options?: ExportOptions) => Promise<Blob>;
   getExportSnapshot: (options?: ExportOptions) => ExportSnapshot<T>;
   /** Print every row (Syncfusion `print()`). */
   print: (options?: ExportOptions) => Promise<void>;
-  // layout
   /** Fit columns to their content (Syncfusion `autoFitColumns`). Default: all columns. */
   autoFitColumns: (fields?: readonly string[]) => void;
   /** Expand every row at this depth (0 = roots) — Syncfusion `expandAtLevel`. */
@@ -513,12 +487,10 @@ export interface TreeGridApi<T extends GridRowData> {
   collapseAtLevel: (level: number) => void;
   /** Expand rows above `level`, collapse the rest. */
   expandToLevel: (level: number) => void;
-  // tree editing
   /** Make the rows children of their previous sibling (Syncfusion `indent`). Default: selection. */
   indentRows: (keys?: readonly RowKey[]) => boolean;
   /** Move the rows after their parent (Syncfusion `outdent`). */
   outdentRows: (keys?: readonly RowKey[]) => boolean;
-  // cells & clipboard
   getSelectedCells: () => CellAddress[];
   selectCells: (from: CellAddress, to?: CellAddress) => void;
   /** Copy the selected cells (or rows) as TSV (Syncfusion `copy`). */
@@ -527,7 +499,6 @@ export interface TreeGridApi<T extends GridRowData> {
   paste: (text: string) => Promise<number>;
   /** Forget the persisted state (`persistKey`). */
   clearPersistedState: () => void;
-  // zoom & density
   getZoom: () => number;
   /** Set the zoom (clamped to 0.5–2). The first visible row stays in place. */
   setZoom: (zoom: number) => void;
@@ -536,14 +507,12 @@ export interface TreeGridApi<T extends GridRowData> {
   resetZoom: () => void;
   getDensity: () => GridDensity;
   setDensity: (density: GridDensity) => void;
-  // hidden rows
   /** Hide rows (default: the selected rows in view, else the active row). */
   hideRows: (keys?: readonly RowKey[]) => void;
   showRows: (keys: readonly RowKey[]) => void;
   showAllRows: () => void;
   getHiddenRowKeys: () => RowKey[];
   isRowHidden: (key: RowKey) => boolean;
-  // misc
   /** Force a re-render (data is normally reactive; kept for Syncfusion `refresh()` call sites). */
   refresh: () => void;
   getElement: () => HTMLDivElement | null;

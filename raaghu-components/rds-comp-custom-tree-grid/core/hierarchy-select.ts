@@ -1,7 +1,3 @@
-/**
- * Checkbox selection over a tree (Syncfusion `autoCheckHierarchy`): checking a parent checks its
- * whole subtree; a parent is checked when all its children are, half-checked when some are.
- */
 import type { GridRowData, RowKey, RowModel } from './types';
 
 export type CheckState = 'checked' | 'indeterminate' | 'unchecked';
@@ -43,7 +39,6 @@ export function toggleChecked<T extends GridRowData>(
   return next;
 }
 
-/** Ancestors of selected rows that are not selected themselves → shown half-checked. */
 export function partialAncestors<T extends GridRowData>(
   model: RowModel<T>,
   selected: ReadonlySet<RowKey>

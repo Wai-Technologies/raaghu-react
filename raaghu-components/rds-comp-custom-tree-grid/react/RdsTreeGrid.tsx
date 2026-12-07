@@ -1,10 +1,3 @@
-/**
- * RdsTreeGrid — in-house replacement for Syncfusion TreeGrid.
- * Lightweight, virtualized, tree-aware data grid built on React 19 (+ MUI for menus/dialogs/
- * pager, dnd-kit for row drag).
- *
- * See ../README.md for usage and ../FEATURE-PARITY.md for the Syncfusion feature map.
- */
 import {
   useCallback,
   useEffect,
@@ -138,7 +131,6 @@ const EMPTY_WIDTHS: Readonly<Record<string, number>> = {};
 const EMPTY_ORDER: readonly string[] = [];
 const EMPTY_VISIBILITY: Readonly<Record<string, boolean>> = {};
 const EMPTY_KEY_LIST: RowKey[] = [];
-/** Call a consumer callback now (synchronously) and turn a throw or rejection into a rejection. */
 function callSafely(fn: () => unknown): Promise<unknown> {
   try {
     return Promise.resolve(fn());
@@ -156,7 +148,6 @@ const isSyntheticField = (f: string) => f === DRAG_COLUMN_FIELD || f === CHECKBO
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
-/** Insert unsaved new rows (inline add / pending batch adds) at their positions. */
 function insertNewRows<T extends GridRowData>(
   rows: VisibleRow<T>[],
   pending: ReadonlyArray<{ key: RowKey; row: T; placement: NewRowPlacement }>,
@@ -234,9 +225,7 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
   const emptyMessage = props.emptyMessage ?? locale.noRecords;
 
   const features = useMemo(() => resolveFeatures(props.features), [props.features]);
-  /** The page scrolls vertically (see `externalScroll`): every row is rendered, no windowing. */
   const externalScroll = Boolean(props.externalScroll);
-  /** `externalScroll.scrollX: 'parent'`: header / frozen columns are CSS-sticky to the page. */
   const externalScrollXParent =
     typeof props.externalScroll === 'object' && props.externalScroll.scrollX === 'parent';
   const virt = externalScroll ? undefined : features.virtualization;
@@ -248,20 +237,14 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
   const cellUnit = selection?.unit === 'cell' || selection?.unit === 'both';
   const rowUnit = selection ? selection.unit !== 'cell' : false;
 
-  // Keep latest props for stable callbacks / imperative API.
   const propsRef = useRef(props);
   propsRef.current = props;
   const reactId = useId();
   const idPrefix = props.id ?? `rtg${reactId.replace(/[^a-zA-Z0-9]/g, '')}`;
 
-  // ---------------------------------------------------------------- state
-  // Saved state is validated against the current columns; a restored value wins over the
-  // default* props (those are the starting point when nothing was saved).
   const [persisted] = useState(() =>
     loadGridState(persistKey, new Set(flattenColumns(props.columns).leaves.map((c) => c.field)))
   );
-  // Expansion: controlled through `expandedKeys`, otherwise internal. Every change is reported
-  // through `onExpandedKeysChange` as a plain key list.
   const [internalExpansion, setInternalExpansion] = useState<ExpansionState>(() => {
     // million-ignore
     const base = props.defaultExpandAll ? EXPANDED_ALL : COLLAPSED_ALL;
@@ -276,14 +259,11 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     [controlledExpandedKeys]
   );
   const expansion = controlledExpansion ?? internalExpansion;
-  /** Latest expansion, also updated by setExpansion so several updates in one tick compose. */
   const latestExpansion = useRef(expansion);
   latestExpansion.current = expansion;
-  /** Keys that can expand (parents and lazy-load rows), for reporting after expandAll. */
   const expandableKeysRef = useRef<() => Iterable<RowKey>>(() => []);
   const expansionControlledRef = useRef(isExpansionControlled);
   expansionControlledRef.current = isExpansionControlled;
-  // Stable like a useState setter: the imperative API and toggleRow capture it.
   const setExpansion = useCallback(
     (next: ExpansionState | ((prev: ExpansionState) => ExpansionState)) => {
       const prev = latestExpansion.current;
@@ -317,7 +297,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
   const [pageSize, setPageSize] = useState(
     () => props.pageSize ?? persisted?.pageSize ?? featurePageSize ?? 50
   );
-  // Paging turned on (or its pageSize changed) after mount: use the feature's page size.
   const [seenFeaturePageSize, setSeenFeaturePageSize] = useState(featurePageSize);
   if (seenFeaturePageSize !== featurePageSize) {
     setSeenFeaturePageSize(featurePageSize);
@@ -385,7 +364,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
           : EMPTY_KEYS,
     (k) => propsRef.current.onHiddenRowKeysChange?.(new Set(k))
   );
-  /** Row height / indent factor: zoom × density (column widths only follow zoom). */
   const rowScale = zoom * DENSITY_SCALE[density];
   const rowHeight = useMemo(
     () =>
@@ -405,12 +383,10 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     ctx: ContextMenuContext<T>;
   } | null>(null);
   const [loadingKeys, setLoadingKeys] = useState<ReadonlySet<RowKey>>(EMPTY_KEYS);
-  /** Rows whose children are being loaded right now (sync guard; state updates are async). */
   const loadingChildren = useRef(new Set<RowKey>());
   const [loadingMore, setLoadingMore] = useState(false);
   const [, forceRender] = useReducer((x: number) => x + 1, 0);
 
-  // Persistence (Syncfusion enablePersistence).
   useEffect(() => {
     if (!persistKey) return;
     saveGridState(persistKey, {
@@ -441,7 +417,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     hiddenKeys,
   ]);
 
-  // ------------------------------------------------------------- columns
   const flat = useMemo(() => flattenColumns(columns), [columns]);
   const stateColumns = useMemo(
     () => applyColumnState(flat.leaves, { order: columnOrder, visibility: columnVisibility }),
@@ -477,7 +452,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
         width: dragColumnWidth,
         minWidth: dragColumnWidth,
         cellClassName: 'rtg__cell--drag',
-        // `canDragRow` false: no handle (the drag is refused too, see onRowDragStart below).
         cell: (ctx) =>
           isNewRowKey(ctx.rowKey) || (canDragRow && !canDragRow(ctx.row)) ? null : (
             <DragHandle rowKey={ctx.rowKey}>{handleIcon}</DragHandle>
@@ -500,7 +474,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     return synthetic.length ? [...synthetic, ...stateColumns] : stateColumns;
   }, [DragHandle, dragColumnWidth, checkboxCol, stateColumns, canDragRow, handleIcon]);
 
-  // Row drag: `canDragRow` also refuses drags that carry a non-draggable row (e.g. selection).
   const onRowDragStartGated = useCallback(
     (args: { sourceKeys: RowKey[]; sourceRows: T[] }) => {
       if (canDragRow && args.sourceRows.some((row) => !canDragRow(row))) return false;
@@ -511,7 +484,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
   const syntheticCount = (DragHandle ? 1 : 0) + (checkboxCol ? 1 : 0);
   const effectiveFrozen = syntheticCount ? frozenColumns + syntheticCount : frozenColumns;
 
-  // ------------------------------------------------------------- pipeline
   const hasLazyChildren = useMemo(
     () =>
       hasChildrenField
@@ -542,17 +514,12 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
       if (node.childKeys.length > 0 || hasLazyChildren?.(node)) yield node.key;
     }
   };
-  /**
-   * Selected rows that pass the current filter. Selection survives filtering, but bulk actions
-   * (Delete, toolbar Edit, select-all state) only ever act on rows the user can see.
-   */
   const selectedInView = useMemo(
     () =>
       [...selectedKeys].filter((k) => (includedKeys ? includedKeys.has(k) : model.nodes.has(k))),
     [selectedKeys, includedKeys, model]
   );
 
-  // expandedField (Syncfusion expandStateMapping): expand flagged rows the first time we see them.
   const seenExpandFlags = useRef(new Set<RowKey>());
   useEffect(() => {
     if (!expandedField || isExpansionControlled) return;
@@ -565,17 +532,13 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     if (keys.length) setExpansion((prev) => setKeysExpanded(prev, keys, true));
   }, [model, expandedField, isExpansionControlled, setExpansion]);
 
-  // `fillWidth`: width + mode the columns fill, measured with the scroller (see the effect after
-  // `writeColumnVars`). Null: no stretch.
   const [columnFill, setColumnFill] = useState<ColumnFill | null>(null);
   const hasFillWidth = Boolean(props.fillWidth);
   const colLayout = useMemo(
     () => resolveColumnLayout(gridColumns, widths, effectiveFrozen, zoom, columnFill),
     [gridColumns, widths, effectiveFrozen, zoom, columnFill]
   );
-  /** Column geometry as CSS variables on the root (cells read widths through var()). */
   const colVars = useMemo(() => columnCssVars(colLayout), [colLayout]);
-  /** Navigable / editable fields in display order (no synthetic columns). */
   const navFields = useMemo(
     () => colLayout.columns.map((rc) => rc.column.field).filter((f) => !isSyntheticField(f)),
     [colLayout]
@@ -591,7 +554,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
       : (props.treeColumnField ??
         (model.isTree || groups.size > 0 || hasChildrenField ? navFields[0] : undefined));
 
-  // --------------------------------------------------------------- editing
   const latestRef = useRef<{
     model: typeof model;
     rows: VisibleRow<T>[];
@@ -606,8 +568,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     targetKey: RowKey | null
   ): NewRowPlacement | null => {
     const L = latestRef.current;
-    // Source (data) order: the consumer inserts at `index` into its own data, which still holds
-    // filtered-out and hidden rows.
     const kids = (p: RowKey | null): readonly RowKey[] =>
       p === null ? L.model.rootKeys : (L.model.nodes.get(p)?.childKeys ?? []);
     const target = targetKey !== null ? L.model.nodes.get(targetKey) : undefined;
@@ -650,7 +610,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
   const editActions = editing.actions;
   const { endSession, commitAsync: commitEdit } = editing;
 
-  // Unsaved new rows: the inline row being added + pending batch adds.
   const pendingList = useMemo(() => {
     const list: Array<{ key: RowKey; row: T; placement: NewRowPlacement }> = batch.added.map(
       (a) => ({
@@ -670,11 +629,9 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     [pipeline.rows, pendingList, model]
   );
 
-  // Built on first lookup: most renders never need it, and at 1M rows it costs ~0.4s.
   const rowIndexByKey = useMemo(() => createRowIndex(rows), [rows]);
   latestRef.current = { model, rows, colLayout, navFields, rowIndexByKey, pendingRows };
 
-  // `tooltip`: row / column lookups for the tooltip layer (latest state, stable identity).
   const getTooltipRow = useCallback(
     (key: RowKey) =>
       latestRef.current.model.nodes.get(key)?.data ?? latestRef.current.pendingRows.get(key),
@@ -685,7 +642,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     []
   );
 
-  // The edited row disappeared (data changed under it) → close the editor.
   useEffect(() => {
     if (
       session &&
@@ -696,7 +652,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
       endSession();
   }, [session, model, endSession]);
 
-  // --------------------------------------------------------------- layout
   const frozenCount = Math.min(Math.max(0, props.frozenRows ?? 0), rows.length);
   const bodyRows = useMemo(
     () => (frozenCount ? rows.slice(frozenCount) : rows),
@@ -744,7 +699,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
       }
       return estimate(vr);
     });
-    // measurer.version invalidates when measured heights change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bodyRows, rowHeight, dynamic, hasContentSized, isContentSized, estimate, measurer.version]);
 
@@ -773,13 +727,8 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     overscanColumns: virt?.overscanColumns ?? 0,
     maxScrollHeight: virt?.maxScrollHeight,
   });
-  /** 1M+ rows: the body is shorter than the rows and positions are mapped (scroll-scale). */
   const scrollScaled = vscroll.scale.scaled;
 
-  // externalScroll: pin the header to the top of the page's scroll parent. CSS `sticky` cannot do
-  // it, because the scroller (horizontal scroll) is the header's nearest scroll container. A
-  // translateY driven by scroll events (one per frame) keeps it there; the divide by the ancestor
-  // scale keeps it right under a page zoom done with `transform: scale()`.
   const externalScrollRef = useRef(props.externalScroll);
   externalScrollRef.current = props.externalScroll;
   useLayoutEffect(() => {
@@ -809,14 +758,12 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
       const scale = scroller.offsetHeight > 0 ? rect.height / scroller.offsetHeight : 1;
       const max = Math.max(0, scroller.offsetHeight - header.offsetHeight);
       if (o?.scrollX === 'parent') {
-        // CSS sticky does the pinning (no scroll-linked transform); only pass the offset.
         header.style.transform = '';
         scroller.style.setProperty('--rtg-sticky-top', `${o?.stickyTop ?? 0}px`);
       } else {
         const shift = Math.min(max, Math.max(0, (stickyTop - rect.top) / (scale || 1)));
         header.style.transform = shift > 0 ? `translateY(${shift}px)` : '';
       }
-      // Rows scrolled into view stop below the pinned header (CSS scroll-margin-top).
       scroller.style.setProperty(
         '--rtg-sticky-offset',
         `${header.offsetHeight + (o?.stickyTop ?? 0)}px`
@@ -826,7 +773,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
       if (!frame) frame = requestAnimationFrame(apply);
     };
     apply();
-    // Scroll events do not bubble, but a capturing document listener sees every scroller's.
     document.addEventListener('scroll', schedule, { capture: true, passive: true });
     window.addEventListener('resize', schedule);
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : undefined;
@@ -842,9 +788,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     };
   }, [externalScroll]);
 
-  // Horizontal scroll state, as `data-rtg-scrolled-x` on the scroller while columns are scrolled
-  // under the pinned-left ones (consumers can e.g. show the pinned edge shadow only then). With
-  // `externalScroll.scrollX: 'parent'` the page scrolls horizontally, so any scrolled ancestor counts.
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller || typeof window === 'undefined') return;
@@ -877,25 +820,18 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     };
   }, [externalScrollXParent]);
 
-  // Zoom / density keep the first visible row in place. Row heights are rounded per row, so
-  // scaling scrollTop by the zoom ratio drifts (36px → 32px at 90% is 0.889, not 0.9: hundreds of
-  // rows off deep in a large grid). Instead remember the top row + how far into it we were, from
-  // the layout *before* the change, and scroll back to that row in the new layout.
   const committedRowLayout = useRef(rowLayout);
   const rowScaleSeen = useRef(rowScale);
   const scaleAnchor = useRef<{ index: number; within: number } | null>(null);
   if (rowScaleSeen.current !== rowScale) {
     rowScaleSeen.current = rowScale;
     const old = committedRowLayout.current;
-    // Unscaled, the scroller itself is the truth (a programmatic scroll may not have fired its
-    // scroll event yet); scaled, only the tracked virtual top knows the real position.
     const top = scrollScaled ? metrics.current.top : (scrollerRef.current?.scrollTop ?? 0);
     const index = old.indexAt(top);
     scaleAnchor.current =
       index < 0 ? null : { index, within: (top - old.offsetOf(index)) / old.sizeOf(index) };
   }
   useLayoutEffect(() => {
-    // Runs after useVirtualRanges' own resync for this commit, so this position wins.
     const anchor = scaleAnchor.current;
     scaleAnchor.current = null;
     if (anchor && anchor.index < rowLayout.count) {
@@ -908,7 +844,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     committedRowLayout.current = rowLayout;
   });
 
-  // --------------------------------------------------------------- events
   const expansionRef = useRef(expansion);
   expansionRef.current = expansion;
 
@@ -927,8 +862,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
       }
       const node = model.nodes.get(key);
       if (!node) return;
-      // Leaves cannot expand (no state change, no onRowExpanded) — rows flagged for load on
-      // demand count as parents.
       const canExpand =
         node.childKeys.length > 0 ||
         (hasChildrenField !== undefined &&
@@ -945,14 +878,12 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
         const p = propsRef.current;
         if (target) p.onRowExpanded?.(node.data, key);
         else p.onRowCollapsed?.(node.data, key);
-        // Load on demand: flagged parent without loaded children.
         if (
           target &&
           node.childKeys.length === 0 &&
           hasChildrenField &&
           (node.data as Record<string, unknown>)[hasChildrenField] === true &&
           p.onLoadChildren &&
-          // One request per row: expand → collapse → expand while loading must not fetch twice.
           !loadingChildren.current.has(key)
         ) {
           loadingChildren.current.add(key);
@@ -980,7 +911,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     (key: RowKey, e: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) => {
       if (!selectionMode || isNewRowKey(key)) return;
       const plain = !e.ctrlKey && !e.metaKey && !e.shiftKey;
-      // Syncfusion `enableToggle`: a plain click on the only selected row deselects it.
       if (plain && selection?.toggle && selectedKeysRef.current.size === 1) {
         if (selectedKeysRef.current.has(key)) {
           setSelectedKeys(EMPTY_KEYS);
@@ -1022,8 +952,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
   const selectedKeysRef = useRef(selectedKeys);
   selectedKeysRef.current = selectedKeys;
 
-  // Rows removed from `data` leave the selection (Syncfusion clears selection on refresh; we only
-  // drop the rows that are gone, and report it through onSelectionChange).
   useEffect(() => {
     const cur = selectedKeysRef.current;
     if (cur.size === 0) return;
@@ -1032,7 +960,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     if (stale) setSelectedKeys(new Set([...cur].filter((k) => model.nodes.has(k))));
   }, [model, setSelectedKeys]);
 
-  // Checkbox selection (tri-state with hierarchy).
   const hierarchy = Boolean(selection?.hierarchy);
   const partial = useMemo(
     () => (checkboxCol && hierarchy ? partialAncestors(model, selectedKeys) : EMPTY_KEYS),
@@ -1040,7 +967,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
   );
   const checkboxCtx = useMemo<GridCheckboxContextValue | null>(() => {
     if (!checkboxCol) return null;
-    // "All" means all rows the user can see through the current filter, never hidden rows.
     const viewKeys: Iterable<RowKey> = includedKeys ?? model.nodes.keys();
     const total = includedKeys ? includedKeys.size : model.nodes.size;
     const count = selectedInView.length;
@@ -1078,13 +1004,11 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     selectedInView,
   ]);
 
-  // -------------------------------------------------------------- scrolling
   const scrollIndexIntoView = useCallback(
     (index: number, align: 'start' | 'center' | 'end' | 'nearest') => {
       const scroller = scrollerRef.current;
       if (!scroller || index < frozenCount) return;
       if (externalScroll) {
-        // The page scrolls: let the browser scroll every ancestor (rows are all rendered).
         const key = latestRef.current.rows[index]?.key;
         const el =
           key === undefined
@@ -1101,7 +1025,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
       );
       const offset = rowLayout.offsetOf(bi);
       const size = rowLayout.sizeOf(bi);
-      // Virtual top: equals scrollTop unless the rows are scroll-scaled (1M+ rows).
       const top = vscroll.scale.scaled ? vscroll.getTop() : scroller.scrollTop;
       let next = top;
       if (align === 'start') next = offset;
@@ -1185,7 +1108,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     [session]
   );
 
-  // ------------------------------------------------------- cell selection
   const cellRangeBounds = useMemo(() => {
     if (!cellSel) return null;
     const ra = rowIndexByKey.get(cellSel.anchor.rowKey);
@@ -1221,7 +1143,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     return out;
   };
 
-  // --------------------------------------------------------- clipboard
   const buildCopyText = (withHeaders: boolean): { text: string; rows: number; cells: number } => {
     const visibleCols = colLayout.columns.filter(
       (rc) => !isSyntheticField(rc.column.field) && !rc.column.excludeFromExport
@@ -1307,11 +1228,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     return editActions.pasteValues(entries);
   };
 
-  // ------------------------------------------------------------ body events
-  /**
-   * Events bubble out of nested content (a grid inside a detail row, a menu portal): only handle
-   * those whose nearest grid scroller is this grid's own.
-   */
   const isOwnTarget = (target: EventTarget | null) =>
     target instanceof Element && target.closest('.rtg__scroller') === scrollerRef.current;
 
@@ -1340,7 +1256,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
   };
 
   const onBodyMouseOver = (e: ReactMouseEvent<HTMLDivElement>) => {
-    // Tooltip for cut-off text (clipMode: ellipsisWithTooltip); the `tooltip` prop replaces it.
     const clipEl = props.tooltip
       ? null
       : (e.target as HTMLElement).closest<HTMLElement>('[data-rtg-clip="tooltip"]');
@@ -1372,10 +1287,8 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     }
     if (hit.vrow.node.kind !== 'data') return;
     const node = hit.vrow.node as RowNode<T>;
-    // The active-cell ring belongs to keyboard navigation; with it off, clicks do not draw one.
     if (keyboardNavigation && hit.field && !isSyntheticField(hit.field))
       focusCell({ rowKey: hit.key, field: hit.field }, false);
-    // Row mode: clicking another row saves the open one (Syncfusion behaviour).
     if (session && !session.dialog && session.rowKey !== hit.key) editActions.commit();
     if (
       editingFeature?.trigger === 'click' &&
@@ -1399,8 +1312,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
   const onBodyDoubleClick = (e: ReactMouseEvent<HTMLDivElement>) => {
     const hit = resolveRowEvent(e);
     if (!hit || hit.vrow.node.kind !== 'data' || hit.target.closest('[data-rtg-toggle]')) return;
-    // Syncfusion order: recordDoubleClick runs before the edit starts, so the handler can stop
-    // it (here: `event.preventDefault()` in onRowDoubleClick).
     propsRef.current.onRowDoubleClick?.({
       row: hit.vrow.node.data,
       rowKey: hit.key,
@@ -1460,11 +1371,9 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     void doPaste(text);
   };
 
-  // ---------------------------------------------------------- keyboard nav
   const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (!keyboardNavigation || rows.length === 0 || navFields.length === 0) return;
     const target = e.target as HTMLElement;
-    // Keys from nested grids / portals, or already handled by cell content, are not ours.
     if (e.defaultPrevented || !isOwnTarget(target)) return;
     if (
       target !== scrollerRef.current &&
@@ -1494,7 +1403,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
           (typeof rowHeight === 'number' ? rowHeight : DEFAULT_ROW_HEIGHT)
       ) - 1
     );
-    // In RTL the visual left/right arrows run the other way through the columns.
     const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
     const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
     let handled = true;
@@ -1504,7 +1412,7 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
         if (ctrl && e.shiftKey) {
           if (vrow?.hasChildren) toggleRow(vrow.key, true);
         } else if (ctrl) {
-          api.expandAll(); // Syncfusion: Ctrl+Down expands every row
+          api.expandAll();
         } else {
           ri++;
           extendSelection = e.shiftKey;
@@ -1514,7 +1422,7 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
         if (ctrl && e.shiftKey) {
           if (vrow?.hasChildren) toggleRow(vrow.key, false);
         } else if (ctrl) {
-          api.collapseAll(); // Syncfusion: Ctrl+Up collapses every row
+          api.collapseAll();
         } else {
           ri--;
           extendSelection = e.shiftKey;
@@ -1564,7 +1472,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
         if (editingFeature?.enterStartsEdit && isData && !isContentSized(vrow)) {
           editActions.startEdit(vrow.key, navFields[ci]);
         } else {
-          // Syncfusion: Enter moves the focus down a row (F2 edits).
           ri += e.shiftKey ? -1 : 1;
         }
         break;
@@ -1581,8 +1488,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
         } else handled = false;
         break;
       case 'Escape':
-        // Focus can sit on the grid while an edit is open (e.g. after a menu closes and
-        // returns focus to the cell), so Escape cancels the edit from here too.
         if (session && editingFeature?.mode !== 'dialog') editActions.cancel();
         else if (cellSel) setCellSel(null);
         else handled = false;
@@ -1619,7 +1524,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     }
   };
 
-  // Sorting via header click: none → asc → desc → none. Shift/Ctrl adds to a multi-sort.
   const suppressHeaderClick = useRef(false);
   const onHeaderClick = (e: ReactMouseEvent<HTMLDivElement>) => {
     if (suppressHeaderClick.current) {
@@ -1633,7 +1537,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     const field = target.closest<HTMLElement>('[data-rtg-sortable]')?.dataset.field;
     if (!field) return;
     const current = sort.find((s) => s.field === field);
-    // Syncfusion: Shift+click on a sorted column removes it from the sort.
     if (e.shiftKey && current) {
       setSort(sort.filter((s) => s.field !== field));
       return;
@@ -1655,7 +1558,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     setSort(next);
   };
 
-  /** Write column CSS variables straight to the root, skipping unchanged ones. */
   const appliedVars = useRef<Record<string, string>>({});
   appliedVars.current = colVars;
   const committedVars = useRef(colVars);
@@ -1670,14 +1572,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     appliedVars.current = vars;
   };
 
-  // `fillWidth`: the scroller's inner width (excludes its vertical scrollbar) is the width the
-  // columns stretch to — layout px, so a page zoom done with `transform: scale()` changes it
-  // through the zoom container's width, as does a browser zoom or a wider window.
-  // A width change is applied in the ResizeObserver callback, which runs after layout and before
-  // paint: the column variables are written there and then, so no frame ever shows the old
-  // widths (blank space after the last column on zoom out, over-stretched columns on zoom in).
-  // The mode is read at the same moment (it may follow page state, e.g. a zoom class). React
-  // state follows with the same values.
   const fillInputsRef = useRef({ gridColumns, widths, effectiveFrozen, zoom });
   fillInputsRef.current = { gridColumns, widths, effectiveFrozen, zoom };
   const fillWidthRef = useRef(props.fillWidth);
@@ -1726,10 +1620,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
       measureFillRef.current = null;
     };
   }, [hasFillWidth]);
-  // A mode that follows page state can change on a render without a resize: re-check it.
-  // Only read `clientWidth` when the mode actually changed: width changes already arrive through
-  // the ResizeObserver above, and reading layout here after every commit forced a full
-  // synchronous layout of the grid on each render (seconds per tree expand on large grids).
   useLayoutEffect(() => {
     if (!measureFillRef.current) return;
     const opt = fillWidthRef.current;
@@ -1738,9 +1628,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     measureFillRef.current();
   });
 
-  // Column resize (pointer capture, rAF-throttled). RTL: dragging left widens.
-  // While dragging, only the column CSS variables change (no React render of rows or header);
-  // the width is committed to state once, on release. Widths are stored at 100% zoom.
   const onResizePointerDown = useCallback(
     (field: string, e: ReactPointerEvent<HTMLElement>) => {
       const rc = colLayout.byField.get(field);
@@ -1756,19 +1643,13 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
       let frame = 0;
       handle.setPointerCapture?.(e.pointerId);
       rootRef.current?.classList.add('rtg--resizing');
-      // Only the dragged column's handle shows the resize line.
       handle.setAttribute('data-rtg-resize-active', '');
-      // Full-height guide at the moving column edge (Syncfusion `.e-rhelper`): header and every
-      // body row, painted above the sticky header and pinned cells. Positioned imperatively
-      // with the width preview, so dragging still renders nothing in React.
       const root = rootRef.current;
       const guide = root ? document.createElement('div') : null;
       const placeGuide = () => {
         if (!root || !guide) return;
         const rootRect = root.getBoundingClientRect();
         const handleRect = handle.getBoundingClientRect();
-        // getBoundingClientRect is in screen px; the guide is placed in the root's own (unzoomed
-        // by any ancestor transform) px.
         const ratio = root.offsetWidth > 0 ? rootRect.width / root.offsetWidth : 1;
         const edge = rtl ? handleRect.left : handleRect.right;
         guide.style.left = `${(edge - rootRect.left) / (ratio || 1) - root.clientLeft}px`;
@@ -1811,15 +1692,11 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
         });
       };
       const onUp = () => {
-        // pointerup is followed by lostpointercapture: end once.
         if (ended) return;
         ended = true;
         if (frame) cancelAnimationFrame(frame);
-        // Bring the DOM to the final width now; the state commit re-renders with the same values.
         preview(latest);
         setWidths((prev) => (prev[field] === latest ? prev : { ...prev, [field]: latest }));
-        // Controlled `columnWidths` the parent did not update (or a rejected width): React will
-        // not touch the root style, so put the variables back to what state says.
         requestAnimationFrame(() => writeColumnVars(committedVars.current));
         handle.removeEventListener('pointermove', onMove);
         handle.removeEventListener('pointerup', onUp);
@@ -1837,14 +1714,11 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
       handle.addEventListener('pointermove', onMove);
       handle.addEventListener('pointerup', onUp);
       handle.addEventListener('pointercancel', onUp);
-      // Capture lost without a pointerup (handle re-rendered / removed, window blur): end the
-      // resize instead of leaving the grid in its resizing state.
       handle.addEventListener('lostpointercapture', onUp);
     },
     [colLayout, setWidths, rtl, zoom, gridColumns, widths, effectiveFrozen, columnFill]
   );
 
-  // Autofit: widest rendered content of the column (header + visible rows).
   const autoFitColumns = useCallback(
     (fields?: readonly string[]) => {
       const root = rootRef.current;
@@ -1887,7 +1761,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
           if (cell.classList.contains('rtg__cell--span')) continue;
           max = Math.max(max, contentWidth(cell) + 2);
         }
-        // Measured at the current zoom; stored at 100%.
         if (max > 0) next[field] = clampColumnWidth(rc.column, Math.ceil(max + 4) / zoom);
       }
       if (Object.keys(next).length) setWidths((prev) => ({ ...prev, ...next }));
@@ -1895,12 +1768,10 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     [colLayout, setWidths, zoom]
   );
 
-  // ------------------------------------------------------------ zoom & density
   const zoomStep = useCallback(
     (direction: 1 | -1) => setZoom((z) => z + direction * ZOOM_STEP),
     [setZoom]
   );
-  // Horizontal position follows column widths, which scale exactly with zoom.
   const prevZoom = useRef(zoom);
   useLayoutEffect(() => {
     const before = prevZoom.current;
@@ -1908,7 +1779,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     const sc = scrollerRef.current;
     if (before !== zoom && sc) sc.scrollLeft *= zoom / before;
   }, [zoom]);
-  // Ctrl/⌘ + wheel zooms (opt-in: it overrides the browser's page zoom over the grid).
   const wheelZoom = Boolean(props.wheelZoom);
   useEffect(() => {
     const sc = scrollerRef.current;
@@ -1919,7 +1789,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
       const inner = (e.target as Element | null)?.closest?.('.rtg__scroller');
       if (inner && inner !== sc) return;
       e.preventDefault();
-      // Trackpad pinches send many small deltas: one 10% step per ~40px of wheel travel.
       pending += e.deltaMode === 0 ? e.deltaY : e.deltaY * 40;
       if (Math.abs(pending) < 40) return;
       const direction = pending < 0 ? 1 : -1;
@@ -1930,8 +1799,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     return () => sc.removeEventListener('wheel', onWheel);
   }, [wheelZoom, setZoom]);
 
-  // --------------------------------------------------------------- hidden rows
-  /** The rows plus their descendants (a hidden row hides its subtree). */
   const withDescendants = useCallback(
     (keys: readonly RowKey[]): Set<RowKey> => {
       const out = new Set<RowKey>();
@@ -1956,7 +1823,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
         for (const k of list) next.add(k);
         return next;
       });
-      // Hidden rows leave the selection and close their editor.
       const gone = withDescendants(list);
       setSelectedKeys((prev) => {
         let hit = false;
@@ -1966,7 +1832,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
       const s = editingSessionRef.current;
       if (s && !s.isNew && gone.has(s.rowKey)) editActionsRef.current.cancel();
       setCellSel(null);
-      // An active cell on a hidden row would make the next arrow key jump to row 0.
       setActive((prev) => (prev && gone.has(prev.rowKey) ? null : prev));
     },
     [setHiddenKeys, setSelectedKeys, withDescendants]
@@ -1981,7 +1846,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
       }),
     [setHiddenKeys]
   );
-  /** Label of a row: its tree column (else first column) text. */
   const rowLabel = (row: T): string => {
     const col = colLayout.byField.get(treeColumnField ?? navFields[0])?.column;
     return col ? formatCellValue(col, getCellValue(col, row), row) : '';
@@ -1999,8 +1863,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
         setPageSize(size);
         pageSizeRef.current = size;
       }
-      // The page state only reports a change of page number; a new page size on the same page
-      // (e.g. page 1) must still reach onPageChange so server paging refetches.
       if (sizeChanged && p === page) propsRef.current.onPageChange?.(p, size);
       else setPageState(p);
       if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
@@ -2065,13 +1927,10 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     [gridColumns, model]
   );
 
-  // dataBound parity: after the DOM is updated but before paint (Syncfusion fires dataBound
-  // synchronously after rendering), so handlers that adjust the DOM cause no visible flicker.
   useLayoutEffect(() => {
     propsRef.current.onDataBound?.(rows);
   }, [rows]);
 
-  // Infinite scrolling (remote): load more when near the bottom.
   const loadingMoreRef = useRef(false);
   const hasLoadMore = Boolean(props.onLoadMore);
   const checkLoadMore = useCallback(() => {
@@ -2093,10 +1952,8 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     if (!sc || !hasLoadMore) return;
     sc.addEventListener('scroll', checkLoadMore, { passive: true });
     return () => sc.removeEventListener('scroll', checkLoadMore);
-    // Subscribe once, not on every render with an inline onLoadMore (read through propsRef).
   }, [hasLoadMore, checkLoadMore]);
   useEffect(() => {
-    // Content shorter than the viewport: keep loading.
     if (props.onLoadMore && props.hasMore) checkLoadMore();
   }, [rows, props.onLoadMore, props.hasMore, checkLoadMore]);
 
@@ -2104,7 +1961,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     key: RowKey;
     align: 'start' | 'center' | 'end' | 'nearest';
   } | null>(null);
-  /** Re-runs the reveal effect even when scrollToRow changed no other state. */
   const [scrollRequest, setScrollRequest] = useState(0);
   useEffect(() => {
     const pending = pendingScroll.current;
@@ -2115,8 +1971,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
       scrollIndexIntoView(index, pending.align);
       return;
     }
-    // Not on this page. Ancestors are expanded by now, so find the row's page among all
-    // visible rows; if it is not there (e.g. filtered out) give up instead of jumping later.
     const vi = pipeline.visibleRows.findIndex((r) => r.key === pending.key);
     if (vi < 0 || !paging || paging.mode !== 'client') {
       pendingScroll.current = null;
@@ -2140,7 +1994,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     scrollRequest,
   ]);
 
-  // ------------------------------------------------------------- export
   const exportColumns = () =>
     colLayout.columns
       .filter((rc) => !rc.column.excludeFromExport && !isSyntheticField(rc.column.field))
@@ -2152,11 +2005,9 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
           (typeof rc.column.headerText === 'string' ? rc.column.headerText : rc.column.field),
       }));
 
-  // Indent / outdent placements (also used to enable toolbar / menu items).
   const targetKeysFor = (keys?: readonly RowKey[]): RowKey[] => {
     if (keys && keys.length) return [...keys];
     if (selectedKeys.size) {
-      // Selected rows in view order — O(selection), not O(rows) (this runs on renders).
       const at = new Map<RowKey, number>();
       for (const k of selectedKeys) {
         const i = rowIndexByKey.get(k);
@@ -2181,7 +2032,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     return true;
   };
 
-  // ---------------------------------------------------------- imperative API
   const latest = {
     model,
     rows,
@@ -2377,8 +2227,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
           return;
         }
         if (!s.model.nodes.has(key)) return;
-        // Reveal: expand ancestors now; after that render the reveal effect moves to the
-        // row's page (computed from the expanded rows) and scrolls to it.
         pendingScroll.current = { key, align };
         const ancestors = collectAncestorKeys(s.model, key);
         if (ancestors.length) setExpansion((prev) => setKeysExpanded(prev, ancestors, true));
@@ -2431,7 +2279,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
       setGroupBy: (g) => setGroupBy(g),
       setPage: (p, size) => L().changePage(p, size ?? pageSizeRef.current),
       selectRow: (keyOrIndex, additive = false) => {
-        // A number is a row index in the current view (Syncfusion `selectRow(index)`).
         const key =
           typeof keyOrIndex === 'number' ? L().rows[keyOrIndex]?.key : (keyOrIndex as RowKey);
         if (key === undefined) return;
@@ -2559,7 +2406,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
 
   useImperativeHandle(props.ref, () => api, [api]);
 
-  // ------------------------------------------------------------ context menu
   const resolveMenuItems = (entries: ReadonlyArray<ContextMenuEntry<T>>): ContextMenuItem<T>[] => {
     const t = locale;
     const isBody = (c: ContextMenuContext<T>) => c.area === 'body';
@@ -2741,7 +2587,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
       print: { id: 'print', label: t.print, icon: <PrintIcon />, onClick: () => void api.print() },
       hideRow: {
         id: 'hideRow',
-        // Right-click selects the row first, so this hides the selection (or that one row).
         label: t.hideRow(Math.max(1, selectedInView.length)),
         icon: <HideIcon />,
         hidden: (c) => !isBody(c) || !c.rowKey,
@@ -2789,7 +2634,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     });
   };
 
-  // ---------------------------------------------------------------- render
   const virtualized = Boolean(virt);
   const { start, end } = ranges.rows;
   const renderStart = virtualized ? Math.min(start, bodyRows.length) : 0;
@@ -2803,8 +2647,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     [spanColumns, vertical, bodyRows, renderStart, renderEnd, colLayout, rowLayout]
   );
 
-  // Scroll-scaled (1M+ rows): rows are placed relative to the first rendered row inside a
-  // "rows window" that useVirtualRanges moves on every scroll; offsets stay small numbers.
   const windowBase = scrollScaled ? rowLayout.offsetOf(renderStart) : 0;
   vscroll.windowBase.current = windowBase;
   useLayoutEffect(() => {
@@ -2896,7 +2738,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
     (active && rows[rowIndexByKey.get(active.rowKey) ?? -1]?.node.kind === 'data'
       ? active.rowKey
       : undefined);
-  // Only worked out when the toolbar shows indent / outdent.
   const toolbarIndent = Boolean(
     props.toolbar?.some((item) => item === 'indent' || item === 'outdent')
   );
@@ -2963,7 +2804,6 @@ export function RdsTreeGrid<T extends GridRowData>(props: RdsTreeGridProps<T>) {
           ...(virtualized
             ? { height: scrollScaled ? vscroll.scale.physicalSize : rowLayout.totalSize }
             : null),
-          // Cards fit the viewport; the table layout needs the full column width.
           width: vertical ? '100%' : TOTAL_WIDTH_VAR,
         }}
         data-rtg-scaled={scrollScaled ? '' : undefined}

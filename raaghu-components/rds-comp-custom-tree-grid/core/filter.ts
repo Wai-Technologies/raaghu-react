@@ -1,7 +1,3 @@
-/**
- * Column filters + free-text search, tree-aware.
- * Returns the set of row keys to keep, or `null` when no filter is active (fast path).
- */
 import { parseLocaleDate } from './format';
 import {
   formatCellValue,
@@ -31,7 +27,6 @@ function toText(value: unknown): string {
   return String(value).toLowerCase();
 }
 
-/** Build a predicate for one column filter. Exported for unit tests and server-side reuse. */
 export function buildColumnPredicate<T extends GridRowData>(
   filter: ColumnFilter,
   column: GridColumn<T> | undefined
@@ -110,7 +105,6 @@ export function buildColumnPredicate<T extends GridRowData>(
   };
 }
 
-/** Local calendar day as a sortable number (yyyymmdd), or null when the value is not a date. */
 function toDayKey(value: unknown): number | null {
   if (isEmptyValue(value)) return null;
   const d =
@@ -123,11 +117,6 @@ function toDayKey(value: unknown): number | null {
   return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
 }
 
-/**
- * Date filters compare whole local calendar days, so "equals 5 Jan" matches any time on 5 Jan
- * and "between 1 Jan and 5 Jan" includes all of 5 Jan, whatever the user's time zone.
- * ("YYYY-MM-DD" text would otherwise be read as UTC midnight and shift by the zone offset.)
- */
 function buildDatePredicate<T extends GridRowData>(
   operator: ColumnFilter['operator'],
   filter: ColumnFilter,
@@ -208,7 +197,6 @@ export function filterRowModel<T extends GridRowData>(
   if (mode === 'none' || !model.isTree) return { included, matched };
 
   for (const key of matched) {
-    // Ancestors: stop early once we hit an already-included ancestor chain.
     let parent = model.nodes.get(key)!.parentKey;
     while (parent !== null && !included.has(parent)) {
       included.add(parent);
@@ -216,7 +204,6 @@ export function filterRowModel<T extends GridRowData>(
     }
   }
   if (mode === 'ancestorsAndDescendants') {
-    // Each node is expanded at most once, even when matched subtrees overlap.
     const walked = new Set<RowKey>();
     const stack: RowKey[] = [...matched];
     while (stack.length > 0) {
