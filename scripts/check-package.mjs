@@ -10,13 +10,13 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
+/** Raised for the tree grid (`@waiin/raaghu-react/treegrid`): about +320 kB tarball, +1.05 MB unpacked, +316 files, +17 kB CSS. */
 const BUDGETS = {
-  tarballBytes: 1_500_000,
-  unpackedBytes: 6_600_000,
-  // Raised 1_170 -> 1_182 for the charts-3d subpath (new entry plus its component, chart
-  // helpers and type declarations). Tarball and unpacked sizes are still within budget.
-  fileCount: 1_182,
-  cssBytes: 860_000,
+  tarballBytes: 1_900_000,
+  unpackedBytes: 7_800_000,
+  // 1_170 -> 1_182 for the charts-3d subpath, then +338 for the tree grid.
+  fileCount: 1_532,
+  cssBytes: 890_000,
   largestFileBytes: 200_000,
 };
 
