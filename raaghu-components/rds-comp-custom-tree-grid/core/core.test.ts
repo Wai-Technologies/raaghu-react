@@ -71,7 +71,6 @@ describe('expansion state', () => {
     const s = setKeyExpanded(EXPANDED_ALL, 'b', false);
     const expandable = jest.fn(() => ['a', 'a1', 'b']);
     expect(expandedKeyList(s, expandable)).toEqual(['a', 'a1']);
-    // Only walked when needed.
     expandedKeyList(expansionFromKeys(['a']), expandable);
     expect(expandable).toHaveBeenCalledTimes(1);
   });
@@ -136,7 +135,6 @@ describe('resolveDrop + moveRows', () => {
     const next = moveRows(nested, placement, nestedMapping);
     expect(childIds(next[0].subtasks)).toEqual(['a1']);
     expect(childIds(next[1].subtasks)).toEqual(['b1', 'a2']);
-    // Source untouched, untouched subtree keeps identity.
     expect(childIds(nested[0].subtasks)).toEqual(['a1', 'a2']);
     expect(next[2]).toBe(nested[2]);
   });

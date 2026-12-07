@@ -1,4 +1,3 @@
-/** Column chooser (Syncfusion `showColumnChooser`): show / hide columns. */
 import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
@@ -11,7 +10,6 @@ import { useGridText } from '../locale';
 export interface ColumnChooserProps<T extends GridRowData> {
   anchorEl: HTMLElement | null;
   onClose: () => void;
-  /** All columns in display order (including hidden ones). */
   columns: readonly GridColumn<T>[];
   onToggle: (field: string, visible: boolean) => void;
   onReset: () => void;
@@ -44,7 +42,6 @@ export function ColumnChooser<T extends GridRowData>({
     >
       <div
         className="rtg__chooser"
-        // Keep typing away from the grid's keyboard navigation, but let Escape reach the popover.
         onKeyDown={(e) => e.key !== 'Escape' && e.stopPropagation()}
       >
         <TextField
@@ -64,7 +61,6 @@ export function ColumnChooser<T extends GridRowData>({
                   <Checkbox
                     size="small"
                     checked={visible}
-                    // Keep at least one column visible.
                     disabled={visible && visibleCount <= 1}
                     onChange={(e) => onToggle(c.field, e.target.checked)}
                   />

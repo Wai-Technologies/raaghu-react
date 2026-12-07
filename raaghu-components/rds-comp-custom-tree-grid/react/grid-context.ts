@@ -1,7 +1,3 @@
-/**
- * Contexts for built-in cells that must update without re-rendering every row: only the cells
- * that read a context re-render when it changes (rows stay memoized).
- */
 import { createContext, useContext } from 'react';
 import type { CheckState } from '../core/hierarchy-select';
 import type { RowKey } from '../core/types';

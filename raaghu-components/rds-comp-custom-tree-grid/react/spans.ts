@@ -1,8 +1,3 @@
-/**
- * Merged cells (Syncfusion `queryCellInfo` rowSpan / colSpan) for the rendered window.
- * A spanning cell is drawn larger on its origin row; cells it covers are hidden. Rows above the
- * window whose spans reach into it are rendered too (`extraRows`).
- */
 import type { ColumnLayout } from '../core/column-layout';
 import type { RowLayout } from '../core/virtualizer';
 import type {
@@ -17,7 +12,6 @@ import { getCellValue } from '../core/values';
 export interface CellSpan {
   rowSpan: number;
   colSpan: number;
-  /** Pixel size of the merged cell. */
   height?: number;
   width?: number;
 }
@@ -70,14 +64,12 @@ export function computeSpans<T extends GridRowData>(
       };
       let rs = Math.max(1, Math.floor(rc.column.rowSpan?.(ctx) ?? 1));
       let cs = Math.max(1, Math.floor(rc.column.colSpan?.(ctx) ?? 1));
-      // Stay inside the rows that exist and the column's pin region.
       rs = Math.min(rs, rows.length - i);
       const region = regionCols(rc);
       const at = region.indexOf(rc);
       cs = Math.min(cs, region.length - at);
       if (rs === 1 && cs === 1) continue;
       const covered = region.slice(at, at + cs);
-      // Origin row above the window whose span reaches into it.
       if (i < start && i + rs <= start) continue;
       if (i < start) extra.add(i);
       const span: CellSpan = {

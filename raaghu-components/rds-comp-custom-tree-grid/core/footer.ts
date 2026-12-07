@@ -1,8 +1,3 @@
-/**
- * Footer aggregates (Syncfusion `AggregatesDirective`). Computed over the filtered rows, so
- * the totals follow the current filter. `scope` decides which tree levels count — summing
- * parents and children together would double count rolled-up values.
- */
 import type { ChildOrder } from './sort';
 import { resolveAggregate } from './group';
 import { getCellValue } from './values';

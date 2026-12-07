@@ -1,7 +1,3 @@
-/**
- * Right-click context menu (Syncfusion `contextMenuItems`) with nested sub-menus.
- * The grid resolves built-in ids into items; this component only renders them.
- */
 import Divider from '@mui/material/Divider';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
@@ -158,10 +154,7 @@ export function ContextMenu<T extends GridRowData>({
   onClose,
 }: ContextMenuProps<T>) {
   const open = Boolean(position && ctx);
-  // Focus is returned by hand: MUI's own restore runs after the chosen action, so it would
-  // steal focus from an editor the action just opened (e.g. "Add row below").
   const returnFocusTo = useRef<HTMLElement | null>(null);
-  // Layout effect: runs before the menu's focus trap moves focus into the menu.
   useLayoutEffect(() => {
     if (open && !returnFocusTo.current)
       returnFocusTo.current = document.activeElement as HTMLElement | null;

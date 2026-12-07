@@ -6,7 +6,6 @@ import type { GridColumn } from '../../core/types';
 import type { DragPreviewContext } from './RowDragProvider';
 import { findVerticalScrollContainer } from './scroll-container';
 
-// jsdom has no PointerEvent: dnd-kit's PointerSensor needs `isPrimary` / `button` / `pointerId`.
 if (typeof window.PointerEvent === 'undefined') {
   class PointerEventPolyfill extends MouseEvent {
     pointerId: number;
@@ -82,11 +81,9 @@ describe('RowDragProvider', () => {
     );
     startDrag(container, { x: 5000, y: 5000 });
     expect(calls[0]).toEqual({ invalid: false });
-    // jsdom has no layout: the pointer is over no row → invalid.
     expect(calls[calls.length - 1]).toEqual({ invalid: true });
     const preview = document.querySelector('.rtg__drag-preview')!;
     expect(preview.querySelector('.custom-preview')).toHaveTextContent('Revenue');
-    // preview: 'row' → unstyled container even for custom content.
     expect(preview).toHaveClass('rtg__drag-preview--row');
     expect(preview).toHaveClass('rtg__drag-preview--invalid');
     endDrag();
@@ -126,7 +123,6 @@ describe('RowDragProvider', () => {
     expect(onDragValidityChange).toHaveBeenLastCalledWith(true);
     const calls = onDragValidityChange.mock.calls.length;
     endDrag();
-    // Not called after the drag ended.
     expect(onDragValidityChange).toHaveBeenCalledTimes(calls);
   });
 
@@ -196,7 +192,6 @@ describe('RowDragProvider', () => {
           onRowDrop={onRowDrop}
         />
       );
-      // Over row 'c' (valid target), then back over the dragged row 'a', then release.
       startDrag(container, { x: 50, y: 55 });
       act(() => {
         fireEvent.pointerMove(document, { isPrimary: true, pointerId: 1, clientX: 50, clientY: 5 });
@@ -209,7 +204,7 @@ describe('RowDragProvider', () => {
     });
 
     it('a row scrolled under the sticky header is not a drop target (1.8.1)', () => {
-      headerBottom = 50; // covers rows a (0–20), b (20–40) and the top of c (40–60)
+      headerBottom = 50;
       const onRowDrop = jest.fn();
       const onRowDragEnd = jest.fn();
       const { container } = render(
@@ -286,14 +281,12 @@ describe('RowDragProvider', () => {
       </div>
     );
     const scroll = container.querySelector<HTMLElement>('[data-test-scroll]')!;
-    // 36px into the bottom edge zone (bottom 600 − 72 = 528 → y 564): ceil(18 × 36/72) = 9.
     startDrag(container, { x: 50, y: 564 });
     const runFrame = () =>
       act(() => {
         const cb = frames.shift();
         cb?.(0);
       });
-    // Skip frames queued before the auto-scroll loop (other effects), then step it.
     const before = scroll.scrollTop;
     for (let i = 0; i < 10 && scroll.scrollTop === before; i += 1) runFrame();
     expect(scroll.scrollTop).toBe(9);

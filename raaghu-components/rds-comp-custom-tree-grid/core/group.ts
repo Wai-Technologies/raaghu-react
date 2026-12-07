@@ -1,8 +1,3 @@
-/**
- * Grouping: wraps the (filtered, sorted) root rows into synthetic group nodes, one level per
- * grouped field. Works for flat lists and tree data (subtrees move with their root row).
- * Aggregates are computed over the root rows of each group.
- */
 import { compareComparable, getCellValue, isEmptyValue, toComparable } from './values';
 import type { ChildOrder } from './sort';
 import type {
@@ -22,7 +17,6 @@ export function isGroupKey(key: RowKey): boolean {
   return key.startsWith(GROUP_KEY_PREFIX);
 }
 
-/** Numeric values only: empty cells (null, undefined, '') and non-numbers are left out. */
 const numbersOf = (values: readonly unknown[]): number[] => {
   const out: number[] = [];
   for (const v of values) {
@@ -34,10 +28,8 @@ const numbersOf = (values: readonly unknown[]): number[] => {
 };
 
 const BUILTIN_AGGREGATES: Record<AggregateType, AggregateFn> = {
-  /** Number of rows in the group / subtree (empty cells included, like Syncfusion `Count`). */
   count: (values) => values.length,
   sum: (values) => numbersOf(values).reduce((acc, n) => acc + n, 0),
-  /** Average of the cells that have a value (empty cells do not count as 0). */
   avg: (values) => {
     const nums = numbersOf(values);
     return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;

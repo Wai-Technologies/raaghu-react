@@ -1,8 +1,3 @@
-/**
- * Data pipeline: model → filter → order(sort) → group → flatten(expansion) → page.
- * Each stage is memoized on its own inputs only, so e.g. expanding a row re-runs only
- * `flatten` + `page`, never filter or sort.
- */
 import { useMemo, useRef } from 'react';
 import { buildRowModel } from '../core/row-model';
 import { sourceChildOrder, type ChildOrder } from '../core/sort';
@@ -39,38 +34,26 @@ export interface PipelineInput<T extends GridRowData> {
   collapsedGroups: ReadonlySet<RowKey>;
   page: number;
   pageSize: number;
-  /** Data rows with an open detail row (inserted after paging, so they never count as rows). */
   detailKeys: ReadonlySet<RowKey>;
-  /** Load on demand: rows flagged here show a toggle before their children are loaded. */
   hasLazyChildren?: (node: RowNode<GridRowData>) => boolean;
-  /** Hidden rows (hide/unhide). A hidden row hides its whole subtree. */
   hiddenKeys?: ReadonlySet<RowKey>;
 }
 
 export interface PipelineOutput<T extends GridRowData> {
   model: RowModel<T>;
   groups: ReadonlyMap<RowKey, GroupNode>;
-  /** Filtered + sorted child order (what the user sees, before grouping). */
   order: ChildOrder;
-  /** Child order after grouping (includes synthetic group keys). */
   groupedOrder: ChildOrder;
-  /** All visible rows (before paging, without detail rows). */
   visibleRows: VisibleRow<T>[];
-  /** Rows to render (after paging, with detail rows). */
   rows: VisibleRow<T>[];
   footer: { rows: T[]; aggregates: Record<string, unknown> } | null;
   page: number;
   pageCount: number;
   total: number;
   matchedKeys: ReadonlySet<RowKey> | null;
-  /**
-   * Rows that pass the filter (matches + their ancestors) and are not hidden;
-   * null = no client filter and nothing hidden (all rows).
-   */
   includedKeys: ReadonlySet<RowKey> | null;
 }
 
-/** Every field of VisibleRow is equal (same node object, same tree position and state). */
 function sameVisibleRow<T extends GridRowData>(a: VisibleRow<T>, b: VisibleRow<T>): boolean {
   return (
     a.key === b.key &&
@@ -101,7 +84,6 @@ export function useGridPipeline<T extends GridRowData>(input: PipelineInput<T>):
   }, [filterFeature, model, filter, columns]);
 
   const { hiddenKeys } = input;
-  /** Hidden rows plus their descendants (null when nothing is hidden). */
   const hiddenClosure = useMemo(() => {
     if (!hiddenKeys || hiddenKeys.size === 0) return null;
     const out = new Set<RowKey>();
@@ -121,7 +103,6 @@ export function useGridPipeline<T extends GridRowData>(input: PipelineInput<T>):
     [model, filterResult, hiddenClosure]
   );
 
-  /** Rows the user can reach: pass the filter and are not hidden (null = every row). */
   const includedKeys = useMemo(() => {
     const included = filterResult?.included ?? null;
     if (!hiddenClosure) return included;
@@ -146,9 +127,6 @@ export function useGridPipeline<T extends GridRowData>(input: PipelineInput<T>):
     filterFeature?.expandOnFilter && filterFeature.mode === 'client' && isFilterActive(filter)
   );
 
-  // Rows whose visible-row fields did not change keep their previous object, so a memoized row
-  // skips re-rendering (e.g. expanding one row no longer re-renders every other row). Reuse only
-  // happens when every field is identical, so the rendered output cannot differ.
   const prevVisibleByKeyRef = useRef<Map<RowKey, VisibleRow<T>>>(new Map());
   const visibleRows = useMemo(() => {
     const fresh = flattenVisibleRows(model, grouped.order, grouped.groups, {

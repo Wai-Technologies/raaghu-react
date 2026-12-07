@@ -1,8 +1,3 @@
-/**
- * Filter bar (Syncfusion FilterBar): one input per column under the header.
- * Text → contains. Numbers/dates accept `>5`, `>=5`, `<5`, `<=5`, `=5`, `!=5`, `1..10`.
- * Booleans → select. Debounced; keeps pinned / virtualized column geometry.
- */
 import { memo, useEffect, useRef, useState } from 'react';
 import type { ColumnLayout } from '../../core/column-layout';
 import { parseFilterBarInput } from '../../core/filter-bar';
@@ -44,7 +39,6 @@ function FilterBarCell<T extends GridRowData>({
   const rtl = useGridRtl();
   const [text, setText] = useState(initial);
   const timer = useRef(0);
-  // External clears (clearFilter()) reset the input.
   useEffect(() => setText(initial), [initial]);
   const push = (value: string, now = false) => {
     window.clearTimeout(timer.current);

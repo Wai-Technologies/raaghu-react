@@ -1,7 +1,3 @@
-/**
- * Dialog editing (Syncfusion `editSettings.mode: 'Dialog'`) and the add-row form for every
- * mode. The form is generated from the editable columns; `column.editor` is used when given.
- */
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
@@ -40,7 +36,6 @@ export function EditDialog<T extends GridRowData>({
   const open = Boolean(session?.dialog);
   const s = session;
   const fields = s ? columns.filter((c) => isColumnEditable(c, s.row)) : [];
-  // Unique per grid: several grids on one page must not share element ids.
   const titleId = useId();
 
   return (

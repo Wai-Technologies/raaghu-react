@@ -1,7 +1,3 @@
-/**
- * In-cell editors. Built-ins are plain inputs (cheap enough to render inside cells); custom
- * editors come from `column.editor`. Enter commits, Escape cancels (Ctrl/⌘+Enter in textareas).
- */
 import { memo, useEffect, useRef, type KeyboardEvent } from 'react';
 import { resolveEditType, toEditorInput } from '../../core/edit';
 import type { GridColumn, GridRowData, RowKey } from '../../core/types';
@@ -14,7 +10,6 @@ export interface CellEditorProps<T extends GridRowData> {
   value: unknown;
   error?: string;
   autoFocus: boolean;
-  /** Commit when focus leaves the editor (cell / batch modes). */
   commitOnBlur: boolean;
   actions: EditActions;
 }
@@ -46,7 +41,6 @@ function CellEditorInner<T extends GridRowData>(props: CellEditorProps<T>) {
       e.stopPropagation();
       actions.commitAndMove(e.shiftKey ? -1 : 1);
     } else {
-      // Keep arrows / Home / End etc. inside the input.
       e.stopPropagation();
     }
   };
@@ -64,7 +58,6 @@ function CellEditorInner<T extends GridRowData>(props: CellEditorProps<T>) {
       }
     : undefined;
 
-  // Raw input while typing ("1." must survive); parsed once on commit (useEditing).
   const set = (raw: unknown) => actions.setValue(column.field, raw);
   const label =
     column.headerLabel ??
@@ -151,7 +144,6 @@ function CellEditorInner<T extends GridRowData>(props: CellEditorProps<T>) {
       ref={wrapRef}
       className={`rtg__editor${error ? ' rtg__editor--error' : ''}`}
       onBlur={onBlur}
-      // Clicks inside the editor must not reach the row (selection / commit-on-click-away).
       onClick={(e) => e.stopPropagation()}
       onDoubleClick={(e) => e.stopPropagation()}
       title={error}

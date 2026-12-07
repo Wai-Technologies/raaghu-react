@@ -1,11 +1,3 @@
-/**
- * Row model: index source data once into key → node, supporting
- * - nested children (`childrenField`, Syncfusion `childMapping`)
- * - flat self-referencing rows (`parentIdField`, Syncfusion `idMapping` + `parentIdMapping`)
- * - plain flat lists (neither set)
- *
- * O(n), iterative (no recursion → safe for very deep trees).
- */
 import type { GridRowData, RowKey, RowModel, RowNode, TreeMapping } from './types';
 
 export function createRowKeyGetter<T extends GridRowData>(
@@ -15,10 +7,6 @@ export function createRowKeyGetter<T extends GridRowData>(
   return (row: T) => String((row as Record<string, unknown>)[rowKey]);
 }
 
-/**
- * Shared (frozen) child list for leaf rows — avoids allocating one array per row
- * (~100k fewer allocations at 100k rows). Replaced on first child via `addChild`.
- */
 const NO_CHILDREN = Object.freeze([]) as unknown as RowKey[];
 
 function addChild(parent: { childKeys: RowKey[] }, key: RowKey): void {
@@ -44,7 +32,6 @@ export function buildRowModel<T extends GridRowData>(
   const orphanKeys: RowKey[] = [];
   let isTree = false;
   let sourceIndex = 0;
-  // Rows that cannot be shown; reported once per build (not once per row) after indexing.
   let duplicates = 0;
   let missing = 0;
   let firstDuplicate: RowKey | null = null;
@@ -57,7 +44,6 @@ export function buildRowModel<T extends GridRowData>(
     }
     const key = getKey(row);
     if (nodes.has(key)) {
-      // Duplicate keys would corrupt expansion/selection state; the first row wins.
       duplicates++;
       firstDuplicate ??= key;
       return null;
@@ -75,7 +61,6 @@ export function buildRowModel<T extends GridRowData>(
     return node;
   };
 
-  /** One summary warning per build (a per-row warning would flood the console at 100k rows). */
   const done = (model: RowModel<T>): RowModel<T> => {
     if ((duplicates || missing) && typeof console !== 'undefined') {
       const parts = [
@@ -93,7 +78,6 @@ export function buildRowModel<T extends GridRowData>(
   const { childrenField, parentIdField } = mapping;
 
   if (childrenField) {
-    // Iterative DFS keeping source order: stack of (rows, index, parent).
     const stack: Array<{ rows: readonly T[]; i: number; parent: RowNode<T> | null }> = [
       { rows: data, i: 0, parent: null },
     ];
@@ -121,8 +105,6 @@ export function buildRowModel<T extends GridRowData>(
     return done({ nodes, rootKeys, isTree, orphanKeys });
   }
 
-  // Flat list (optionally self-referencing). Hot path for large data: work with arrays
-  // indexed by `sourceIndex` instead of extra Maps (one hash lookup per row for linking).
   const list: RowNode<T>[] = [];
   const parentIds: Array<string | undefined> = [];
   for (const row of data) {
@@ -163,8 +145,6 @@ export function buildRowModel<T extends GridRowData>(
     }
   }
 
-  // Assign depths top-down (BFS over node refs, no lookups) and detect cycles:
-  // nodes in a parent cycle are never reached from a root.
   const reached = new Uint8Array(n);
   let reachedCount = 0;
   const queue: RowNode<T>[] = roots;
@@ -181,7 +161,6 @@ export function buildRowModel<T extends GridRowData>(
   }
 
   if (reachedCount !== n) {
-    // Break cycles: promote unreachable nodes to roots so no data silently disappears.
     for (const node of list) {
       if (reached[node.sourceIndex]) continue;
       const parent = node.parentKey ? nodes.get(node.parentKey) : undefined;
@@ -211,25 +190,6 @@ export function buildRowModel<T extends GridRowData>(
   return done({ nodes, rootKeys, isTree, orphanKeys });
 }
 
-/** Collect every descendant key of `key` (iterative). */
-export function collectDescendantKeys<T extends GridRowData>(
-  model: RowModel<T>,
-  key: RowKey
-): RowKey[] {
-  const out: RowKey[] = [];
-  const node = model.nodes.get(key);
-  if (!node) return out;
-  const stack = [...node.childKeys];
-  while (stack.length > 0) {
-    const k = stack.pop()!;
-    out.push(k);
-    const n = model.nodes.get(k);
-    if (n) for (const c of n.childKeys) stack.push(c);
-  }
-  return out;
-}
-
-/** Ancestor keys from parent up to root. */
 export function collectAncestorKeys<T extends GridRowData>(
   model: RowModel<T>,
   key: RowKey

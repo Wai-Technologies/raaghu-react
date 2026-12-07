@@ -1,8 +1,3 @@
-/**
- * Column filter panel (Syncfusion Menu / Excel filter): operator + value, or a checklist of
- * distinct values (`in`) for text / option columns. Values may come from the server
- * (`getFilterValues` returning a promise).
- */
 import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -46,7 +41,6 @@ export type FilterValuesSource = FilterValue[] | Promise<FilterValue[]>;
 export interface FilterPanelProps<T extends GridRowData> {
   column: GridColumn<T>;
   current: ColumnFilter | undefined;
-  /** Distinct values for the checklist (local, or a promise from the server). */
   getDistinctValues: () => FilterValuesSource;
   onApply: (filter: ColumnFilter | null) => void;
 }
@@ -82,7 +76,6 @@ export function FilterPanel<T extends GridRowData>({
 
   const [distinct, setDistinct] = useState<FilterValue[] | null>(null);
   const [checked, setChecked] = useState<Set<string> | null>(null);
-  /** The column has more distinct values than the list shows (MAX_VALUES). */
   const [truncated, setTruncated] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   useEffect(() => {
@@ -110,7 +103,6 @@ export function FilterPanel<T extends GridRowData>({
         },
         () => {
           if (!alive) return;
-          // Server / callback failed: show an empty list with a message, not a spinner forever.
           setDistinct([]);
           setChecked(new Set());
           setLoadFailed(true);
@@ -119,7 +111,6 @@ export function FilterPanel<T extends GridRowData>({
     return () => {
       alive = false;
     };
-    // Load once per open panel.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [search, setSearch] = useState('');
@@ -142,8 +133,6 @@ export function FilterPanel<T extends GridRowData>({
     if (tab === 'values') {
       if (!distinct || loadFailed || sel.size === list.length) onApply(null);
       else if (truncated)
-        // Only the first MAX_VALUES values are listed: filter out the unticked ones instead of
-        // keeping only the ticked ones, so rows with values beyond the list are not hidden.
         onApply({
           field: column.field,
           operator: 'notIn',
@@ -175,7 +164,6 @@ export function FilterPanel<T extends GridRowData>({
     <div
       className="rtg__filter-panel"
       onKeyDown={(e) => {
-        // Escape must reach the popover so it closes; other keys stay away from the grid.
         if (e.key !== 'Escape') e.stopPropagation();
         if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') {
           e.preventDefault();

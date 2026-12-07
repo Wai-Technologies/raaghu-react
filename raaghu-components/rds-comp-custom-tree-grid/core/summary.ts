@@ -1,8 +1,3 @@
-/**
- * Per-parent summary rows (Syncfusion `showChildSummary`): after the last visible descendant of
- * every expanded parent, a row with aggregates over that parent's direct children.
- * Uses the columns' `aggregate`. O(visible rows).
- */
 import { resolveAggregate } from './group';
 import type { ChildOrder } from './sort';
 import { getCellValue } from './values';
@@ -46,7 +41,6 @@ export function insertChildSummaryRows<T extends GridRowData>(
   };
 
   for (const r of rows) {
-    // Leaving subtrees: rows at the same or a shallower depth close the open parents.
     if (r.node.kind !== 'detail') {
       while (open.length && open[open.length - 1].depth >= r.depth) close(open.pop()!);
     }
@@ -57,8 +51,4 @@ export function insertChildSummaryRows<T extends GridRowData>(
   }
   while (open.length) close(open.pop()!);
   return out;
-}
-
-export function isSummaryKey(key: RowKey): boolean {
-  return key.startsWith(SUMMARY_KEY_PREFIX);
 }

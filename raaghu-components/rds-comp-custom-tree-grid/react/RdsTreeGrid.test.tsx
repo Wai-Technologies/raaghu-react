@@ -89,7 +89,6 @@ describe('RdsTreeGrid', () => {
     );
     expect(shown()).toEqual(['a', 'a1', 'a2', 'b', 'c']);
 
-    // A click asks the parent; nothing changes until the parent passes new keys.
     toggle('Safety');
     expect(onExpandedKeysChange).toHaveBeenLastCalledWith(['a', 'b']);
     expect(shown()).toEqual(['a', 'a1', 'a2', 'b', 'c']);
@@ -196,7 +195,6 @@ describe('RdsTreeGrid', () => {
   it('marks the scroller while columns are scrolled horizontally', () => {
     const raf = jest
       .spyOn(window, 'requestAnimationFrame')
-      // Run frames at once; id 0 = "no frame pending" (the callback already ran).
       .mockImplementation((cb: FrameRequestCallback) => {
         cb(0);
         return 0;
@@ -256,7 +254,6 @@ describe('RdsTreeGrid', () => {
     const guide = root.querySelector<HTMLElement>(':scope > .rtg__resize-guide');
     expect(guide).not.toBeNull();
     expect(guide).toHaveAttribute('aria-hidden', 'true');
-    // Handle's right edge (300) relative to the root's left (100).
     expect(guide!.style.left).toBe('200px');
     act(() => {
       handle.dispatchEvent(new Event('pointerup'));
@@ -274,7 +271,6 @@ describe('RdsTreeGrid', () => {
     const { container } = render(<RdsTreeGrid {...baseProps} fillWidth={mode} />);
     const root = container.querySelector<HTMLElement>('.rtg')!;
     expect(mode).toHaveBeenCalled();
-    // KPI 200 + Owner 120 = 320 → ×2 to fill 640.
     expect(root.style.getPropertyValue('--rtg-w-total')).toBe('640px');
     expect(root.style.getPropertyValue('--rtg-cw-0')).toBe('400px');
     clientWidth.mockRestore();
@@ -323,7 +319,6 @@ describe('RdsTreeGrid', () => {
     );
     const bar = slot.querySelector<HTMLElement>('.rtg__hscrollbar')!;
     expect(bar).toHaveClass('rtg__hscrollbar--portal', 'host-rail');
-    // jsdom has no layout: nothing overflows, so the bar reports empty.
     expect(bar).toHaveClass('rtg__hscrollbar--empty');
     const scroller = container.querySelector<HTMLElement>('.rtg__scroller')!;
     Object.defineProperty(scroller, 'scrollWidth', { configurable: true, value: 1000 });
@@ -333,14 +328,11 @@ describe('RdsTreeGrid', () => {
       bar.dispatchEvent(new Event('scroll'));
     });
     expect(scroller.scrollLeft).toBe(120);
-    // The grid's scroll event for that write (its echo) must not pull the bar back while the
-    // user keeps dragging it further.
     act(() => {
       bar.scrollLeft = 180;
       scroller.dispatchEvent(new Event('scroll'));
     });
     expect(bar.scrollLeft).toBe(180);
-    // A grid scroll the bar did not cause (wheel, keyboard) moves the bar.
     act(() => {
       scroller.scrollLeft = 60;
       scroller.dispatchEvent(new Event('scroll'));

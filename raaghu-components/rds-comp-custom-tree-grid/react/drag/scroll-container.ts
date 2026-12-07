@@ -1,4 +1,3 @@
-/** The element that scrolls `from` vertically: itself or the nearest scrollable ancestor. */
 export function findVerticalScrollContainer(from: HTMLElement | null): HTMLElement | null {
   for (let el = from; el; el = el.parentElement) {
     if (

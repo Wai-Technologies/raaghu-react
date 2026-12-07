@@ -1,4 +1,3 @@
-/** Header column menu (Syncfusion `showColumnMenu`): sort, filter, group, hide, autofit, chooser. */
 import Divider from '@mui/material/Divider';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';

@@ -1,17 +1,3 @@
-/**
- * Editing state machine for all four modes (Syncfusion `editSettings.mode`):
- * - row:    whole row editable; Enter / clicking another row saves, Escape cancels.
- * - cell:   one cell; Enter / Tab / blur saves.
- * - batch:  cell edits, new rows and deletes stay pending until `saveBatch()` / `cancelBatch()`.
- * - dialog: MUI form.
- * New rows (`addRow`) are edited inline at their position (Syncfusion `newRowPosition`:
- * top / bottom / above / below / child) in row, cell and batch modes, and in the dialog otherwise.
- *
- * The grid never mutates `data`. Saves are reported through `onRowSave` / `onBatchSave` /
- * `onRowDelete` and the consumer updates its data (the grid keeps expansion & selection by key).
- * Returning `false` (or a promise resolving to `false` / rejecting) keeps the editor open.
- * A new row being edited lives in the grid, so replacing `data` meanwhile does not lose it.
- */
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   applyDraft,
@@ -143,28 +129,22 @@ export interface EditActions {
   startEdit: (rowKey: RowKey, field?: string | null) => void;
   setValue: (field: string, value: unknown) => void;
   commit: () => void;
-  /** Cell/batch modes: save, then edit the next (+1) / previous (-1) editable cell. */
   commitAndMove: (direction: 1 | -1) => void;
   cancel: () => void;
   startAdd: (defaults?: Record<string, unknown>, options?: AddRowOptions | RowKey | null) => void;
   deleteRows: (rowKeys: readonly RowKey[]) => void;
   saveBatch: () => Promise<boolean>;
   cancelBatch: () => void;
-  /** Paste cell values (Ctrl+V): batch mode → pending changes; other modes → `onRowSave` per row. */
   pasteValues: (entries: readonly PasteEntry[]) => Promise<number>;
 }
 
 export interface UseEditingOptions<T extends GridRowData> {
   feature: EditingFeature | undefined;
-  /** Columns in display order (visible). */
   getColumns: () => readonly GridColumn<T>[];
   getRow: (key: RowKey) => T | undefined;
   events: () => EditEvents<T>;
-  /** Turn a position into parent / index for the event and drawing. */
   resolvePlacement: (position: NewRowPosition, targetKey: RowKey | null) => NewRowPlacement | null;
-  /** Next/previous editable cell after `commitAndMove` (grid does the geometry). */
   moveFrom: (rowKey: RowKey, field: string, direction: 1 | -1) => void;
-  /** Called when an edit session ends (return focus to the grid). */
   onSessionEnd: () => void;
   messages?: ValidationMessages;
 }
@@ -173,7 +153,6 @@ function isThenable(v: unknown): v is PromiseLike<unknown> {
   return typeof (v as PromiseLike<unknown> | null)?.then === 'function';
 }
 
-/** Run a consumer callback that may return false / a promise; resolves to success. */
 async function runResult(
   result: unknown
 ): Promise<{ ok: boolean; error?: string; cause?: unknown }> {
@@ -210,7 +189,6 @@ export function useEditing<T extends GridRowData>(opts: UseEditingOptions<T>) {
     optsRef.current.onSessionEnd();
   }, []);
 
-  /** Validate + save the open session. Resolves true when it closed. */
   const commitOnce = useCallback(async (): Promise<boolean> => {
     const s = sessionRef.current;
     const O = optsRef.current;
@@ -225,7 +203,6 @@ export function useEditing<T extends GridRowData>(opts: UseEditingOptions<T>) {
     }
 
     if (O.feature.mode === 'batch' && s.isNew && s.placement) {
-      // Pending new row: saved with the batch.
       const pending: PendingNewRow = {
         key: `${NEW_KEY_PREFIX}${++newKeySeq}`,
         row: applyDraft(columns, s.row, parsed),
@@ -238,7 +215,6 @@ export function useEditing<T extends GridRowData>(opts: UseEditingOptions<T>) {
 
     if (O.feature.mode === 'batch' && !s.isNew) {
       if (s.rowKey.startsWith(NEW_KEY_PREFIX)) {
-        // Editing a pending new row again.
         setBatch((prev) => ({
           ...prev,
           added: prev.added.map((a) =>
@@ -248,12 +224,9 @@ export function useEditing<T extends GridRowData>(opts: UseEditingOptions<T>) {
         end();
         return true;
       }
-      // Batch sessions edit one cell (the draft holds only that field). "Back to original" is
-      // judged against the *current* row, so a data update that arrived meanwhile counts.
       const current = O.getRow(s.rowKey) ?? s.row;
       setBatch((prev) => {
         const merged = { ...(prev.changes.get(s.rowKey) ?? {}), ...parsed };
-        // Drop fields that are back to the current value.
         for (const col of columns) {
           if (col.field in merged && Object.is(getCellValue(col, current), merged[col.field])) {
             delete merged[col.field];
@@ -268,8 +241,6 @@ export function useEditing<T extends GridRowData>(opts: UseEditingOptions<T>) {
       return true;
     }
 
-    // Changes = what the user edited relative to the row as it was when the editor opened; they
-    // are applied to the row as it is *now*, so fields updated meanwhile (a data push) are kept.
     const changes = s.isNew ? parsed : changedFields(columns, s.row, parsed);
     if (!s.isNew && Object.keys(changes).length === 0 && !O.feature.saveUnchanged) {
       end();
@@ -288,8 +259,6 @@ export function useEditing<T extends GridRowData>(opts: UseEditingOptions<T>) {
       position: s.placement?.position,
     });
     if (isThenable(result)) {
-      // Mark saving synchronously: a second commit in the same event (click → commit, then
-      // startEdit → commit) must not call onRowSave again.
       const saving = { ...s, saving: true, errors: {} };
       sessionRef.current = saving;
       setSession(saving);
@@ -313,7 +282,6 @@ export function useEditing<T extends GridRowData>(opts: UseEditingOptions<T>) {
     return true;
   }, [end]);
 
-  // One save at a time: callers that commit while a save is running share its result.
   const inFlight = useRef<Promise<boolean> | null>(null);
   const commitAsync = useCallback((): Promise<boolean> => {
     if (inFlight.current) return inFlight.current;
@@ -338,7 +306,6 @@ export function useEditing<T extends GridRowData>(opts: UseEditingOptions<T>) {
         }));
         return;
       }
-      // The same rows cannot be deleted twice while a delete is running (double Delete key).
       if (rowKeys.some((k) => deleting.current.has(k))) return;
       if (sessionRef.current && rowKeys.includes(sessionRef.current.rowKey)) end();
       for (const k of rowKeys) deleting.current.add(k);
@@ -448,7 +415,6 @@ export function useEditing<T extends GridRowData>(opts: UseEditingOptions<T>) {
       },
       cancel: () => {
         const s = sessionRef.current;
-        // A save in flight decides the outcome; cancelling now would race with it.
         if (!s || s.saving) return;
         optsRef.current.events().onEditCancel?.({ row: s.row, rowKey: s.rowKey, isNew: s.isNew });
         end();
@@ -484,7 +450,6 @@ export function useEditing<T extends GridRowData>(opts: UseEditingOptions<T>) {
             id: ++sessionSeq,
             rowKey: NEW_ROW_KEY,
             field: null,
-            // Type straight into the new row: focus its first editable cell.
             focusField: editable[0]?.field ?? null,
             isNew: true,
             parentKey: placement?.parentKey ?? opt.parentKey ?? null,
@@ -512,7 +477,6 @@ export function useEditing<T extends GridRowData>(opts: UseEditingOptions<T>) {
       },
       saveBatch: async () => {
         const O = optsRef.current;
-        // A second Update while the first is saving would send (and insert) everything twice.
         if (batchSaving.current) return false;
         if (sessionRef.current && !(await commitAsync())) return false;
         const b = batchRef.current;
@@ -548,7 +512,6 @@ export function useEditing<T extends GridRowData>(opts: UseEditingOptions<T>) {
           if (!ok && cause !== undefined)
             O.events().onError?.({ action: 'batchSave', error: cause });
           if (ok) {
-            // Clear only what was sent: edits made while saving stay pending.
             const sentAdded = new Set(b.added.map((a) => a.key));
             setBatch((prev) => {
               const changes = new Map(prev.changes);
@@ -582,7 +545,7 @@ export function useEditing<T extends GridRowData>(opts: UseEditingOptions<T>) {
           const col = columns.find((c) => c.field === e.field);
           if (!row || !col || !isColumnEditable(col, row)) continue;
           const parsed = parseDraft([col], row, { [e.field]: e.value });
-          if (Object.keys(validateDraft([col], parsed, row, O.messages)).length) continue; // skip invalid cells
+          if (Object.keys(validateDraft([col], parsed, row, O.messages)).length) continue;
           byRow.set(e.rowKey, { ...(byRow.get(e.rowKey) ?? {}), ...parsed });
         }
         let count = 0;

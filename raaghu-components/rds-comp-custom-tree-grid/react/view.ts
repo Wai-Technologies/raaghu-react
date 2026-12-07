@@ -33,5 +33,4 @@ export function clampZoom(zoom: number): number {
   return Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom)) * 100) / 100;
 }
 
-/** Scale a px value, never below 1. */
 export const scalePx = (px: number, factor: number) => Math.max(1, Math.round(px * factor));

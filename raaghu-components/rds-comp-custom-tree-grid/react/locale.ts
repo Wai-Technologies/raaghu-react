@@ -1,8 +1,3 @@
-/**
- * Translatable UI text (Syncfusion `locale` + `L10n.load`). Pass any subset as `localeText`;
- * missing keys fall back to English. Number/date formats follow the browser locale (or
- * `setGridFormatLocale`).
- */
 import { createContext, useContext } from 'react';
 
 export const DEFAULT_LOCALE_TEXT = {
@@ -64,7 +59,6 @@ export const DEFAULT_LOCALE_TEXT = {
   findColumn: 'Find column',
   reset: 'Reset',
   done: 'Done',
-  // toolbar / context menu
   add: 'Add',
   edit: 'Edit',
   delete: 'Delete',
@@ -88,7 +82,6 @@ export const DEFAULT_LOCALE_TEXT = {
   addBelow: 'Add row below',
   addChild: 'Add child row',
   export: 'Export',
-  // editing
   addRecord: 'Add record',
   editRecord: 'Edit record',
   none: 'None',
@@ -99,7 +92,6 @@ export const DEFAULT_LOCALE_TEXT = {
   enterNumber: 'Enter a number',
   enterDate: 'Enter a valid date',
   enterBoolean: 'Enter yes or no',
-  // drag / selection
   dragRow: 'Drag row',
   selectRow: 'Select row',
   selectAllRows: 'Select all rows',
@@ -109,7 +101,6 @@ export const DEFAULT_LOCALE_TEXT = {
     `${from}–${to} of ${total} ${unit}`,
   rowsPerPage: 'Rows per page',
   summary: (count: number) => `${count} item${count === 1 ? '' : 's'}`,
-  // zoom / density
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   resetZoom: 'Reset zoom',
@@ -118,7 +109,6 @@ export const DEFAULT_LOCALE_TEXT = {
   densityCompact: 'Compact',
   densityNormal: 'Standard',
   densityComfortable: 'Comfortable',
-  // hidden rows
   hideRow: (count: number) => (count === 1 ? 'Hide row' : `Hide ${count} rows`),
   showAllRows: 'Show all hidden rows',
   hiddenRows: (count: number) => `Hidden rows (${count})`,

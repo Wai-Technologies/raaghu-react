@@ -1,4 +1,3 @@
-/** Inline SVG icons (no icon-font / @mui/icons-material dependency). 16px, currentColor. */
 import type { SVGProps } from 'react';
 
 type IconProps = SVGProps<SVGSVGElement>;

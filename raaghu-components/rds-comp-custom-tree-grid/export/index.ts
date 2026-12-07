@@ -1,10 +1,3 @@
-/**
- * Excel / PDF / CSV export (Syncfusion `excelExport` / `pdfExport` / `csvExport`).
- *
- * Loaded on demand by the grid (`ref.exportToExcel()`), and the heavy libraries are imported
- * lazily here too — `exceljs` and `jspdf` never reach the main bundle.
- * Exports what the user sees: column order, visibility, filter, sort, tree indent, group rows.
- */
 import { excelNumFmt, formatAggregate, getGridFormatLocale } from '../core/format';
 import { formatCellValue, getCellValue } from '../core/values';
 import type { GridColumn, GridRowData } from '../core/types';
@@ -47,10 +40,6 @@ export interface ExportOptions {
 
 type Cell = string | number | boolean | Date | null;
 
-/**
- * Excel stores dates without a time zone and exceljs converts with UTC, so a local-midnight
- * Date would show as the previous day east of UTC (e.g. India). Write the local wall-clock time.
- */
 export const toExcelDate = (d: Date): Date =>
   new Date(
     Date.UTC(
@@ -82,16 +71,10 @@ function textValue<T extends GridRowData>(col: GridColumn<T>, row: T): string {
   return formatCellValue(col, getCellValue(col, row), row);
 }
 
-/**
- * CSV formula injection: a text cell starting with = + - @ (or tab / CR) runs as a formula when
- * the file is opened in Excel or Sheets. Prefix such text with an apostrophe (OWASP guidance).
- * Real numbers are never prefixed, so negative numbers still import as numbers.
- */
 export function neutralizeFormula(text: string): string {
   return /^\s*[=+\-@\t\r]/.test(text) ? `'${text}` : text;
 }
 
-/** Excel sheet names: max 31 characters, none of * ? : \ / [ ], no leading/trailing quote. */
 export function toSheetName(title: string | undefined): string {
   const name = (title ?? '')
     .replace(/[*?:\\/[\]]/g, '-')
@@ -114,13 +97,11 @@ export function downloadBlob(blob: Blob, fileName: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// ------------------------------------------------------------------ CSV
 export function toCsv<T extends GridRowData>(
   snap: ExportSnapshot<T>,
   options: ExportOptions = {}
 ): string {
   const esc = (s: string) => (/[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
-  // Text from data or headers is neutralized; computed numbers (aggregates) are not.
   const text = (s: string) => esc(neutralizeFormula(s));
   const lines = [snap.columns.map((c) => text(c.label)).join(',')];
   for (const r of snap.rows) {
@@ -171,13 +152,11 @@ export async function exportToCsv<T extends GridRowData>(
   snap: ExportSnapshot<T>,
   options: ExportOptions = {}
 ) {
-  // BOM so Excel opens UTF-8 correctly.
   const blob = new Blob(['﻿', toCsv(snap, options)], { type: 'text/csv;charset=utf-8' });
   if (options.download !== false) downloadBlob(blob, options.fileName ?? 'export.csv');
   return blob;
 }
 
-// ------------------------------------------------------------------ Excel
 export async function exportToExcel<T extends GridRowData>(
   snap: ExportSnapshot<T>,
   options: ExportOptions = {}
@@ -219,7 +198,6 @@ export async function exportToExcel<T extends GridRowData>(
       if (c.column.textAlign === 'right' || c.column.textAlign === 'center') {
         cell.alignment = { ...cell.alignment, horizontal: c.column.textAlign };
       }
-      // Keep numbers numeric; show them with the column's format (currency / percent / N2).
       const fmt =
         typeof cell.value === 'number' || cell.value instanceof Date
           ? excelNumFmt(c.column)
@@ -242,7 +220,6 @@ export async function exportToExcel<T extends GridRowData>(
   return blob;
 }
 
-// ------------------------------------------------------------------ PDF
 export async function exportToPdf<T extends GridRowData>(
   snap: ExportSnapshot<T>,
   options: ExportOptions = {}
@@ -332,7 +309,6 @@ export async function exportToPdf<T extends GridRowData>(
   return blob;
 }
 
-// ------------------------------------------------------------------ Print
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 

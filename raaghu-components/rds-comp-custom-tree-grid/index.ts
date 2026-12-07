@@ -1,10 +1,3 @@
-/**
- * RdsTreeGrid public API. Import from this barrel only.
- * Portable: depends on react, @mui/material and @dnd-kit/core (row drag, opt-in); exceljs /
- * jspdf / jspdf-autotable are loaded on demand by the export functions.
- * Every component carries `// million-ignore`, so host apps running the Million.js compiler
- * leave the grid alone (enforced by tools/check-portability.mjs).
- */
 export {
   RdsTreeGrid,
   DRAG_COLUMN_FIELD,
@@ -55,7 +48,6 @@ export type { CommandButton } from './react/BuiltInCells';
 export type { FilterValue, FilterValuesSource } from './react/menus/FilterPanel';
 export { clearGridState } from './react/persistence';
 
-// Features (opt-in, tree-shaken)
 export {
   sortFeature,
   filterFeature,
@@ -79,13 +71,11 @@ export type {
   RowDragOptions,
 } from './features';
 
-// Building blocks for custom templates
 export { RowDragHandle } from './react/drag/RowDragHandle';
 export type { RowDragHandleProps } from './react/drag/RowDragHandle';
 export { TreeLines } from './react/TreeLines';
 export type { TreeLinesProps } from './react/TreeLines';
 
-// Types
 export type {
   GridColumn,
   GridRowData,
@@ -112,7 +102,6 @@ export type {
   ColumnDataType,
 } from './core/types';
 
-// Pure helpers
 export { isGroupKey } from './core/group';
 export { isDetailKey } from './core/detail';
 export { getCellValue, formatCellValue } from './core/values';
@@ -136,6 +125,5 @@ export { toggleChecked } from './core/hierarchy-select';
 export type { CheckState } from './core/hierarchy-select';
 export { parseFilterBarInput } from './core/filter-bar';
 
-// Export (heavy libraries load on demand)
 export { exportToExcel, exportToPdf, exportToCsv, toCsv, printGrid, toPrintHtml } from './export';
 export type { ExportOptions, ExportSnapshot, ExportRow, ExportColumn } from './export';

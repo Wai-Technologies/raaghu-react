@@ -1,9 +1,3 @@
-/**
- * Client-side paging over the visible row list.
- * - `rows`: every visible row counts (Syncfusion TreeGrid `pageSizeMode: 'All'`).
- * - `roots`: only top-level rows count; their visible descendants stay on the same page
- *   (Syncfusion `pageSizeMode: 'Root'`).
- */
 import type { GridRowData, VisibleRow } from './types';
 
 export type PageSizeMode = 'rows' | 'roots';
@@ -36,7 +30,6 @@ export function paginateRows<T extends GridRowData>(
     return { rows: rows.slice(start, start + pageSize), page, pageCount, total };
   }
 
-  // Root mode: locate root boundaries.
   const rootStarts: number[] = [];
   for (let i = 0; i < rows.length; i++) if (rows[i].depth === 0) rootStarts.push(i);
   const total = rootStarts.length;

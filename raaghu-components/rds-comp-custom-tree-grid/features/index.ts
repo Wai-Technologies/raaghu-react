@@ -1,14 +1,3 @@
-/**
- * Opt-in feature modules (Syncfusion `<Inject services={[...]}>` equivalent).
- *
- * Each factory carries the implementation of its pipeline stage, so a grid that does not
- * pass e.g. `groupFeature()` never imports the grouping code (tree-shaken out of the bundle).
- *
- *   const features = [sortFeature(), filterFeature(), virtualizationFeature()];
- *   <RdsTreeGrid features={features} ... />
- *
- * Keep the array stable (module constant or useMemo) — a new array re-resolves features.
- */
 import { filterRowModel } from '../core/filter';
 import { groupRows } from '../core/group';
 import { paginateRows, type PageSizeMode } from '../core/paging';
@@ -312,7 +301,6 @@ export function selectionFeature(
   const checkbox = options.checkbox ?? false;
   return {
     name: 'selection',
-    // Checkbox selection is multi-select by nature.
     mode: options.mode ?? (checkbox ? 'multiple' : 'single'),
     unit: options.unit ?? 'row',
     checkbox,

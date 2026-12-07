@@ -1,4 +1,3 @@
-/** Built-in cell components: selection checkbox, select-all checkbox, command buttons. */
 import { useEffect, useRef } from 'react';
 import type { RowKey } from '../core/types';
 import { useGridCheckbox, useGridEdit } from './grid-context';
@@ -60,7 +59,6 @@ export function SelectAllCheckbox() {
 
 export type CommandButton = 'edit' | 'delete' | 'save' | 'cancel';
 
-/** Command column cell (Syncfusion `commands`): Edit / Delete, or Save / Cancel while editing. */
 // million-ignore
 export function CommandButtons({
   rowKey,

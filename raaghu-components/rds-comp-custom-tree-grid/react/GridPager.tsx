@@ -27,7 +27,6 @@ function GridPagerInner({
   const t = useGridText();
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
-  // A configured pageSize outside `pageSizes` must still be selectable.
   const sizes = pageSizes.includes(pageSize)
     ? pageSizes
     : [...pageSizes, pageSize].sort((a, b) => a - b);

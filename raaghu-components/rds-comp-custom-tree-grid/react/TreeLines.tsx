@@ -1,17 +1,3 @@
-/**
- * Tree connector lines (│ ├ └ and the drop under an expanded parent), drawn from the grid's
- * per-row tree data so they line up across rows.
- *
- * The grid draws them in the tree column with `treeLines`. To draw them elsewhere (e.g. the
- * Bowler's rail between the level pill and the chevron), render
- * `<TreeLines {...ctx} step={20} origin={5} />` inside a `position: relative` box that spans the
- * row's height; `ctx` is the cell context (`depth`, `isLastSibling`, `treeGuides`, `expanded`,
- * `hasChildren`).
- *
- * Geometry: level `i` has its vertical line at `origin + i * step` (px from the box's start
- * edge). Make `origin` the centre of the expand toggle at level 0 and `step` the indent per
- * level, so a parent's toggle sits right above its children's lines.
- */
 import type { ReactElement } from 'react';
 
 export interface TreeLinesProps {
@@ -50,7 +36,6 @@ export function TreeLines({
 }: TreeLinesProps) {
   const at = (level: number) => `calc(${px(origin)} + ${level * step}px)`;
   const lines: ReactElement[] = [];
-  // Pass-through lines of ancestors that have more children below.
   for (let i = 0; i < depth - 1 && i < 31; i++) {
     if ((treeGuides >> i) & 1) {
       lines.push(
@@ -71,7 +56,6 @@ export function TreeLines({
         className="rtg-tree-lines__h"
         style={{
           insetInlineStart: at(elbow),
-          // Parents: up to their own toggle; leaves: a little further, towards the content.
           width: hasChildren ? `calc(${step}px - ${px(origin)})` : `${step + leafReach}px`,
         }}
       />

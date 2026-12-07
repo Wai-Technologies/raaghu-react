@@ -1,4 +1,3 @@
-/** Editing rules (framework-free): editability, editor type, parsing, validation, row update. */
 import { parseBooleanText, parseLocaleDate, parseLocaleNumber } from './format';
 import { getCellValue, isEmptyValue } from './values';
 import type { EditType, GridColumn, GridRowData } from './types';
@@ -27,14 +26,6 @@ export function resolveEditType<T extends GridRowData>(column: GridColumn<T>): E
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const isoDay = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 
-/**
- * Convert editor or pasted input into the stored value. Text is parsed the way the grid
- * displays it in the current locale (`setGridFormatLocale`), so a copied cell pastes back to the
- * same value. Unparsable text is kept as-is so validation can flag it instead of storing a guess.
- * - number: '' → null; "1.234,5" (de-DE) → 1234.5; "$2,013.50" → 2013.5; "37%" → 0.37
- * - boolean: true/false, yes/no, 1/0, on/off
- * - date: local calendar dates; keeps the original's shape (Date, "YYYY-MM-DD" or ISO timestamp)
- */
 export function parseEditorValue(type: EditType, raw: unknown, original?: unknown): unknown {
   if (type === 'number') {
     if (raw === '' || raw === null || raw === undefined) return null;
@@ -55,14 +46,11 @@ export function parseEditorValue(type: EditType, raw: unknown, original?: unknow
     const date = parseLocaleDate(String(raw));
     if (!date) return raw;
     if (original instanceof Date) return date;
-    // String date columns (and new rows) keep the string shape: an ISO timestamp when the
-    // existing value is one, otherwise "YYYY-MM-DD".
     return typeof original === 'string' && original.length > 10 ? date.toISOString() : isoDay(date);
   }
   return raw;
 }
 
-/** Parse every draft field with its column's editor type. */
 export function parseDraft<T extends GridRowData>(
   columns: readonly GridColumn<T>[],
   row: T,
@@ -75,12 +63,10 @@ export function parseDraft<T extends GridRowData>(
       ? draft[col.field]
       : parseEditorValue(resolveEditType(col), draft[col.field], getCellValue(col, row));
   }
-  // Fields without a column (written by a custom editor via `ctx.setField`) pass through as is.
   for (const field of extraFields(columns, draft)) out[field] = draft[field];
   return out;
 }
 
-/** Draft keys that are not a column field (e.g. a hidden "Actual" a Plan editor also sets). */
 function extraFields<T extends GridRowData>(
   columns: readonly GridColumn<T>[],
   draft: Readonly<Record<string, unknown>>
@@ -91,7 +77,6 @@ function extraFields<T extends GridRowData>(
   return keys.filter((k) => !known.has(k));
 }
 
-/** Value shown in an editor input. */
 export function toEditorInput(type: EditType, value: unknown): string | boolean {
   if (type === 'boolean') return Boolean(value);
   if (value === null || value === undefined) return '';
@@ -105,7 +90,6 @@ export function toEditorInput(type: EditType, value: unknown): string | boolean 
   return String(value);
 }
 
-/** Built-in validation messages (translatable through the grid's `localeText`). */
 export interface ValidationMessages {
   required: (column: string) => string;
   enterNumber: string;
@@ -137,14 +121,12 @@ export function validateValue<T extends GridRowData>(
     if (type === 'number' && typeof value !== 'number') return messages.enterNumber;
     if (type === 'boolean' && typeof value !== 'boolean')
       return messages.enterBoolean ?? DEFAULT_MESSAGES.enterBoolean;
-    // A date that failed to parse is still the typed text (or an unparsable string).
     if (type === 'date' && !(value instanceof Date) && !parseLocaleDate(String(value)))
       return messages.enterDate ?? DEFAULT_MESSAGES.enterDate;
   }
   return column.validate?.(value, row) ?? undefined;
 }
 
-/** Validate every field of a draft; returns field → message (empty = valid). */
 export function validateDraft<T extends GridRowData>(
   columns: readonly GridColumn<T>[],
   draft: Readonly<Record<string, unknown>>,
@@ -161,7 +143,6 @@ export function validateDraft<T extends GridRowData>(
   return errors;
 }
 
-/** Build the updated row from a draft, honoring `valueSetter`. */
 export function applyDraft<T extends GridRowData>(
   columns: readonly GridColumn<T>[],
   row: T,
@@ -181,7 +162,6 @@ export function applyDraft<T extends GridRowData>(
   return next;
 }
 
-/** Fields whose draft value differs from the row's current value. */
 export function changedFields<T extends GridRowData>(
   columns: readonly GridColumn<T>[],
   row: T,

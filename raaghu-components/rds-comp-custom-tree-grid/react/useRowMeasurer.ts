@@ -1,22 +1,12 @@
-/**
- * Measures rendered row heights (dynamic row height mode) with one shared ResizeObserver.
- * Heights are cached by row key (stable across expand/sort), and layout recomputation is
- * batched to one per animation frame.
- */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RowKey } from '../core/types';
 
 export interface RowMeasurer {
   heights: ReadonlyMap<RowKey, number>;
-  /** Bumps when any height changes; use as a memo dependency. */
   version: number;
   getMeasureRef: (key: RowKey) => ((el: HTMLDivElement | null) => void) | undefined;
 }
 
-/**
- * @param resetKey When it changes, every cached height is dropped (zoom / density changed, so
- *   measured heights of rows off screen are stale). Rows on screen re-measure right away.
- */
 export function useRowMeasurer(enabled: boolean, resetKey?: unknown): RowMeasurer {
   const heights = useRef(new Map<RowKey, number>());
   const seenResetKey = useRef(resetKey);
@@ -85,8 +75,6 @@ export function useRowMeasurer(enabled: boolean, resetKey?: unknown): RowMeasure
           elements.current.set(key, el);
           observer.current?.observe(el);
         } else if (refCallbacks.current.get(key) === cb) {
-          // Row left the window: drop the callback so the cache cannot grow unbounded. Only our
-          // own entry: StrictMode replays ref detach after a newer callback was registered.
           refCallbacks.current.delete(key);
         }
       };
