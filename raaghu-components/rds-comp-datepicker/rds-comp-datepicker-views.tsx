@@ -294,10 +294,10 @@ const CustomTypeView = ({
             }}
           >
             Custom
+            <span className="rds-datepicker__dropdown-custom-icon" aria-hidden="true">
+              {renderPickerIcon(props.changeIcon, props.openPickerIcon)}
+            </span>
           </button>
-          <span className="rds-datepicker__dropdown-custom-icon" aria-hidden="true">
-            {renderPickerIcon(props.changeIcon, props.openPickerIcon)}
-          </span>
           {rangeVisible && (
             <PopperPanel
               anchorEl={customItemEl}
