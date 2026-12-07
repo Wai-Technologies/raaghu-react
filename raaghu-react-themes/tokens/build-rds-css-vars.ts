@@ -159,6 +159,7 @@ function sharedCssVars(): Record<string, string> {
     '--rds-letter-spacing-widest': typographyTokens.letterSpacing.widest,
     '--rds-letter-spacing-button': miscTokens.letterSpacingButton,
     '--rds-backdrop-blur': miscTokens.backdropBlur,
+    '--rds-font-size-2xs': '0.625rem', // 10px
     '--rds-font-size-xs': typographyTokens.fontSize.xs,
     '--rds-font-size-sm': typographyTokens.fontSize.sm,
     '--rds-font-size-md': typographyTokens.fontSize.base,
@@ -863,9 +864,15 @@ function sharedCssVars(): Record<string, string> {
     '--rds-size-3xl': spacingExact['3xl'],
     '--rds-size-4xl': spacingTokens[20],
     '--rds-size-6xl': spacingTokens[24],
+    '--rds-size-12': spacingTokens[3], // 12px
+    '--rds-size-20': spacingTokens[5], // 20px
+    '--rds-size-28': spacingTokens[7], // 28px
+    '--rds-size-40': spacingTokens[10], // 40px
     '--rds-size-color-btn': '32px',
     '--rds-border-radius': radiusTokens.base,
     '--rds-border-width-thin': '1px',
+    '--rds-border-width-medium': '2px',
+    '--rds-border-width-thick': '3px',
     '--rds-radius-md': radiusTokens.md,
     '--rds-blockquote-border-width': '4px',
     '--rds-shadow-sm': elevationTokens[1],
