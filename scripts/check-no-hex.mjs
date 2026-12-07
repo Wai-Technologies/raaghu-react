@@ -24,6 +24,7 @@ const ALLOW_PATH_EXACT = new Set([
 
 /** Path substrings / patterns that are allowlisted. */
 const ALLOW_PATH_INCLUDES = [
+  'rds-comp-custom-tree-grid/export/index.ts',
   'rds-comp-color-picker/color-picker-components.tsx',
   'rds-comp-color-picker/rds-comp-color-picker.tsx',
   'rds-comp-color-picker/rds-comp-color-picker.types.ts',

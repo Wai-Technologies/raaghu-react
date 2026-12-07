@@ -42,6 +42,7 @@ export { default as RdsCompAiIcon } from './rds-comp-ai-icon/rds-comp-ai-icon';
 export { default as RdsCompAiGradientTextWithIcon } from './rds-comp-ai-gradient-text-with-icon/rds-comp-ai-gradient-text-with-icon';
 export { default as RdsCompAiMessageBox } from './rds-comp-ai-message-box/rds-comp-ai-message-box';
 export { default as RdsCompAiChatHeader } from './rds-comp-ai-chat-header/rds-comp-ai-chat-header';
+export * from './rds-comp-custom-tree-grid';
 
 export type { RdsCompSpinnerProps } from './rds-comp-spinner/rds-comp-spinner';
 export type { RdsCompContributionProps } from './rds-comp-contribution/rds-comp-contribution';
