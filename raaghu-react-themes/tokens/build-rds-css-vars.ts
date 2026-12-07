@@ -496,20 +496,6 @@ function sharedCssVars(): Record<string, string> {
       componentTokens.chart?.doughnut3d?.heightMd || '300px',
     '--rds-comp-chart-doughnut-3d-height-lg':
       componentTokens.chart?.doughnut3d?.heightLg || '360px',
-    '--rds-comp-chart-doughnut-3d-tooltip-caret-center':
-      componentTokens.chart?.doughnut3d?.tooltipCaretCenter,
-    '--rds-comp-chart-doughnut-3d-tooltip-caret-size':
-      componentTokens.chart?.doughnut3d?.tooltipCaretSize,
-    '--rds-comp-chart-doughnut-3d-tooltip-caret-inset':
-      componentTokens.chart?.doughnut3d?.tooltipCaretInset,
-    '--rds-comp-chart-doughnut-3d-tooltip-caret-translate-y':
-      componentTokens.chart?.doughnut3d?.tooltipCaretTranslateY,
-    '--rds-comp-chart-doughnut-3d-tooltip-caret-nudge':
-      componentTokens.chart?.doughnut3d?.tooltipCaretNudge,
-    '--rds-comp-chart-doughnut-3d-tooltip-caret-border-style':
-      componentTokens.chart?.doughnut3d?.tooltipCaretBorderStyle,
-    '--rds-comp-chart-doughnut-3d-tooltip-caret-transparent':
-      componentTokens.chart?.doughnut3d?.tooltipCaretTransparent,
     '--rds-comp-chart-3d-pie-height': componentTokens.chart?.pie3d?.height,
     '--rds-comp-chart-3d-pie-height-small': componentTokens.chart?.pie3d?.heightSmall,
     '--rds-comp-chart-3d-pie-height-large': componentTokens.chart?.pie3d?.heightLarge,

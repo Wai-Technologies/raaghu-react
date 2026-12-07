@@ -586,20 +586,6 @@ const _componentTokensBase = {
       heightSm: '240px',
       heightMd: '300px',
       heightLg: '360px',
-      /** Tooltip caret: centered on the tip edge (CSS triangle). */
-      tooltipCaretCenter: '50%',
-      /** Tooltip caret triangle width/height before borders expand it. */
-      tooltipCaretSize: '0',
-      /** Tooltip caret edge inset (flush to tip side). */
-      tooltipCaretInset: '0',
-      /** Vertical center nudge for left/right carets. */
-      tooltipCaretTranslateY: 'translateY(-50%)',
-      /** Half-shift used with arrow offset / bottom caret. */
-      tooltipCaretNudge: '-50%',
-      /** CSS triangle border style. */
-      tooltipCaretBorderStyle: 'solid',
-      /** Transparent sides of the CSS triangle caret. */
-      tooltipCaretTransparent: 'transparent',
     },
   },
   accordion: {

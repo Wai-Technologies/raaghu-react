@@ -10,10 +10,10 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-/** Raised for the tree grid (`@waiin/raaghu-react/treegrid`): about +320 kB tarball, +1.05 MB unpacked, +316 files, +17 kB CSS. */
+/** Raised for the tree grid (`@waiin/raaghu-react/treegrid`): about +320 kB tarball, +1.05 MB unpacked, +316 files, +17 kB CSS; then +52 kB unpacked and +16 kB components.json for RdsCompDoughnutChart3D. */
 const BUDGETS = {
   tarballBytes: 1_900_000,
-  unpackedBytes: 7_800_000,
+  unpackedBytes: 7_900_000,
   // 1_170 -> 1_182 for the charts-3d subpath, then +338 for the tree grid.
   fileCount: 1_532,
   cssBytes: 890_000,
@@ -23,7 +23,7 @@ const BUDGETS = {
 /** Published files allowed to exceed `largestFileBytes`, each with its own limit. */
 const LARGE_FILE_LIMITS = {
   'dist/raaghu-react.css': BUDGETS.cssBytes,
-  'docs/ai/components.json': 380_000,
+  'docs/ai/components.json': 390_000,
   'dist/vendor/emojibase-data/en/data.json.mjs': 240_000,
   'dist/vendor/emojibase-data/en/data.json.cjs': 240_000,
 };

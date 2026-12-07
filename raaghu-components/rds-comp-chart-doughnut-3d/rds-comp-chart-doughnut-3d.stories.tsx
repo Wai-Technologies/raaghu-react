@@ -3,25 +3,19 @@ import { expect } from 'storybook/test';
 import RdsCompDoughnutChart3D from './rds-comp-chart-doughnut-3d';
 import { CHART_NAMED_VARS, CHART_SERIES_VARS } from '../chart-utils';
 
-/** Red / Orange / Yellow / Green / Blue — RDS chart tokens only. */
-const DOUGHNUT_COLORS = [
-  CHART_SERIES_VARS[0], // --rds-chart-series-1 Red
-  CHART_SERIES_VARS[4], // --rds-chart-series-5 Orange
-  CHART_SERIES_VARS[2], // --rds-chart-series-3 Yellow
-  CHART_SERIES_VARS[3], // --rds-chart-series-4 Green
-  CHART_NAMED_VARS.blueSolid, // --rds-chart-named-blue-solid Blue
-] as const;
-
-/**
- * Doughnut Red / Orange / Yellow / Green / Blue — one slice per colour (no duplicates).
- */
-const beijingData = {
+const doughnutData = {
   labels: ['Red', 'Orange', 'Yellow', 'Green', 'Blue'],
   datasets: [
     {
       label: 'Dataset 1',
       data: [15, 25, 20, 15, 25],
-      backgroundColor: [...DOUGHNUT_COLORS],
+      backgroundColor: [
+        CHART_SERIES_VARS[0],
+        CHART_SERIES_VARS[4],
+        CHART_SERIES_VARS[2],
+        CHART_SERIES_VARS[3],
+        CHART_NAMED_VARS.blueSolid,
+      ],
     },
   ],
 };
@@ -107,19 +101,9 @@ export const Default: Story = {
     depth: 45,
     innerSize: '35%',
     size: 'medium',
-    // false → colour-name legend; true → colour-name callouts.
     showDataLabels: true,
     enableHover: true,
-    data: {
-      labels: [...beijingData.labels],
-      datasets: [
-        {
-          label: 'Dataset 1',
-          data: [...beijingData.datasets[0].data],
-          backgroundColor: [...beijingData.datasets[0].backgroundColor],
-        },
-      ],
-    },
+    data: doughnutData,
   },
   play: async ({ canvas }) => {
     const chart = await canvas.findByRole('img');

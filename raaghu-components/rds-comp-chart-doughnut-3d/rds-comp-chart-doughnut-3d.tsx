@@ -21,7 +21,6 @@ import {
 } from '../chart-3d-doughnut';
 import {
   CHART_SERIES_VARS,
-  resolveChartData,
   resolveChartLabel,
   resolveDatasetColors,
 } from '../chart-utils';
@@ -185,7 +184,6 @@ function placeTooltip(el: HTMLElement, localX: number, localY: number): void {
   const stageH = stage?.clientHeight ?? el.parentElement?.clientHeight ?? 0;
   const pad = 8;
 
-  // Mobile: tip must fit inside the stage so it is never clipped by the viewport.
   const maxTipW = Math.max(stageW - pad * 2, 0);
   if (maxTipW > 0) el.style.maxWidth = `${maxTipW}px`;
 
@@ -235,7 +233,6 @@ function placeTooltip(el: HTMLElement, localX: number, localY: number): void {
     left = ringLeft - tipW - pad;
     side = 'left';
   } else {
-    // Narrow / mobile: no side room — keep tip fully on-screen above the ring.
     left = Math.min(
       Math.max(chartLeft + localX - tipW / 2, pad),
       Math.max(stageW - tipW - pad, pad),
@@ -254,7 +251,6 @@ function placeTooltip(el: HTMLElement, localX: number, localY: number): void {
     Math.max(stageH - tipH - pad, pad),
   );
 
-  // Final clamp — entire tip stays inside the stage (and viewport).
   const minLeft = Math.max(pad, pad - stageLeft);
   const maxLeft = Math.min(
     stageW - tipW - pad,
@@ -355,18 +351,10 @@ const RdsCompDoughnutChart3D = ({
     );
   }, [hoverSlice]);
 
-  const chartTitle = title;
-  const chartSubtitle = subtitle;
-  const resolved = resolveChartData(
-    'RdsCompDoughnutChart3D',
-    data,
-    undefined,
-    undefined,
-    false,
-  );
-  const themedDatasets = resolveDatasetColors(resolved.datasets);
-  const primaryDataset = themedDatasets[0];
-  const slices = buildSlices(resolved.labels, primaryDataset);
+  const labels = data?.labels;
+  const datasets = data?.datasets ?? [];
+  const primaryDataset = resolveDatasetColors(datasets)[0];
+  const slices = buildSlices(labels, primaryDataset);
   const sliceTotal = slices.reduce((sum, slice) => sum + Math.max(slice.value, 0), 0);
   const hoverPercent =
     hoverSlice && sliceTotal > 0
@@ -377,42 +365,34 @@ const RdsCompDoughnutChart3D = ({
   const describedBy = chartAccessibleDescribedBy(
     accessibleAltId,
     description,
-    resolved.labels,
-    resolved.datasets,
+    labels,
+    datasets,
   );
 
-  const defaultLabelParts = [
-    '3D doughnut chart:',
-    ...[chartTitle, chartSubtitle].filter(Boolean),
-  ];
+  const headingParts = [title, subtitle].filter(Boolean);
   const resolvedAriaLabel = resolveChartLabel(
     'RdsCompDoughnutChart3D',
     ariaLabel,
     undefined,
-    defaultLabelParts.length > 1 ? defaultLabelParts.join(' ') : '3D doughnut chart',
+    headingParts.length ? `3D doughnut chart: ${headingParts.join(' ')}` : '3D doughnut chart',
   );
 
   const resolvedHeight = cssSize(height) ?? SIZE_HEIGHT[size] ?? SIZE_HEIGHT.medium;
 
-  const { containerRef } = useChart3D(
-    {
-      buildOptions: () => ({
-        slices,
-        alpha,
-        extrusion: resolveExtrusion(depth),
-        innerSize,
-        autoRotate: options?.autoRotate ?? false,
-        padAngle: options?.padAngle ?? 0,
-        showDataLabels,
-        enableHover,
-        presetSize: size,
-        onCalloutsChange: handleCalloutsChange,
-        onHoverChange: handleHoverChange,
-      }),
-      onReady: (container) => {
-        container.style.aspectRatio = '';
-      },
-    },
+  const containerRef = useChart3D(
+    () => ({
+      slices,
+      alpha,
+      extrusion: resolveExtrusion(depth),
+      innerSize,
+      autoRotate: options?.autoRotate ?? false,
+      padAngle: options?.padAngle ?? 0,
+      showDataLabels,
+      enableHover,
+      presetSize: size,
+      onCalloutsChange: handleCalloutsChange,
+      onHoverChange: handleHoverChange,
+    }),
     [
       slices,
       options,
@@ -448,17 +428,17 @@ const RdsCompDoughnutChart3D = ({
       overflow="hidden"
       sx={sx}
     >
-      {(chartTitle || chartSubtitle) && (
+      {headingParts.length > 0 && (
         <RdsBox
           className="rds-comp-chart-doughnut-3d__header"
           textAlign="center"
           width="100%"
         >
-          {chartTitle ? (
-            <h3 className="rds-comp-chart-doughnut-3d__title">{chartTitle}</h3>
+          {title ? (
+            <h3 className="rds-comp-chart-doughnut-3d__title">{title}</h3>
           ) : null}
-          {chartSubtitle ? (
-            <p className="rds-comp-chart-doughnut-3d__subtitle">{chartSubtitle}</p>
+          {subtitle ? (
+            <p className="rds-comp-chart-doughnut-3d__subtitle">{subtitle}</p>
           ) : null}
         </RdsBox>
       )}
@@ -645,8 +625,8 @@ const RdsCompDoughnutChart3D = ({
       <ChartAccessibleAlternative
         summaryId={accessibleAltId}
         description={description}
-        labels={resolved.labels}
-        datasets={resolved.datasets}
+        labels={labels}
+        datasets={datasets}
       />
     </RdsBox>
   );

@@ -6,7 +6,6 @@
   color: var(--rds-text-primary);
   font-family: var(--rds-font-family-base);
   box-sizing: border-box;
-  // Allow side tooltips to paint outside the chart frame.
   overflow: visible;
 
   &__header {
@@ -72,7 +71,6 @@
   }
 
   &__tooltip {
-    // Highcharts-compact tip size (matches demo tooltip proportions).
     width: max-content;
     min-width: var(--rds-tooltip-min-width);
     max-width: min(var(--rds-tooltip-max-width), calc(100% - var(--rds-spacing-md)));
@@ -85,60 +83,40 @@
     font-size: var(--rds-font-size-xs);
     line-height: var(--rds-line-height-tight);
     white-space: nowrap;
-    // Caret points toward the slice; side flips with data-tooltip-side.
     &::before {
       content: '';
       position: absolute;
-      top: var(--rds-comp-chart-doughnut-3d-tooltip-caret-center);
-      width: var(--rds-comp-chart-doughnut-3d-tooltip-caret-size);
-      height: var(--rds-comp-chart-doughnut-3d-tooltip-caret-size);
-      border-style: var(--rds-comp-chart-doughnut-3d-tooltip-caret-border-style);
+      top: 50%;
+      width: 0;
+      height: 0;
+      border-style: solid;
       pointer-events: none;
-      transform: var(--rds-comp-chart-doughnut-3d-tooltip-caret-translate-y);
+      transform: translateY(-50%);
     }
 
     &[data-tooltip-side='right']::before {
-      left: var(--rds-comp-chart-doughnut-3d-tooltip-caret-inset);
+      left: 0;
       border-width: var(--rds-tooltip-arrow-offset) var(--rds-tooltip-arrow-offset)
-        var(--rds-tooltip-arrow-offset) var(--rds-comp-chart-doughnut-3d-tooltip-caret-size);
-      border-color: var(--rds-comp-chart-doughnut-3d-tooltip-caret-transparent)
-        var(--rds-tooltip-bg) var(--rds-comp-chart-doughnut-3d-tooltip-caret-transparent)
-        var(--rds-comp-chart-doughnut-3d-tooltip-caret-transparent);
-      transform: translate(
-        calc(-1 * var(--rds-tooltip-arrow-offset)),
-        var(--rds-comp-chart-doughnut-3d-tooltip-caret-nudge)
-      );
+        var(--rds-tooltip-arrow-offset) 0;
+      border-color: transparent var(--rds-tooltip-bg) transparent transparent;
+      transform: translate(calc(-1 * var(--rds-tooltip-arrow-offset)), -50%);
     }
 
     &[data-tooltip-side='left']::before {
-      right: var(--rds-comp-chart-doughnut-3d-tooltip-caret-inset);
-      border-width: var(--rds-tooltip-arrow-offset)
-        var(--rds-comp-chart-doughnut-3d-tooltip-caret-size) var(--rds-tooltip-arrow-offset)
+      right: 0;
+      border-width: var(--rds-tooltip-arrow-offset) 0 var(--rds-tooltip-arrow-offset)
         var(--rds-tooltip-arrow-offset);
-      border-color: var(--rds-comp-chart-doughnut-3d-tooltip-caret-transparent)
-        var(--rds-comp-chart-doughnut-3d-tooltip-caret-transparent)
-        var(--rds-comp-chart-doughnut-3d-tooltip-caret-transparent) var(--rds-tooltip-bg);
-      transform: translate(
-        var(--rds-tooltip-arrow-offset),
-        var(--rds-comp-chart-doughnut-3d-tooltip-caret-nudge)
-      );
+      border-color: transparent transparent transparent var(--rds-tooltip-bg);
+      transform: translate(var(--rds-tooltip-arrow-offset), -50%);
     }
 
-    // Mobile fallback: tip above the doughnut, caret points down.
     &[data-tooltip-side='bottom']::before {
       top: auto;
-      bottom: var(--rds-comp-chart-doughnut-3d-tooltip-caret-inset);
-      left: var(--rds-comp-chart-doughnut-3d-tooltip-caret-center);
-      border-width: var(--rds-tooltip-arrow-offset) var(--rds-tooltip-arrow-offset)
-        var(--rds-comp-chart-doughnut-3d-tooltip-caret-size);
-      border-color: var(--rds-tooltip-bg)
-        var(--rds-comp-chart-doughnut-3d-tooltip-caret-transparent)
-        var(--rds-comp-chart-doughnut-3d-tooltip-caret-transparent)
-        var(--rds-comp-chart-doughnut-3d-tooltip-caret-transparent);
-      transform: translate(
-        var(--rds-comp-chart-doughnut-3d-tooltip-caret-nudge),
-        var(--rds-tooltip-arrow-offset)
-      );
+      bottom: 0;
+      left: 50%;
+      border-width: var(--rds-tooltip-arrow-offset) var(--rds-tooltip-arrow-offset) 0;
+      border-color: var(--rds-tooltip-bg) transparent transparent transparent;
+      transform: translate(-50%, var(--rds-tooltip-arrow-offset));
     }
   }
 
@@ -160,7 +138,6 @@
   }
 
   &__tooltip-series {
-    // Slightly muted label vs bold value (Highcharts tip hierarchy).
     color: color-mix(in srgb, var(--rds-tooltip-color) 72%, transparent);
     font-size: var(--rds-font-size-xs);
     font-weight: var(--rds-font-weight-regular);

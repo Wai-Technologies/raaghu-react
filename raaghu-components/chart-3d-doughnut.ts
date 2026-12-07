@@ -38,13 +38,8 @@ export interface Chart3DDoughnutSceneOptions {
   alpha?: number;
   /** Extrusion depth units (depth prop / 80). @default 0.55 */
   extrusion?: number;
-  /**
-   * Inner hole size. Prefer this over `innerRadiusRatio` so px values
-   * resolve against the live radius.
-   */
+  /** Inner hole size (`"35%"`, 0–1 ratio, or px diameter). @default '50%' */
   innerSize?: number | string;
-  /** Inner radius as a 0–1 ratio of the outer radius. @default 0.5 */
-  innerRadiusRatio?: number;
   /** Gap between slices in radians. @default 0 */
   padAngle?: number;
   /** Slowly rotate the doughnut (honours prefers-reduced-motion). @default false */
@@ -362,11 +357,6 @@ export function createChart3DDoughnutScene(
   let hoveredIndex: number | null = null;
   let layout: LayoutCache | null = null;
 
-  /**
-   * Cylinder wall as continuous bands (not per-step quads).
-   * Quad tessellation left vertical “stripe” lines when slices go translucent on hover.
-   * `facingSign` > 0 → outer wall (front); < 0 → inner hole.
-   */
   const drawCylinderWall = (
     start: number,
     end: number,
@@ -411,35 +401,6 @@ export function createChart3DDoughnutScene(
     if (runStart !== null) flush(angles[angles.length - 1]);
   };
 
-  const drawOuterWall = (
-    arc: SliceArc,
-    ox: number,
-    oy: number,
-    outerRx: number,
-    outerRy: number,
-    depthY: number,
-    fill: string,
-  ) => {
-    drawCylinderWall(arc.start, arc.end, ox, oy, outerRx, outerRy, depthY, fill, 1);
-  };
-
-  const drawInnerWall = (
-    arc: SliceArc,
-    ox: number,
-    oy: number,
-    innerRx: number,
-    innerRy: number,
-    depthY: number,
-    fill: string,
-  ) => {
-    if (innerRx <= 0) return;
-    drawCylinderWall(arc.start, arc.end, ox, oy, innerRx, innerRy, depthY, fill, -1);
-  };
-
-  /**
-   * Radial cut face — only when slices are gapped (`padAngle`) or exploded on hover.
-   * Drawing these on a continuous pie creates the hard vertical “shadow” seam.
-   */
   const drawRadialEdge = (
     angle: number,
     ox: number,
@@ -491,7 +452,6 @@ export function createChart3DDoughnutScene(
     ctx.fillStyle = fill;
     ctx.fill();
 
-    // Rim stroke only when fully opaque — translucent hover makes strokes read as lines.
     if (!strokeRim) return;
     ctx.strokeStyle = fill;
     ctx.lineWidth = 1.15;
@@ -527,44 +487,22 @@ export function createChart3DDoughnutScene(
     const isNarrow = width > 0 && width < 420;
     const labelGap = isNarrow ? 16 : 18;
     const edgePad = isNarrow ? 4 : 16;
-    // Keep colour names (Green / Orange / …) clear of the 3D rim on mobile.
     const rimClear = isNarrow ? 14 : 8;
     const rimLeft = cx - outerRx - rimClear;
     const rimRight = cx + outerRx + rimClear;
     const draft = arcs.map((arc) => {
-      const sinMid = Math.sin(arc.mid);
-      const cosMid = Math.cos(arc.mid);
-      const bottomFactor = Math.max(sinMid, 0);
-      const isBottom = bottomFactor > 0.55;
-      const alignRight = cosMid >= 0;
+      const isBottom = Math.sin(arc.mid) > 0.55;
+      const alignRight = Math.cos(arc.mid) >= 0;
       const elbowRx =
         outerRx * (isNarrow ? (isBottom ? 1.3 : 1.26) : isBottom ? 1.32 : 1.22);
       const elbowRy =
         outerRy * (isNarrow ? (isBottom ? 1.34 : 1.28) : isBottom ? 1.36 : 1.26);
       const rim = ellipsePoint(cx, cy, outerRx * 0.98, outerRy * 0.98, arc.mid);
       const elbow = ellipsePoint(cx, cy, elbowRx, elbowRy, arc.mid);
-      const labelPad = isNarrow
-        ? isBottom
-          ? 18
-          : 16
-        : isBottom
-          ? 28
-          : 22;
-      // Bottom labels (Yellow) clear the extrusion, but stay beside the slice — not under it.
+      const labelPad = isNarrow ? (isBottom ? 18 : 16) : isBottom ? 28 : 22;
       const depthClear = isBottom ? depthY * 0.55 + (isNarrow ? 12 : 16) : 0;
-      let labelX = alignRight ? elbow.x + labelPad : elbow.x - labelPad;
+      const labelX = alignRight ? elbow.x + labelPad : elbow.x - labelPad;
       const labelY = elbow.y + depthClear;
-      if (width > 0) {
-        if (alignRight) {
-          // Anchor at text start — must sit right of the rim.
-          labelX = Math.max(labelX, rimRight);
-          labelX = Math.min(labelX, width - edgePad);
-        } else {
-          // Anchor at text end (translate -100%) — must sit left of the rim.
-          labelX = Math.min(labelX, rimLeft);
-          labelX = Math.max(labelX, edgePad);
-        }
-      }
       return {
         index: arc.index,
         label: arc.label,
@@ -608,7 +546,6 @@ export function createChart3DDoughnutScene(
             c.labelX = Math.max(c.labelX, rimRight);
             c.labelX = Math.min(c.labelX, width - edgePad);
           } else {
-            // Prefer rim clearance over pulling Green/Orange onto the doughnut.
             c.labelX = Math.min(c.labelX, rimLeft);
             c.labelX = Math.max(c.labelX, edgePad);
           }
@@ -617,11 +554,10 @@ export function createChart3DDoughnutScene(
       return sorted;
     };
 
-    const next = [
+    callouts = [
       ...placeStack(draft.filter((c) => c.alignRight)),
       ...placeStack(draft.filter((c) => !c.alignRight)),
     ];
-    callouts = next;
     options.onCalloutsChange?.(callouts);
   };
 
@@ -644,14 +580,10 @@ export function createChart3DDoughnutScene(
     const depthPx = Math.max((options.extrusion ?? 0.55) * 80, 16);
     const padAngle = Math.max(options.padAngle ?? 0, 0);
 
-    // Framing: presetSize sets a clear Small / Medium / Large step.
-    // On narrow viewports width caps the box, so scale by preset — and clamp
-    // so the ring never touches the left/right edges (mobile overflow).
     const frameBox = Math.min(width, height);
     const labelsOn = options.showDataLabels !== false;
     const preset = options.presetSize ?? 'medium';
     const isNarrow = width < 420;
-    // With callouts on mobile, leave side gutters so Green / Orange stay readable.
     const PRESET_SCALE = {
       small: labelsOn ? (isNarrow ? 0.18 : 0.26) : isNarrow ? 0.28 : 0.32,
       medium: labelsOn ? (isNarrow ? 0.22 : 0.32) : isNarrow ? 0.34 : 0.38,
@@ -674,10 +606,7 @@ export function createChart3DDoughnutScene(
 
     const outerRx = rx;
     const outerRy = ry;
-    const innerRx =
-      options.innerSize !== undefined
-        ? resolveInnerRadiusPx(options.innerSize, rx)
-        : rx * Math.min(Math.max(options.innerRadiusRatio ?? 0.5, 0), 0.9);
+    const innerRx = resolveInnerRadiusPx(options.innerSize, rx);
     const innerRy = outerRy * (innerRx / Math.max(outerRx, 1));
 
     layout = { cx, cy, outerRx, outerRy, innerRx, innerRy, depthY, arcs };
@@ -697,44 +626,29 @@ export function createChart3DDoughnutScene(
 
     const drawSlice = (arc: SliceArc, faces: 'sides' | 'top') => {
       const hovered = hoveredIndex === arc.index;
-      const opacity = hovering
-        ? hovered
-          ? ACTIVE_OPACITY
-          : INACTIVE_OPACITY
-        : ACTIVE_OPACITY;
+      const opacity = hovering && !hovered ? INACTIVE_OPACITY : ACTIVE_OPACITY;
       const explode = hovered ? HOVER_EXPLODE : 0;
       const ox = cx + Math.cos(arc.mid) * explode;
       const oy = cy + Math.sin(arc.mid) * explode;
       const baseTop = hovered ? arc.hoverColor : arc.color;
-      const baseSide = hovered ? darkenColor(arc.hoverColor, 0.18) : arc.sideColor;
-      const top = withAlpha(baseTop, opacity);
-      const side = withAlpha(baseSide, opacity);
-      const edge = withAlpha(darkenColor(baseTop, 0.14), opacity);
 
-      if (faces === 'sides') {
-        // Gaps only — never draw radial cut faces on hover (they show as vertical lines).
-        if (padAngle > 0.001) {
-          drawRadialEdge(arc.start, ox, oy, outerRx, outerRy, innerRx, innerRy, depthY, edge);
-          drawRadialEdge(arc.end, ox, oy, outerRx, outerRy, innerRx, innerRy, depthY, edge);
-        }
-        drawOuterWall(arc, ox, oy, outerRx, outerRy, depthY, side);
-        drawInnerWall(
-          arc,
-          ox,
-          oy,
-          innerRx,
-          innerRy,
-          depthY,
-          withAlpha(darkenColor(baseTop, 0.26), opacity),
-        );
+      if (faces === 'top') {
+        drawTop(arc, ox, oy, outerRx, outerRy, innerRx, innerRy, withAlpha(baseTop, opacity), opacity >= 0.99);
         return;
       }
 
-      drawTop(arc, ox, oy, outerRx, outerRy, innerRx, innerRy, top, opacity >= 0.99);
+      if (padAngle > 0.001) {
+        const edge = withAlpha(darkenColor(baseTop, 0.14), opacity);
+        drawRadialEdge(arc.start, ox, oy, outerRx, outerRy, innerRx, innerRy, depthY, edge);
+        drawRadialEdge(arc.end, ox, oy, outerRx, outerRy, innerRx, innerRy, depthY, edge);
+      }
+      const side = withAlpha(hovered ? darkenColor(arc.hoverColor, 0.18) : arc.sideColor, opacity);
+      drawCylinderWall(arc.start, arc.end, ox, oy, outerRx, outerRy, depthY, side, 1);
+      const innerWall = withAlpha(darkenColor(baseTop, 0.26), opacity);
+      drawCylinderWall(arc.start, arc.end, ox, oy, innerRx, innerRy, depthY, innerWall, -1);
     };
 
     sideOrder.forEach((arc) => drawSlice(arc, 'sides'));
-    // Tops: inactive first, hovered last so the solid slice sits on top.
     const topOrder = hovering
       ? [...arcs].sort((a, b) => {
           if (a.index === hoveredIndex) return 1;
@@ -771,7 +685,6 @@ export function createChart3DDoughnutScene(
 
   const setHovered = (next: number | null, localX = 0, localY = 0) => {
     if (hoveredIndex === next) {
-      // Same slice: only refresh pointer position for the tooltip ref (no repaint).
       if (next !== null) emitHover(next, localX, localY);
       return;
     }
@@ -804,7 +717,6 @@ export function createChart3DDoughnutScene(
     if (destroyed) return;
     if (options.autoRotate && !prefersReducedMotion()) {
       rotation += 0.008;
-      // Skip React callout sync while spinning to avoid 60fps re-renders.
       paint({ syncLabels: false });
       frameId = requestAnimationFrame(renderFrame);
     } else {
