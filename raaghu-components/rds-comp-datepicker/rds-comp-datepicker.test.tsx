@@ -297,12 +297,12 @@ describe('RdsDatepicker', () => {
       expect(after.map((m) => m.value)).toEqual(['4', '5', '6']);
     });
 
-    it('shows labelled month/year selects and navigation for the Dropdown style', async () => {
+    it('shows labelled month/year selects without arrow navigation for the Dropdown style', async () => {
       setup({ value: new Date(2025, 0, 15), datePickerStyleType: DatePickerStyleType.Dropdown, layout: DatePickerLayout.Default });
       await userEvent.click(openButton());
-      expect(screen.getByRole('combobox', { name: 'Month' })).toBeInTheDocument();
-      expect(screen.getByRole('combobox', { name: 'Year' })).toBeInTheDocument();
-      await userEvent.click(screen.getByRole('button', { name: 'Next Month' }));
+      expect(screen.queryByRole('button', { name: 'Next Month' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Previous Month' })).not.toBeInTheDocument();
+      await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Month' }), '1');
       expect((screen.getByRole('combobox', { name: 'Month' }) as HTMLSelectElement).value).toBe('1');
       await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Year' }), '2030');
       expect((screen.getByRole('combobox', { name: 'Year' }) as HTMLSelectElement).value).toBe('2030');

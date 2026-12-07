@@ -18,17 +18,14 @@ const AGE_GROUPS = [
   "90+",
 ] as const;
 
-/** Illustrative enrollment counts by age band (demo only). */
 const ENROLLMENT_BY_AGE = [
   42000, 88000, 112000, 96000, 74000, 51000, 28000, 16000, 7500, 2100,
 ] as const;
 
-/** Built outside story `args` so CSF indexing stays serializable. */
 const enrollmentCylinderOptions: ChartOptions<"bar"> = {
   responsive: true,
   maintainAspectRatio: false,
   layout: {
-    // Equal L/R + balanced T/B so the 3D scene sits centered in the plot.
     padding: { top: 20, right: 44, bottom: 44, left: 44 },
   },
   plugins: {
@@ -159,9 +156,6 @@ const meta = {
     sx: { control: false, table: { disable: true } },
     plugins: { control: false, table: { disable: true } },
     ref: { control: false, table: { disable: true } },
-    labels: { control: false, table: { disable: true } },
-    dataSets: { control: false, table: { disable: true } },
-    chartLabel: { control: false, table: { disable: true } },
   },
 } satisfies Meta<typeof RdsCompCylinder3dChart>;
 
@@ -169,7 +163,6 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** Default cylinder demo — sidebar label is Default only. */
 export const Default: Story = {
   render: (args) => (
     <RdsBox
@@ -179,12 +172,6 @@ export const Default: Story = {
       alignItems="stretch"
       justifyContent="center"
       minWidth={0}
-      sx={{
-        width: "min(calc(100vw - var(--rds-spacing-xl-px)), var(--rds-breakpoint-800))",
-        maxWidth: "100%",
-        marginInline: "auto",
-        boxSizing: "border-box",
-      }}
     >
       <RdsCompCylinder3dChart {...args} options={enrollmentCylinderOptions} />
     </RdsBox>
@@ -192,7 +179,6 @@ export const Default: Story = {
   args: {
     id: "cylinder-3d-default",
     ariaLabel: "Program enrollment by age group",
-    height: "var(--rds-comp-chart-cylinder-3d-height)",
     options: {
       responsive: true,
       maintainAspectRatio: false,

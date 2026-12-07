@@ -1,4 +1,4 @@
-import { useId, useMemo, type Ref } from "react";
+import { useId, type Ref } from "react";
 import clsx from "clsx";
 import {
   Chart,
@@ -11,16 +11,12 @@ import RdsBox, { type RdsBoxProps } from "../../raaghu-elements/rds-box/rds-box"
 import { registerBarChart } from "../chart-js-register";
 
 registerBarChart();
-import { applyCanvasSize, resolveChartData, resolveChartLabel } from "../chart-utils";
+import { resolveChartData, resolveChartLabel } from "../chart-utils";
 import {
   ChartAccessibleAlternative,
   chartAccessibleDescribedBy,
 } from "../chart-accessible-alternative";
 import { useChart } from "../use-chart";
-import {
-  createBarChartExternalTooltip,
-  type BarChartExternalTooltipOptions,
-} from "./chart-bar-external-tooltip";
 import "./rds-comp-chart-bar.scss";
 
 /** Props for {@link RdsCompBarChart}. */
@@ -49,16 +45,6 @@ export interface RdsCompBarChartProps
   /** @deprecated Use `ariaLabel` instead. */
   chartLabel?: string;
   /**
-   * When true, uses the Raaghu HTML accent tooltip instead of the default Chart.js tooltip.
-   * Ignored if `options.plugins.tooltip.external` is already set.
-   * @default false
-   */
-  customTooltip?: boolean;
-  /** Suffix for custom tooltip values (e.g. `" million"`). */
-  tooltipValueSuffix?: string;
-  /** Extra options for {@link customTooltip}. */
-  customTooltipOptions?: Omit<BarChartExternalTooltipOptions, "valueSuffix">;
-  /**
    * Layout mode. `historic` uses the historic population demo shell
    * (stretch alignment, historic height tokens, summary styling).
    * @default 'default'
@@ -68,71 +54,35 @@ export interface RdsCompBarChartProps
   ref?: Ref<HTMLDivElement>;
 }
 
-function withCustomTooltip(
-  options: ChartOptions<"bar">,
-  enabled: boolean,
-  valueSuffix: string | undefined,
-  extra: Omit<BarChartExternalTooltipOptions, "valueSuffix"> | undefined,
-): ChartOptions<"bar"> {
-  if (!enabled || options.plugins?.tooltip?.external) return options;
-  return {
-    ...options,
-    plugins: {
-      ...options.plugins,
-      tooltip: {
-        ...options.plugins?.tooltip,
-        enabled: false,
-        external: createBarChartExternalTooltip({ ...extra, valueSuffix }),
-      },
-    },
-  };
-}
+const cssSize = (value: string | number): string =>
+  typeof value === "number" ? `${value}px` : value;
 
-const resolveBarPlotHeight = (
-  id: RdsCompBarChartProps["id"],
-  height?: string | number,
-): string => {
-  if (height != null) {
-    return typeof height === "number" ? `${height}px` : String(height);
-  }
-  if (id === "barchart1") {
-    return "var(--rds-comp-chart-bar-barchart1-height, 65vh)";
-  }
-  if (id === "histogram") {
-    return "var(--rds-comp-chart-bar-histogram-size)";
-  }
+const resolveBarPlotHeight = (id: string, height?: string | number): string => {
+  if (height != null) return cssSize(height);
+  if (id === "barchart1") return "var(--rds-comp-chart-bar-barchart1-height, 65vh)";
+  if (id === "histogram") return "var(--rds-comp-chart-bar-histogram-size)";
   return "var(--rds-comp-chart-bar-default-height, 76vh)";
 };
 
-/**
- * Size the fixed plot box (Chart.js parent). Never grow the canvas from its own
- * content — that feedback loop blew Historic up to ~13k px tall.
- */
-const applyBarCanvasSizing = (
-  chart: Chart,
-  id: RdsCompBarChartProps["id"],
+const resolveBarPlotWidth = (
+  id: string,
   height?: string | number,
   width?: string | number,
-) => {
-  const plot = chart.canvas.parentElement as HTMLElement | null;
-  const plotHeight = resolveBarPlotHeight(id, height);
+): string => {
+  if (id === "histogram" && height == null) return "var(--rds-comp-chart-bar-histogram-size)";
+  return width != null ? cssSize(width) : "100%";
+};
+
+const applyBarCanvasSizing = (chart: Chart, plotHeight: string, plotWidth: string) => {
+  const plot = chart.canvas.parentElement;
   if (plot?.classList.contains("rds-comp-chart-bar__plot")) {
     plot.style.height = plotHeight;
-    if (id === "histogram" && height == null) {
-      plot.style.width = "var(--rds-comp-chart-bar-histogram-size)";
-    } else {
-      plot.style.width = width != null
-        ? typeof width === "number"
-          ? `${width}px`
-          : String(width)
-        : "100%";
-    }
+    plot.style.width = plotWidth;
   }
   chart.canvas.style.display = "block";
   chart.canvas.style.width = "100%";
   chart.canvas.style.height = "100%";
   chart.canvas.style.maxWidth = "100%";
-  applyCanvasSize(chart.canvas, undefined, width);
 };
 
 const RdsCompBarChart = ({
@@ -147,9 +97,6 @@ const RdsCompBarChart = ({
   ariaLabel,
   description,
   chartLabel,
-  customTooltip = false,
-  tooltipValueSuffix,
-  customTooltipOptions,
   layout = "default",
   className,
   ref,
@@ -164,35 +111,20 @@ const RdsCompBarChart = ({
     resolved.labels,
     resolved.datasets,
   );
-  const chartOptions = useMemo(
-    () =>
-      withCustomTooltip(
-        { responsive: true, maintainAspectRatio: false, ...options },
-        customTooltip,
-        tooltipValueSuffix,
-        customTooltipOptions,
-      ),
-    [options, customTooltip, tooltipValueSuffix, customTooltipOptions],
-  );
+  const plotHeight = resolveBarPlotHeight(id, height);
+  const plotWidth = resolveBarPlotWidth(id, height, width);
   const { canvasRef } = useChart(
     {
       type: "bar",
       labels: resolved.labels,
       datasets: resolved.datasets,
-      options: chartOptions,
+      options: { responsive: true, maintainAspectRatio: false, ...options },
       plugins,
-      onCreate: (chart) => applyBarCanvasSizing(chart, id, height, width),
+      onCreate: (chart) => applyBarCanvasSizing(chart, plotHeight, plotWidth),
     },
-    [chartOptions, resolved.labels, resolved.datasets, plugins, height, width, id]
+    [options, resolved.labels, resolved.datasets, plugins, plotHeight, plotWidth]
   );
 
-  const plotHeight = resolveBarPlotHeight(id, height);
-  const plotWidth =
-    width != null
-      ? typeof width === "number"
-        ? `${width}px`
-        : String(width)
-      : "100%";
   const isHistoric = layout === "historic";
 
   return (
@@ -208,7 +140,6 @@ const RdsCompBarChart = ({
       className={clsx(
         "rds-comp-chart-bar",
         isHistoric && "rds-comp-chart-bar--historic",
-        customTooltip && "rds-comp-chart-bar--custom-tooltip",
         className,
       )}
       sx={sx}
@@ -242,5 +173,3 @@ const RdsCompBarChart = ({
 
 RdsCompBarChart.displayName = "RdsCompBarChart";
 export default RdsCompBarChart;
-export type { BarChartExternalTooltipOptions };
-export { createBarChartExternalTooltip };

@@ -1,6 +1,5 @@
 @use '../../raaghu-react-themes/tokens/breakpoints' as bp;
 
-/* Layout (flex / width / position) lives on RdsBox — SCSS is tokens only. */
 .rds-comp-chart-bar {
     font-family: var(--rds-font-family-base);
     color: var(--rds-text-primary);
@@ -72,7 +71,6 @@
         }
     }
 
-    /* Uses RDS tooltip tokens — white surface + dark text in dark mode. */
     &__hover-tooltip {
         position: absolute;
         z-index: var(--rds-z-index-tooltip);
@@ -90,11 +88,9 @@
         line-height: var(--rds-line-height-tight);
         opacity: 0;
         pointer-events: none;
-        /* Drop-shadow follows the arrow shape (box-shadow would not). */
         filter: drop-shadow(var(--rds-tooltip-arrow-shadow));
         transition: opacity var(--rds-transition-fast) var(--rds-transition-timing);
 
-        /* Arrow pointing at the bar (left side). */
         &::before {
             content: '';
             position: absolute;
@@ -140,7 +136,6 @@
         font-size: var(--rds-font-size-xs);
     }
 
-    /* Same token as readable label text — avoids near-white value on white bg. */
     &__hover-tooltip-value {
         color: var(--rds-tooltip-color);
         font-weight: var(--rds-font-weight-bold);

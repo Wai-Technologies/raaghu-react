@@ -37,18 +37,20 @@ jest.mock("chart.js", () => {
 
 const defaultProps = {
   id: "cylinder-3d-1",
-  labels: ["0-9", "10-19", "20-29"],
-  dataSets: [
-    {
-      label: "Cases",
-      data: [10, 20, 15],
-      backgroundColor: [
-        "var(--rds-chart-series-1)",
-        "var(--rds-chart-series-2)",
-        "var(--rds-chart-series-3)",
-      ],
-    },
-  ],
+  data: {
+    labels: ["0-9", "10-19", "20-29"],
+    datasets: [
+      {
+        label: "Cases",
+        data: [10, 20, 15],
+        backgroundColor: [
+          "var(--rds-chart-series-1)",
+          "var(--rds-chart-series-2)",
+          "var(--rds-chart-series-3)",
+        ],
+      },
+    ],
+  },
   options: {
     responsive: true,
     maintainAspectRatio: false,
@@ -97,22 +99,6 @@ describe("RdsCompCylinder3dChart", () => {
       expect(root).toHaveClass("extra-cylinder");
       expect(root).toHaveAttribute("data-demo", "yes");
       expect(ref.current).toBe(root);
-    });
-
-    it("prefers data over deprecated labels/dataSets", () => {
-      const { container } = render(
-        <RdsCompCylinder3dChart
-          id="cylinder-data"
-          options={defaultProps.options}
-          data={{
-            labels: ["A", "B"],
-            datasets: [{ label: "S", data: [1, 2] }],
-          }}
-          labels={["ignored"]}
-          dataSets={[{ label: "ignored", data: [9] }]}
-        />,
-      );
-      expect(container.querySelector("canvas")).toBeInTheDocument();
     });
 
     it("accepts options3d without crashing", () => {

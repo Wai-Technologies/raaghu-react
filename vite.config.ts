@@ -66,7 +66,7 @@ function prependStaticTokensCss(): Plugin {
 function addUseClientDirective(): Plugin {
   const directive = '"use client";\n';
   const subpathEntries =
-    'index|charts|charts-3d|editor|date|kanban|timeline|video|map|lottie';
+    'index|charts|charts-3d|editor|date|kanban|timeline|video|map|lottie|treegrid';
   const isClientModule = (fileName: string) =>
     !fileName.includes('vendor') &&
     (/\/rds-[^/]+\/rds-[^/]+\.(mjs|cjs)$/.test(fileName) ||
@@ -111,6 +111,7 @@ export default defineConfig(() => {
           video: path.resolve(__dirname, 'video.ts'),
           map: path.resolve(__dirname, 'map.ts'),
           lottie: path.resolve(__dirname, 'lottie.ts'),
+          treegrid: path.resolve(__dirname, 'treegrid.ts'),
         },
         name: 'RaaghuReact',
         formats: ['es', 'cjs'],

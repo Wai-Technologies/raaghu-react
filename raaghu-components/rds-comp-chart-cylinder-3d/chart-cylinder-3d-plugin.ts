@@ -26,7 +26,6 @@ export interface Cylinder3dViewOptions {
 
 const PLUGIN_ID = "rdsCylinder3d";
 
-/** Match `--rds-breakpoint-480` / `extendedBreakpointTokens['480']`. */
 const CYLINDER_MOBILE_MAX_WIDTH = Number.parseInt(
   extendedBreakpointTokens["480"],
   10,
@@ -35,7 +34,6 @@ const CYLINDER_MOBILE_MAX_WIDTH = Number.parseInt(
 type Rgba = { r: number; g: number; b: number; a: number };
 type Pt = { x: number; y: number };
 
-/** Hit box for a drawn cylinder (Chart.js bars are remapped into the 3D box). */
 type CylinderHit = {
   datasetIndex: number;
   index: number;
@@ -64,17 +62,14 @@ function isCylinderMobile(chart: Chart): boolean {
   return w > 0 && w < CYLINDER_MOBILE_MAX_WIDTH;
 }
 
-/**
- * Mobile-only tick density. Does not overwrite consumer fonts, title, subtitle,
- * axis titles, or layout padding.
- */
 function applyCylinderMobileLayout(chart: CylinderChart): boolean {
   const mobile = isCylinderMobile(chart);
+  const wasMobile = chart.$rdsCylinderMobile === true;
   const needsUpdate = chart.$rdsCylinderMobile !== mobile;
   chart.$rdsCylinderMobile = mobile;
 
   const yScale = chart.options.scales?.y;
-  if (yScale && typeof yScale === "object") {
+  if (yScale && typeof yScale === "object" && (mobile || wasMobile)) {
     if (!yScale.ticks) yScale.ticks = {};
     yScale.ticks.maxTicksLimit = mobile ? 5 : undefined;
   }
@@ -82,7 +77,6 @@ function applyCylinderMobileLayout(chart: CylinderChart): boolean {
   return needsUpdate;
 }
 
-/** Resolve `var(--rds-…)` (and plain colours) to a canvas-paintable value. */
 function resolvePaintColor(input: string): string {
   const seriesFallback = getCSSVar("--rds-chart-series-1");
   if (!input) return seriesFallback || chartMutedColor();
@@ -163,10 +157,6 @@ function resolveBarColor(chart: Chart<"bar">, datasetIndex: number, index: numbe
   return resolvePaintColor(seriesFallback);
 }
 
-/**
- * Map alpha/beta/depth/viewDistance onto screen skew for the 3D box.
- * `depth` is relative to the plot (not raw px). Larger `viewDistance` flattens skew.
- */
 function skewFromView(
   alphaDeg: number,
   betaDeg: number,
@@ -197,7 +187,6 @@ function skewFromView(
       Math.max(plotHeight * (mobile ? 0.04 : 0.06), rawY),
     ),
     ellipseRatio: Math.min(0.72, 0.38 + Math.sin(alpha) * 0.55),
-    depth,
   };
 }
 
@@ -220,10 +209,6 @@ function fillPath(ctx: CanvasRenderingContext2D, pts: Pt[], fill: string): void 
   ctx.fill();
 }
 
-/**
- * Cylinder sitting ON the floor: upright body + elliptical top —
- * no bottom bulge hanging below the floor. Height follows the y-scale.
- */
 function drawCylinder(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -237,7 +222,6 @@ function drawCylinder(
 
   const ry = Math.max(2.5, radius * ellipseRatio);
   const topY = Math.min(top, bottom);
-  // Zero / near-zero: draw a flat disc so the category is still visible.
   const drawTop = bottom - topY < 1 ? bottom - 1 : topY;
   if (bottom - drawTop <= 0) return;
 
@@ -254,13 +238,11 @@ function drawCylinder(
   grad.addColorStop(0.42, rgba(midC));
   grad.addColorStop(1, rgba(rightC));
 
-  // Soft contact oval on the floor (fully above the floor line — does not hang below).
   ctx.beginPath();
   ctx.ellipse(cx, bottom - 1, radius * 1.05, Math.max(1.5, ry * 0.45), 0, 0, Math.PI * 2);
   ctx.fillStyle = rgba(foot, 0.35);
   ctx.fill();
 
-  // Body: vertical sides flush to the floor (straight bottom, no underside bulge).
   ctx.beginPath();
   ctx.moveTo(cx - radius, drawTop);
   ctx.lineTo(cx - radius, bottom);
@@ -271,7 +253,6 @@ function drawCylinder(
   ctx.fillStyle = grad;
   ctx.fill();
 
-  // Cap
   ctx.beginPath();
   ctx.ellipse(cx, drawTop, radius, ry, 0, 0, Math.PI * 2);
   ctx.fillStyle = rgba(cap);
@@ -280,7 +261,6 @@ function drawCylinder(
   ctx.strokeStyle = rgba(capEdge, 0.75);
   ctx.stroke();
 
-  // Soft highlight on cap
   ctx.beginPath();
   ctx.ellipse(
     cx - radius * 0.2,
@@ -319,8 +299,6 @@ function drawScene(
     mobile,
   );
 
-  // Center the 3D front face in chartArea; reserve depth pad on the right/top.
-  // Extra top inset so tall candle caps are not clipped by the box lid / title.
   const hInset = mobile ? 4 : 8;
   const vInsetTop = mobile ? 10 : 14;
   const vInsetBottom = mobile ? 6 : 8;
@@ -352,7 +330,6 @@ function drawScene(
   ctx.lineWidth = 1;
   ctx.strokeStyle = gridStroke;
 
-  // Transparent faces — only grid edges (no solid chart background fill).
   const faceFill = getCSSVar("--rds-action-hover") || "transparent";
   fillPath(ctx, [bfl, bfr, bbr, bbl], faceFill);
   fillPath(ctx, [bfr, bbr, tbr, tfr], faceFill);
@@ -364,7 +341,6 @@ function drawScene(
   strokePath(ctx, [tfl, tbl], false);
   strokePath(ctx, [tbl, tfl, tfr, tbr]);
 
-  // Map Chart.js y pixels into the 3D front face so grids and cylinders share one scale.
   const scaleTop = yScale.top;
   const scaleBottom = yScale.bottom;
   const mapYToBox = (yPix: number): number => {
@@ -372,7 +348,6 @@ function drawScene(
     return boxBottom - t * (boxBottom - boxTop);
   };
 
-  // Horizontal grid from y ticks on back + right wall
   (yScale.ticks ?? []).forEach((tick) => {
     const yFront = mapYToBox(yScale.getPixelForValue(tick.value));
     if (yFront < boxTop - 2 || yFront > boxBottom + 2) return;
@@ -395,7 +370,6 @@ function drawScene(
     );
   });
 
-  // Vertical grid on back wall + floor
   const labels = chart.data.labels ?? [];
   const count = Math.max(labels.length, 1);
   for (let i = 0; i <= count; i += 1) {
@@ -420,7 +394,6 @@ function drawScene(
     );
   }
 
-  // Sit halfway into the box depth so columns align with mid-depth grids.
   const midT = 0.5;
   const hits: CylinderHit[] = [];
   const hitPad = 6;
@@ -441,13 +414,11 @@ function drawScene(
       const value = typeof raw === "number" ? raw : Number(raw);
       if (!Number.isFinite(value)) return;
 
-      // Category + series offset so multiple datasets do not stack on one X.
       const u =
         (index + (seriesSlotIndex + 0.5) / seriesCount) / Math.max(count, 1);
       const cxFront = boxLeft + (boxRight - boxLeft) * u;
       const cx = cxFront + skewX * midT;
 
-      // Same scale→box map as gridlines so a 100k cylinder meets the 100k line.
       const yValue = mapYToBox(yScale.getPixelForValue(value));
       const yZero = mapYToBox(yScale.getPixelForValue(0));
       const frontTop = Math.min(yValue, yZero);
@@ -479,13 +450,10 @@ function drawScene(
 
   (chart as CylinderChart).$rdsCylinderHits = hits;
 
-  // Redraw floor front edge so candles sit cleanly on the plane (covers any base).
   ctx.strokeStyle = gridStroke;
   ctx.lineWidth = 1;
   strokePath(ctx, [bfl, bfr], false);
 
-  // Age labels under the matching cylinder (same mid-depth X as each candle).
-  // Mobile: keep labels horizontal (readable) — not the vertical -90° style.
   ctx.fillStyle = textMuted;
   const labelFontPx = mobile ? 8 : 11;
   ctx.font = `${labelFontPx}px ${getCSSVar("--rds-font-family-base", "sans-serif")}`;
@@ -495,7 +463,6 @@ function drawScene(
   labels.forEach((label, index) => {
     const text = String(label);
     const u = (index + 0.5) / count;
-    // Match cylinder `cx` so each age sits under the same candle.
     const x = boxLeft + (boxRight - boxLeft) * u + skewX * midT;
     const y = boxBottom + (mobile ? 6 : 12);
     ctx.save();
@@ -508,11 +475,6 @@ function drawScene(
   ctx.restore();
 }
 
-/**
- * Chart.js plugin that draws a 3D cylinder column chart:
- * perspective floor/walls and upright shaded cylindrical columns.
- * Hover uses custom hit-boxes (default bar geometry is not rewritten).
- */
 export function createCylinder3dPlugin(
   view: Cylinder3dViewOptions = {},
 ): Plugin<"bar"> {
@@ -536,23 +498,18 @@ export function createCylinder3dPlugin(
     },
     beforeDatasetDraw() {
       if (!enabled) return;
-      // Suppress default bars; cylinders are drawn in afterDatasetsDraw.
       return false;
     },
     afterDatasetsDraw(chart) {
       if (!enabled) return;
       drawScene(chart as Chart<"bar">, alpha, beta, depth, viewDistance);
     },
-    /**
-     * Cylinders are drawn offset from default bar positions, so built-in
-     * intersect can miss. Hit-test our remapped boxes and drive the tooltip.
-     */
     afterEvent(chart, args) {
       if (!enabled || args.replay) return;
       const event = args.event;
       if (!event) return;
       const type = event.type;
-      if (type !== "mousemove" && type !== "mouseout" && type !== "click") return;
+      if (type !== "mousemove" && type !== "mousedown" && type !== "mouseout" && type !== "click") return;
 
       const cylinderChart = chart as CylinderChart;
       const hits = cylinderChart.$rdsCylinderHits ?? [];
@@ -594,4 +551,3 @@ export function createCylinder3dPlugin(
   };
 }
 
-export { PLUGIN_ID as CYLINDER_3D_PLUGIN_ID };

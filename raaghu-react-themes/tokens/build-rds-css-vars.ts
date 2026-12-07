@@ -495,6 +495,12 @@ function sharedCssVars(): Record<string, string> {
       componentTokens.chart?.bar?.historicHeight || '400px',
     '--rds-comp-chart-bar-historic-mobile-height':
       componentTokens.chart?.bar?.historicMobileHeight || '460px',
+    '--rds-comp-chart-doughnut-3d-height-sm':
+      componentTokens.chart?.doughnut3d?.heightSm || '240px',
+    '--rds-comp-chart-doughnut-3d-height-md':
+      componentTokens.chart?.doughnut3d?.heightMd || '300px',
+    '--rds-comp-chart-doughnut-3d-height-lg':
+      componentTokens.chart?.doughnut3d?.heightLg || '360px',
     '--rds-comp-chart-3d-pie-height': componentTokens.chart?.pie3d?.height,
     '--rds-comp-chart-3d-pie-height-small': componentTokens.chart?.pie3d?.heightSmall,
     '--rds-comp-chart-3d-pie-height-large': componentTokens.chart?.pie3d?.heightLarge,

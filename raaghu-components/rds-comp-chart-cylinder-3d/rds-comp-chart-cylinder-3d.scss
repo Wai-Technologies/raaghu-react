@@ -1,6 +1,5 @@
 @use '../../raaghu-react-themes/tokens/breakpoints' as bp;
 
-/* Layout (flex / width / position) lives on RdsBox where possible. */
 .rds-comp-chart-cylinder-3d {
   font-family: var(--rds-font-family-base);
   color: var(--rds-text-primary);
@@ -31,7 +30,6 @@
   }
 }
 
-/* Story shell: fill available width up to the desktop cap; never overflow mobile. */
 .rds-comp-chart-cylinder-3d-story {
   width: min(
     calc(100vw - var(--rds-spacing-xl-px)),
