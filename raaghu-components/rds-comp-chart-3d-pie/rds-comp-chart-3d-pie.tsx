@@ -1,8 +1,6 @@
 import {
-  useCallback,
   useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -17,11 +15,13 @@ import {
 import clsx from "clsx";
 import { Box } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material/styles";
-import { Canvas, useFrame, useStore, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart-accessible-alternative";
-import { easeOutCubic } from "./pie-intro-easing";
-import { chartSeriesColors, getCSSVar, useChartThemeMode } from "../chart-utils";
+import { CanvasStoreBridge, useCanvasResizeSync } from "../chart-3d-shared/chart-3d-canvas";
+import { easeOutCubic } from "../chart-3d-shared/chart-3d-easing";
+import { chart3dColors, prefersReducedMotion, toCssSize } from "../chart-3d-shared/chart-3d-utils";
+import { useChartThemeMode } from "../chart-utils";
 import { pie3dTokens } from "../../raaghu-react-themes/tokens/pie3d-tokens";
 import "./rds-comp-chart-3d-pie.scss";
 
@@ -157,43 +157,6 @@ function PieIntro({ target, animate }: { target: RefObject<THREE.Group | null>; 
   return null;
 }
 
-/** The React Three Fiber store of the canvas. */
-type CanvasStore = ReturnType<typeof useStore>;
-
-/** Passes the canvas store up to the chart so it can size the canvas before paint. Renders nothing. */
-function CanvasStoreBridge({ onStore }: { onStore: (store: CanvasStore | null) => void }) {
-  const store = useStore();
-  useLayoutEffect(() => {
-    onStore(store);
-    return () => onStore(null);
-  }, [store, onStore]);
-  return null;
-}
-
-/** Resolves `var(--name, fallback)` to its computed value. Other colour strings are returned unchanged. */
-function resolveCssColor(value: string): string {
-  const match = value.match(/^var\((--[\w-]+)(?:,\s*([^)]+))?\)$/);
-  if (!match) return value;
-  return getCSSVar(match[1], match[2]?.trim() ?? "");
-}
-
-/** True when the user asks for reduced motion. False on the server, where there is no window. */
-function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
-}
-
-/**
- * Colour for each slice: the dataset colour when given, otherwise the series palette.
- * It reads CSS variables, which differ in light and dark mode, so callers recompute it when the theme changes.
- */
-function sliceColors(count: number, custom: string[] | undefined): string[] {
-  const palette = chartSeriesColors();
-  return Array.from({ length: count }, (_, index) => {
-    const color = custom?.[index];
-    return color ? resolveCssColor(color) : palette[index % palette.length];
-  });
-}
-
 interface PieSlice {
   /** Index of the value this slice was built from. */
   index: number;
@@ -240,11 +203,6 @@ function buildPieSlices(values: number[]): PieSlice[] {
     start = end;
   });
   return slices;
-}
-
-/** Converts a number (px) or CSS length to a CSS size. */
-function toCssSize(value: string | number | undefined): string | undefined {
-  return typeof value === "number" ? `${value}px` : value;
 }
 
 interface SliceMeshProps {
@@ -535,18 +493,7 @@ const RdsComp3DPieChart = ({
   const tooltipRef = useRef<HTMLDivElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
   const labelsRef = useRef<HTMLDivElement>(null);
-  const canvasStoreRef = useRef<CanvasStore | null>(null);
-  const handleCanvasStore = useCallback((store: CanvasStore | null) => {
-    canvasStoreRef.current = store;
-  }, []);
-
-  useLayoutEffect(() => {
-    const wrapper = areaRef.current?.firstElementChild;
-    const store = canvasStoreRef.current;
-    if (!store || !(wrapper instanceof HTMLElement)) return;
-    const box = wrapper.getBoundingClientRect();
-    if (box.width > 0 && box.height > 0) store.getState().setSize(box.width, box.height);
-  }, [height, width, size, className]);
+  const handleCanvasStore = useCanvasResizeSync(areaRef, `${height}|${width}|${size}|${className}`);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [animate] = useState(() => !prefersReducedMotion());
 
@@ -560,7 +507,7 @@ const RdsComp3DPieChart = ({
   const customColors = dataset?.backgroundColor;
   const valueCount = values?.length ?? 0;
   const colors = useMemo(
-    () => sliceColors(valueCount, customColors),
+    () => chart3dColors(valueCount, customColors),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [valueCount, customColors, themeMode],
   );

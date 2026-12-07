@@ -44,7 +44,6 @@ const sceneChild = (name: string) =>
 const tiltGroup = () => lastScene().children[2] as SceneChild;
 const scaleGroup = () => tiltGroup().props.children as SceneChild;
 
-/** Props of each slice element in the scene (one `SliceMesh` per slice). */
 type SliceProps = {
   slice: { index: number; value: number; percent: number; bottom: number; top: number };
   color: string;

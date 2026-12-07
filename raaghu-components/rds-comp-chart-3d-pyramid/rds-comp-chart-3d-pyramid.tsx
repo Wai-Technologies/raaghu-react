@@ -638,15 +638,6 @@ const RdsComp3DPyramidChart = ({
     [valueCount, customColors, themeMode],
   );
   const nameOf = (index: number) => labels?.[index] ?? `Slice ${index + 1}`;
-  const legendItems = useMemo(
-    () =>
-      slices.map((slice) => ({
-        index: slice.index,
-        label: labels?.[slice.index] ?? `Slice ${slice.index + 1}`,
-        color: colors[slice.index],
-      })),
-    [slices, labels, colors],
-  );
   const labelTexts = slices.map((slice) => `${nameOf(slice.index)} (${formatValue(slice.value)})`);
   const lightIntensity = themeMode === "dark" ? LIGHT_AMBIENT_DARK : LIGHT_AMBIENT;
   const describedBy = chartAccessibleDescribedBy(accessibleAltId, description, labels, data.datasets);
@@ -682,16 +673,16 @@ const RdsComp3DPyramidChart = ({
         </div>
       ) : null}
       {subtitle ? <div className="rds-comp-chart-3d-pyramid__subtitle">{subtitle}</div> : null}
-      {legend && legendItems.length > 0 ? (
+      {legend && slices.length > 0 ? (
         <ul className="rds-comp-chart-3d-pyramid__legend">
-          {legendItems.map((item) => (
-            <li key={item.index} className="rds-comp-chart-3d-pyramid__legend-item">
+          {slices.map((slice) => (
+            <li key={slice.index} className="rds-comp-chart-3d-pyramid__legend-item">
               <span
                 className="rds-comp-chart-3d-pyramid__swatch"
-                style={{ backgroundColor: item.color }}
+                style={{ backgroundColor: colors[slice.index] }}
                 aria-hidden="true"
               />
-              {item.label}
+              {nameOf(slice.index)}
             </li>
           ))}
         </ul>

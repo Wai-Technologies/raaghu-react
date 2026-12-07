@@ -3,11 +3,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import RdsComp3DPyramidChart from "./rds-comp-chart-3d-pyramid";
 
-/** Story args: the component props, with the 3D settings as separate controls instead of one `options` object. */
 type PyramidStoryArgs = ComponentProps<typeof RdsComp3DPyramidChart> & {
-  /** Tilt of the pyramid, in degrees. */
   alpha?: number;
-  /** What names the pyramid shows: a list above it, or labels on the slices. */
   labelMode?: "list" | "chart";
 };
 
@@ -141,7 +138,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A sales funnel, first stage at the bottom. The same data as the Highcharts `pyramid3d` demo. */
 const funnelData = {
   labels: ["Website visits", "Downloads", "Requested price list", "Invoice sent", "Finalized"],
   datasets: [
@@ -159,7 +155,6 @@ const funnelData = {
   ],
 };
 
-/** Title and pyramid only: the Labels control starts unset, so no names show until an option is chosen. First story, so the docs page opens on it. */
 export const Default: Story = {
   args: {
     id: "chart-3d-pyramid",
@@ -175,7 +170,6 @@ export const Default: Story = {
   },
 };
 
-/** A list of names above the chart instead of labels on the slices. */
 export const LabelsInList: Story = {
   args: {
     id: "chart-3d-pyramid-legend",
@@ -190,7 +184,6 @@ export const LabelsInList: Story = {
   },
 };
 
-/** Looking down on the pyramid more, so the base ellipse opens up. */
 export const Tilted: Story = {
   args: {
     id: "chart-3d-pyramid-tilted",
@@ -201,7 +194,6 @@ export const Tilted: Story = {
   },
 };
 
-/** Looking at the pyramid side-on. */
 export const SideOn: Story = {
   args: {
     id: "chart-3d-pyramid-side-on",
@@ -242,7 +234,6 @@ export const Large: Story = {
   },
 };
 
-/** Labels on the chart at the Small size, where the names use the smaller phone text. */
 export const LabelsOnChartSmall: Story = {
   args: {
     id: "chart-3d-pyramid-labels-small",
@@ -253,7 +244,6 @@ export const LabelsOnChartSmall: Story = {
   },
 };
 
-/** Values shown as currency through `formatValue`. */
 export const CustomValueFormat: Story = {
   args: {
     id: "chart-3d-pyramid-format",

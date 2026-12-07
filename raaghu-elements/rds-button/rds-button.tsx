@@ -177,7 +177,13 @@ const RdsButton = ({
         {
           '& .MuiButton-startIcon': { margin: 0 },
           '& .MuiButton-endIcon': { margin: 0 },
-          ...(hasIcons ? { padding: 'var(--rds-spacing-compact)' } : {}),
+          ...(hasIcons
+            ? {
+                padding: 'var(--rds-spacing-compact)',
+                paddingInlineStart: resolvedStartIcon ? undefined : 'var(--rds-spacing-sm)',
+                paddingInlineEnd: resolvedEndIcon ? undefined : 'var(--rds-spacing-sm)',
+              }
+            : {}),
         },
         ...toSxArray(sx),
       ]}

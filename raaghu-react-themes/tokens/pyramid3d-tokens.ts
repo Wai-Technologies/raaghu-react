@@ -1,11 +1,3 @@
-/**
- * 3D pyramid chart tokens. Kept in their own module so the 3D chart imports just these values.
- * Re-exported from design-tokens.ts and used as componentTokens.chart.pyramid3d.
- *
- * Lives outside design-tokens.ts on purpose: the bundler keeps the whole design-tokens
- * module (its merged top-level statement is impure), which would pull the full token set
- * into the charts-3d bundle.
- */
 export const pyramid3dTokens = {
   /** Medium chart height (also the default). */
   height: '420px',

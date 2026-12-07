@@ -53,7 +53,6 @@ const INTRO_START_SCALE = num(pyramid3dTokens.introStartScale);
 const WIDTH_RATIO = num(pyramid3dTokens.widthRatio);
 const HEIGHT_RATIO = num(pyramid3dTokens.heightRatio);
 const MAX_BASE_TO_HEIGHT = num(pyramid3dTokens.maxBaseToHeight);
-/** Base radius in px for a chart: the width share, but never more than the shape (base to height) allows. */
 const baseRadiusPx = (width: number, height: number) =>
   Math.min((WIDTH_RATIO * width) / 2, (MAX_BASE_TO_HEIGHT * HEIGHT_RATIO * height) / 2);
 const CENTER_Y = num(pyramid3dTokens.centerY);
@@ -121,7 +120,6 @@ const meshesOf = (scene: THREE.Object3D) => {
   return found;
 };
 
-/** Projects a point of the unit cone to px in the canvas, the way the chart does. */
 const toPx = (view: Awaited<ReturnType<typeof mountScene>>, x: number, y: number, z: number) => {
   const { camera, scene, size } = view.store.getState();
   const scale = scene.getObjectByName('scale') as THREE.Group;
@@ -327,7 +325,6 @@ describe('fitPyramidToHeight', () => {
   const fit = (tiltDegrees: number, radius = RADIUS) =>
     fitPyramidToHeight({ radius, tilt: THREE.MathUtils.degToRad(tiltDegrees), available: AVAILABLE, centre: CENTRE });
 
-  /** Screen heights, in scene units, of the apex and the front and back of the base. */
   const reach = (tiltDegrees: number, radius = RADIUS) => {
     const { radius: r, height, baseY } = fit(tiltDegrees, radius);
     const tilt = THREE.MathUtils.degToRad(tiltDegrees);

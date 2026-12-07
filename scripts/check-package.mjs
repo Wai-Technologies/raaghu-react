@@ -10,22 +10,20 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
+/** Raised for the tree grid (`@waiin/raaghu-react/treegrid`): about +320 kB tarball, +1.05 MB unpacked, +316 files, +17 kB CSS; then +52 kB unpacked and +16 kB components.json for RdsCompDoughnutChart3D; then +18 kB unpacked, +8 files, +1.4 kB CSS for RdsCompCylinder3dChart; then +23 kB tarball, +58 kB unpacked, +19 files, +2 kB CSS, +4 kB components.json for RdsComp3DPyramidChart. */
 const BUDGETS = {
-  tarballBytes: 1_500_000,
-  unpackedBytes: 6_600_000,
-  // Raised 1_170 -> 1_182 for the charts-3d subpath (new entry plus its component, chart
-  // helpers and type declarations), then 1_182 -> 1_206 for the 3D pyramid chart and shared
-  // helpers, then 1_206 -> 1_210 when both 3D pie and pyramid ship on charts-3d. Tarball and
-  // unpacked sizes are still within budget.
-  fileCount: 1_210,
-  cssBytes: 860_000,
+  tarballBytes: 1_950_000,
+  unpackedBytes: 8_100_000,
+  // 1_170 -> 1_182 for the charts-3d subpath, then +338 for the tree grid.
+  fileCount: 1_570,
+  cssBytes: 900_000,
   largestFileBytes: 200_000,
 };
 
 /** Published files allowed to exceed `largestFileBytes`, each with its own limit. */
 const LARGE_FILE_LIMITS = {
   'dist/raaghu-react.css': BUDGETS.cssBytes,
-  'docs/ai/components.json': 380_000,
+  'docs/ai/components.json': 400_000,
   'dist/vendor/emojibase-data/en/data.json.mjs': 240_000,
   'dist/vendor/emojibase-data/en/data.json.cjs': 240_000,
 };
