@@ -546,3 +546,11 @@
       transform: rotate(360deg);
     }
   }
+
+@media (max-width: 360px) {
+  .rds-loader {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+  }
+}

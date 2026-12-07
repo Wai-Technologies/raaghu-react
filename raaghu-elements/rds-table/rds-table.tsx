@@ -29,10 +29,14 @@ export interface RdsTableProps extends Omit<TableProps, 'children'> {
   className?: string;
   sortBy?: string;
   sortDirection?: 'asc' | 'desc';
+  getRowKey?: (row: Record<string, unknown>, index: number) => string | number;
   onSortChange?: (columnId: string | undefined, direction: 'asc' | 'desc' | undefined) => void;
   defaultSortBy?: string;
   defaultSortDirection?: 'asc' | 'desc';
 }
+
+const defaultGetRowKey = (row: Record<string, unknown>, index: number) =>
+  (row['id'] ?? row['key'] ?? index) as string | number;
 
 const RdsTable = React.forwardRef<HTMLDivElement, RdsTableProps>(function RdsTable({
   columns,
@@ -51,6 +55,7 @@ const RdsTable = React.forwardRef<HTMLDivElement, RdsTableProps>(function RdsTab
   sortBy: controlledSortBy,
   sortDirection: controlledSortDirection,
   onSortChange,
+  getRowKey = defaultGetRowKey,
   defaultSortBy,
   defaultSortDirection = 'asc',
   sx,
@@ -59,6 +64,7 @@ const RdsTable = React.forwardRef<HTMLDivElement, RdsTableProps>(function RdsTab
 }, ref) {
   const [internalSelectedRows, setInternalSelectedRows] = React.useState<string[]>([]);
   const currentSelectedRows = onRowSelect ? selectedRows : internalSelectedRows;
+  const selectedSet = React.useMemo(() => new Set(currentSelectedRows.map(String)), [currentSelectedRows]);
   const handleRowSelection = onRowSelect || setInternalSelectedRows;
 
   const [cellCheckboxSelected, setCellCheckboxSelected] = React.useState<Set<string | number>>(new Set());
@@ -129,8 +135,8 @@ const RdsTable = React.forwardRef<HTMLDivElement, RdsTableProps>(function RdsTab
   };
 
   const checkboxRowIds = React.useMemo<(string | number)[]>(
-    () => rows.map((r) => r['id'] ?? r['key']).filter((id: unknown) => id !== undefined) as (string | number)[],
-    [rows]
+    () => rows.map((r, i) => getRowKey(r, i)),
+    [rows, getRowKey]
   );
   const isAllCellCheckboxSelected =
     checkboxRowIds.length > 0 && checkboxRowIds.every((id) => cellCheckboxSelected.has(id));
@@ -149,27 +155,32 @@ const RdsTable = React.forwardRef<HTMLDivElement, RdsTableProps>(function RdsTab
     onPageChange?.(0);
   };
 
-  const displayRows = pagination
-    ? sortedRows.slice(internalPage * internalPageSize, (internalPage + 1) * internalPageSize)
+  const isServerPaged =
+    pagination && totalRows !== undefined && totalRows > rows.length && rows.length <= internalPageSize;
+  const lastPage = Math.max(0, Math.ceil(sortedRows.length / internalPageSize) - 1);
+  const currentPage = pagination && !isServerPaged ? Math.min(internalPage, lastPage) : internalPage;
+  const pageStart = pagination && !isServerPaged ? currentPage * internalPageSize : 0;
+  const displayRows = pagination && !isServerPaged
+    ? sortedRows.slice(pageStart, pageStart + internalPageSize)
     : sortedRows;
-  const displayRowIds = displayRows.map((row) => (row['id'] || row['key']) as string);
+  const displayRowIds = displayRows.map((row, i) => getRowKey(row, pageStart + i) as string);
 
   const handleSelectAll = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.checked) {
-      handleRowSelection([...currentSelectedRows, ...displayRowIds.filter((id) => !currentSelectedRows.includes(id))]);
+      handleRowSelection([...currentSelectedRows, ...displayRowIds.filter((id) => !selectedSet.has(String(id)))]);
     } else {
-      handleRowSelection(currentSelectedRows.filter((id) => !displayRowIds.includes(id)));
+      handleRowSelection(currentSelectedRows.filter((id) => !displayRowIds.some((rowId) => String(rowId) === String(id))));
     }
   };
 
   const handleSelectRow = (rowId: string) => {
-    const newSelected = currentSelectedRows.includes(rowId)
-      ? currentSelectedRows.filter((id) => id !== rowId)
+    const newSelected = selectedSet.has(String(rowId))
+      ? currentSelectedRows.filter((id) => String(id) !== String(rowId))
       : [...currentSelectedRows, rowId];
     handleRowSelection(newSelected);
   };
 
-  const selectedOnPage = displayRowIds.filter((id) => currentSelectedRows.includes(id)).length;
+  const selectedOnPage = displayRowIds.filter((id) => selectedSet.has(String(id))).length;
   const isAllSelected = selectable && displayRowIds.length > 0 && selectedOnPage === displayRowIds.length;
   const isIndeterminate = selectable && selectedOnPage > 0 && selectedOnPage < displayRowIds.length;
 
@@ -196,9 +207,12 @@ const RdsTable = React.forwardRef<HTMLDivElement, RdsTableProps>(function RdsTab
           />
           <TableBodyRows
             rows={displayRows}
+            getRowKey={getRowKey}
+            indexOffset={pageStart}
             columns={columns}
             selectable={selectable}
             currentSelectedRows={currentSelectedRows}
+            selectedSet={selectedSet}
             handleSelectRow={handleSelectRow}
             cellCheckboxSelected={cellCheckboxSelected}
             cellRadioSelected={cellRadioSelected}
@@ -213,7 +227,7 @@ const RdsTable = React.forwardRef<HTMLDivElement, RdsTableProps>(function RdsTab
           component="div"
           count={totalRows || rows.length}
           rowsPerPage={internalPageSize}
-          page={internalPage}
+          page={currentPage}
           onPageChange={handleChangePage}
           onRowsPerPageChange={handleChangeRowsPerPage}
         />

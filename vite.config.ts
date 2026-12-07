@@ -3,6 +3,30 @@ import react from '@vitejs/plugin-react'
 import million from 'million/compiler'
 import millionConfig from './million.config'
 import path from "path";
+import { existsSync, readFileSync } from 'fs';
+import pkg from './package.json';
+
+const externalPackages = [
+  ...Object.keys(pkg.dependencies ?? {}),
+  ...Object.keys(pkg.peerDependencies ?? {}),
+];
+
+const hasExportsMap = (name: string) => {
+  const manifest = path.resolve(__dirname, 'node_modules', name, 'package.json');
+  return existsSync(manifest) && JSON.parse(readFileSync(manifest, 'utf8')).exports !== undefined;
+};
+
+const subpathExternal = new Set(externalPackages.filter(hasExportsMap));
+
+export const isExternalPackage = (id: string) => {
+  if (id.endsWith('.css')) return false;
+  return externalPackages.some((name) =>
+    id === name || (id.startsWith(`${name}/`) && subpathExternal.has(name)));
+};
+
+const outputName = (entryName: string) => entryName.replace(/node_modules/g, 'vendor');
+
+export const libTarget = ['chrome107', 'edge107', 'firefox104', 'safari16'];
 
 export default defineConfig(({ command }) => {
   return {
@@ -17,29 +41,24 @@ export default defineConfig(({ command }) => {
       },
     },
     build: {
-      // Keep in sync with "browserslist" in package.json.
-      target: ['chrome107', 'edge107', 'firefox104', 'safari16'],
-      cssTarget: ['chrome107', 'edge107', 'firefox104', 'safari16'],
+      target: libTarget,
+      cssTarget: libTarget,
       lib: {
         entry: path.resolve(__dirname, 'index.ts'),
-        name: 'RaaghuReact',
-        formats: ['es', 'cjs', 'umd'],
-        fileName: (format) => ({ es: 'raaghu-react.es.mjs', cjs: 'raaghu-react.cjs' }[format as string] ?? `raaghu-react.${format}.js`)
+        formats: ['es', 'cjs'],
+        cssFileName: 'raaghu-react',
+        fileName: (format, entryName) =>
+          format === 'es' ? `esm/${outputName(entryName)}.mjs` : `cjs/${outputName(entryName)}.cjs`,
       },
       rollupOptions: {
-        external: ['react', 'react-dom', '@mui/material', '@emotion/react', '@emotion/styled', 'exceljs', 'jspdf', 'jspdf-autotable'],
+        external: isExternalPackage,
         output: {
+          preserveModules: true,
+          preserveModulesRoot: __dirname,
           interop: 'auto',
-          // Ship source maps without embedding the original sources.
+          exports: 'named',
           sourcemapExcludeSources: true,
-          globals: {
-            react: 'React',
-            'react-dom': 'ReactDOM',
-            '@mui/material': 'MuiMaterial',
-            '@emotion/react': 'EmotionReact',
-            '@emotion/styled': 'EmotionStyled'
-          }
-        }
+        },
       },
       sourcemap: true,
       emptyOutDir: true,

@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
 import RdsCompTreeStructure, { TreeLevel, IconType } from './rds-comp-tree-structure';
@@ -15,8 +15,8 @@ jest.mock('./fileTypeIcons', () => ({
 }), { virtual: false });
 jest.mock('../../raaghu-elements/rds-checkbox/rds-checkbox', () => ({
   __esModule: true,
-  default: ({ checked, onChange }: any) => (
-    <input type="checkbox" checked={checked} onChange={onChange} data-testid="rds-checkbox" />
+  default: ({ checked, status, onChange }: any) => (
+    <input type="checkbox" checked={checked ?? status === 'checked'} onChange={onChange} data-testid="rds-checkbox" />
   ),
 }));
 jest.mock('@mui/icons-material/ChevronRight', () => ({ __esModule: true, default: () => <span data-testid="chevron-right" /> }));
@@ -102,6 +102,18 @@ describe('RdsCompTreeStructure', () => {
     });
   });
 
+  describe('Controlled checkedNodes (CMP-04)', () => {
+    it('follows checkedNodes prop changes', () => {
+      const { rerender } = render(
+        <RdsCompTreeStructure treeData={sampleTreeData} showCheckbox checkedNodes={[1]} />
+      );
+      const boxes = () => screen.getAllByTestId('rds-checkbox') as HTMLInputElement[];
+      expect(boxes().map((b) => b.checked)).toEqual([true, false]);
+      rerender(<RdsCompTreeStructure treeData={sampleTreeData} showCheckbox checkedNodes={[4]} />);
+      expect(boxes().map((b) => b.checked)).toEqual([false, true]);
+    });
+  });
+
   describe('Accessibility', () => {
     it('has no axe accessibility violations', async () => {
       const { container } = render(
@@ -111,4 +123,17 @@ describe('RdsCompTreeStructure', () => {
       expect(results).toHaveNoViolations();
     });
   });
+
+  describe('Tree semantics (A11Y-20)', () => {
+    it('exposes tree roles, aria-expanded and a checkbox label', () => {
+      const { container } = render(
+        <RdsCompTreeStructure treeData={sampleTreeData} showChewron showCheckbox level={TreeLevel.Level2} />
+      );
+      expect(container.querySelector('[role="tree"]')).toBeInTheDocument();
+      expect(container.querySelectorAll('[role="treeitem"]').length).toBeGreaterThan(0);
+      const toggle = container.querySelector('button[aria-label="Toggle node"]') as HTMLElement;
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    });
+  });
+
 });

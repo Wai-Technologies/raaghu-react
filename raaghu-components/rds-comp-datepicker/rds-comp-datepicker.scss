@@ -895,11 +895,11 @@ font-weight: var(--rds-font-weight-bold);
 @include bp.between(400, 576) {
   .rds-datepicker__popper:not(.rds-datepicker__custom-dropdown *) .react-datepicker__month-container,
   .react-datepicker-popper:not(.rds-datepicker__custom-dropdown *) .react-datepicker__month-container {
-    width: var(--rds-datepicker-width-1, 380px);
+    width: min(var(--rds-datepicker-width-1, 380px), 100%);
   }
   .rds-datepicker__popper:not(.rds-datepicker__custom-dropdown *) .react-datepicker__year--container,
   .react-datepicker-popper:not(.rds-datepicker__custom-dropdown *) .react-datepicker__year--container {
-    width: var(--rds-datepicker-width-1, 380px);
+    width: min(var(--rds-datepicker-width-1, 380px), 100%);
     .react-datepicker__year {
      margin-left: var(--rds-spacing-122);
   }

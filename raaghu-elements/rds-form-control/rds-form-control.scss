@@ -40,7 +40,7 @@
     position: absolute;
     right: var(--rds-spacing-7);
     visibility: visible;
-    z-index: 2;
+    z-index: var(--rds-z-index-layer-2);
   }
 
   .MuiInputBase-input::placeholder,
@@ -67,7 +67,6 @@
   color: var(--rds-form-control-asterisk-color);
 }
 
-.rds-form-control .MuiFormHelperText-root,
-.rds-form-control .css-1t6h741-MuiFormHelperText-root {
+.rds-form-control .MuiFormHelperText-root {
   margin-left: 0;
 }

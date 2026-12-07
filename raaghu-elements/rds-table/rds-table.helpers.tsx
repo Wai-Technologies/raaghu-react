@@ -22,7 +22,8 @@ export interface RdsTableColumn {
 export function renderCellContent(
   column: RdsTableColumn,
   value: unknown,
-  row: Record<string, unknown>,
+  rowId: string | number,
+  rowIndex: number,
   cellCheckboxSelected: Set<string | number>,
   cellRadioSelected: string | number | null,
   toggleCellCheckbox: (rowId: string | number) => void,
@@ -30,7 +31,6 @@ export function renderCellContent(
 ) {
   switch (column.type) {
     case 'checkbox': {
-      const rowId = (row['id'] || row['key']) as string | number;
       const isChecked = cellCheckboxSelected.has(rowId);
       return (
         <div className="rds-table__checkbox">
@@ -38,18 +38,19 @@ export function renderCellContent(
             checked={isChecked}
             onChange={() => toggleCellCheckbox(rowId)}
             size="small"
+            inputProps={{ 'aria-label': `Select row ${rowIndex + 1}` }}
           />
         </div>
       );
     }
     case 'radio': {
-      const rowId = (row['id'] || row['key']) as string | number;
       const isChecked = cellRadioSelected === rowId;
       return (
         <Radio
           checked={isChecked}
           onChange={() => selectCellRadio(rowId)}
           size="small"
+          inputProps={{ 'aria-label': `Select row ${rowIndex + 1}` }}
         />
       );
     }
@@ -97,6 +98,7 @@ export function TableHeaderRow({
               checked={isAllSelected}
               onChange={handleSelectAll}
               size="small"
+              inputProps={{ 'aria-label': 'Select all rows' }}
             />
           </MuiTableCell>
         )}
@@ -128,6 +130,7 @@ export function TableHeaderRow({
                       }
                     }}
                     size="small"
+                    inputProps={{ 'aria-label': 'Select all rows' }}
                   />
                 </div>
               ) : (
@@ -171,9 +174,12 @@ export function TableHeaderRow({
 
 export interface TableBodyRowsProps {
   rows: Record<string, unknown>[];
+  getRowKey: (row: Record<string, unknown>, index: number) => string | number;
+  indexOffset?: number;
   columns: RdsTableColumn[];
   selectable: boolean;
   currentSelectedRows: string[];
+  selectedSet?: Set<string | number>;
   handleSelectRow: (rowId: string) => void;
   cellCheckboxSelected: Set<string | number>;
   cellRadioSelected: string | number | null;
@@ -183,9 +189,12 @@ export interface TableBodyRowsProps {
 
 export function TableBodyRows({
   rows,
+  getRowKey,
+  indexOffset = 0,
   columns,
   selectable,
   currentSelectedRows,
+  selectedSet,
   handleSelectRow,
   cellCheckboxSelected,
   cellRadioSelected,
@@ -195,12 +204,12 @@ export function TableBodyRows({
   return (
     <MuiTableBody className="rds-table__body">
       {rows.map((row, index) => {
-        const rowId = (row['id'] || row['key']) as string;
-        const isSelected = currentSelectedRows.includes(rowId);
+        const rawId = getRowKey(row, indexOffset + index);
+        const isSelected = selectedSet ? selectedSet.has(String(rawId)) : currentSelectedRows.some((id) => String(id) === String(rawId));
         return (
           <MuiTableRow
             hover
-            key={(row['id'] || row['key'] || index) as string | number}
+            key={rawId}
             selected={isSelected}
             className={`rds-table__row ${isSelected ? 'rds-table__row--selected' : ''}`}
           >
@@ -208,8 +217,9 @@ export function TableBodyRows({
               <MuiTableCell padding="checkbox" className="rds-table__cell rds-table__cell--checkbox rds-table__checkbox">
                 <Checkbox
                   checked={isSelected}
-                  onChange={() => handleSelectRow(rowId)}
+                  onChange={() => handleSelectRow(rawId as string)}
                   size="small"
+                  inputProps={{ 'aria-label': `Select row ${indexOffset + index + 1}` }}
                 />
               </MuiTableCell>
             )}
@@ -226,7 +236,8 @@ export function TableBodyRows({
                   {renderCellContent(
                     column,
                     value,
-                    row,
+                    rawId,
+                    indexOffset + index,
                     cellCheckboxSelected,
                     cellRadioSelected,
                     toggleCellCheckbox,

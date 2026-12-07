@@ -82,36 +82,34 @@ jest.mock('./rds-comp-toolbar-config', () => ({
   ),
 }));
 
-jest.mock('@mui/icons-material', () => ({
-  FormatBold: () => <span>Bold</span>,
-  FormatItalic: () => <span>Italic</span>,
-  FormatUnderlined: () => <span>Underline</span>,
-  FormatStrikethrough: () => <span>Strikethrough</span>,
-  FormatColorText: () => <span>Color</span>,
-  Link: () => <span>Link</span>,
-  Image: () => <span>Image</span>,
-  FormatListBulleted: () => <span>Bullet List</span>,
-  FormatListNumbered: () => <span>Numbered List</span>,
-  FormatIndentIncrease: () => <span>Indent+</span>,
-  FormatIndentDecrease: () => <span>Indent-</span>,
-  FormatAlignLeft: () => <span>Align Left</span>,
-  FormatAlignCenter: () => <span>Align Center</span>,
-  FormatAlignRight: () => <span>Align Right</span>,
-  FormatAlignJustify: () => <span>Align Justify</span>,
-  Code: () => <span>Code</span>,
-  TableChart: () => <span>Table</span>,
-  InsertEmoticon: () => <span>Emoji</span>,
-  Undo: () => <span>Undo</span>,
-  Redo: () => <span>Redo</span>,
-  MoreVert: () => <span>More</span>,
-  KeyboardArrowDown: () => <span>Arrow</span>,
-  FormatQuote: () => <span>Quote</span>,
-  HorizontalRule: () => <span>HR</span>,
-  Videocam: () => <span>Video</span>,
-  TextFields: () => <span>Text</span>,
-  FontDownload: () => <span>Font</span>,
-  Highlight: () => <span>Highlight</span>,
-}));
+jest.mock('@mui/icons-material/FormatBold', () => ({ __esModule: true, default: () => <span>Bold</span> }));
+jest.mock('@mui/icons-material/FormatItalic', () => ({ __esModule: true, default: () => <span>Italic</span> }));
+jest.mock('@mui/icons-material/FormatUnderlined', () => ({ __esModule: true, default: () => <span>Underline</span> }));
+jest.mock('@mui/icons-material/FormatStrikethrough', () => ({ __esModule: true, default: () => <span>Strikethrough</span> }));
+jest.mock('@mui/icons-material/FormatColorText', () => ({ __esModule: true, default: () => <span>Color</span> }));
+jest.mock('@mui/icons-material/Link', () => ({ __esModule: true, default: () => <span>Link</span> }));
+jest.mock('@mui/icons-material/Image', () => ({ __esModule: true, default: () => <span>Image</span> }));
+jest.mock('@mui/icons-material/FormatListBulleted', () => ({ __esModule: true, default: () => <span>Bullet List</span> }));
+jest.mock('@mui/icons-material/FormatListNumbered', () => ({ __esModule: true, default: () => <span>Numbered List</span> }));
+jest.mock('@mui/icons-material/FormatIndentIncrease', () => ({ __esModule: true, default: () => <span>Indent+</span> }));
+jest.mock('@mui/icons-material/FormatIndentDecrease', () => ({ __esModule: true, default: () => <span>Indent-</span> }));
+jest.mock('@mui/icons-material/FormatAlignLeft', () => ({ __esModule: true, default: () => <span>Align Left</span> }));
+jest.mock('@mui/icons-material/FormatAlignCenter', () => ({ __esModule: true, default: () => <span>Align Center</span> }));
+jest.mock('@mui/icons-material/FormatAlignRight', () => ({ __esModule: true, default: () => <span>Align Right</span> }));
+jest.mock('@mui/icons-material/FormatAlignJustify', () => ({ __esModule: true, default: () => <span>Align Justify</span> }));
+jest.mock('@mui/icons-material/Code', () => ({ __esModule: true, default: () => <span>Code</span> }));
+jest.mock('@mui/icons-material/TableChart', () => ({ __esModule: true, default: () => <span>Table</span> }));
+jest.mock('@mui/icons-material/InsertEmoticon', () => ({ __esModule: true, default: () => <span>Emoji</span> }));
+jest.mock('@mui/icons-material/Undo', () => ({ __esModule: true, default: () => <span>Undo</span> }));
+jest.mock('@mui/icons-material/Redo', () => ({ __esModule: true, default: () => <span>Redo</span> }));
+jest.mock('@mui/icons-material/MoreVert', () => ({ __esModule: true, default: () => <span>More</span> }));
+jest.mock('@mui/icons-material/KeyboardArrowDown', () => ({ __esModule: true, default: () => <span>Arrow</span> }));
+jest.mock('@mui/icons-material/FormatQuote', () => ({ __esModule: true, default: () => <span>Quote</span> }));
+jest.mock('@mui/icons-material/HorizontalRule', () => ({ __esModule: true, default: () => <span>HR</span> }));
+jest.mock('@mui/icons-material/Videocam', () => ({ __esModule: true, default: () => <span>Video</span> }));
+jest.mock('@mui/icons-material/TextFields', () => ({ __esModule: true, default: () => <span>Text</span> }));
+jest.mock('@mui/icons-material/FontDownload', () => ({ __esModule: true, default: () => <span>Font</span> }));
+jest.mock('@mui/icons-material/Highlight', () => ({ __esModule: true, default: () => <span>Highlight</span> }));
 
 jest.mock('../rds-comp-emoji-generator/rds-comp-emoji-generator', () => {
   return function MockEmojiGenerator() {

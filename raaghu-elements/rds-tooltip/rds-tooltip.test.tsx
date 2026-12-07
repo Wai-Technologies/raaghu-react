@@ -989,3 +989,19 @@ describe('RdsTooltip prop hygiene', () => {
     spy.mockRestore();
   });
 });
+
+describe('RdsTooltip placement and popperClassName', () => {
+  it('prefers placement over deprecated style', () => {
+    renderWithTheme(
+      <RdsTooltip title="tip" open style="left" placement="bottom"><button>x</button></RdsTooltip>
+    );
+    const popper = screen.getByRole('tooltip').closest('.rds-tooltip');
+    expect(popper).toHaveClass('rds-tooltip--bottom');
+  });
+  it('applies popperClassName to the popper', () => {
+    renderWithTheme(
+      <RdsTooltip title="tip" open popperClassName="my-popper"><button>x</button></RdsTooltip>
+    );
+    expect(screen.getByRole('tooltip').closest('.rds-tooltip')).toHaveClass('my-popper');
+  });
+});

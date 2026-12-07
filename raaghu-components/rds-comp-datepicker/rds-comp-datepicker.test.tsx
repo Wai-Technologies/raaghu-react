@@ -91,7 +91,7 @@ jest.mock('./rds-comp-datepicker-utils', () => ({
   renderDatePickerStateView: () => <div data-testid="state-view" />,
   renderDatePickerTypeView: (
     _type: any,
-    _startDate: any,
+    startDateArg: any,
     _endDate: any,
     _handlerDateChange: any,
     _onRangeChange: any,
@@ -117,8 +117,11 @@ jest.mock('./rds-comp-datepicker-utils', () => ({
         data-testid="date-picker-input"
         type="text"
         aria-label="Date picker"
+        value={startDateArg ? new Date(startDateArg).toLocaleDateString() : ''}
+        readOnly
         disabled={props?.isDisabled || props?.disabled}
       />
+      {props?.showClearDate && <button data-testid="clear-btn" onClick={props.clearDate}>Clear</button>}
       <button data-testid="toggle-menu" onClick={toggleDropdown}>toggle</button>
       <button data-testid="preset-today" onClick={todayHandler}>today</button>
       <button data-testid="preset-custom" onClick={onCustomActivate}>custom</button>
@@ -127,6 +130,34 @@ jest.mock('./rds-comp-datepicker-utils', () => ({
     </div>
   ),
 }));
+
+describe('CMP-09 controlled and clear', () => {
+  it('emits null when cleared in single mode', () => {
+    const onChange = jest.fn();
+    render(<RdsDatepicker showClearDate defaultValue="2024-01-02" onChange={onChange} />);
+    fireEvent.click(screen.getByTestId('clear-btn'));
+    expect(onChange).toHaveBeenCalledWith(null);
+  });
+
+  it('emits a null range when cleared in range mode', () => {
+    const onChange = jest.fn();
+    render(<RdsDatepicker type="Custom" showClearDate defaultValue="2024-01-02" onChange={onChange} />);
+    fireEvent.click(screen.getByTestId('clear-btn'));
+    expect(onChange).toHaveBeenCalledWith([null, null]);
+  });
+
+  it('follows the value prop when controlled', () => {
+    const { rerender } = render(<RdsDatepicker value={new Date(2024, 0, 2)} />);
+    expect((screen.getByTestId('date-picker-input') as HTMLInputElement).value).toBe(new Date(2024, 0, 2).toLocaleDateString());
+    rerender(<RdsDatepicker value={null} />);
+    expect((screen.getByTestId('date-picker-input') as HTMLInputElement).value).toBe('');
+  });
+
+  it('does not override a provided value with the default date', () => {
+    render(<RdsDatepicker value={new Date(2024, 0, 2)} controls={{ defaultDate: 'on' }} />);
+    expect((screen.getByTestId('date-picker-input') as HTMLInputElement).value).toBe(new Date(2024, 0, 2).toLocaleDateString());
+  });
+});
 
 describe('RdsDatepicker', () => {
   const defaultProps = {

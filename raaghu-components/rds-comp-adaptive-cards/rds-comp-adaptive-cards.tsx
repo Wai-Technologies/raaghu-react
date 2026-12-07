@@ -9,7 +9,8 @@ import RdsButtonDropdown from "../../raaghu-elements/rds-button-dropdown/rds-but
 import RdsButton from "../../raaghu-elements/rds-button/rds-button";
 import RdsCardDetail from "../../raaghu-elements/rds-card-detail/rds-card-detail";
 import { CardHeader, CardContent, CardActions, IconButton } from "@mui/material";
-import { Close as CloseIcon, ExpandMore as ExpandMoreIcon } from "@mui/icons-material";
+import CloseIcon from "@mui/icons-material/Close";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import {
   FootballScorecardCard,
   ActivityUpdateCard,

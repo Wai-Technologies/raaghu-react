@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, createEvent } from '@testing-library/react';
 import RdsCompKanbanBoard from './rds-comp-kanban-board';
 import { boardInfo, RdsCompKanbanBoardProps } from './kanban-board-helpers';
 import { axe } from 'jest-axe';
@@ -42,14 +42,9 @@ jest.mock('@mui/material', () => ({
   Paper: ({ children, ...props }: any) => <div data-testid="paper" {...props}>{children}</div>,
 }));
 
-jest.mock('@mui/icons-material', () => ({
-  MoreVert: () => <span data-testid="more-vert-icon">⋮</span>,
-  Close: () => <span data-testid="close-icon">✕</span>,
-  Delete: () => <span data-testid="delete-icon">🗑</span>,
-  MoreVertIcon: () => <span data-testid="more-vert-icon">⋮</span>,
-  CloseIcon: () => <span data-testid="close-icon">✕</span>,
-  DeleteIcon: () => <span data-testid="delete-icon">🗑</span>,
-}));
+jest.mock('@mui/icons-material/MoreVert', () => ({ __esModule: true, default: () => <span data-testid="more-vert-icon">⋮</span> }));
+jest.mock('@mui/icons-material/Close', () => ({ __esModule: true, default: () => <span data-testid="close-icon">✕</span> }));
+jest.mock('@mui/icons-material/Delete', () => ({ __esModule: true, default: () => <span data-testid="delete-icon">🗑</span> }));
 
 jest.mock('@dnd-kit/core', () => ({
   DndContext: ({ children }: any) => <div data-testid="dnd-context">{children}</div>,
@@ -1012,5 +1007,33 @@ describe('RdsCompKanbanBoard', () => {
       fireEvent.click(screen.getAllByTestId('menu-item').find((el) => el.textContent === 'Delete')!);
       expect((onBoardDataChange.mock.calls[0][0] as boardInfo[])[0].subCards).toHaveLength(0);
     });
+  });
+});
+
+describe('RdsCompKanbanBoard audit fixes', () => {
+  it('hides decorative header icon buttons that have no handler', () => {
+    const { container } = render(<RdsCompKanbanBoard boardData={[]} allowAddingNewCard allowAddingNewSubCard />);
+    const decorative = Array.from(container.querySelectorAll('.kanban-board__header-button')).filter((b) => !b.getAttribute('aria-label'));
+    decorative.forEach((b) => {
+      expect(b).toHaveAttribute('aria-hidden', 'true');
+      expect(b).toHaveAttribute('tabindex', '-1');
+    });
+    expect(container.querySelector('.kanban-board__header-button[aria-label="Close"]')).toBeNull();
+  });
+
+  it('respects allowAddingNewCard={false} instead of forcing it on', () => {
+    render(<RdsCompKanbanBoard boardData={[]} allowAddingNewCard={false} />);
+    expect(screen.queryByText('Add Board')).not.toBeInTheDocument();
+  });
+});
+
+describe('RdsCompKanbanBoard nested button keyboard', () => {
+  it('does not let keydown on card buttons reach the drag listeners', () => {
+    render(<RdsCompKanbanBoard boardData={mockBoardData} />);
+    const btn = screen.getAllByLabelText('More options').find((b) => b.className.includes('subcard-dropdown'))!;
+    const ev = createEvent.keyDown(btn, { key: 'Enter' });
+    const spy = jest.spyOn(ev, 'stopPropagation');
+    fireEvent(btn, ev);
+    expect(spy).toHaveBeenCalled();
   });
 });

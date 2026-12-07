@@ -672,4 +672,19 @@ describe('RdsCompTimePicker', () => {
       expect(screen.getByTestId('default-time-picker')).toBeInTheDocument();
     });
   });
+
+  describe('Dialog semantics (A11Y-08)', () => {
+    it('exposes aria-expanded and returns focus to the input on Escape', () => {
+      render(<RdsCompTimePicker {...defaultProps} />);
+      const input = screen.getByLabelText('Select time');
+      expect(input).toHaveAttribute('aria-haspopup', 'dialog');
+      expect(input).toHaveAttribute('aria-expanded', 'false');
+      fireEvent.click(input);
+      expect(input).toHaveAttribute('aria-expanded', 'true');
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(input).toHaveAttribute('aria-expanded', 'false');
+      expect(input).toHaveFocus();
+    });
+  });
+
 });

@@ -190,11 +190,11 @@
     pointer-events: none;
   }
 
-  .MuiAutocomplete-hasPopupIcon.css-n3hv1h-MuiAutocomplete-root .MuiFilledInput-root, .MuiAutocomplete-hasClearIcon.css-n3hv1h-MuiAutocomplete-root .MuiFilledInput-root {
+  .MuiAutocomplete-hasPopupIcon.MuiAutocomplete-root .MuiFilledInput-root, .MuiAutocomplete-hasClearIcon.MuiAutocomplete-root .MuiFilledInput-root {
     padding-bottom: var(--rds-spacing-20-px);
   }
 
-  .css-1jcag7i-MuiAutocomplete-root, .css-1koemet {
+  .MuiAutocomplete-root {
     .MuiFilledInput-root {
       padding-top: var(--rds-spacing-0);
     }
@@ -284,5 +284,13 @@
       background-color: var(--rds-autocomplete-overflow-chip-bg);
       pointer-events: none;
     }
+  }
+}
+
+@media (max-width: 360px) {
+  .rds-autocomplete {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
   }
 }

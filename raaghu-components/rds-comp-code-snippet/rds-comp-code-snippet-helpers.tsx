@@ -149,7 +149,7 @@ export function MultiLineSnippet({
       </div>
       <div className="rds-comp-code-snippet__footer">
         <div className="rds-comp-code-snippet__show-more">
-          <RdsButton color="primary" changeLeftIcon='add' showLeftIcon layout="icon+text" size="small" state="default" style="transparent" text="Show More" />
+          <RdsButton color="primary" changeLeftIcon='add' showLeftIcon layout="icon+text" size="small" style="transparent" text="Show More" />
         </div>
       </div>
     </>

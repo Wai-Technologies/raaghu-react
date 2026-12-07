@@ -1,9 +1,12 @@
 import React from 'react';
 import { Box, Paper, Typography, IconButton } from '@mui/material';
 import RdsButton from '../rds-button/rds-button';
-import { CloudUpload, Close, InsertDriveFileOutlined } from '@mui/icons-material';
+import CloudUpload from '@mui/icons-material/CloudUpload';
+import Close from '@mui/icons-material/Close';
+import InsertDriveFileOutlined from '@mui/icons-material/InsertDriveFileOutlined';
 import RdsFileUploader, { FileWithProgress } from './rds-file-uploader';
 import { useRdsTokens } from '../shared/hooks/useRdsTokens';
+import { warnDeprecatedProp } from '../shared/utils/deprecation';
 
 interface RdsDropZoneSideIconProps {
   mode: string;
@@ -57,8 +60,34 @@ interface UseFileUploaderProps {
   isMandatory: boolean;
   multiple?: boolean;
   onFilesChange?: (files: FileWithProgress[]) => void;
+  /** @deprecated Never invoked by the uploader; use `onFilesChange` and upload the files yourself. */
   onUpload?: (files: File[]) => Promise<void>;
+  accept?: string;
+  disabled?: boolean;
 }
+
+const fileKeys = new WeakMap<File, string>();
+let fileKeyCounter = 0;
+const getFileKey = (file: File): string => {
+  let key = fileKeys.get(file);
+  if (!key) {
+    key = `file-${++fileKeyCounter}`;
+    fileKeys.set(file, key);
+  }
+  return key;
+};
+
+const matchesAccept = (file: File, accept?: string): boolean => {
+  const rules = (accept ?? '').split(',').map((rule) => rule.trim().toLowerCase()).filter(Boolean);
+  if (rules.length === 0) return true;
+  const name = file.name.toLowerCase();
+  const type = (file.type || '').toLowerCase();
+  return rules.some((rule) => {
+    if (rule.startsWith('.')) return name.endsWith(rule);
+    if (rule.endsWith('/*')) return type.startsWith(rule.slice(0, -1));
+    return type === rule;
+  });
+};
 
 export const useFileUploader = ({
   maxSize,
@@ -67,7 +96,10 @@ export const useFileUploader = ({
   multiple = true,
   onFilesChange,
   onUpload,
+  accept,
+  disabled = false,
 }: UseFileUploaderProps) => {
+  if (onUpload) warnDeprecatedProp('RdsFileUploader', 'onUpload', '`onFilesChange`');
   const [files, setFiles] = React.useState<FileWithProgress[]>([]);
   const [isDragOver, setIsDragOver] = React.useState(false);
   const [isUploading, setIsUploading] = React.useState(false);
@@ -87,17 +119,26 @@ export const useFileUploader = ({
     if (file.size > maxSize) {
       return `File size exceeds ${formatFileSize(maxSize)}`;
     }
+    if (!matchesAccept(file, accept)) {
+      return 'File type is not allowed';
+    }
     return null;
   };
 
   const addFiles = (newFiles: File[]) => {
+    if (disabled) return;
     const baseFiles = multiple ? files : [];
     const incoming = multiple ? newFiles : newFiles.slice(0, 1);
     const limit = multiple ? maxFiles : Math.min(maxFiles, 1);
     const validFiles: FileWithProgress[] = [];
+    let accepted = baseFiles.filter((fwp) => !fwp.error).length;
     for (const file of incoming) {
-      if (baseFiles.length + validFiles.length >= limit) break;
       const error = validateFile(file);
+      if (!error && accepted >= limit) {
+        validFiles.push({ file, progress: 0, error: `Maximum ${limit} file${limit === 1 ? '' : 's'} allowed` });
+        continue;
+      }
+      if (!error) accepted++;
       validFiles.push({ file, progress: 0, error: error || undefined });
     }
     const updatedFiles = [...baseFiles, ...validFiles];
@@ -141,6 +182,7 @@ export const useFileUploader = ({
 
   const handleDragOver = (event: React.DragEvent) => {
     event.preventDefault();
+    if (disabled) return;
     setIsDragOver(true);
   };
 
@@ -152,6 +194,7 @@ export const useFileUploader = ({
   const handleDrop = (event: React.DragEvent) => {
     event.preventDefault();
     setIsDragOver(false);
+    if (disabled) return;
     const droppedFiles = Array.from(event.dataTransfer.files);
     addFiles(droppedFiles);
   };
@@ -210,7 +253,7 @@ export const RdsDropZoneSideIcon: React.FC<RdsDropZoneSideIconProps> = ({
       }
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
-      onDrop={onDrop}
+      onDrop={disabled ? (e: React.DragEvent) => e.preventDefault() : onDrop}
       onClick={!disabled ? openFileDialog : undefined}
     >
       <Box className="rds-file-uploader__side-content">
@@ -253,7 +296,7 @@ export const RdsDropZoneWithButton: React.FC<RdsDropZoneWithButtonProps> = ({
       }
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
-      onDrop={onDrop}
+      onDrop={disabled ? (e: React.DragEvent) => e.preventDefault() : onDrop}
       sx={{
         display: 'flex',
         alignItems: 'center',
@@ -314,7 +357,7 @@ export const RdsDropZoneDefault: React.FC<RdsDropZoneDefaultProps> = ({
       }
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
-      onDrop={onDrop}
+      onDrop={disabled ? (e: React.DragEvent) => e.preventDefault() : onDrop}
       onClick={!disabled ? openFileDialog : undefined}
       sx={mode === 'standard' ? { boxShadow: 3 } : {}}
     >
@@ -346,7 +389,7 @@ export const RdsFileList: React.FC<RdsFileListProps> = ({
     </Typography>
     {files.map((fileWithProgress, index) => (
       <Box
-        key={`file-${fileWithProgress.file.name}-${fileWithProgress.file.size}`}
+        key={getFileKey(fileWithProgress.file)}
         className={`rds-file-uploader__file-item${fileWithProgress.error ? ' rds-file-uploader__file-item--error' : ''}`}
       >
         <InsertDriveFileOutlined className="rds-file-uploader__file-icon" />

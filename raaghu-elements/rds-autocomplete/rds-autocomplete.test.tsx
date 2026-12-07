@@ -1,3 +1,4 @@
+import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import RdsAutocomplete, { RdsAutocompleteProps } from './rds-autocomplete';
 import '@testing-library/jest-dom';
@@ -912,5 +913,22 @@ describe('RdsAutocomplete', () => {
       const results = await axe(container);
       expect(results).toHaveNoViolations();
     });
+  });
+
+  it('hides placeholder when controlled multiple value is non-empty', () => {
+    render(<RdsAutocomplete {...defaultProps} allowMultiple placeholder="Pick" value={[defaultOptions[0]]} />);
+    expect(screen.getByRole('combobox')).toHaveAttribute('placeholder', '');
+  });
+});
+
+describe('RdsAutocomplete StrictMode defaultValue (EL-RX-02)', () => {
+  it('keeps defaultValue under React.StrictMode', () => {
+    const options = [{ label: 'Alpha' }, { label: 'Beta' }];
+    render(
+      <React.StrictMode>
+        <RdsAutocomplete options={options} defaultValue={options[1]} />
+      </React.StrictMode>
+    );
+    expect(screen.getByRole('combobox')).toHaveValue('Beta');
   });
 });

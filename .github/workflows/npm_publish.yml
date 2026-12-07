@@ -1,15 +1,16 @@
-name: NPM Publish Storybook
+name: NPM Publish
 on:
   workflow_dispatch:
-permissions: 
+permissions:
   contents: read
+  id-token: write
 jobs:
-  build:
+  publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 10 
+    timeout-minutes: 60
     environment:
       name: "Production"
-    
+
     steps:
       - uses: actions/checkout@v4
 
@@ -18,14 +19,30 @@ jobs:
         with:
           node-version: "22.x"
           registry-url: 'https://registry.npmjs.org'
-          
-      - name: Install and build storybook
-        run: |
-         npm install --legacy-peer-deps
-         # npm ci
-         npm run build-storybook
-        
+          cache: npm
+
+      - name: Install
+        run: npm ci --legacy-peer-deps
+
+      - name: Type-check
+        run: npm run type-check:all
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Style governance
+        run: npm run check:styles
+
+      - name: Unit tests
+        run: npm test -- --ci
+
+      - name: Build library
+        run: npm run build:lib
+
+      - name: Import smoke test
+        run: npm run test:smoke
+
       - name: NPM Publish
-        run: npm publish --access=public
+        run: npm publish --access=public --provenance --ignore-scripts
         env:
           NODE_AUTH_TOKEN: ${{ secrets.STORYBOOK_NPM_TOKEN }}

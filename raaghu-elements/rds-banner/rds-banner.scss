@@ -383,3 +383,10 @@
   }
 }
 
+@media (max-width: 360px) {
+  .rds-banner {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+  }
+}

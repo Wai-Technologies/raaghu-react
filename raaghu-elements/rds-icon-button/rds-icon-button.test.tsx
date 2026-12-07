@@ -514,3 +514,12 @@ describe('RdsIconButton', () => {
     });
   });
 });
+
+describe('RdsIconButton accessible name', () => {
+  it('uses tooltip as aria-label and lets aria-label override', () => {
+    const { rerender } = render(<RdsIconButton icon={<Add />} tooltip="Add item" />);
+    expect(screen.getByRole('button', { name: 'Add item' })).toBeInTheDocument();
+    rerender(<RdsIconButton icon={<Add />} tooltip="Add item" aria-label="Custom" />);
+    expect(screen.getByRole('button', { name: 'Custom' })).toBeInTheDocument();
+  });
+});

@@ -2,8 +2,12 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import RdsAppBar, { RdsAppBarProps } from './rds-app-bar';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
+import RdsCompAppShell from '../../raaghu-layouts/rds-comp-app-shell/rds-comp-app-shell';
+import { AppShellDisplayType } from '../../raaghu-layouts/rds-comp-app-shell/shell-types';
 
 jest.mock('./rds-app-bar.scss', () => ({}));
+
+jest.mock('../../raaghu-layouts/rds-comp-app-shell/rds-comp-app-shell.scss', () => ({}));
 
 jest.mock('./ProfileMenu', () => {
   return {
@@ -12,6 +16,9 @@ jest.mock('./ProfileMenu', () => {
         <div data-testid="profile-name">{name}</div>
         <div data-testid="profile-email">{email}</div>
         <div data-testid="profile-menu-items">{menuItems?.length || 0}</div>
+        {menuItems?.map((item: any) => (
+          <button key={item.label} onClick={item.onClick}>{item.label}</button>
+        ))}
       </div>
     ),
   };
@@ -802,6 +809,82 @@ describe('RdsAppBar', () => {
       const { container } = render(<RdsAppBar />);
       const results = await axe(container);
       expect(results).toHaveNoViolations();
+    });
+  });
+});
+
+describe('RdsAppBar phase 1 additions', () => {
+  it('composes consumer onMenuClick with the shell toggle', () => {
+    const onMenuClick = jest.fn();
+    const onMobileSidebarToggle = jest.fn();
+    render(
+      <RdsCompAppShell
+        displayType={AppShellDisplayType.Default}
+        onMobileSidebarToggle={onMobileSidebarToggle}
+        topbar={<RdsAppBar showMenuButton onMenuClick={onMenuClick} />}
+      />
+    );
+    fireEvent.click(screen.getByLabelText('menu'));
+    expect(onMenuClick).toHaveBeenCalledTimes(1);
+    expect(onMobileSidebarToggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses custom profile items and reports clicks', () => {
+    const onProfileMenuItemClick = jest.fn();
+    render(
+      <RdsAppBar
+        userName="Jane Doe"
+        userEmail="jane@example.com"
+        profileMenuItems={[{ label: 'Account' }]}
+        onProfileMenuItemClick={onProfileMenuItemClick}
+      />
+    );
+    expect(screen.getByTestId('profile-menu-items')).toHaveTextContent('1');
+    fireEvent.click(screen.getByText('Account'));
+    expect(onProfileMenuItemClick).toHaveBeenCalledWith(expect.objectContaining({ label: 'Account' }));
+  });
+
+  describe('small screen', () => {
+    const original = window.innerWidth;
+    const originalMatchMedia = window.matchMedia;
+    beforeEach(() => {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 400 });
+      window.matchMedia = ((query: string) => {
+        const max = Number(/max-width:\s*(\d+)px/.exec(query)?.[1] ?? 0);
+        return { matches: window.innerWidth <= max, media: query, addEventListener: jest.fn(), removeEventListener: jest.fn(), addListener: jest.fn(), removeListener: jest.fn() };
+      }) as unknown as typeof window.matchMedia;
+    });
+    afterEach(() => {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: original });
+      window.matchMedia = originalMatchMedia;
+    });
+
+    it('keeps unique keys for duplicate bottom tab labels', () => {
+      const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      const { container } = render(<RdsAppBar variantStyle="withMenuButton" tabs={['A', 'A']} tabValue={0} onTabChange={jest.fn()} />);
+      expect(container.querySelectorAll('.rds-bottom-nav-tab')).toHaveLength(2);
+      expect(spy.mock.calls.some((c) => String(c[0]).includes('same key'))).toBe(false);
+      spy.mockRestore();
+    });
+
+    it('shows the trial badge by default and wires onViewPlans', () => {
+      const onViewPlans = jest.fn();
+      render(<RdsAppBar variantStyle="withMenuButton" tabs={['A']} tabValue={0} onTabChange={jest.fn()} onViewPlans={onViewPlans} />);
+      expect(screen.getByText('28 Days Left')).toBeInTheDocument();
+      fireEvent.click(screen.getByText('View Plans'));
+      expect(onViewPlans).toHaveBeenCalled();
+    });
+
+    it('hides the trial badge when showTrialBadge is false', () => {
+      render(<RdsAppBar variantStyle="withMenuButton" tabs={['A']} tabValue={0} onTabChange={jest.fn()} showTrialBadge={false} />);
+      expect(screen.queryByText('28 Days Left')).not.toBeInTheDocument();
+    });
+
+    it('marks the active bottom tab with aria-current instead of role tab', () => {
+      const { container } = render(<RdsAppBar variantStyle="withMenuButton" tabs={['A', 'B']} tabValue={1} onTabChange={jest.fn()} />);
+      const bottom = container.querySelector('.rds-bottom-navigation') as HTMLElement;
+      expect(bottom.querySelector('[role="tab"]')).toBeNull();
+      expect(bottom.querySelector('[aria-current="true"]')).toHaveTextContent('B');
     });
   });
 });

@@ -1,13 +1,10 @@
 import clsx from "clsx";
-import { forwardRef, useMemo, useSyncExternalStore } from "react";
+import { forwardRef, lazy, Suspense, useMemo, useSyncExternalStore } from "react";
 import { Box, Typography } from "@mui/material";
 import RdsButton from "../../raaghu-elements/rds-button/rds-button";
-import Lottie from "lottie-react";
 import "./rds-comp-empty-state.scss";
 import emptyStatePng from "./empty-state.png";
 import emptyStateDarkPng from "./empty-state-dark.png";
-import illustrationLight from "./illustration-light.json";
-import illustrationDark from "./illustration-dark.json";
 import type { RdsStylingProps } from "../../raaghu-elements/shared/utils/styling-props";
 
 export interface RdsCompEmptyStateProps extends RdsStylingProps {
@@ -39,6 +36,8 @@ const subscribeToTheme = (onChange: () => void) => {
 
 const getServerThemeSnapshot = () => false;
 
+const RdsCompEmptyStateAnimation = lazy(() => import("./rds-comp-empty-state-animation"));
+
 const RdsCompEmptyState = forwardRef<HTMLDivElement, RdsCompEmptyStateProps>(function RdsCompEmptyState({
   mode,
   label,
@@ -63,7 +62,6 @@ const RdsCompEmptyState = forwardRef<HTMLDivElement, RdsCompEmptyStateProps>(fun
   const useDarkVariant = mode === "Dark NRA" || (!mode && pageIsDark);
 
   const resolvedImage = useDarkVariant ? emptyStateDarkPng : emptyStatePng;
-  const resolvedAnimation = useDarkVariant ? illustrationDark : illustrationLight;
   const imageSrc = iconPath || resolvedImage;
   // `mode` only picks the illustration; text follows the page theme so it stays
   // readable (e.g. mode="Dark NRA" on a light page keeps dark text).
@@ -81,13 +79,9 @@ const RdsCompEmptyState = forwardRef<HTMLDivElement, RdsCompEmptyStateProps>(fun
           style={{ width, height }}
         >
           {isContinueAnimate ? (
-            <Lottie
-              animationData={resolvedAnimation}
-              loop
-              autoplay
-              style={{ width: "100%", height: "100%" }}
-              data-testid="emptyStateLottie"
-            />
+            <Suspense fallback={null}>
+              <RdsCompEmptyStateAnimation dark={useDarkVariant} />
+            </Suspense>
           ) : (
             <img
               src={imageSrc}

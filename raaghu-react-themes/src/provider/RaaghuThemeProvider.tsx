@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
-import { ThemeProvider } from '@mui/material/styles';
+import { ThemeProvider, createTheme, type ThemeOptions } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { darkTheme } from '../mui/dark.theme';
 import { lightTheme } from '../mui/light.theme';
+import { brandPaletteFromOverrides } from '../mui/palette';
 import {
   applyRaaghuTheme,
   getRaaghuThemeMode,
@@ -35,6 +36,10 @@ export interface RaaghuThemeProviderProps {
    * </RaaghuThemeProvider>
    */
   brandOverrides?: RdsBrandOverrides;
+  /** Optional MUI theme options deep-merged over the Raaghu theme. */
+  theme?: ThemeOptions;
+  /** When true, `CssBaseline` is not rendered. Defaults to false. */
+  disableCssBaseline?: boolean;
 }
 
 /**
@@ -57,6 +62,8 @@ export function RaaghuThemeProvider({
   initializeOnMount = true,
   onModeChange,
   brandOverrides,
+  theme: themeOptions,
+  disableCssBaseline = false,
 }: Readonly<RaaghuThemeProviderProps>) {
   const isControlled = controlledMode !== undefined;
   // Pure initializer: reads the stored preference (falling back to `defaultMode`)
@@ -95,7 +102,19 @@ export function RaaghuThemeProvider({
   }, []);
 
   const effectiveMode = mode === 'system' ? (systemPrefersDark ? 'dark' : 'light') : resolveEffectiveMode(mode);
-  const muiTheme = useMemo(() => (effectiveMode === 'dark' ? darkTheme : lightTheme), [effectiveMode]);
+  const muiTheme = useMemo(() => {
+    const base = effectiveMode === 'dark' ? darkTheme : lightTheme;
+    const brand = brandPaletteFromOverrides(stableBrandOverrides);
+    if (!brand && !themeOptions) return base;
+    const palette: Record<string, unknown> = {};
+    (['primary', 'secondary'] as const).forEach((slot) => {
+      const colors = brand?.[slot];
+      if (colors?.main) {
+        palette[slot] = { ...base.palette.augmentColor({ color: { main: colors.main }, name: slot }), ...colors };
+      }
+    });
+    return createTheme(base, { palette }, themeOptions ?? {});
+  }, [effectiveMode, stableBrandOverrides, themeOptions]);
 
   const setMode = useCallback(
     (next: RaaghuThemeMode) => {
@@ -123,7 +142,7 @@ export function RaaghuThemeProvider({
   return (
     <RaaghuThemeContext.Provider value={contextValue}>
       <ThemeProvider theme={muiTheme}>
-        <CssBaseline />
+        {!disableCssBaseline && <CssBaseline />}
         {children}
       </ThemeProvider>
     </RaaghuThemeContext.Provider>

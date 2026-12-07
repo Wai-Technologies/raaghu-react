@@ -3,7 +3,6 @@ import {
   cloneElement,
   forwardRef,
   isValidElement,
-  useEffect,
   useState,
   type ReactElement,
   type ReactNode,
@@ -19,14 +18,16 @@ import {
   Drawer,
   Tabs,
   Tab,
+  useMediaQuery,
 } from '@mui/material';
 import RdsButton from '../rds-button/rds-button';
 import ClearIcon from '@mui/icons-material/Clear';
-import { Dehaze as DehazeIcon } from '@mui/icons-material';
+import DehazeIcon from '@mui/icons-material/Dehaze';
 import LogoutIcon from '@mui/icons-material/Logout';
 import Person from '@mui/icons-material/Person';
 import Close from '@mui/icons-material/Close';
-import { ProfileMenu } from './ProfileMenu';
+import { ProfileMenu, type ProfileMenuItem } from './ProfileMenu';
+import { useAppShellContext } from '../../raaghu-layouts/rds-comp-app-shell/app-shell-context';
 import { useRdsTokens } from '../shared/hooks/useRdsTokens';
 import clsx from 'clsx';
 import "./rds-app-bar.scss";
@@ -53,7 +54,23 @@ export interface RdsAppBarProps extends Omit<AppBarProps, 'component'> {
   showSearch?: boolean;
   variantStyle?: string;
   overflowContent?: ReactNode;
+  /** Items shown in the profile menu. Defaults to "My Profile" and "Logout". */
+  profileMenuItems?: ProfileMenuItem[];
+  /** Called with the item that was chosen in the profile menu. */
+  onProfileMenuItemClick?: (item: ProfileMenuItem) => void;
+  /**
+   * Show the trial badge and "View Plans" button in the small-screen menu-button layout.
+   * @default true
+   */
+  showTrialBadge?: boolean;
+  /** Called when "View Plans" is clicked. */
+  onViewPlans?: () => void;
 }
+
+const DEFAULT_PROFILE_MENU_ITEMS: ProfileMenuItem[] = [
+  { label: 'My Profile', icon: <Person /> },
+  { label: 'Logout', icon: <LogoutIcon />, sx: { color: 'var(--rds-error-main)' } },
+];
 const toolbarHeights: Record<RdsAppBarSize, number> = {
   small: 55,
   medium: 64,
@@ -83,15 +100,29 @@ const RdsAppBar = forwardRef<HTMLElement, RdsAppBarProps>(function RdsAppBar({
   showSearch = true,
   variantStyle,
   overflowContent,
+  profileMenuItems,
+  onProfileMenuItemClick,
+  showTrialBadge = true,
+  onViewPlans,
   ...props
 }, ref) {
+  const shell = useAppShellContext();
+  const handleMenuClick = () => {
+    onMenuClick?.();
+    shell?.toggleMobileSidebar();
+  };
+  const resolvedProfileItems = (profileMenuItems ?? DEFAULT_PROFILE_MENU_ITEMS).map((item) => ({
+    ...item,
+    onClick: () => {
+      item.onClick?.();
+      onProfileMenuItemClick?.(item);
+    },
+  }));
   const tokens = useRdsTokens();
   const [overflowOpen, setOverflowOpen] = useState(false);
-  const [isSmallScreen, setIsSmallScreen] = useState(false);
   const [localBottomActive, setLocalBottomActive] = useState(0);
 
-  useEffect(() => {
-    const checkScreenSize = () => {
+  const smallScreenQuery = (() => {
       const variantLower = variantStyle ? String(variantStyle).toLowerCase() : '';
       const tabletBottomNavVariants = ['withmenubutton', 'withactions', 'withtabs', 'withnotificationbadge', 'withlogoandtabs'];
       const needsTabletBottomNav = tabletBottomNavVariants.includes(variantLower);
@@ -102,14 +133,9 @@ const RdsAppBar = forwardRef<HTMLElement, RdsAppBarProps>(function RdsAppBar({
       // ~520px, so these variants move their actions to the bottom bar earlier.
       // Keep in sync with the matching 421–520px rules in rds-app-bar.scss.
       else if (variantLower === 'logotabsactions' || variantLower === 'logosearchtabsactions') threshold = 520;
-      setIsSmallScreen(window.innerWidth <= threshold);
-    };
-
-    checkScreenSize();
-    window.addEventListener('resize', checkScreenSize);
-
-    return () => window.removeEventListener('resize', checkScreenSize);
-  }, [variantStyle]);
+      return `(max-width: ${threshold}px)`;
+  })();
+  const isSmallScreen = useMediaQuery(smallScreenQuery, { noSsr: true });
  
   const variantClass = variantStyle ? ` rds-header--variant-${String(variantStyle).toLowerCase().replace(/[^a-z0-9]+/g, '')}` : '';
   return (
@@ -139,7 +165,7 @@ const RdsAppBar = forwardRef<HTMLElement, RdsAppBarProps>(function RdsAppBar({
       >
         <Box className="rds-header__toolbar" sx={{ flex: 1, display: 'flex', alignItems: 'center' }}>
           {showMenuButton && (
-            <IconButton edge="start" color="inherit" aria-label="menu" onClick={onMenuClick} className="rds-header__menu-button">
+            <IconButton edge="start" color="inherit" aria-label="menu" onClick={handleMenuClick} className="rds-header__menu-button">
               <DehazeIcon />
             </IconButton>
           )}
@@ -158,9 +184,9 @@ const RdsAppBar = forwardRef<HTMLElement, RdsAppBarProps>(function RdsAppBar({
             >
               {tabs.map((tab, idx) =>
                 typeof tab === 'string' ? (
-                  <Tab key={tab} label={tab} />
+                  <Tab key={`${tab}-${idx}`} label={tab} />
                 ) : (
-                  <Tab key={tab.label || 'tab-item'} {...(tab as Record<string, unknown>)} />
+                  <Tab key={(tab as { value?: string | number }).value ?? `${tab.label}-${idx}`} {...(tab as Record<string, unknown>)} />
                 )
               )}
             </Tabs>
@@ -194,10 +220,7 @@ const RdsAppBar = forwardRef<HTMLElement, RdsAppBarProps>(function RdsAppBar({
               <ProfileMenu
                 name={userName}
                 email={userEmail}
-                menuItems={[
-                  { label: 'My Profile', icon: <Person />},
-                  { label: 'Logout', icon: <LogoutIcon />, sx: { color: 'var(--rds-error-main)' } },
-                ]}
+                menuItems={resolvedProfileItems}
               />
             </span>
           ) : (
@@ -236,13 +259,12 @@ const RdsAppBar = forwardRef<HTMLElement, RdsAppBarProps>(function RdsAppBar({
                 <Box className="rds-bottom-navigation-single-row">
                   {Array.isArray(tabs) && tabs.map((t, i) => {
                     const label = typeof t === 'string' ? t : t.label || String(i);
-                    const tabKey = typeof t === 'string' ? t : String((t as { label?: string }).label || 'tab-item');
+                    const tabKey = typeof t === 'string' ? `${t}-${i}` : String((t as { value?: string | number }).value ?? `${(t as { label?: string }).label}-${i}`);
                     const isActive = tabValue === i;
                     return (
                       <RdsButton
                         key={tabKey}
-                        role="tab"
-                        aria-selected={isActive}
+                        aria-current={isActive ? 'true' : undefined}
                         onClick={() => typeof onTabChange === 'function' && onTabChange(i)}
                         className={`rds-bottom-nav-tab ${isActive ? 'rds-bottom-nav-tab--active' : ''}`}
                         style="transparent"
@@ -252,27 +274,31 @@ const RdsAppBar = forwardRef<HTMLElement, RdsAppBarProps>(function RdsAppBar({
                     );
                   })}
 
-                  <span className="rds-appbar-badge">28 Days Left</span>
-                  <RdsButton
-                    style="filled"
-                    color="primary"
-                    text="View Plans"
-                    textCase="capitalize"
-                    sx={{
-                      minWidth: 'auto',
-                      fontWeight: 500,
-                      fontSize: 'var(--rds-font-size-sm, var(--rds-spacing-12-px))',
-                      boxShadow: 'none',
-                      padding: 'var(--rds-spacing-xs) var(--rds-spacing-sm)'
-                    }}
-                  />
+                  {showTrialBadge && (
+                    <>
+                      <span className="rds-appbar-badge">28 Days Left</span>
+                      <RdsButton
+                        style="filled"
+                        color="primary"
+                        text="View Plans"
+                        textCase="capitalize"
+                        onClick={onViewPlans}
+                        sx={{
+                          minWidth: 'auto',
+                          fontWeight: 500,
+                          fontSize: 'var(--rds-font-size-sm, var(--rds-spacing-12-px))',
+                          boxShadow: 'none',
+                          padding: 'var(--rds-spacing-xs) var(--rds-spacing-sm)'
+                        }}
+                      />
+                    </>
+                  )}
                 </Box>
               </Box>
             ) : (
               (Array.isArray(tabs) && typeof tabValue === 'number' && typeof onTabChange === 'function') ? (
                 <Box
                   className="rds-bottom-navigation"
-                  role="tablist"
                   sx={{
                     position: 'fixed',
                     bottom: 0,
@@ -289,13 +315,12 @@ const RdsAppBar = forwardRef<HTMLElement, RdsAppBarProps>(function RdsAppBar({
                 >
                   {tabs.map((t, i) => {
                     const label = typeof t === 'string' ? t : t.label || String(i);
-                    const tabKey = typeof t === 'string' ? t : String((t as { label?: string }).label || 'tab-item');
+                    const tabKey = typeof t === 'string' ? `${t}-${i}` : String((t as { value?: string | number }).value ?? `${(t as { label?: string }).label}-${i}`);
                     const isActive = tabValue === i;
                     return (
                       <RdsButton
                         key={tabKey}
-                        role="tab"
-                        aria-selected={isActive}
+                        aria-current={isActive ? 'true' : undefined}
                         onClick={() => onTabChange(i)}
                         className={`rds-bottom-nav-tab ${isActive ? 'rds-bottom-nav-tab--active' : ''}`}
                         style="transparent"

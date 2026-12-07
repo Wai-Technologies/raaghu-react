@@ -1,7 +1,8 @@
 import React, { useId, useState } from 'react';
 import { Pagination as MuiPagination, PaginationProps, Select, MenuItem, Box, FormControl, InputLabel, SelectChangeEvent, TextField, Typography } from '@mui/material';
 import RdsButton from '../rds-button/rds-button';
-import { KeyboardArrowLeft, KeyboardArrowRight } from '@mui/icons-material';
+import KeyboardArrowLeft from '@mui/icons-material/KeyboardArrowLeft';
+import KeyboardArrowRight from '@mui/icons-material/KeyboardArrowRight';
 import { getStyleConfig, calculatePaginationConfig, calculateTotalPages, generateLegendText } from './rds-pagination.helpers';
 import { joinClassNames } from '../shared/utils/styling-props';
 import './rds-pagination.scss';
@@ -60,7 +61,7 @@ const RdsPagination = React.forwardRef<HTMLDivElement, RdsPaginationProps>(funct
   const { finalSiblingCount, finalBoundaryCount } = calculatePaginationConfig(paginationStyle, styleConfig);
   const { totalPagesCalc, totalRecords } = calculateTotalPages(count, totalPages, pageSize);
 
-  const handleChange = (event: React.SyntheticEvent, value: number) => {
+  const handleChange = (event: React.SyntheticEvent<unknown>, value: number) => {
     if (!isPageControlled) {
       setInnerPage(value);
     }

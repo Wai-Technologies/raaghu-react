@@ -1815,7 +1815,11 @@ nav#sidebar.bd-links.text-capitalize.sidebar.overflow-x-hidden.overflow-y-auto.p
       }
     }
 
-    .doublenav-mobile-toolbar.open ~ * .doublenav-mobile-content,
+    .doublenav-mobile-toolbar.open ~ * .doublenav-mobile-content {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
     &:has(.doublenav-mobile-toolbar.open) .doublenav-mobile-content {
       opacity: 0.3;
       pointer-events: none;
@@ -2069,7 +2073,11 @@ nav#sidebar.bd-links.text-capitalize.sidebar.overflow-x-hidden.overflow-y-auto.p
       }
     }
 
-    .tripane-mobile-toolbar.open ~ * .tripane-mobile-content,
+    .tripane-mobile-toolbar.open ~ * .tripane-mobile-content {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
     &:has(.tripane-mobile-toolbar.open) .tripane-mobile-content {
       opacity: 0.3;
       pointer-events: none;

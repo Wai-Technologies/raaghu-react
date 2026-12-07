@@ -831,6 +831,7 @@
     overflow-x: hidden;
     overflow-y: auto;
     padding: var(--rds-spacing-12-px);
+    max-height: calc(100vh - var(--rds-spacing-80-px));
     max-height: calc(100dvh - var(--rds-spacing-80-px));
     box-sizing: border-box;
     align-items: stretch;
@@ -936,6 +937,7 @@
     --rds-date-and-time-picker-font-size-2: 0.8rem;
     max-width: 100%;
     padding: var(--rds-spacing-sm-px);
+    max-height: calc(100vh - var(--rds-spacing-3xl));
     max-height: calc(100dvh - var(--rds-spacing-3xl));
     align-items: stretch;
 
@@ -1046,6 +1048,7 @@
   border-radius: var(--rds-border-radius-sm);
   box-shadow: none;
 
+  max-height: calc(100vh - var(--rds-date-and-time-picker-max-height-2));
   max-height: calc(100dvh - var(--rds-date-and-time-picker-max-height-2));
   overflow-y: auto;
   overflow-x: hidden;

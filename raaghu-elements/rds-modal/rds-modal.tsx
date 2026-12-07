@@ -8,9 +8,10 @@ import {
   IconButton,
   Typography
 } from '@mui/material';
-import { Close as CloseIcon } from '@mui/icons-material';
+import CloseIcon from '@mui/icons-material/Close';
 import clsx from 'clsx';
 import { joinClassNames } from '../shared/utils/styling-props';
+import { warnDeprecatedProp } from '../shared/utils/deprecation';
 import './rds-modal.scss';
  
 export interface RdsModalProps extends Omit<DialogProps, 'title' | 'open' | 'component'> {
@@ -48,6 +49,7 @@ const RdsModal= React.forwardRef<HTMLDivElement, RdsModalProps>(function RdsModa
   ...restProps
 } = modalProps as RdsModalProps;
   const { isOpen: legacyIsOpenProp, showIcon: legacyShowIconProp, showDescription: legacyShowDescriptionProp, ...props } = restProps;
+  if (headerChrome !== undefined) warnDeprecatedProp('RdsModal', 'headerChrome', '`showCloseButton`');
   const legacyIsOpen = typeof legacyIsOpenProp === 'boolean' ? legacyIsOpenProp : undefined;
   const legacyShowIcon = typeof legacyShowIconProp === 'boolean' ? legacyShowIconProp : undefined;
   const legacyShowDescription = typeof legacyShowDescriptionProp === 'boolean' ? legacyShowDescriptionProp : undefined;

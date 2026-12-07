@@ -735,3 +735,12 @@ describe('RdsBreadcrumbs', () => {
     });
   });
 });
+
+describe('RdsBreadcrumbs a11y semantics', () => {
+  it('renders href-less items as buttons and marks the last item current', () => {
+    render(<RdsBreadcrumbs items={[{ label: 'Home' }, { label: 'Docs', href: '/docs' }, { label: 'Page' }]} />);
+    expect(screen.getByRole('button', { name: /Home$/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Docs$/ })).toBeInTheDocument();
+    expect(screen.getByText('Page')).toHaveAttribute('aria-current', 'page');
+  });
+});

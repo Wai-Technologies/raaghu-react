@@ -8,7 +8,7 @@ import {
   AccordionDetails,
   TextField,
 } from '@mui/material';
-import { ExpandMore } from '@mui/icons-material';
+import ExpandMore from '@mui/icons-material/ExpandMore';
 import RdsButton from '../../raaghu-elements/rds-button/rds-button';
 import RdsCheckbox from '../../raaghu-elements/rds-checkbox/rds-checkbox';
 import './rds-comp-filter-button.scss';
@@ -194,7 +194,7 @@ const RdsCompFilterButton = React.forwardRef<HTMLDivElement, RdsCompFilterButton
             />
           </Box>
 
-          <Box sx={{ 
+          <Box className="rds-filter-button__scroll" sx={{ 
             flex: 1,
             overflowY: 'auto',
             minHeight: 0,

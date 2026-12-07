@@ -351,7 +351,7 @@
       height: var(--rds-spacing-44);
       background-color: color-mix(in srgb, var(--rds-neutral-1000) 70%, transparent);
       backdrop-filter: blur(calc(2 * var(--rds-backdrop-blur)));
-      box-shadow: 0 2px 12px color-mix(in srgb, var(--rds-neutral-1000) 30%, transparent);
+      box-shadow: var(--rds-shadow-geo-y2-b12) color-mix(in srgb, var(--rds-neutral-1000) 30%, transparent);
 
       &:hover, &:active {
         background-color: color-mix(in srgb, var(--rds-neutral-1000) 85%, transparent);

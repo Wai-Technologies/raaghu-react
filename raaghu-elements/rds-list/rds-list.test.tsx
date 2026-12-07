@@ -622,3 +622,13 @@ describe('RdsList', () => {
     });
   });
 });
+
+describe('RdsList accessibility audit fixes', () => {
+  it('exposes aria-expanded on expandable items', () => {
+    render(<RdsList items={[{ id: 1, primary: 'Parent', children: [{ id: 2, primary: 'Child' }] }]} />);
+    const button = screen.getByRole('button', { name: /Parent/ });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+  });
+});

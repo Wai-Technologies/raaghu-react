@@ -39,6 +39,7 @@ export interface MenuOptionItemProps {
   isExpanded: boolean;
   onExpand: (anchor: HTMLElement, idx: number) => void;
   onSelect: (option: MenuOption, idx: number) => void;
+  onCollapse?: () => void;
   renderSubmenu?: () => React.ReactNode;
 }
 
@@ -53,6 +54,7 @@ export function MenuOptionItem({
   isExpanded,
   onExpand,
   onSelect,
+  onCollapse,
   renderSubmenu,
 }: MenuOptionItemProps) {
   const hasChildren = !!option.children && option.children.length > 0;
@@ -73,6 +75,19 @@ export function MenuOptionItem({
               }
             : () => onSelect(option, idx)
         }
+        onKeyDown={(e) => {
+          if (isExpandable && e.key === 'ArrowRight') {
+            e.preventDefault();
+            e.stopPropagation();
+            onExpand(e.currentTarget as HTMLElement, idx);
+          } else if (level > 0 && e.key === 'ArrowLeft') {
+            e.preventDefault();
+            e.stopPropagation();
+            onCollapse?.();
+          }
+        }}
+        aria-haspopup={isExpandable ? 'menu' : undefined}
+        aria-expanded={isExpandable ? isExpanded : undefined}
         selected={selected}
         sx={{ ...menuItemStyle }}
         className={`${size === 'large' ? 'large' : ''} ${isForcedHover ? 'force-hover' : ''} ${isForcedSelected && type !== 'selectable' ? 'force-selected' : ''} ${isExpandable && isExpanded ? 'expanded-open' : ''}`}
@@ -187,6 +202,7 @@ export function MultiLevelMenuPanel({
             isExpanded={openIndexes[level] === idx}
             onExpand={(anchor, index) => onExpand(level, anchor, index)}
             onSelect={(opt, index) => onSelect(opt, level, index)}
+            onCollapse={() => onClose(level)}
             renderSubmenu={() => renderMenu(option.children!, level + 1)}
           />
         );

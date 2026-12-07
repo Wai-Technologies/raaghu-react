@@ -286,3 +286,14 @@
   }
 }
 
+@media (max-width: 360px) {
+  .rds-comp-layout-wrapper,
+  .rds-comp-layout-wrapper_basic,
+  .rds-comp-layout-inner-wrapper,
+  .rds-comp-layout-inner-wrapper_basic,
+  .rds-layout {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+  }
+}

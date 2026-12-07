@@ -24,7 +24,13 @@ const RdsCompMap = React.forwardRef<HTMLDivElement, RdsCompMapProps>(function Rd
     const { mapType = 'default', className, sx, style } = props;
     const themeMode = useChartThemeMode();
     const isDarkTheme = themeMode === 'dark';
-    const mapBackgroundColor = getCSSVar('--rds-background-surface');
+    const cssColors = React.useMemo(() => ({
+        background: getCSSVar('--rds-background-surface'),
+        highlight: getCSSVar('--rds-info-main'),
+        stroke: getCSSVar('--rds-success-main'),
+        border: getCSSVar('--rds-border-default'),
+    }), [themeMode]);
+    const mapBackgroundColor = cssColors.background;
 
     const defaultStylingFunction = (context: WorldMapStylingContext) => {
         const range = context.maxValue - context.minValue;
@@ -33,8 +39,8 @@ const RdsCompMap = React.forwardRef<HTMLDivElement, RdsCompMapProps>(function Rd
         const normalizedValue = Number.isFinite(rawNormalized) ? rawNormalized : 0;
         const minOpacity = isDarkTheme ? 0.35 : 0.1;
         const opacityLevel = minOpacity + ((1 - minOpacity) * normalizedValue);
-        const highlightFill = getCSSVar('--rds-info-main');
-        const strokeColor = getCSSVar('--rds-success-main');
+        const highlightFill = cssColors.highlight;
+        const strokeColor = cssColors.stroke;
         return {
             fill: context.country === "US" ? highlightFill : props.color,
             fillOpacity: opacityLevel,
@@ -82,7 +88,7 @@ const RdsCompMap = React.forwardRef<HTMLDivElement, RdsCompMapProps>(function Rd
         return {
             fill: color,
             fillOpacity: 0.7 + (0.3 * intensity),
-            stroke: getCSSVar('--rds-border-default'),
+            stroke: cssColors.border,
             strokeWidth: 0.5,
             strokeOpacity: 0.7,
             cursor: 'pointer'
@@ -102,7 +108,7 @@ const RdsCompMap = React.forwardRef<HTMLDivElement, RdsCompMapProps>(function Rd
         return 'responsive';
     };
 
-    const [mapSize, setMapSize] = React.useState<"sm" | "md" | "lg" | "xl" | "xxl" | "responsive" | undefined>(getMapSize());
+    const [mapSize, setMapSize] = React.useState<"sm" | "md" | "lg" | "xl" | "xxl" | "responsive" | undefined>(getMapSize);
 
     React.useEffect(() => {
         const handleResize = () => {

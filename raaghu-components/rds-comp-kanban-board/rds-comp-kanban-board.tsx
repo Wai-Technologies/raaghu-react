@@ -22,7 +22,9 @@ import {
   TextField, Box, FormControl, InputLabel, Select, Autocomplete,
 } from '@mui/material';
 import RdsButton from '../../raaghu-elements/rds-button/rds-button';
-import { MoreVert as MoreVertIcon, Close as CloseIcon, Delete as DeleteIcon } from '@mui/icons-material';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import CloseIcon from '@mui/icons-material/Close';
+import DeleteIcon from '@mui/icons-material/Delete';
 import RdsBadge from "../../raaghu-elements/rds-badge/rds-badge";
 import RdsAvatar from "../../raaghu-elements/rds-avatar/rds-avatar";
 import {
@@ -67,6 +69,7 @@ const SortableSubCard = memo(({ subCard, subCardIndex, boardIndex, avatarData, t
                 size="small"
                 onClick={(e) => { e.stopPropagation(); toggleSubCardDropdown(subCard.SubcardId, e, subCard, boardIndex); }}
                 onPointerDown={(e) => e.stopPropagation()}
+                onKeyDown={(e) => e.stopPropagation()}
                 className="btn-sm rds-kanban-board__subcard-dropdown-button"
                 aria-label="More options"
               >
@@ -141,14 +144,15 @@ const RdsCompKanbanBoard = forwardRef<HTMLDivElement, RdsCompKanbanBoardProps>(f
   style,
   ...props
 }, ref) {
-  const state = useKanbanBoardState(props);
+  const fullProps = { ...props, allowAddingNewCard, allowAddingNewSubCard };
+  const state = useKanbanBoardState(fullProps);
   const {
     boardName, boards, showBoard, editingBoardId, showAddBoardBtn,
     addButton, subCardInputsVisible, anchorEl, subCardAnchorEl,
     selectedCard, selectedSubCard, selectedCardIndex, addQuestionData,
   } = state;
 
-  const handlers = createEventHandlers(state, props);
+  const handlers = createEventHandlers(state, fullProps);
   const {
     handleShowInputBox, onAddButtonClick, onCancel, handleDataChanges,
     toggleDropdown, toggleSubCardDropdown, handleClose, handleCardOptionClick,
@@ -193,7 +197,7 @@ const RdsCompKanbanBoard = forwardRef<HTMLDivElement, RdsCompKanbanBoardProps>(f
                             <Typography variant="body2" className="f-14 fw-400 kanban-board__title-count">(0)</Typography>
                           </Box>
                         </Box>
-                        <IconButton size="small" className="btn-sm kanban-board__header-button" aria-label="Close">
+                        <IconButton size="small" className="btn-sm kanban-board__header-button" aria-hidden="true" tabIndex={-1}>
                           <MoreVertIcon />
                         </IconButton>
                       </Box>
@@ -223,7 +227,7 @@ const RdsCompKanbanBoard = forwardRef<HTMLDivElement, RdsCompKanbanBoardProps>(f
                             <Typography variant="body2" className="f-14 fw-400 kanban-board__title-count">(0)</Typography>
                           </Box>
                         </Box>
-                        <IconButton size="small" className="btn-sm kanban-board__header-button" aria-label="More options">
+                        <IconButton size="small" className="btn-sm kanban-board__header-button" aria-hidden="true" tabIndex={-1}>
                           <MoreVertIcon />
                         </IconButton>
                       </Box>

@@ -243,14 +243,16 @@ describe('RdsCounter', () => {
       render(<RdsCounter defaultValue={0} min={0} />);
       const buttons = screen.getAllByRole('button');
       const decrementButton = buttons[0];
-      expect(decrementButton).toBeDisabled();
+      expect(decrementButton).toHaveAttribute('aria-disabled', 'true');
+      expect(decrementButton).not.toBeDisabled();
     });
 
     it('should disable increment button when at maximum value', () => {
       render(<RdsCounter defaultValue={10} max={10} />);
       const buttons = screen.getAllByRole('button');
       const incrementButton = buttons[1];
-      expect(incrementButton).toBeDisabled();
+      expect(incrementButton).toHaveAttribute('aria-disabled', 'true');
+      expect(incrementButton).not.toBeDisabled();
     });
   });
 
@@ -493,5 +495,55 @@ describe('RdsCounter typing with min > 0', () => {
     fireEvent.change(input, { target: { value: '5' } });
     fireEvent.blur(input);
     expect(input.value).toBe('10');
+  });
+
+  describe('A11y semantics', () => {
+    it('changes value with ArrowUp and ArrowDown', () => {
+      render(<RdsCounter defaultValue={3} min={0} max={4} />);
+      const input = screen.getByRole('textbox') as HTMLInputElement;
+      fireEvent.keyDown(input, { key: 'ArrowUp' });
+      expect(input.value).toBe('4');
+      fireEvent.keyDown(input, { key: 'ArrowUp' });
+      expect(input.value).toBe('4');
+      fireEvent.keyDown(input, { key: 'ArrowDown' });
+      expect(input.value).toBe('3');
+    });
+
+    it('ignores clicks on aria-disabled button at limit', () => {
+      const onChange = jest.fn();
+      render(<RdsCounter value={10} onChange={onChange} max={10} />);
+      fireEvent.click(screen.getByLabelText('Increase value'));
+      expect(onChange).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe('RdsCounter audit fixes', () => {
+  it('lets the user type a leading minus when min is negative and validates on blur', () => {
+    const { container } = render(<RdsCounter min={-10} max={10} defaultValue={1} />);
+    const input = container.querySelector('input') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: '-' } });
+    expect(input.value).toBe('-');
+    fireEvent.change(input, { target: { value: '-5' } });
+    expect(input.value).toBe('-5');
+  });
+
+  it('ignores a lone minus when min is not negative', () => {
+    const { container } = render(<RdsCounter min={0} defaultValue={1} />);
+    const input = container.querySelector('input') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: '-' } });
+    expect(input.value).toBe('1');
+  });
+
+  it('falls back to step 1 when step is not positive', () => {
+    render(<RdsCounter step={0} defaultValue={3} />);
+    fireEvent.click(screen.getByLabelText('Increase value'));
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('4');
+  });
+
+  it('treats max below min as min', () => {
+    render(<RdsCounter min={5} max={1} defaultValue={5} />);
+    fireEvent.click(screen.getByLabelText('Increase value'));
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('5');
   });
 });

@@ -16,8 +16,8 @@
   transition: none;
 }
 .rds-adaptive-cards--football-scorecard {
-  width: var(--rds-card-width-football, 350px);
-  min-width: var(--rds-card-width-football, 350px);
+  width: min(var(--rds-card-width-football, 350px), 100%);
+  min-width: min(var(--rds-card-width-football, 350px), 100%);
   border: var(--rds-border-width-thin) solid var(--rds-border-light);
   border-radius: var(--rds-border-radius-lg);
   padding: var(--rds-spacing-sm);
@@ -39,14 +39,14 @@
   gap: var(--rds-spacing-sm);
 }
 
-.rds-adaptive-cards__football-score-section .css-9jay18 {
+.rds-adaptive-cards__football-score-section .MuiStack-root {
   display: flex;
   flex-direction: row;
   align-items: center;
 }
 
 .rds-adaptive-cards--default {
-  width: var(--rds-card-width-default, 450px);
+  width: min(var(--rds-card-width-default, 450px), 100%);
   --rds-alt-card-body-height: auto;
   height: var(--rds-alt-card-body-height);
   border: var(--rds-border-width-thin) solid var(--rds-border-light);
@@ -885,7 +885,7 @@
 
 .rds-adaptive-cards__container {
   display: flex;
-  width: var(--rds-alt-card-width, 500px);
+  width: min(var(--rds-alt-card-width, 500px), 100%);
   padding: var(--rds-spacing-md);
   flex-direction: column;
   align-items: flex-start;
@@ -972,7 +972,7 @@
   }
 
   .rds-adaptive-cards__action-btn--input-form {
-    background: var(--rds-color-surface-dark, var(--rds-neutral-900));
+    background: var(--rds-color-surface-dark);
     border-color: var(--rds-border-default);
     color: var(--rds-neutral-0);
   }
@@ -1493,11 +1493,11 @@
   }
 }
 
-.css-1lt5qva-MuiCardContent-root:last-child
+:where(.rds-adaptive-cards) .MuiCardContent-root:last-child
 {
   padding-bottom: var(--rds-spacing-cozy);
 }
- .css-1q4nm6f-MuiCardActions-root
+ :where(.rds-adaptive-cards) .MuiCardActions-root
  {
   padding: var(--rds-spacing-none);
  }
@@ -1515,13 +1515,10 @@
   max-width: 100%;
   box-sizing: border-box;
 }
- .css-1sos3zc-MuiStack-root>:not(style)~:not(style)
+ :where(.rds-adaptive-cards) .MuiStack-root>:not(style)~:not(style)
  {
   margin-left: var(--rds-spacing-0);
  }
- .css-1x4jos1 > :not(style) ~ :not(style) {
-    margin-left: var(--rds-spacing-0);
-}
 
 .rds-adaptive-cards__activity-update-header.MuiStack-root > :not(style) ~ :not(style) {
   margin-left: var(--rds-spacing-sm);

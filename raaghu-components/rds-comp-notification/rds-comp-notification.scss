@@ -404,7 +404,7 @@ body:not(.theme-dark):not([data-theme="dark"]) {
   position: relative;
 }
 
-.css-1dy7uxw-MuiPaper-root-MuiCard-root{
+:where(.rds-comp-notification) .MuiCard-root{
   box-shadow: none;
 }
 

@@ -11,20 +11,18 @@ import {
   type SxProps,
   type Theme,
 } from '@mui/material';
-import { 
-  ExpandLess, 
-  ExpandMore,
-  DashboardOutlined,
-  GroupsOutlined,
-  AppsOutlined,
-  ManageAccounts,
-  DesignServicesOutlined,
-  ReceiptLongOutlined,
-  FolderOutlined,
-  MailOutline,
-  CampaignOutlined,
-  RequestQuoteOutlined
-} from '@mui/icons-material';
+import ExpandLess from '@mui/icons-material/ExpandLess';
+import ExpandMore from '@mui/icons-material/ExpandMore';
+import DashboardOutlined from '@mui/icons-material/DashboardOutlined';
+import GroupsOutlined from '@mui/icons-material/GroupsOutlined';
+import AppsOutlined from '@mui/icons-material/AppsOutlined';
+import ManageAccounts from '@mui/icons-material/ManageAccounts';
+import DesignServicesOutlined from '@mui/icons-material/DesignServicesOutlined';
+import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined';
+import FolderOutlined from '@mui/icons-material/FolderOutlined';
+import MailOutline from '@mui/icons-material/MailOutline';
+import CampaignOutlined from '@mui/icons-material/CampaignOutlined';
+import RequestQuoteOutlined from '@mui/icons-material/RequestQuoteOutlined';
 import RdsAvatar from '../rds-avatar/rds-avatar';
 import RdsSearch from '../rds-search/rds-search';
 import RdsTooltip from '../rds-tooltip/rds-tooltip';
@@ -453,7 +451,7 @@ const RdsSidebar = forwardRef<HTMLDivElement, RdsSidebarProps>(function RdsSideb
                   {shouldShowIconsOnly && itemIcon ? (
                     <RdsTooltip 
                       title={item.label} 
-                      style="right"
+                      placement="right"
                       arrow
                     >
                       {listItemButton}
@@ -495,7 +493,7 @@ const RdsSidebar = forwardRef<HTMLDivElement, RdsSidebarProps>(function RdsSideb
                             {shouldShowIconsOnly && childIcon ? (
                               <RdsTooltip
                                 title={`${item.label} - ${child.label}`}
-                                style="right"
+                                placement="right"
                                 arrow
                               >
                                 {childListItemButton}

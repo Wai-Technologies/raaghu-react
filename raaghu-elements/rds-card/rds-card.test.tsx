@@ -19,36 +19,34 @@ jest.mock('@mui/material', () => ({
   },
 }));
 
-jest.mock('@mui/icons-material', () => ({
-  Person: () => <span data-testid="icon-person">PersonIcon</span>,
-  Home: () => <span data-testid="icon-home">HomeIcon</span>,
-  Settings: () => <span data-testid="icon-settings">SettingsIcon</span>,
-  Favorite: () => <span data-testid="icon-favorite">FavoriteIcon</span>,
-  Star: () => <span data-testid="icon-star">StarIcon</span>,
-  Email: () => <span data-testid="icon-email">EmailIcon</span>,
-  Phone: () => <span data-testid="icon-phone">PhoneIcon</span>,
-  LocationOn: () => <span data-testid="icon-location">LocationIcon</span>,
-  Camera: () => <span data-testid="icon-camera">CameraIcon</span>,
-  Image: () => <span data-testid="icon-image">ImageIcon</span>,
-  MusicNote: () => <span data-testid="icon-music">MusicIcon</span>,
-  VideoLibrary: () => <span data-testid="icon-video">VideoIcon</span>,
-  Description: () => <span data-testid="icon-document">DocumentIcon</span>,
-  Folder: () => <span data-testid="icon-folder">FolderIcon</span>,
-  CalendarToday: () => <span data-testid="icon-calendar">CalendarIcon</span>,
-  AccessTime: () => <span data-testid="icon-clock">ClockIcon</span>,
-  Search: () => <span data-testid="icon-search">SearchIcon</span>,
-  Add: () => <span data-testid="icon-add">AddIcon</span>,
-  Edit: () => <span data-testid="icon-edit">EditIcon</span>,
-  Delete: () => <span data-testid="icon-delete">DeleteIcon</span>,
-  Check: () => <span data-testid="icon-check">CheckIcon</span>,
-  Close: () => <span data-testid="icon-close">CloseIcon</span>,
-  ArrowForward: () => <span data-testid="icon-arrow-forward">ArrowForwardIcon</span>,
-  ArrowBack: () => <span data-testid="icon-arrow-back">ArrowBackIcon</span>,
-  Download: () => <span data-testid="icon-download">DownloadIcon</span>,
-  Upload: () => <span data-testid="icon-upload">UploadIcon</span>,
-  Share: () => <span data-testid="icon-share">ShareIcon</span>,
-  Notifications: () => <span data-testid="icon-notification">NotificationIcon</span>,
-}));
+jest.mock('@mui/icons-material/Person', () => ({ __esModule: true, default: () => <span data-testid="icon-person">PersonIcon</span> }));
+jest.mock('@mui/icons-material/Home', () => ({ __esModule: true, default: () => <span data-testid="icon-home">HomeIcon</span> }));
+jest.mock('@mui/icons-material/Settings', () => ({ __esModule: true, default: () => <span data-testid="icon-settings">SettingsIcon</span> }));
+jest.mock('@mui/icons-material/Favorite', () => ({ __esModule: true, default: () => <span data-testid="icon-favorite">FavoriteIcon</span> }));
+jest.mock('@mui/icons-material/Star', () => ({ __esModule: true, default: () => <span data-testid="icon-star">StarIcon</span> }));
+jest.mock('@mui/icons-material/Email', () => ({ __esModule: true, default: () => <span data-testid="icon-email">EmailIcon</span> }));
+jest.mock('@mui/icons-material/Phone', () => ({ __esModule: true, default: () => <span data-testid="icon-phone">PhoneIcon</span> }));
+jest.mock('@mui/icons-material/LocationOn', () => ({ __esModule: true, default: () => <span data-testid="icon-location">LocationIcon</span> }));
+jest.mock('@mui/icons-material/Camera', () => ({ __esModule: true, default: () => <span data-testid="icon-camera">CameraIcon</span> }));
+jest.mock('@mui/icons-material/Image', () => ({ __esModule: true, default: () => <span data-testid="icon-image">ImageIcon</span> }));
+jest.mock('@mui/icons-material/MusicNote', () => ({ __esModule: true, default: () => <span data-testid="icon-music">MusicIcon</span> }));
+jest.mock('@mui/icons-material/VideoLibrary', () => ({ __esModule: true, default: () => <span data-testid="icon-video">VideoIcon</span> }));
+jest.mock('@mui/icons-material/Description', () => ({ __esModule: true, default: () => <span data-testid="icon-document">DocumentIcon</span> }));
+jest.mock('@mui/icons-material/Folder', () => ({ __esModule: true, default: () => <span data-testid="icon-folder">FolderIcon</span> }));
+jest.mock('@mui/icons-material/CalendarToday', () => ({ __esModule: true, default: () => <span data-testid="icon-calendar">CalendarIcon</span> }));
+jest.mock('@mui/icons-material/AccessTime', () => ({ __esModule: true, default: () => <span data-testid="icon-clock">ClockIcon</span> }));
+jest.mock('@mui/icons-material/Search', () => ({ __esModule: true, default: () => <span data-testid="icon-search">SearchIcon</span> }));
+jest.mock('@mui/icons-material/Add', () => ({ __esModule: true, default: () => <span data-testid="icon-add">AddIcon</span> }));
+jest.mock('@mui/icons-material/Edit', () => ({ __esModule: true, default: () => <span data-testid="icon-edit">EditIcon</span> }));
+jest.mock('@mui/icons-material/Delete', () => ({ __esModule: true, default: () => <span data-testid="icon-delete">DeleteIcon</span> }));
+jest.mock('@mui/icons-material/Check', () => ({ __esModule: true, default: () => <span data-testid="icon-check">CheckIcon</span> }));
+jest.mock('@mui/icons-material/Close', () => ({ __esModule: true, default: () => <span data-testid="icon-close">CloseIcon</span> }));
+jest.mock('@mui/icons-material/ArrowForward', () => ({ __esModule: true, default: () => <span data-testid="icon-arrow-forward">ArrowForwardIcon</span> }));
+jest.mock('@mui/icons-material/ArrowBack', () => ({ __esModule: true, default: () => <span data-testid="icon-arrow-back">ArrowBackIcon</span> }));
+jest.mock('@mui/icons-material/Download', () => ({ __esModule: true, default: () => <span data-testid="icon-download">DownloadIcon</span> }));
+jest.mock('@mui/icons-material/Upload', () => ({ __esModule: true, default: () => <span data-testid="icon-upload">UploadIcon</span> }));
+jest.mock('@mui/icons-material/Share', () => ({ __esModule: true, default: () => <span data-testid="icon-share">ShareIcon</span> }));
+jest.mock('@mui/icons-material/Notifications', () => ({ __esModule: true, default: () => <span data-testid="icon-notification">NotificationIcon</span> }));
 
 describe('RdsCard', () => {
   const defaultProps: RdsCardProps = {};

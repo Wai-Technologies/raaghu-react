@@ -1,12 +1,10 @@
 import React, { useState, useMemo, useCallback } from "react";
 import clsx from 'clsx';
-import { 
-  History, 
-  StarBorder, 
-  Star, 
-  Edit,
-  Delete as DeleteIcon,
-} from '@mui/icons-material';
+import History from '@mui/icons-material/History';
+import StarBorder from '@mui/icons-material/StarBorder';
+import Star from '@mui/icons-material/Star';
+import Edit from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
 import RdsButton from "../../raaghu-elements/rds-button/rds-button";
 import RdsCarousel from "../../raaghu-elements/rds-carousel/rds-carousel";
 import RdsTypography from "../../raaghu-elements/rds-typography/rds-typography";
