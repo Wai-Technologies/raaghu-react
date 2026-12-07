@@ -27,7 +27,7 @@ export default defineConfig(({ command }) => {
         fileName: (format) => ({ es: 'raaghu-react.es.mjs', cjs: 'raaghu-react.cjs' }[format as string] ?? `raaghu-react.${format}.js`)
       },
       rollupOptions: {
-        external: ['react', 'react-dom', '@mui/material', '@emotion/react', '@emotion/styled'],
+        external: ['react', 'react-dom', '@mui/material', '@emotion/react', '@emotion/styled', 'exceljs', 'jspdf', 'jspdf-autotable'],
         output: {
           interop: 'auto',
           // Ship source maps without embedding the original sources.
