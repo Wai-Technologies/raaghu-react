@@ -5,6 +5,7 @@ export { default as RdsCompDoughnutChart } from './raaghu-components/rds-comp-ch
 export { default as RdsCompDoughnutChart3D } from './raaghu-components/rds-comp-chart-doughnut-3d/rds-comp-chart-doughnut-3d';
 export { default as RdsCompGaugeChart } from './raaghu-components/rds-comp-chart-gauge/rds-comp-chart-gauge';
 export { default as RdsCompBarChart } from './raaghu-components/rds-comp-chart-bar/rds-comp-chart-bar';
+export { default as RdsCompCylinder3dChart } from './raaghu-components/rds-comp-chart-cylinder-3d/rds-comp-chart-cylinder-3d';
 export { default as RdsCompBooleanChart } from './raaghu-components/rds-comp-chart-boolean/rds-comp-chart-boolean';
 export { default as RdsCompMixedChart } from './raaghu-components/rds-comp-chart-mixed/rds-comp-chart-mixed';
 export { default as RdsCompPolarAreaChart } from './raaghu-components/rds-comp-chart-polar-area/rds-comp-chart-polar-area';
@@ -25,6 +26,10 @@ export type {
 } from './raaghu-components/rds-comp-chart-doughnut-3d/rds-comp-chart-doughnut-3d';
 export type { RdsCompGaugeProps } from './raaghu-components/rds-comp-chart-gauge/rds-comp-chart-gauge';
 export type { RdsCompBarChartProps } from './raaghu-components/rds-comp-chart-bar/rds-comp-chart-bar';
+export type {
+  RdsCompCylinder3dChartProps,
+  Cylinder3dViewOptions,
+} from './raaghu-components/rds-comp-chart-cylinder-3d/rds-comp-chart-cylinder-3d';
 export type { RdsCompBooleanChartProps } from './raaghu-components/rds-comp-chart-boolean/rds-comp-chart-boolean';
 export type { RdsCompMixedChartProps } from './raaghu-components/rds-comp-chart-mixed/rds-comp-chart-mixed';
 export type { RdsCompPolarAreaChartProps } from './raaghu-components/rds-comp-chart-polar-area/rds-comp-chart-polar-area';

@@ -5,6 +5,7 @@ jest.mock('../raaghu-components/chart-js-register', () => {
   const noop = () => undefined;
   return {
     registerBarChart: noop,
+    registerChartSubTitle: noop,
     registerLineChart: noop,
     registerAreaChart: noop,
     registerMixedChart: noop,
