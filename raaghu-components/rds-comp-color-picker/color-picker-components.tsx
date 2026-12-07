@@ -1,10 +1,11 @@
 import clsx from "clsx";
-import { memo, type RefObject } from "react";
-import { HuePicker, AlphaPicker } from "react-color";
+import { memo, useState, type KeyboardEvent, type RefObject } from "react";
+import * as reactColorModule from "react-color";
 
-const HuePickerAny: any = HuePicker;
-const AlphaPickerAny: any = AlphaPicker;
-import { rgbToHex, handleSpectrumClick, rgbToHsb, rgbToHsl } from "./color-utils";
+const reactColor: any = "HuePicker" in reactColorModule ? reactColorModule : (reactColorModule as any).default;
+const HuePickerAny: any = reactColor.HuePicker;
+const AlphaPickerAny: any = reactColor.AlphaPicker;
+import { rgbToHex, handleSpectrumClick, rgbToHsb, rgbToHsl, hsvToRgb, normalizeHex } from "./color-utils";
 import { ColorMode } from "./rds-comp-color-picker.types";
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import ColorizeOutlinedIcon from '@mui/icons-material/ColorizeOutlined';
@@ -42,6 +43,17 @@ const SliderPointer = ({ direction }: { direction?: string }) => {
       }}
     />
   );
+};
+
+const ARROW_DELTAS: Record<string, number> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
+const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
+const HEX_INPUT_PATTERN = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+const getArrowStep = (e: KeyboardEvent) => {
+  const delta = ARROW_DELTAS[e.key];
+  if (delta === undefined) return 0;
+  e.preventDefault();
+  return e.shiftKey ? delta * 10 : delta;
 };
 
 const GRID_ROWS = Array.from({ length: 10 }, (_, i) => i);
@@ -90,6 +102,7 @@ interface ColorPickerInfoProps {
   setShowColorModeDropdown: (next: boolean) => void;
   getColorDisplay: () => string;
   onSelectColorMode?: (mode: ColorMode) => void;
+  onHexChange?: (color: { hex: string }) => void;
   disabled?: boolean;
 }
 
@@ -174,6 +187,7 @@ export const ColorPickerGrid = memo(({
         selectedColorState={selectedColorState}
         getColorDisplay={getColorDisplay}
         onSelectColorMode={onSelectColorMode}
+        onHexChange={handleChange}
         disabled={disabled}
       />
     </div>
@@ -212,7 +226,19 @@ export const ColorPickerSpectrum = memo(({
             );
             handleChange(result);
           }}
-          aria-label="Pick color from spectrum"
+          onKeyDown={(e) => {
+            const rgb = selectedColorState.rgb;
+            if (!rgb) return;
+            const hsb = rgbToHsb(rgb);
+            const step = getArrowStep(e);
+            if (!step) return;
+            const horizontal = e.key === "ArrowLeft" || e.key === "ArrowRight";
+            const s = horizontal ? clamp(hsb.s + step, 0, 100) : hsb.s;
+            const v = horizontal ? hsb.b : clamp(hsb.b + step, 0, 100);
+            const next = hsvToRgb((((hsb.h % 360) + 360) % 360) / 360, s / 100, v / 100);
+            handleChange({ rgb: { ...next, a: rgb.a }, hex: rgbToHex(next.r, next.g, next.b) });
+          }}
+          aria-label="Pick color from spectrum (use arrow keys to adjust saturation and brightness)"
         />
       </div>
       
@@ -230,6 +256,7 @@ export const ColorPickerSpectrum = memo(({
         selectedColorState={selectedColorState}
         getColorDisplay={getColorDisplay}
         onSelectColorMode={onSelectColorMode}
+        onHexChange={handleChange}
         disabled={disabled}
       />
       
@@ -248,13 +275,30 @@ export const ColorPickerSliders = memo(({ selectedColorState, handleHueChange, h
   handleHueChange: (color: ColorUpdate) => void;
   handleAlphaChange: (color: ColorUpdate) => void;
 }) => {
+  const hsb = rgbToHsb(selectedColorState.rgb);
+  const hue = ((hsb.h % 360) + 360) % 360;
+  const alphaPercent = Math.round((selectedColorState.rgb.a ?? 1) * 100);
   return (
     <div className="rds-comp-color-picker__sliders-row">
       <div className="rds-comp-color-picker__eyedropper" aria-hidden="true">
         <ColorizeOutlinedIcon fontSize="small" />
       </div>
       <div className="rds-comp-color-picker__sliders">
-        <div className="rds-comp-color-picker__slider-container">
+        <div
+          className="rds-comp-color-picker__slider-container"
+          role="slider"
+          tabIndex={0}
+          aria-label="Hue"
+          aria-valuemin={0}
+          aria-valuemax={360}
+          aria-valuenow={hue}
+          onKeyDown={(e) => {
+            const step = getArrowStep(e);
+            if (!step) return;
+            const next = hsvToRgb(clamp(hue + step, 0, 359) / 360, Math.max(hsb.s, 1) / 100, Math.max(hsb.b, 1) / 100);
+            handleHueChange({ hex: rgbToHex(next.r, next.g, next.b), rgb: { ...next, a: selectedColorState.rgb.a } });
+          }}
+        >
           <HuePickerAny
             color={selectedColorState.hex}
             onChange={handleHueChange}
@@ -264,7 +308,21 @@ export const ColorPickerSliders = memo(({ selectedColorState, handleHueChange, h
             className="rds-comp-color-picker__hue-picker"
           />
         </div>       
-        <div className="rds-comp-color-picker__slider-container rds-comp-color-picker__alpha-slider-container">
+        <div
+          className="rds-comp-color-picker__slider-container rds-comp-color-picker__alpha-slider-container"
+          role="slider"
+          tabIndex={0}
+          aria-label="Opacity"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={alphaPercent}
+          onKeyDown={(e) => {
+            const step = getArrowStep(e);
+            if (!step) return;
+            const a = clamp(alphaPercent + step, 0, 100) / 100;
+            handleAlphaChange({ hex: selectedColorState.hex, rgb: { ...selectedColorState.rgb, a } });
+          }}
+        >
           <AlphaPickerAny
             color={selectedColorState.rgb}
             onChange={handleAlphaChange}
@@ -285,9 +343,36 @@ interface ColorInputsProps {
   hsb: { h: number; s: number; b: number };
   hsl: { h: number; s: number; l: number };
   getColorDisplay: () => string;
+  onHexChange?: (color: { hex: string }) => void;
+  disabled?: boolean;
 }
 
-const ColorInputs = ({ selectedColorMode, rgb, hsb, hsl, getColorDisplay }: ColorInputsProps) => {
+const HexInput = ({ value, onHexChange, disabled }: { value: string; onHexChange?: (color: { hex: string }) => void; disabled?: boolean }) => {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    if (draft !== null && HEX_INPUT_PATTERN.test(draft.trim())) {
+      const trimmed = draft.trim();
+      onHexChange?.({ hex: normalizeHex(trimmed.startsWith("#") ? trimmed : `#${trimmed}`) });
+    }
+    setDraft(null);
+  };
+  return (
+    <div className="rds-comp-color-picker__input-wrapper">
+      <input
+        type="text"
+        value={draft ?? value}
+        readOnly={!onHexChange || disabled}
+        className="rds-comp-color-picker__hex-input"
+        aria-label="Hex color value"
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => { if (e.key === "Enter") commit(); else if (e.key === "Escape") setDraft(null); }}
+      />
+    </div>
+  );
+};
+
+const ColorInputs = ({ selectedColorMode, rgb, hsb, hsl, getColorDisplay, onHexChange, disabled }: ColorInputsProps) => {
   switch (selectedColorMode) {
     case ColorMode.RGB:
       return (
@@ -332,11 +417,7 @@ const ColorInputs = ({ selectedColorMode, rgb, hsb, hsl, getColorDisplay }: Colo
         </>
       );
     default:
-      return (
-        <div className="rds-comp-color-picker__input-wrapper">
-          <input type="text" value={getColorDisplay()} readOnly className="rds-comp-color-picker__hex-input" aria-label="Hex color value" />
-        </div>
-      );
+      return <HexInput value={getColorDisplay()} onHexChange={onHexChange} disabled={disabled} />;
   }
 };
 ColorInputs.displayName = 'ColorInputs';
@@ -349,6 +430,7 @@ export const ColorPickerInfo = memo(({
   selectedColorState,
   getColorDisplay,
   onSelectColorMode,
+  onHexChange,
   disabled,
 }: ColorPickerInfoProps) => {
   const rgb = selectedColorState.rgb || { r: 0, g: 0, b: 0, a: 1 };
@@ -398,6 +480,8 @@ export const ColorPickerInfo = memo(({
         hsb={hsb}
         hsl={hsl}
         getColorDisplay={getColorDisplay}
+        onHexChange={onHexChange}
+        disabled={disabled}
       />      
       <div className="rds-comp-color-picker__percent-wrapper">
         <input

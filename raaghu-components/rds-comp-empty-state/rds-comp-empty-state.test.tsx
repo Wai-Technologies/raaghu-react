@@ -145,9 +145,9 @@ describe('RdsCompEmptyState', () => {
   });
 
   describe('Animation Rendering', () => {
-    it('should render Lottie animation when isContinueAnimate is true', () => {
+    it('should render Lottie animation when isContinueAnimate is true', async () => {
       renderComponent({ isContinueAnimate: true });
-      expect(screen.getByTestId('emptyStateLottie')).toBeInTheDocument();
+      expect(await screen.findByTestId('emptyStateLottie')).toBeInTheDocument();
     });
 
     it('should not render image when isContinueAnimate is true', () => {
@@ -155,19 +155,19 @@ describe('RdsCompEmptyState', () => {
       expect(screen.queryByTestId('emptyStateImage')).not.toBeInTheDocument();
     });
 
-    it('should render Lottie with light variant by default', () => {
+    it('should render Lottie with light variant by default', async () => {
       renderComponent({ isContinueAnimate: true });
-      expect(screen.getByTestId('emptyStateLottie')).toBeInTheDocument();
+      expect(await screen.findByTestId('emptyStateLottie')).toBeInTheDocument();
     });
 
-    it('should render Lottie with dark variant when mode is Dark NRA', () => {
+    it('should render Lottie with dark variant when mode is Dark NRA', async () => {
       renderComponent({ isContinueAnimate: true, mode: 'Dark NRA' });
-      expect(screen.getByTestId('emptyStateLottie')).toBeInTheDocument();
+      expect(await screen.findByTestId('emptyStateLottie')).toBeInTheDocument();
     });
 
-    it('should render Lottie with loop enabled', () => {
+    it('should render Lottie with loop enabled', async () => {
       renderComponent({ isContinueAnimate: true });
-      const lottie = screen.getByTestId('emptyStateLottie');
+      const lottie = await screen.findByTestId('emptyStateLottie');
       expect(lottie).toBeInTheDocument();
     });
   });
@@ -484,9 +484,9 @@ describe('RdsCompEmptyState', () => {
       expect(screen.getByTestId('emptyStateImage')).toBeInTheDocument();
     });
 
-    it('should render with only animation', () => {
+    it('should render with only animation', async () => {
       renderComponent({ isContinueAnimate: true });
-      expect(screen.getByTestId('emptyStateLottie')).toBeInTheDocument();
+      expect(await screen.findByTestId('emptyStateLottie')).toBeInTheDocument();
     });
 
     it('should handle rapid prop changes', () => {
@@ -514,7 +514,7 @@ describe('RdsCompEmptyState', () => {
       expect(screen.getByTestId('emptyStateImage')).toBeInTheDocument();
     });
 
-    it('should render animated empty state with labels', () => {
+    it('should render animated empty state with labels', async () => {
       renderComponent({
         label: 'Loading',
         subLabel: 'Please wait',
@@ -523,7 +523,7 @@ describe('RdsCompEmptyState', () => {
 
       expect(screen.getByText('Loading')).toBeInTheDocument();
       expect(screen.getByText('Please wait')).toBeInTheDocument();
-      expect(screen.getByTestId('emptyStateLottie')).toBeInTheDocument();
+      expect(await screen.findByTestId('emptyStateLottie')).toBeInTheDocument();
     });
 
     it('should handle button click in full component', () => {

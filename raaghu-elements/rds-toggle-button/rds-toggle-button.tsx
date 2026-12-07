@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Box, ToggleButton as MuiToggleButton, ToggleButtonGroup as MuiToggleButtonGroup, ToggleButtonGroupProps } from '@mui/material';
 import './rds-toggle-button.scss';
 export interface RdsToggleButtonOption {
@@ -88,8 +88,7 @@ const RdsToggleButton = React.forwardRef<HTMLDivElement, RdsToggleButtonProps>(f
     onChange?.(event, finalValue);
   };
   
-  const handleCustomButtonClick = useMemo(() => {
-    return (event: React.MouseEvent<HTMLElement>, optionValue: string) => {
+  const handleCustomButtonClick = (event: React.MouseEvent<HTMLElement>, optionValue: string) => {
       if (disabled) {
         return;
       }
@@ -112,19 +111,16 @@ const RdsToggleButton = React.forwardRef<HTMLDivElement, RdsToggleButtonProps>(f
         handleChange(event, newValue);
       }
     };
-  }, [multiple, value, enforceSelected, handleChange, disabled]);
 
   const { ...otherProps } = props;
 
-  const getButtonClassName = useMemo(() => {
-    return (index: number) => {
-      const baseClass = "rds-toggle-button__button";
-      if (spacing === 0) return  baseClass;
-      return `${baseClass} rds-toggle-button__button--spaced`;
-    };
-  }, [spacing]);
+  const getButtonClassName = (_index: number) => {
+    const baseClass = "rds-toggle-button__button";
+    if (spacing === 0) return  baseClass;
+    return `${baseClass} rds-toggle-button__button--spaced`;
+  };
 
-  const memoizedButtons = useMemo(() => {
+  const renderButtons = () => {
     if (spacing === 0) {
       return options.map((option, index) => (
         <MuiToggleButton
@@ -185,7 +181,7 @@ const RdsToggleButton = React.forwardRef<HTMLDivElement, RdsToggleButtonProps>(f
         </div>
       );
     });
-  }, [options, value, multiple, iconTextSpacing, spacing, orientation, color, enforceSelected, getButtonClassName, handleCustomButtonClick, inputSize]);
+  };
 
   const useCustomSpacing = spacing > 0;
 
@@ -202,7 +198,7 @@ const RdsToggleButton = React.forwardRef<HTMLDivElement, RdsToggleButtonProps>(f
     >
       {useCustomSpacing ? (
         <div className="rds-toggle-button__custom-group">
-          {memoizedButtons}
+          {renderButtons()}
         </div>
       ) : (
         <MuiToggleButtonGroup
@@ -215,7 +211,7 @@ const RdsToggleButton = React.forwardRef<HTMLDivElement, RdsToggleButtonProps>(f
           {...otherProps}
           className="rds-toggle-button__group"
         >
-          {memoizedButtons}
+          {renderButtons()}
         </MuiToggleButtonGroup>
       )}
     </Box>

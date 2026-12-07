@@ -866,3 +866,21 @@ describe('MultiLevelMenuPanel selected path (EL-RX-16)', () => {
     expect(document.querySelectorAll('.Mui-selected')).toHaveLength(0);
   });
 });
+
+describe('RdsMultiLevelMenu keyboard semantics', () => {
+  const opts: MenuOption[] = [{ label: 'File', children: [{ label: 'New' }] }, { label: 'Edit' }];
+
+  it('exposes aria-haspopup/expanded and opens on ArrowRight, closes on ArrowLeft', async () => {
+    render(<RdsMultiLevelMenu options={opts} />);
+    await userEvent.click(screen.getByTestId('rds-button'));
+    const file = screen.getByRole('menuitem', { name: 'File' });
+    expect(file).toHaveAttribute('aria-haspopup', 'menu');
+    expect(file).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('menuitem', { name: 'Edit' })).not.toHaveAttribute('aria-haspopup');
+    fireEvent.keyDown(file, { key: 'ArrowRight' });
+    await waitFor(() => expect(screen.getByText('New')).toBeInTheDocument());
+    expect(file).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.keyDown(screen.getByRole('menuitem', { name: 'New' }), { key: 'ArrowLeft' });
+    await waitFor(() => expect(screen.queryByText('New')).not.toBeInTheDocument());
+  });
+});

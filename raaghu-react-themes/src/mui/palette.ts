@@ -39,3 +39,33 @@ export function lightMuiPalette(): PaletteOptions {
 export function darkMuiPalette(): PaletteOptions {
   return toMuiPalette('dark');
 }
+
+type BrandSlot = 'primary' | 'secondary';
+type BrandColorKey = 'main' | 'light' | 'dark' | 'contrastText';
+type BrandPalette = Partial<Record<BrandSlot, Partial<Record<BrandColorKey, string>>>>;
+
+const BRAND_KEYS: Record<BrandColorKey, string> = {
+  main: 'main',
+  light: 'light',
+  dark: 'dark',
+  contrastText: 'contrast-text',
+};
+
+const isResolvedColor = (value: string | undefined): value is string =>
+  typeof value === 'string' && value.trim() !== '' && !value.includes('var(');
+
+export function brandPaletteFromOverrides(
+  overrides?: Partial<Record<string, string>>,
+): BrandPalette | undefined {
+  if (!overrides) return undefined;
+  const result: BrandPalette = {};
+  (['primary', 'secondary'] as const).forEach((slot) => {
+    const colors: Partial<Record<BrandColorKey, string>> = {};
+    (Object.keys(BRAND_KEYS) as BrandColorKey[]).forEach((key) => {
+      const value = overrides[`--rds-${slot}-${BRAND_KEYS[key]}`];
+      if (isResolvedColor(value)) colors[key] = value;
+    });
+    if (colors.main) result[slot] = colors;
+  });
+  return result.primary || result.secondary ? result : undefined;
+}

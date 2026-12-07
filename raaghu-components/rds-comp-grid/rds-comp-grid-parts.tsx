@@ -10,15 +10,13 @@ import {
   Checkbox,
   Radio,
 } from '@mui/material';
-import {
-  FilterList as FilterIcon,
-  ArrowUpward as ArrowUpIcon,
-  ArrowDownward as ArrowDownIcon,
-  SwapVert as ArrowUpDownIcon,
-  Edit as EditIcon,
-  Clear as ClearIcon,
-  DragIndicator as DragIndicatorIcon,
-} from '@mui/icons-material';
+import FilterIcon from '@mui/icons-material/FilterList';
+import ArrowUpIcon from '@mui/icons-material/ArrowUpward';
+import ArrowDownIcon from '@mui/icons-material/ArrowDownward';
+import ArrowUpDownIcon from '@mui/icons-material/SwapVert';
+import EditIcon from '@mui/icons-material/Edit';
+import ClearIcon from '@mui/icons-material/Clear';
+import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import { Draggable, DraggableProvided, DraggableStateSnapshot } from '@hello-pangea/dnd';
 import RdsButton from '../../raaghu-elements/rds-button/rds-button';
 import type {
@@ -303,7 +301,7 @@ function getActionButtonStyle(variant?: string): 'filled' | 'outlined' | 'transp
   return 'outlined';
 }
 
-export const GridDataRow: React.FC<GridDataRowProps> = ({
+const GridDataRowBase: React.FC<GridDataRowProps> = ({
   row,
   index,
   rowId,
@@ -490,3 +488,5 @@ export const GridDataRow: React.FC<GridDataRowProps> = ({
     )}
   </Draggable>
 );
+
+export const GridDataRow = React.memo(GridDataRowBase);

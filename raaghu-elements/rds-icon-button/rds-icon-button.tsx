@@ -68,6 +68,7 @@ const RdsIconButton = React.forwardRef<HTMLButtonElement, RdsIconButtonComponent
     <MuiIconButton
       ref={ref}
       title={tooltip}
+      aria-label={tooltip}
       size={size}
       className={className}
       onClick={onClick}

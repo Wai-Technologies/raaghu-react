@@ -345,6 +345,18 @@ export const shadowTokens = {
   inner: 'inset 0 2px 4px 0 rgba(0, 0, 0, 0.06)',
 };
 
+export const shadowGeometryTokens = {
+  ring2: '0 0 0 2px',
+  ring3: '0 0 0 3px',
+  ring4: '0 0 0 4px',
+  insetRing1: 'inset 0 0 0 1px',
+  y2: '0 2px',
+  y2b8: '0 2px 8px',
+  y2b12: '0 2px 12px',
+  up4b12: '0 -4px 12px',
+  y4b32: '0 4px 32px 0',
+};
+
 export const animationTokens = {
   duration: {
     fast: '150ms',

@@ -9,12 +9,17 @@ export interface PerformanceMetrics {
   timestamp: number;
 }
 
+const MAX_METRICS = 500;
+
+const isProduction = () =>
+  typeof process !== 'undefined' && process.env?.NODE_ENV === 'production';
+
 export class PerformanceMonitor {
   private static metrics: PerformanceMetrics[] = [];
-  private static isEnabled = true;
+  private static isEnabled = !isProduction();
 
   static enable(): void {
-    this.isEnabled = true;
+    this.isEnabled = !isProduction();
   }
 
   static disable(): void {
@@ -32,8 +37,11 @@ export class PerformanceMonitor {
     };
 
     this.metrics.push(metric);
+    if (this.metrics.length > MAX_METRICS) {
+      this.metrics.splice(0, this.metrics.length - MAX_METRICS);
+    }
 
-    if (duration > 16) {
+    if (duration > 16 && !isProduction()) {
       console.warn(`Slow render detected: ${componentName} took ${duration}ms`);
     }
   }

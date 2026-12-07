@@ -57,6 +57,7 @@ const RdsFab = React.forwardRef<HTMLButtonElement, RdsFabProps>(function RdsFab(
     <MuiFab
       ref={ref}
       sx={mergeSx(getPositionStyles(), sx)}
+      aria-label={!resolvedChildren && resolvedIcon ? resolvedLabel : undefined}
       {...props}
     >
       {fabContent}

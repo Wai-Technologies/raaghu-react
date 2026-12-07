@@ -38,10 +38,7 @@ jest.mock('@mui/material', () => ({
   }),
 }));
 
-jest.mock('@mui/icons-material', () => ({
-  ThumbUpAltIcon: () => <span data-testid="thumb-up-icon">👍</span>,
-  ThumbDownAltIcon: () => <span data-testid="thumb-down-icon">👎</span>,
-}));
+
 
 jest.mock('../../raaghu-elements', () => ({
   RdsAvatar: ({ title, src, displayStyle, size, showName, showDesignation, subText, _alt }: any) => (

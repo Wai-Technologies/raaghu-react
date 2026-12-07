@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { ThemeProvider, createTheme } from '@mui/material';
 import RdsSlider from './rds-slider';
@@ -751,5 +751,35 @@ describe('RdsSlider — keyboard navigation', () => {
     slider.focus();
     await userEvent.keyboard('{ArrowRight}');
     expect(slider).toHaveAttribute('aria-valuenow', '50');
+  });
+
+  it('labels the slider via aria-labelledby', () => {
+    renderWithTheme(<RdsSlider label="Volume" showLabel defaultValue={30} />);
+    const slider = screen.getByRole('slider');
+    const id = slider.getAttribute('aria-labelledby');
+    expect(id).toBeTruthy();
+    expect(document.getElementById(id as string)).toHaveTextContent('Volume');
+  });
+});
+
+describe('RdsSlider controlled value (EL-RX-01)', () => {
+  it('stays at value when parent ignores onChange', () => {
+    const onChange = jest.fn();
+    renderWithTheme(<RdsSlider value={20} onChange={onChange} />);
+    const input = screen.getByRole('slider') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: '70' } });
+    expect(onChange).toHaveBeenCalled();
+    expect(input.value).toBe('20');
+  });
+
+  it('moves when parent updates value', () => {
+    const Parent = () => {
+      const [v, setV] = React.useState<number>(20);
+      return <RdsSlider value={v} onChange={(_, nv) => setV(nv as number)} />;
+    };
+    renderWithTheme(<Parent />);
+    const input = screen.getByRole('slider') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: '70' } });
+    expect(input.value).toBe('70');
   });
 });

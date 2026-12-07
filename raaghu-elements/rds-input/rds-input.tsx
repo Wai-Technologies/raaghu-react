@@ -1,6 +1,7 @@
 import { forwardRef, useState, type InputHTMLAttributes, type ReactNode, type ChangeEvent, type KeyboardEvent, type FormEvent } from 'react';
 import { TextField as MuiTextField, type TextFieldProps, InputAdornment } from '@mui/material';
 import clsx from 'clsx';
+import { warnDeprecatedProp } from '../shared/utils/deprecation';
 import './rds-input.scss';
 
 function getInputPlaceholder(layoutType: RdsInputProps['layout'] | undefined): string {
@@ -55,12 +56,12 @@ const RdsInput = forwardRef<HTMLDivElement, RdsInputProps>(({
   layout = 'text',
   titlePosition,
   style = 'default',
-  state = 'default',
+  state: stateProp,
   startIcon,
   endIcon,
   selected = false,
   showIcon,
-  iconPosition = 'end',
+  iconPosition: iconPositionProp,
   icon,
   InputProps: InputPropsProp,
   error,
@@ -72,6 +73,12 @@ const RdsInput = forwardRef<HTMLDivElement, RdsInputProps>(({
   onBlur,
   ...props
 }, ref) => {
+  if (stateProp !== undefined) warnDeprecatedProp('RdsInput', 'state', '`disabled`, `error` and `selected`');
+  if (showIcon !== undefined) warnDeprecatedProp('RdsInput', 'showIcon', '`startIcon` / `endIcon`');
+  if (iconPositionProp !== undefined) warnDeprecatedProp('RdsInput', 'iconPosition', '`startIcon` / `endIcon`');
+  if (icon !== undefined) warnDeprecatedProp('RdsInput', 'icon', '`startIcon` / `endIcon`');
+  const state = stateProp ?? 'default';
+  const iconPosition = iconPositionProp ?? 'end';
   const [showPassword, setShowPassword] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   // Seed uncontrolled state from `defaultValue`; it is not forwarded to MUI because `value` is always set.

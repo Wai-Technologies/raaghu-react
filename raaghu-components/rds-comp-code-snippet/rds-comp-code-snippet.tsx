@@ -1,10 +1,22 @@
 import React, { useEffect, useState } from "react";
 import "./rds-comp-code-snippet.scss";
-import SyntaxHighlighter from 'react-syntax-highlighter/dist/esm/default-highlight';
+import SyntaxHighlighter from 'react-syntax-highlighter/dist/esm/light';
+import xml from 'react-syntax-highlighter/dist/esm/languages/hljs/xml';
+import css from 'react-syntax-highlighter/dist/esm/languages/hljs/css';
+import javascript from 'react-syntax-highlighter/dist/esm/languages/hljs/javascript';
+import typescript from 'react-syntax-highlighter/dist/esm/languages/hljs/typescript';
+import json from 'react-syntax-highlighter/dist/esm/languages/hljs/json';
 import { atomOneLight, atomOneDark } from 'react-syntax-highlighter/dist/esm/styles/hljs';
 import { SingleLineSnippet, MultiLineSnippet } from "./rds-comp-code-snippet-helpers";
 import Box from "@mui/material/Box";
 import type { RdsStylingProps } from "../../raaghu-elements/shared/utils/styling-props";
+
+SyntaxHighlighter.registerLanguage('html', xml);
+SyntaxHighlighter.registerLanguage('xml', xml);
+SyntaxHighlighter.registerLanguage('css', css);
+SyntaxHighlighter.registerLanguage('javascript', javascript);
+SyntaxHighlighter.registerLanguage('typescript', typescript);
+SyntaxHighlighter.registerLanguage('json', json);
 
 type HighlighterTheme = Record<string, React.CSSProperties>;
 
@@ -73,6 +85,9 @@ const RdsCompCodeSnippet = React.forwardRef<HTMLDivElement, RdsCompCodeSnippetPr
   const [selectedLanguage, setSelectedLanguage] = useState<string>(
     typeof language === 'string' ? language : 'html'
   );
+  useEffect(() => {
+    setSelectedLanguage(typeof language === 'string' ? language : 'html');
+  }, [language]);
 
   const languageOptions = [
     { id: 'html', label: 'Html' },

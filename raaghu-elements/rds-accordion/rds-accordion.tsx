@@ -10,6 +10,7 @@ import {
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import AddIcon from '@mui/icons-material/Add';
 import clsx from 'clsx';
+import { warnDeprecatedProp } from '../shared/utils/deprecation';
 import './rds-accordion.scss';
 
 export interface RdsAccordionProps extends Omit<AccordionProps, 'children' | 'component'> {
@@ -34,15 +35,18 @@ const RdsAccordion = forwardRef<HTMLDivElement, RdsAccordionProps>(function RdsA
   icon,
   defaultExpanded = false,
   size = 'medium',
-  state = 'default',
+  state: stateProp,
   accordionStyle = 'border',
   animationDuration = 300,
   className,
   ...props
 }, ref) {
+  if (stateProp !== undefined) warnDeprecatedProp('RdsAccordion', 'state', '`disabled`');
+  const state = stateProp ?? 'default';
   const [isHovered, setIsHovered] = useState(false);
+  const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
   const isDisabled = props.disabled;
-  const isExpanded = props.expanded ?? defaultExpanded;
+  const isExpanded = typeof props.expanded === 'boolean' ? props.expanded : internalExpanded;
 
   const containerClassName = clsx(
     'rds-accordion__container',
@@ -63,6 +67,10 @@ const RdsAccordion = forwardRef<HTMLDivElement, RdsAccordionProps>(function RdsA
   const accordionProps: Omit<AccordionProps, 'children'> = {
     ...props,
     className: accordionClassName,
+    onChange: (event, expanded) => {
+      setInternalExpanded(expanded);
+      props.onChange?.(event, expanded);
+    },
     onMouseEnter: (event) => {
       props.onMouseEnter?.(event);
       if (state === 'hover') {

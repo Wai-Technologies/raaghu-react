@@ -137,7 +137,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
           logoUrl="https://example.com/logo.jpg"
         />
       );
-      const image = screen.getByRole('img');
+      const image = screen.getByRole('presentation');
       expect(image).toBeInTheDocument();
       expect(image).toHaveAttribute('src', 'https://example.com/logo.jpg');
     });
@@ -149,7 +149,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
           showImage={false}
         />
       );
-      expect(screen.queryByRole('img')).not.toBeInTheDocument();
+      expect(screen.queryByRole('presentation')).not.toBeInTheDocument();
     });
 
     it('does not render image when showImage is undefined', () => {
@@ -159,7 +159,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
           showImage={undefined}
         />
       );
-      expect(screen.queryByRole('img')).not.toBeInTheDocument();
+      expect(screen.queryByRole('presentation')).not.toBeInTheDocument();
     });
 
     it('renders image with correct src attribute', () => {
@@ -171,7 +171,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
           logoUrl={logoUrl}
         />
       );
-      const image = screen.getByRole('img');
+      const image = screen.getByRole('presentation');
       expect(image).toHaveAttribute('src', logoUrl);
     });
 
@@ -183,7 +183,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
           logoUrl="https://example.com/logo1.jpg"
         />
       );
-      let image = screen.getByRole('img');
+      let image = screen.getByRole('presentation');
       expect(image).toHaveAttribute('src', 'https://example.com/logo1.jpg');
 
       rerender(
@@ -193,7 +193,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
           logoUrl="https://example.com/logo2.jpg"
         />
       );
-      image = screen.getByRole('img');
+      image = screen.getByRole('presentation');
       expect(image).toHaveAttribute('src', 'https://example.com/logo2.jpg');
     });
 
@@ -206,7 +206,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
           logoUrl={dataUri}
         />
       );
-      const image = screen.getByRole('img');
+      const image = screen.getByRole('presentation');
       expect(image).toHaveAttribute('src', dataUri);
     });
 
@@ -222,7 +222,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
       expect(logoElement).toBeInTheDocument();
     });
 
-    it('renders image without alt attribute', () => {
+    it('renders image as decorative with empty alt', () => {
       render(
         <RdsCompAiGradientTextWithIcon
           {...defaultProps}
@@ -230,8 +230,8 @@ describe('RdsCompAiGradientTextWithIcon', () => {
           logoUrl="https://example.com/logo.jpg"
         />
       );
-      const image = screen.getByRole('img');
-      expect(image).not.toHaveAttribute('alt');
+      const image = screen.getByRole('presentation');
+      expect(image).toHaveAttribute('alt', '');
     });
   });
 
@@ -343,7 +343,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
           showIcon={true}
         />
       );
-      expect(screen.getByRole('img')).toBeInTheDocument();
+      expect(screen.getByRole('presentation')).toBeInTheDocument();
       expect(screen.getByTestId('custom-icon')).toBeInTheDocument();
       expect(screen.getByText('Combined')).toBeInTheDocument();
     });
@@ -358,7 +358,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
           showIcon={false}
         />
       );
-      expect(screen.queryByRole('img')).not.toBeInTheDocument();
+      expect(screen.queryByRole('presentation')).not.toBeInTheDocument();
       expect(screen.queryByTestId('custom-icon')).not.toBeInTheDocument();
       expect(screen.getByText('Title Only')).toBeInTheDocument();
     });
@@ -373,7 +373,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
           showIcon={false}
         />
       );
-      expect(screen.getByRole('img')).toBeInTheDocument();
+      expect(screen.getByRole('presentation')).toBeInTheDocument();
       expect(screen.queryByTestId('custom-icon')).not.toBeInTheDocument();
       expect(screen.getByText('Image and Title')).toBeInTheDocument();
     });
@@ -388,7 +388,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
           showIcon={true}
         />
       );
-      expect(screen.queryByRole('img')).not.toBeInTheDocument();
+      expect(screen.queryByRole('presentation')).not.toBeInTheDocument();
       expect(screen.getByTestId('custom-icon')).toBeInTheDocument();
       expect(screen.getByText('Icon and Title')).toBeInTheDocument();
     });
@@ -403,12 +403,12 @@ describe('RdsCompAiGradientTextWithIcon', () => {
     it('renders with only title provided', () => {
       render(<RdsCompAiGradientTextWithIcon title="Title Only" />);
       expect(screen.getByText('Title Only')).toBeInTheDocument();
-      expect(screen.queryByRole('img')).not.toBeInTheDocument();
+      expect(screen.queryByRole('presentation')).not.toBeInTheDocument();
     });
 
     it('renders with only logoUrl provided', () => {
       render(<RdsCompAiGradientTextWithIcon logoUrl="https://example.com/logo.jpg" />);
-      expect(screen.queryByRole('img')).not.toBeInTheDocument();
+      expect(screen.queryByRole('presentation')).not.toBeInTheDocument();
     });
 
     it('renders with only logo provided', () => {
@@ -420,7 +420,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
 
     it('renders with only showImage provided', () => {
       render(<RdsCompAiGradientTextWithIcon showImage={true} />);
-      expect(screen.getByRole('img')).toBeInTheDocument();
+      expect(screen.getByRole('presentation')).toBeInTheDocument();
     });
 
     it('renders with only showIcon provided', () => {
@@ -448,7 +448,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
         />
       );
       expect(screen.getByText('Updated')).toBeInTheDocument();
-      expect(screen.getByRole('img')).toBeInTheDocument();
+      expect(screen.getByRole('presentation')).toBeInTheDocument();
       expect(screen.getByTestId('icon')).toBeInTheDocument();
     });
   });
@@ -547,7 +547,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
           logoUrl={longUrl}
         />
       );
-      const image = screen.getByRole('img');
+      const image = screen.getByRole('presentation');
       expect(image).toHaveAttribute('src', longUrl);
     });
     it('handles null logoUrl', () => {
@@ -558,7 +558,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
           logoUrl={null as any}
         />
       );
-      const image = screen.getByRole('img');
+      const image = screen.getByRole('presentation');
       expect(image).toBeInTheDocument();
       expect(image).not.toHaveAttribute('src');
     });
@@ -581,7 +581,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
           logoUrl=""
         />
       );
-      const image = screen.getByRole('img');
+      const image = screen.getByRole('presentation');
       expect(image).toBeInTheDocument();
     });
 
@@ -679,7 +679,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
       );
 
       expect(screen.getByText('Initial')).toBeInTheDocument();
-      expect(screen.getByRole('img')).toHaveAttribute('src', 'https://example.com/logo1.jpg');
+      expect(screen.getByRole('presentation')).toHaveAttribute('src', 'https://example.com/logo1.jpg');
 
       rerender(
         <RdsCompAiGradientTextWithIcon
@@ -692,7 +692,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
       );
 
       expect(screen.getByText('Updated')).toBeInTheDocument();
-      expect(screen.getByRole('img')).toHaveAttribute('src', 'https://example.com/logo2.jpg');
+      expect(screen.getByRole('presentation')).toHaveAttribute('src', 'https://example.com/logo2.jpg');
     });
 
     it('toggles image visibility on prop change', () => {
@@ -702,7 +702,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
           showImage={false}
         />
       );
-      expect(screen.queryByRole('img')).not.toBeInTheDocument();
+      expect(screen.queryByRole('presentation')).not.toBeInTheDocument();
 
       rerender(
         <RdsCompAiGradientTextWithIcon
@@ -710,7 +710,7 @@ describe('RdsCompAiGradientTextWithIcon', () => {
           showImage={true}
         />
       );
-      expect(screen.getByRole('img')).toBeInTheDocument();
+      expect(screen.getByRole('presentation')).toBeInTheDocument();
     });
 
     it('toggles icon visibility on prop change', () => {

@@ -34,11 +34,9 @@ jest.mock('@mui/material', () => ({
   ),
 }));
 
-jest.mock('@mui/icons-material', () => ({
-  Close: () => <span data-testid="close-icon">×</span>,
-  InfoOutlined: () => <span data-testid="info-icon">ⓘ</span>,
-  ExpandMore: () => <span data-testid="expand-icon">▼</span>,
-}));
+jest.mock('@mui/icons-material/Close', () => ({ __esModule: true, default: () => <span data-testid="close-icon">×</span> }));
+jest.mock('@mui/icons-material/InfoOutlined', () => ({ __esModule: true, default: () => <span data-testid="info-icon">ⓘ</span> }));
+jest.mock('@mui/icons-material/ExpandMore', () => ({ __esModule: true, default: () => <span data-testid="expand-icon">▼</span> }));
 
 jest.mock('../../raaghu-elements', () => ({
   RdsCarousel: ({ children, state, height, style, type, showDots, showArrows, ...props }: any) => (

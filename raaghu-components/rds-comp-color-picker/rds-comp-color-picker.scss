@@ -72,10 +72,14 @@
     transition: all var(--rds-transition-base);
 
     &:focus,
-    &:focus-visible,
     &:active {
       outline: none;
       box-shadow: none;
+    }
+
+    &:focus-visible {
+      outline: var(--rds-spacing-xxs) solid var(--rds-color-primary);
+      outline-offset: 2px;
     }
 
     &--active {
@@ -304,10 +308,14 @@
     min-height: var(--rds-spacing-36-px);
 
     &:focus,
-    &:focus-visible,
     &:active {
       outline: none;
       box-shadow: none;
+    }
+
+    &:focus-visible {
+      outline: var(--rds-spacing-xxs) solid var(--rds-color-primary);
+      outline-offset: 2px;
     }
 
     &:hover {
@@ -390,10 +398,14 @@
   &__color-input,
   &__percent-input {
     &:focus,
-    &:focus-visible,
     &:active {
       outline: none;
       box-shadow: none;
+    }
+
+    &:focus-visible {
+      outline: var(--rds-spacing-xxs) solid var(--rds-color-primary);
+      outline-offset: 2px;
     }
   }
 
@@ -463,10 +475,14 @@
     padding: 0;
 
     &:focus,
-    &:focus-visible,
     &:active {
       outline: none;
       box-shadow: none;
+    }
+
+    &:focus-visible {
+      outline: var(--rds-spacing-xxs) solid var(--rds-color-primary);
+      outline-offset: 2px;
     }
   }
 

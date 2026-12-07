@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Tooltip as MuiTooltip, type TooltipProps } from '@mui/material';
 import clsx from 'clsx';
 import { mergeSx } from '../shared/utils/styling-props';
+import { warnDeprecatedProp } from '../shared/utils/deprecation';
 import './rds-tooltip.scss';
 export interface RdsTooltipProps extends  Omit<TooltipProps,'style'> {
   children: React.ReactElement;
@@ -19,6 +20,7 @@ export interface RdsTooltipProps extends  Omit<TooltipProps,'style'> {
     | 'right-start'
     | 'right-end';
   className?: string;
+  popperClassName?: string;
   tooltipStyle?: React.CSSProperties;
   arrow?: boolean;
   label?: React.ReactNode;
@@ -28,21 +30,25 @@ export interface RdsTooltipProps extends  Omit<TooltipProps,'style'> {
 
 const RdsTooltip = React.forwardRef<HTMLSpanElement, RdsTooltipProps>(function RdsTooltip({
   children,
-  style = 'top',
+  style,
   title,
   label,
   className,
+  popperClassName,
+  placement: placementProp,
   tooltipStyle,
   arrow = false,
   wrapper: _wrapper,
   sx,
   ...props
 }, ref) {
-  const placement = typeof style === 'string' ? style : 'top';
+  if (typeof style === 'string') warnDeprecatedProp('RdsTooltip', 'style', '`placement`');
+  const placement = placementProp ?? (typeof style === 'string' ? style : 'top');
   const tooltipClass = clsx(
     'rds-tooltip',
     `rds-tooltip--${placement.replace(/-.*/, '')}`,
-    className
+    className,
+    popperClassName
   );
 
   const customStyle = {

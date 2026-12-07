@@ -89,7 +89,11 @@ const RdsDatepicker = forwardRefWithIndexSignature<HTMLDivElement, RdsCompDatepi
             isDropdownOpen: false,
         };
     });
-    const { dropdownDisplayValue, activeList, startDate, endDate, isDropdownOpen } = pickerState;
+    const { activeList, endDate, isDropdownOpen } = pickerState;
+    const isControlled = value !== undefined;
+    const controlledStartDate = useMemo(() => (value ? new Date(value) : null), [value]);
+    const startDate = isControlled ? controlledStartDate : pickerState.startDate;
+    const dropdownDisplayValue = isControlled && !controlledStartDate ? "" : pickerState.dropdownDisplayValue;
     const updatePickerState = useCallback((updates: Partial<typeof pickerState> | ((prev: typeof pickerState) => Partial<typeof pickerState>)) => {
         setPickerState((prev) => ({
             ...prev,
@@ -109,11 +113,11 @@ const RdsDatepicker = forwardRefWithIndexSignature<HTMLDivElement, RdsCompDatepi
 
     const initializedDefaultsRef = useRef(false);
     useEffect(() => {
-        if (!initializedDefaultsRef.current && isDefaultDate) {
+        if (!initializedDefaultsRef.current && isDefaultDate && value === undefined && defaultValue === undefined) {
             initializedDefaultsRef.current = true;
             updatePickerState({ startDate: today, dropdownDisplayValue: today.toDateString().slice(4) });
         }
-    }, [isDefaultDate, today, updatePickerState]);
+    }, [isDefaultDate, today, value, defaultValue, updatePickerState]);
     const datePickerRef = useRef<DatePicker | null>(null);
     const expandedDatePickerRef = useRef<DatePicker | null>(null);
     const selectedDatePickerRef = useRef<DatePicker | null>(null);
@@ -171,12 +175,12 @@ const RdsDatepicker = forwardRefWithIndexSignature<HTMLDivElement, RdsCompDatepi
             if (typeof selectedDate === 'function') {
                 selectedDate(null);
             }
-            emitChange([null, null]);
+            emitChange(type === "Custom" ? [null, null] : null);
             if (typeof customDate === 'function') {
                 customDate([null, null]);
             }
         }
-    }, [isDisabled, selectedDate, emitChange, customDate, updatePickerState]);
+    }, [isDisabled, selectedDate, emitChange, customDate, type, updatePickerState]);
 
     const yesterdayClickHandler = useCallback(() => {
         const today = new Date();

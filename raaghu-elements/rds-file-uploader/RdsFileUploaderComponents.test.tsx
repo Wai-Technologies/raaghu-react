@@ -1,9 +1,12 @@
-import { render } from '@testing-library/react';
+import React from 'react';
+import { render, fireEvent, renderHook, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import {
   RdsDropZoneDefault,
   RdsDropZoneSideIcon,
   RdsDropZoneWithButton,
+  RdsFileList,
+  useFileUploader,
 } from './RdsFileUploaderComponents';
 
 // Renders the real drop zones (rds-file-uploader.test.tsx mocks them) to check
@@ -51,5 +54,54 @@ describe.each(dropZones)('%s placeholderImage', (_name, DropZone) => {
 
     rerender(<DropZone {...baseProps} selected disabled />);
     expect(container.querySelector('.rds-file-uploader__drop-zone--selected')).not.toBeInTheDocument();
+  });
+});
+
+describe('useFileUploader audit fixes', () => {
+  const make = (name: string, size = 10, type = 'text/plain') => new File([new Uint8Array(size)], name, { type });
+  const dropEvent = (files: File[]) => ({ preventDefault: jest.fn(), dataTransfer: { files } }) as unknown as React.DragEvent;
+  const base = { maxSize: 1000, maxFiles: 2, isMandatory: false };
+
+  it('ignores drops when disabled', () => {
+    const onFilesChange = jest.fn();
+    const { result } = renderHook(() => useFileUploader({ ...base, disabled: true, onFilesChange }));
+    act(() => result.current.handleDrop(dropEvent([make('a.txt')])));
+    expect(onFilesChange).not.toHaveBeenCalled();
+  });
+
+  it('flags files that do not match accept', () => {
+    const { result } = renderHook(() => useFileUploader({ ...base, accept: '.png,image/*' }));
+    act(() => result.current.handleDrop(dropEvent([make('a.txt'), make('b.png', 10, 'image/png')])));
+    expect(result.current.files[0].error).toBe('File type is not allowed');
+    expect(result.current.files[1].error).toBeUndefined();
+  });
+
+  it('shows an error for files beyond maxFiles', () => {
+    const { result } = renderHook(() => useFileUploader({ ...base }));
+    act(() => result.current.handleDrop(dropEvent([make('a'), make('b'), make('c')])));
+    expect(result.current.files).toHaveLength(3);
+    expect(result.current.files[2].error).toBe('Maximum 2 files allowed');
+  });
+
+  it('keeps distinct React keys for same-named, same-sized files', () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const files = [{ file: make('a'), progress: 0 }, { file: make('a'), progress: 0 }];
+    render(<RdsFileList files={files} isUploading={false} removeFile={jest.fn()} formatFileSize={() => '10'} />);
+    expect(spy.mock.calls.some((c) => String(c[0]).includes('same key'))).toBe(false);
+    spy.mockRestore();
+  });
+
+  it('warns that onUpload is deprecated', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    renderHook(() => useFileUploader({ ...base, onUpload: jest.fn() }));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('onUpload'));
+    warn.mockRestore();
+  });
+
+  it('drop zones ignore onDrop while disabled', () => {
+    const onDrop = jest.fn();
+    const { container } = render(<RdsDropZoneDefault {...baseProps} disabled onDrop={onDrop} />);
+    fireEvent.drop(container.firstChild as Element);
+    expect(onDrop).not.toHaveBeenCalled();
   });
 });

@@ -17,7 +17,7 @@
 .rds-comp-product-tour {
   &__container {
     background: var(--rds-background-paper);
-    box-shadow: 0 4px 32px 0 var(--rds-product-tour-shadow, color-mix(in srgb, var(--rds-tertiary-main) 18%, transparent));
+    box-shadow: var(--rds-shadow-geo-y4-b32) var(--rds-product-tour-shadow, color-mix(in srgb, var(--rds-tertiary-main) 18%, transparent));
     border-radius: var(--rds-border-radius-xl);
     margin: var(--rds-spacing-xl) auto;
     width: 100%;

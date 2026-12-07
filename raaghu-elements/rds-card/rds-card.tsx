@@ -1,9 +1,34 @@
 import { forwardRef, type ReactNode } from 'react';
 import { Card as MuiCard, type CardProps, Avatar, Typography } from '@mui/material';
-import { Person, Home, Settings, Favorite, Star, Email, Phone, LocationOn, Camera, Image, MusicNote, VideoLibrary,
-         Description, Folder, CalendarToday, AccessTime, Search, Add, Edit, Delete, Check, Close, ArrowForward, ArrowBack,
-         Download, Upload, Share, Notifications,
-} from '@mui/icons-material';
+import Person from '@mui/icons-material/Person';
+import Home from '@mui/icons-material/Home';
+import Settings from '@mui/icons-material/Settings';
+import Favorite from '@mui/icons-material/Favorite';
+import Star from '@mui/icons-material/Star';
+import Email from '@mui/icons-material/Email';
+import Phone from '@mui/icons-material/Phone';
+import LocationOn from '@mui/icons-material/LocationOn';
+import Camera from '@mui/icons-material/Camera';
+import Image from '@mui/icons-material/Image';
+import MusicNote from '@mui/icons-material/MusicNote';
+import VideoLibrary from '@mui/icons-material/VideoLibrary';
+import Description from '@mui/icons-material/Description';
+import Folder from '@mui/icons-material/Folder';
+import CalendarToday from '@mui/icons-material/CalendarToday';
+import AccessTime from '@mui/icons-material/AccessTime';
+import Search from '@mui/icons-material/Search';
+import Add from '@mui/icons-material/Add';
+import Edit from '@mui/icons-material/Edit';
+import Delete from '@mui/icons-material/Delete';
+import Check from '@mui/icons-material/Check';
+import Close from '@mui/icons-material/Close';
+import ArrowForward from '@mui/icons-material/ArrowForward';
+import ArrowBack from '@mui/icons-material/ArrowBack';
+import Download from '@mui/icons-material/Download';
+import Upload from '@mui/icons-material/Upload';
+import Share from '@mui/icons-material/Share';
+import Notifications from '@mui/icons-material/Notifications';
+import { warnDeprecatedProp } from '../shared/utils/deprecation';
 import './rds-card.scss';
 
 export type CardState = 'default' | 'hover' | 'selected' | 'disabled';
@@ -39,7 +64,7 @@ const RdsCard = forwardRef<HTMLDivElement, RdsCardProps>(function RdsCard({
   padding,
   children,
   sx,
-  state: stateProp = 'default',
+  state: stateProp,
   selected = false,
   disabled = false,
   className,
@@ -56,6 +81,7 @@ const RdsCard = forwardRef<HTMLDivElement, RdsCardProps>(function RdsCard({
   description,
   ...props
 }, ref) {
+  if (stateProp !== undefined) warnDeprecatedProp('RdsCard', 'state', '`selected` and `disabled`');
   let state: CardState = 'default';
   if (disabled || stateProp === 'disabled') state = 'disabled';
   else if (selected || stateProp === 'selected') state = 'selected';

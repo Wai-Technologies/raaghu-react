@@ -53,7 +53,7 @@
   }
 
     &__paper {
-    width: var(--rds-filter-popover-width, 380px);
+    width: min(var(--rds-filter-popover-width, 380px), 100%);
     max-height: var(--rds-filter-popover-max-height, 450px);
     border-radius: var(--rds-border-radius);
     box-shadow: var(--rds-elevation-3);
@@ -76,14 +76,14 @@
   }
 }
 
-.rds-filter-button__popover .MuiPaper-root.MuiPaper-elevation.MuiPaper-rounded.MuiPaper-elevation8.MuiPopover-paper.css-h4boo0-MuiPaper-root-MuiPopover-paper {
+.rds-filter-button__popover .MuiPaper-root.MuiPaper-elevation.MuiPaper-rounded.MuiPaper-elevation8.MuiPopover-paper {
   position: absolute;
   top: var(--rds-filter-popover-top, 55px);
   left: 0;
   }
 
   .rds-filter-button__popover {
-    width: var(--rds-filter-popover-width, 380px);
+    width: min(var(--rds-filter-popover-width, 380px), 100%);
     max-height: var(--rds-filter-popover-max-height, 450px);
     border-radius: var(--rds-border-radius);
     box-shadow: var(--rds-elevation-3);
@@ -168,10 +168,10 @@
 
     line-height: var(--rds-filter-button-line-height);
    }
-.css-13y3d29 {
+.rds-filter-button__scroll {
   padding: var(--rds-spacing-md);
 }
- .css-y6z1tn-MuiButtonBase-root-MuiAccordionSummary-root:after {
+ .rds-filter-button__popover .MuiAccordionSummary-root:after {
     content: "";
     left: 0px;
     right: 0px;

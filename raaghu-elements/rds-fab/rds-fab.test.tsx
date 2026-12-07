@@ -720,3 +720,9 @@ describe('RdsFab', () => {
     });
   });
 });
+describe('RdsFab accessible name', () => {
+  it('uses label as aria-label for icon-only fab', () => {
+    render(<RdsFab icon={<span>+</span>} label="Create" />);
+    expect(screen.getByRole('button', { name: 'Create' })).toBeInTheDocument();
+  });
+});

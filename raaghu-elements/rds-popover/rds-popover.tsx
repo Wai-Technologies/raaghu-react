@@ -6,7 +6,8 @@ import {
   Typography,
   IconButton 
 } from '@mui/material';
-import { Close } from '@mui/icons-material';
+import Close from '@mui/icons-material/Close';
+import { joinClassNames, mergeSx } from '../shared/utils/styling-props';
 import './rds-popover.scss';
 
 export interface RdsPopoverProps extends Omit<PopoverProps, 'open' | 'children'> {
@@ -66,6 +67,7 @@ const RdsPopover= React.forwardRef<HTMLDivElement, RdsPopoverProps>(function Rds
   width,
   maxWidth = 'var(--rds-popover-container-max-width, 400px)',
   position = 'bottom-left',
+  slotProps,
   ...props
 }, ref) {
   const positionMap: Record<string, {
@@ -161,6 +163,20 @@ const RdsPopover= React.forwardRef<HTMLDivElement, RdsPopoverProps>(function Rds
   };
   
   const offset = getPopoverOffset();
+
+  const internalPaperSx = {
+    transform: `translate(${offset.horizontal}px, ${offset.vertical}px) !important`,
+  };
+  const mergePaperProps = (consumerPaper?: Record<string, any>) => ({
+    ...consumerPaper,
+    className: joinClassNames('rds-popover__paper', consumerPaper?.className),
+    sx: mergeSx(internalPaperSx, consumerPaper?.sx),
+  });
+  const paperSlot = slotProps?.paper;
+  const mergedPaper =
+    typeof paperSlot === 'function'
+      ? (ownerState: any) => mergePaperProps((paperSlot as (o: any) => Record<string, any>)(ownerState))
+      : mergePaperProps(paperSlot as Record<string, any> | undefined);
   
   return (
     <MuiPopover
@@ -170,14 +186,7 @@ const RdsPopover= React.forwardRef<HTMLDivElement, RdsPopoverProps>(function Rds
       onClose={onClose}
       anchorOrigin={currentPosition.anchorOrigin}
       transformOrigin={currentPosition.transformOrigin}
-      slotProps={{
-        paper: {
-          className: 'rds-popover__paper',
-          sx: {
-            transform: `translate(${offset.horizontal}px, ${offset.vertical}px) !important`,
-          }
-        }
-      }}
+      slotProps={{ ...slotProps, paper: mergedPaper as any }}
       {...props}
     >
       <Box 

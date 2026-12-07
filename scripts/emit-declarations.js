@@ -1,20 +1,21 @@
 #!/usr/bin/env node
-// Generates TypeScript declaration files into dist/ using tsconfig.declaration.json.
-// Exits 0 regardless of type errors so pre-existing source errors don't break the build.
-// noEmitOnError:false in tsconfig.declaration.json ensures files are always written.
 const { spawnSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
 
-const result = spawnSync(
-  'tsc',
-  ['--project', 'tsconfig.declaration.json'],
-  { stdio: 'inherit', shell: true }
-);
+const result = spawnSync('tsc', ['--project', 'tsconfig.declaration.json'], { stdio: 'inherit', shell: true });
 
 if (result.error) {
   console.error('Failed to run tsc:', result.error.message);
   process.exit(1);
 }
 
-// Always exit 0 — declaration files are generated even when type errors exist
-// because noEmitOnError is set to false in tsconfig.declaration.json.
-process.exit(0);
+if (result.status !== 0) {
+  console.error(`Declaration build failed (tsc exit code ${result.status}).`);
+  process.exit(result.status ?? 1);
+}
+
+if (!fs.existsSync(path.join(__dirname, '..', 'dist', 'index.d.ts'))) {
+  console.error('Declaration build failed: dist/index.d.ts was not generated.');
+  process.exit(1);
+}

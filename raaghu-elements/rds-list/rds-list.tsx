@@ -128,7 +128,7 @@ const RdsList = React.forwardRef<HTMLUListElement, RdsListProps>(function RdsLis
             disablePadding
             className={clsx(getItemClass(item), isOpen && 'rds-list__item--expanded')}
           >
-            <MuiListItemButton onClick={() => handleToggle(item.id)}>
+            <MuiListItemButton onClick={() => handleToggle(item.id)} aria-expanded={isOpen}>
               {leading.icon && (
                 <MuiListItemIcon className="rds-list__icon">{leading.icon}</MuiListItemIcon>
               )}
@@ -163,6 +163,7 @@ const RdsList = React.forwardRef<HTMLUListElement, RdsListProps>(function RdsLis
             isDisabled={item.disabled}
             onChange={(event, checked) => handleCheckboxChange(item.id)()}
             style="square"
+            inputProps={{ tabIndex: -1, "aria-label": item.primary }}
           />
         </MuiListItemIcon>
       ) : null;

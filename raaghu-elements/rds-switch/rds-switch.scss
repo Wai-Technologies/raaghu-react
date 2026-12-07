@@ -31,11 +31,11 @@
   }
 }
 
-.MuiButtonBase-root.MuiSwitchBase-root.MuiSwitch-switchBase:hover {
+:where(.rds-switch) .MuiButtonBase-root.MuiSwitchBase-root.MuiSwitch-switchBase:hover {
   background-color: transparent;
 }
 
-.MuiButtonBase-root.MuiSwitchBase-root.MuiSwitch-switchBase {
+:where(.rds-switch) .MuiButtonBase-root.MuiSwitchBase-root.MuiSwitch-switchBase {
   background-color: transparent;
 
   &:hover {
@@ -269,7 +269,7 @@
   background-color: var(--rds-switch-active-bg);
 }
 
-.css-i3t01e-MuiButtonBase-root-MuiSwitchBase-root-MuiSwitch-switchBase.Mui-checked:not(.Mui-disabled) + .MuiSwitch-track {
+.rds-switch .MuiSwitch-switchBase.Mui-checked:not(.Mui-disabled) + .MuiSwitch-track {
   background-color: var(--rds-switch-active-bg);
   opacity: 1;
 }
@@ -364,19 +364,19 @@
   background-color: var(--rds-color-switch-thumb);
 }
 
-.css-i3t01e-MuiButtonBase-root-MuiSwitchBase-root-MuiSwitch-switchBase.Mui-disabled + .MuiSwitch-track {
+.rds-switch .MuiSwitch-switchBase.Mui-disabled + .MuiSwitch-track {
   --rds-switch-disabled-track-opacity: 0.4;
   opacity: var(--rds-switch-disabled-track-opacity);
   background-color: var(--rds-switch-inactive-bg);
 }
 
-.css-i3t01e-MuiButtonBase-root-MuiSwitchBase-root-MuiSwitch-switchBase.Mui-checked.Mui-disabled + .MuiSwitch-track {
+.rds-switch .MuiSwitch-switchBase.Mui-checked.Mui-disabled + .MuiSwitch-track {
   --rds-switch-disabled-track-opacity: 0.4;
   opacity: var(--rds-switch-disabled-track-opacity);
   background-color: var(--rds-switch-disabled-bg);
 }
-.Mui-checked + .MuiSwitch-thumb,
-.MuiSwitch-input:checked + .MuiSwitch-thumb {
+:where(.rds-switch) .Mui-checked + .MuiSwitch-thumb,
+:where(.rds-switch) .MuiSwitch-input:checked + .MuiSwitch-thumb {
   background-color: var(--rds-color-on-primary);
   margin-left: 0;
 }
@@ -483,7 +483,7 @@
   align-items: center;
 }
 
-.MuiSwitch-track .css-1khxa25{
+.rds-switch .MuiSwitch-track .MuiSwitch-thumb{
   --rds-switch-disabled-track-opacity: 0.4;
   opacity: var(--rds-switch-disabled-track-opacity);
   background-color: var(--rds-switch-disabled-bg);

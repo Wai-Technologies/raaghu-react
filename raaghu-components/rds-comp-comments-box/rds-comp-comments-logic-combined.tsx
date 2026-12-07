@@ -349,7 +349,7 @@ export const RdsCommentBoxLogic = forwardRef<HTMLDivElement, RdsCommentBoxProps>
             </RdsBox>
           </RdsBox>
           <RdsBox className="rds-comments-box__reply-box">
-            <RdsAvatar className="rds-comments-box__avatar" src={props.yourLogo} />
+            <RdsAvatar className="rds-comments-box__avatar" src={props.yourLogo} alt="" />
             <TextField
               variant="outlined"
               placeholder={props.placeholderText || 'Placeholder'}

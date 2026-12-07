@@ -873,3 +873,13 @@ describe('RdsToggleButton', () => {
     });
   });
 });
+
+describe('RdsToggleButton custom spacing click handling', () => {
+  it('uses the latest value for consecutive multi-select clicks', () => {
+    render(<RdsToggleButton multiple spacing={8} options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} />);
+    fireEvent.click(screen.getByLabelText('A'));
+    fireEvent.click(screen.getByLabelText('B'));
+    expect(screen.getByLabelText('A')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByLabelText('B')).toHaveAttribute('aria-pressed', 'true');
+  });
+});

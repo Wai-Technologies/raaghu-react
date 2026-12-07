@@ -1,4 +1,5 @@
 import { alpha, type Components, type Theme } from '@mui/material/styles';
+import { shadowGeometryTokens } from '../../tokens/design-tokens';
 
 export const designSystemComponentOverrides: Components<Theme> = {
   MuiInputBase: {
@@ -259,7 +260,7 @@ export const designSystemComponentOverrides: Components<Theme> = {
     styleOverrides: {
       root: {
         '&:focus-visible': {
-          boxShadow: '0 0 0 3px var(--rds-primary-light)',
+          boxShadow: `${shadowGeometryTokens.ring3} var(--rds-primary-light)`,
         },
         '&.Mui-disabled': {
           backgroundColor: 'var(--rds-text-disabled)',
