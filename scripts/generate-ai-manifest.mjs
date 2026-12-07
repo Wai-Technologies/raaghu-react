@@ -22,6 +22,7 @@ const BARRELS = [
   ['element', 'timeline.ts', 'timeline', ['@mui/lab']],
   ['component', 'video.ts', 'video', ['react-player']],
   ['component', 'map.ts', 'map', ['react-svg-worldmap']],
+  ['component', 'treegrid.ts', 'treegrid', ['@dnd-kit/core', 'exceljs', 'jspdf', 'jspdf-autotable']],
 ];
 /** Per-export peer overrides when a charts barrel entry needs a different engine. */
 const PEER_OVERRIDES = {
