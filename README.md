@@ -281,6 +281,7 @@ Components that need a specialised library live in their own entry point. Instal
 | `@waiin/raaghu-react/video` | `RdsCompVideoPlayer` | `react-player` |
 | `@waiin/raaghu-react/map` | `RdsCompMap` | `react-svg-worldmap` |
 | `@waiin/raaghu-react/lottie` | `lottieAnimationRenderer` for `RdsCompEmptyState` | `lottie-react` |
+| `@waiin/raaghu-react/treegrid` | `RdsTreeGrid` and its features | `@dnd-kit/core` (always); `exceljs` for Excel export, `jspdf` `jspdf-autotable` for PDF export |
 
 `RdsCompEmptyState` stays in the root entry. To animate it, pass the Lottie renderer:
 

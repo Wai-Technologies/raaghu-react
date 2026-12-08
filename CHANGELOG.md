@@ -18,11 +18,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `@waiin/raaghu-react/video`: `RdsCompVideoPlayer`
   - `@waiin/raaghu-react/map`: `RdsCompMap`
   - `@waiin/raaghu-react/lottie`: `lottieAnimationRenderer`
-- **Their libraries are optional peer dependencies.** `chart.js`, `@mui/x-date-pickers`, `dayjs`, `lexical` and `@lexical/*`, `@dnd-kit/*`, `@mui/lab`, `react-player`, `react-svg-worldmap` and `lottie-react` are no longer installed automatically. Install the ones for the entry points you use. The only runtime dependencies left are `clsx` and `dompurify`.
+  - `@waiin/raaghu-react/charts-3d` (new): `RdsComp3DPieChart`, `RdsComp3DPyramidChart`
+  - `@waiin/raaghu-react/treegrid` (new): `RdsTreeGrid`
+- **Their libraries are optional peer dependencies.** `chart.js`, `@mui/x-date-pickers`, `dayjs`, `lexical` and `@lexical/*`, `@dnd-kit/*`, `@mui/lab`, `react-player`, `react-svg-worldmap`, `lottie-react`, `three` and `@react-three/fiber` (for `/charts-3d`), and `exceljs`, `jspdf` and `jspdf-autotable` (tree grid export only) are no longer installed automatically. `/treegrid` needs `@dnd-kit/core`. Install the ones for the entry points you use. The only runtime dependencies left are `clsx` and `dompurify`.
 - **`RdsCompEmptyState` no longer loads Lottie by default.** With `animated` it shows the static image unless you pass `animationRenderer={lottieAnimationRenderer}` from `@waiin/raaghu-react/lottie`.
 - **`RdsCompDatepicker` uses MUI X Date Pickers** (community edition) with `dayjs` instead of `react-datepicker`. Props and the `Date` / `[Date | null, Date | null]` values are unchanged; the calendar now has MUI X styling and keyboard support.
 - **`@mui/system` is no longer a peer dependency**, and `@mui/lab` (only for `RdsTimeline`) now targets `^7.0.1-beta.25` instead of the deprecated `7.0.0`.
 - **Migration:** run `node node_modules/@waiin/raaghu-react/scripts/migrate-v3-imports.mjs src` to rewrite imports, then install the peers for the entry points you use (see the README table).
+
+### Added
+
+- **`RdsTreeGrid`** (`@waiin/raaghu-react/treegrid`): virtualized tree grid with opt-in features (sorting, filtering, editing, row drag and drop with `@dnd-kit/core`, Excel and PDF export).
+- **3D charts:** `RdsComp3DPieChart` and `RdsComp3DPyramidChart` (Three.js, from `@waiin/raaghu-react/charts-3d`, need `three` and `@react-three/fiber`), and `RdsCompDoughnutChart3D` and `RdsCompCylinder3dChart` (Canvas 2D, from `@waiin/raaghu-react/charts`, no extra peer).
 
 ### Changed
 
@@ -55,6 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `@waiin/raaghu-react/date` can be imported in Node ESM again (SSR, Vitest): `RdsCompDatepicker` imported `dayjs/plugin/customParseFormat` without `.js`. `check:package` now fails on extensionless deep imports into packages without an `exports` map.
 - Excluded `*.figma.*`, `rds-carousel-figma-slide.tsx`, and `rds-file-uploader-render.tsx` from the published npm tarball; declaration emit also skips the two helpers.
 - Removed obsolete `@types/react-datepicker` (react-datepicker 8 ships its own types).
 - Standard MUI Alert text uses palette `.dark` on light backgrounds for readable contrast.
