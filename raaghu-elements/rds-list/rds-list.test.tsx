@@ -6,12 +6,12 @@ import { Avatar } from '@mui/material';
 import HomeIcon from '@mui/icons-material/Home';
 import PersonIcon from '@mui/icons-material/Person';
 import '@testing-library/jest-dom';
+import { warnDeprecatedProp } from '../shared/utils/deprecation';
 import { axe } from 'jest-axe';
 
-// Mock SCSS
 jest.mock('./rds-list.scss', () => ({}));
+jest.mock('../shared/utils/deprecation', () => ({ warnDeprecatedProp: jest.fn() }));
 
-// Mock RdsCheckbox component
 jest.mock('../rds-checkbox/rds-checkbox', () => {
   return function DummyCheckbox(props: any) {
     return (
@@ -117,7 +117,7 @@ describe('RdsList', () => {
       const itemsWithoutSecondary = [
         { id: 1, primary: 'Item 1' },
       ];
-      const { container } = renderWithTheme(
+      renderWithTheme(
         <RdsList items={itemsWithoutSecondary} />
       );
       expect(screen.getByText('Item 1')).toBeInTheDocument();
@@ -205,7 +205,6 @@ describe('RdsList', () => {
         <RdsList items={defaultItems} withDividers={true} />
       );
       const dividers = container.querySelectorAll('.MuiDivider-root');
-      // Should be items.length - 1 for simple lists
       expect(dividers.length).toBeGreaterThanOrEqual(1);
     });
   });
@@ -407,7 +406,6 @@ describe('RdsList', () => {
       const parentButton = screen.getByText('Parent Item').closest('button');
       if (parentButton) {
         fireEvent.click(parentButton);
-        // The nested list should now be visible
         expect(screen.getByText('Child Item')).toBeInTheDocument();
       }
     });
@@ -548,7 +546,7 @@ describe('RdsList', () => {
         secondary: `Secondary ${i}`,
       }));
 
-      const { container } = renderWithTheme(
+      renderWithTheme(
         <RdsList items={largeItems} withDividers={true} />
       );
       
@@ -559,7 +557,7 @@ describe('RdsList', () => {
 
   describe('Props Spreading', () => {
     it('should accept additional MuiList props', () => {
-      const { container } = renderWithTheme(
+      renderWithTheme(
         <RdsList 
           items={defaultItems}
           data-testid="custom-list"
@@ -624,5 +622,73 @@ describe('RdsList', () => {
       const results = await axe(container);
       expect(results).toHaveNoViolations();
     });
+  });
+});
+
+describe('audit fixes', () => {
+  it('updates internally and fires onCheckboxChange when uncontrolled', () => {
+    const onCheckboxChange = jest.fn();
+    render(<RdsList withCheckboxes onCheckboxChange={onCheckboxChange} items={[{ id: 1, primary: 'One' }]} />);
+    fireEvent.click(screen.getByText('One'));
+    expect(onCheckboxChange).toHaveBeenCalledWith(1, true);
+    fireEvent.click(screen.getByText('One'));
+    expect(onCheckboxChange).toHaveBeenLastCalledWith(1, false);
+  });
+
+  it('calls item.onClick with checkboxes enabled', () => {
+    const onClick = jest.fn();
+    render(<RdsList withCheckboxes items={[{ id: 1, primary: 'One', onClick }]} />);
+    fireEvent.click(screen.getByText('One'));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('exposes aria-expanded and aria-controls on nested toggle', () => {
+    render(<RdsList items={[{ id: 1, primary: 'Parent', children: [{ id: 2, primary: 'Child' }] }]} />);
+    const btn = screen.getByRole('button');
+    expect(btn).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(btn);
+    expect(btn).toHaveAttribute('aria-expanded', 'true');
+    expect(document.getElementById(btn.getAttribute('aria-controls') as string)).toBeInTheDocument();
+  });
+});
+
+describe('audit fixes (renames)', () => {
+  const items = [{ id: 1, primary: 'One' }, { id: 2, primary: 'Two' }];
+
+  it('checkboxSelection, checked and onCheckedChange work', () => {
+    const onCheckedChange = jest.fn();
+    const { container } = render(<RdsList checkboxSelection checked={[1]} onCheckedChange={onCheckedChange} items={items} />);
+    const boxes = container.querySelectorAll('input[type="checkbox"]');
+    expect(boxes[0]).toBeChecked();
+    fireEvent.click(boxes[1]);
+    expect(onCheckedChange).toHaveBeenCalledWith(expect.anything(), [1, 2]);
+  });
+
+  it('fires onCheckedChange once per checkbox click and once per row click', () => {
+    const onCheckedChange = jest.fn();
+    const { container } = render(<RdsList checkboxSelection onCheckedChange={onCheckedChange} items={items} />);
+    fireEvent.click(container.querySelectorAll('input[type="checkbox"]')[0]);
+    expect(onCheckedChange).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText('Two'));
+    expect(onCheckedChange).toHaveBeenCalledTimes(2);
+    expect(onCheckedChange).toHaveBeenLastCalledWith(expect.anything(), [1, 2]);
+  });
+
+  it('dividers and variant dense match legacy output', () => {
+    const { container } = render(<RdsList dividers variant="dense" items={items} />);
+    expect(container.querySelectorAll('.rds-list__divider')).toHaveLength(1);
+    expect(container.querySelector('.rds-list--firebase')).toBeInTheDocument();
+  });
+
+  it('warns for deprecated props', () => {
+    render(<RdsList withDividers withCheckboxes checkedItems={[]} onCheckboxChange={() => {}} variant="firebase" items={items} />);
+    expect(warnDeprecatedProp).toHaveBeenCalledWith('RdsList', 'withDividers', '`dividers`');
+    expect(warnDeprecatedProp).toHaveBeenCalledWith('RdsList', 'checkedItems', '`checked`');
+  });
+
+  it('RDS-129 not reproducible: checkbox rows do not nest ListItemButton', () => {
+    const { container } = render(<RdsList checkboxSelection items={items} />);
+    expect(container.querySelectorAll('.MuiListItemButton-root')).toHaveLength(0);
+    expect(container.querySelectorAll('input[type="checkbox"]').length).toBeGreaterThan(0);
   });
 });

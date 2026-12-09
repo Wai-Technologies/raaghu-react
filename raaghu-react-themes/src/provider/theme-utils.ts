@@ -5,6 +5,7 @@
  */
 
 import { injectTokens, type RdsBrandOverrides } from '../../tokens/build-rds-css-vars';
+import { isDarkMode } from './dark-mode';
 
 /**
  * Supported theme modes for the Raaghu Design System.
@@ -82,24 +83,33 @@ const RAAGHU_THEME_BODY_CLASSES = {
 } as const;
 
 /**
+ * localStorage access that never throws (Safari blocked storage, sandboxed
+ * iframes, and some enterprise policies raise SecurityError on get/set).
+ */
+export function safeGetItem(key: string): string | null {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+/** @see safeGetItem */
+export function safeSetItem(key: string, value: string): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(key, value);
+  } catch {
+    // Persistence is best-effort; theme still applies in-memory.
+  }
+}
+
+/**
  * Returns true when the document is in dark mode.
  * Checks data-theme and legacy body/html class patterns.
  */
-export function isDarkMode(): boolean {
-  if (typeof document === 'undefined') return false;
-
-  const htmlTheme = document.documentElement.getAttribute('data-theme');
-  const bodyTheme = document.body.getAttribute('data-theme');
-
-  return (
-    htmlTheme === 'dark' ||
-    bodyTheme === 'dark' ||
-    document.documentElement.classList.contains('rds-theme--dark') ||
-    document.body.classList.contains('dark-theme') ||
-    document.body.classList.contains('theme-dark') ||
-    document.documentElement.classList.contains('theme-dark')
-  );
-}
+export { isDarkMode };
 
 /**
  * Applies theme to the DOM so runtime --rds-* tokens and MUI stay in sync.
@@ -134,8 +144,8 @@ export function applyRaaghuTheme(
   );
 
   // Persist the user's intent ('system', 'light', or 'dark') — not the resolved value
-  if (options?.persist !== false && typeof localStorage !== 'undefined') {
-    localStorage.setItem(THEME_STORAGE_KEY, mode);
+  if (options?.persist !== false) {
+    safeSetItem(THEME_STORAGE_KEY, mode);
   }
 
   injectTokens(effectiveMode, overrides);
@@ -226,10 +236,7 @@ export function getRaaghuThemeMode(): RaaghuThemeMode {
  * Returns `'system'` when no stored preference exists (default behaviour).
  */
 export function initializeRaaghuTheme(): RaaghuThemeMode {
-  const stored =
-    typeof localStorage !== 'undefined'
-      ? (localStorage.getItem(THEME_STORAGE_KEY) as RaaghuThemeMode | null)
-      : null;
+  const stored = safeGetItem(THEME_STORAGE_KEY) as RaaghuThemeMode | null;
 
   const mode: RaaghuThemeMode =
     stored === 'dark' || stored === 'light' || stored === 'system'

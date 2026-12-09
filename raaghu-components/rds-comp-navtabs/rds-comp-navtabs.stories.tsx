@@ -1,4 +1,3 @@
-import React, { useState } from "react";
 import RdsCompNavtabs from "./rds-comp-navtabs";
 import { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from 'storybook/test';
@@ -12,13 +11,16 @@ const meta: Meta = {
         layout: 'padded',
         docs:{
             description: {
-  component: `The **Navtabs** component offers a versatile and accessible tab navigation system for your application. The \`navtabsItems\` prop accepts an array of tab objects, each containing properties such as \`label\` (the visible tab text), \`tablink\` (the target anchor link), \`ariacontrols\` (for accessibility support), and \`id\` (a unique identifier). Additional optional properties include \`icon\` (to display an icon alongside the label), \`subText\` (supplementary descriptive text), \`disabled\` (to disable individual tabs), \`count\` (for badges or numeric indicators), and \`colorVariant\` (to customize badge colors). This component supports multiple layouts and styles, allowing you to create horizontal or vertical tab sets with customizable appearance, making it suitable for rich, user-friendly navigation interfaces.`
+  component: `The **Navtabs** component offers a versatile and accessible tab navigation system for your application. The \`items\` prop accepts an array of tab objects, each containing properties such as \`label\` (the visible tab text), \`tablink\` (the target anchor link), \`ariacontrols\` (for accessibility support), and \`id\` (a unique identifier). Additional optional properties include \`icon\` (to display an icon alongside the label), \`subText\` (supplementary descriptive text), \`disabled\` (to disable individual tabs), \`count\` (for badges or numeric indicators), and \`colorVariant\` (to customize badge colors). This component supports multiple layouts and styles, allowing you to create horizontal or vertical tab sets with customizable appearance, making it suitable for rich, user-friendly navigation interfaces.`
 }
 
         }
     },
     tags: ['autodocs', 'stable'],
     argTypes: {
+        className: { control: 'text', description: 'CSS class applied to the navigation tabs root.' },
+        sx: { control: 'object', description: 'MUI system styles applied to the navigation tabs root.' },
+        ref: { control: false, description: 'React ref to the navigation tabs root; assign it in code.' },
         layout: {
             options: [
                 "Horizontal",
@@ -26,7 +28,7 @@ const meta: Meta = {
             ],
             control: { type: "select" },
         },
-        style: {
+        variant: {
             options: [
                 "Bottom Select",
                 "Top Select",
@@ -56,13 +58,13 @@ type Story = StoryObj<typeof RdsCompNavtabs>;
 
 export const Default: Story = {
     args: {
-        navtabsItems: [
+        items: [
             { label: "Active", tablink: "#nav-home", ariacontrols: "nav-home", subText: "Active subtext", id: "active" },
             { label: "Link", tablink: "#nav-profile", ariacontrols: "nav-profile", id: "home" },
             { label: "Link", tablink: "#nav-contact", ariacontrols: "nav-contact", subText: "Home subtext", id: "about" },
             { label: "Disabled", tablink: "#nav-deabled", disabled: true, subText: "Disble subtext", id: "disabled" },
         ],
-        style: "Bottom Select",
+        variant: "Bottom Select",
         justified: false,
         layout: "Horizontal"
     },
@@ -71,6 +73,5 @@ export const Default: Story = {
         await expect(tab).toBeInTheDocument();
     },
 } satisfies Story;
-Default.parameters = { controls: { include: ['navtabsItems', 'justified', 'style'] } };
-
+Default.parameters = { controls: { include: ['items', 'justified', 'variant', 'className', 'sx', 'ref'] } };
 

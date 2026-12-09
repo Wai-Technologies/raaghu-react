@@ -1,6 +1,23 @@
 import '@testing-library/jest-dom';
 import 'jest-axe/extend-expect';
 
+jest.mock('../raaghu-components/chart-js-register', () => {
+  const noop = () => undefined;
+  return {
+    registerBarChart: noop,
+    registerChartSubTitle: noop,
+    registerLineChart: noop,
+    registerAreaChart: noop,
+    registerMixedChart: noop,
+    registerPieChart: noop,
+    registerDoughnutChart: noop,
+    registerPolarAreaChart: noop,
+    registerRadarChart: noop,
+    registerScatterChart: noop,
+    registerBubbleChart: noop,
+  };
+});
+
 // Mock window matching media
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
@@ -27,6 +44,32 @@ global.IntersectionObserver = class IntersectionObserver {
   unobserve() {}
 } as any;
 
+Element.prototype.hasPointerCapture ??= () => false;
+Element.prototype.setPointerCapture ??= () => {};
+Element.prototype.releasePointerCapture ??= () => {};
+
+if (typeof window.PointerEvent === 'undefined') {
+  class PointerEventPolyfill extends MouseEvent {
+    readonly pointerId: number;
+    readonly pointerType: string;
+    readonly isPrimary: boolean;
+    readonly width: number;
+    readonly height: number;
+    readonly pressure: number;
+
+    constructor(type: string, init: PointerEventInit = {}) {
+      super(type, init);
+      this.pointerId = init.pointerId ?? 0;
+      this.pointerType = init.pointerType ?? 'mouse';
+      this.isPrimary = init.isPrimary ?? true;
+      this.width = init.width ?? 1;
+      this.height = init.height ?? 1;
+      this.pressure = init.pressure ?? 0;
+    }
+  }
+  window.PointerEvent = PointerEventPolyfill as unknown as typeof PointerEvent;
+}
+
 // Mock ResizeObserver (not available in jsdom)
 global.ResizeObserver = class ResizeObserver {
   constructor() {}
@@ -35,42 +78,38 @@ global.ResizeObserver = class ResizeObserver {
   unobserve() {}
 } as any;
 
-// Suppress console errors in tests (optional)
-const originalError = console.error;
-beforeAll(() => {
-  console.error = (...args: any[]) => {
-    const errorStr = typeof args[0] === 'string' ? args[0] : (args[0]?.message || String(args[0]));
+// Fail any test that logs an unexpected console.error / console.warn.
+// Tests that expect a warning should spy on it: jest.spyOn(console, 'warn').mockImplementation(() => {}).
+const ALLOWED_CONSOLE_MESSAGES: RegExp[] = [
+  /^\[Rds\w*\] The `.+` prop is deprecated/,
+  /^A component is `contentEditable` and contains `children` managed by React/,
+  /not wrapped in act\(\.\.\.\)/,
+];
 
-    if (errorStr.includes('Warning: ReactDOM.render')) return;
-    if (errorStr.includes('Warning: React does not recognize') ||
-        (errorStr.includes('Received') && errorStr.includes('for a non-boolean attribute'))) return;
-    if (errorStr.includes('HTMLCanvasElement.prototype.getContext')) return;
-    if (errorStr.includes('not wrapped in act')) return;
-    if (errorStr.includes('Function components cannot be given refs') &&
-        errorStr.includes('ForwardRef')) return;
-    if (errorStr.includes('Encountered two children with the same key')) return;
-    if (errorStr.includes('A component is `contentEditable` and contains `children` managed by React')) return;
-    if (errorStr.includes('You have provided an out-of-range value') && errorStr.includes('select component')) return;
-    if (errorStr.includes('value` prop on `input` should not be null')) return;
+HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext;
 
-    originalError.call(console, ...args);
+const formatConsoleArgs = (args: unknown[]): string => {
+  const [first, ...rest] = args;
+  if (typeof first !== 'string') return first instanceof Error ? first.message : String(first);
+  let index = 0;
+  return first.replace(/%[sdifoOc]/g, () => String(rest[index++]));
+};
+
+let unexpectedConsoleMessages: string[] = [];
+
+(['error', 'warn'] as const).forEach((method) => {
+  const original = console[method];
+  console[method] = (...args: unknown[]) => {
+    const message = formatConsoleArgs(args);
+    if (ALLOWED_CONSOLE_MESSAGES.some((pattern) => pattern.test(message))) return;
+    unexpectedConsoleMessages.push(`console.${method}: ${message}`);
+    original.call(console, ...args);
   };
 });
 
-afterAll(() => {
-  console.error = originalError;
-});
-
-// Suppress console.warn for MUI warnings
-const originalWarn = console.warn;
-beforeAll(() => {
-  console.warn = (...args: any[]) => {
-    const warnStr = typeof args[0] === 'string' ? args[0] : String(args[0]);
-    if (warnStr.includes('You have provided an out-of-range value') && warnStr.includes('select')) return;
-    originalWarn.call(console, ...args);
-  };
-});
-
-afterAll(() => {
-  console.warn = originalWarn;
+afterEach(() => {
+  if (unexpectedConsoleMessages.length === 0) return;
+  const messages = unexpectedConsoleMessages;
+  unexpectedConsoleMessages = [];
+  throw new Error(`Unexpected console output:\n${messages.join('\n')}`);
 });

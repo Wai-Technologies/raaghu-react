@@ -1,31 +1,28 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
 import RdsCompScatterChart from './rds-comp-chart-scatter';
 
-// Mock Chart.js
-jest.mock('chart.js/auto', () => {
-  return jest.fn().mockImplementation((ctx, config) => {
-    return {
-      ctx,
-      config,
-      canvas: {
-        style: {
-          height: '',
-          width: '',
-        },
+jest.mock('chart.js', () => {
+  const MockChart = jest.fn().mockImplementation((ctx, config) => ({
+    ctx,
+    config,
+    canvas: {
+      style: {
+        height: '',
+        width: '',
       },
-      destroy: jest.fn(),
-      update: jest.fn(),
-      resize: jest.fn(),
-      width: 300,
-      height: 300,
-    };
-  });
+    },
+    destroy: jest.fn(),
+    update: jest.fn(),
+    resize: jest.fn(),
+    width: 300,
+    height: 300,
+  }));
+  return { Chart: Object.assign(MockChart, { register: jest.fn(), getChart: jest.fn() }) };
 });
 
-// Mock SCSS
 jest.mock('./rds-comp-chart-scatter.scss', () => ({}));
 
 const defaultProps = {
@@ -322,22 +319,57 @@ describe('RdsCompScatterChart', () => {
     });
   });
 
-  describe('Chart Destruction', () => {
-    it('destroys chart on unmount', () => {
-      const { unmount } = render(<RdsCompScatterChart {...defaultProps} />);
-      unmount();
-      expect(true).toBe(true);
+  describe('Chart Lifecycle', () => {
+    const ChartMock = jest.requireMock('chart.js').Chart as jest.Mock;
+
+    beforeEach(() => {
+      ChartMock.mockClear();
+      jest
+        .spyOn(HTMLCanvasElement.prototype, 'getContext')
+        .mockReturnValue({} as unknown as ReturnType<HTMLCanvasElement['getContext']>);
     });
 
-    it('destroys previous chart on props update', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('destroys chart on unmount', () => {
+      const { unmount } = render(<RdsCompScatterChart {...defaultProps} />);
+      const chart = ChartMock.mock.results[0].value;
+      expect(chart.destroy).not.toHaveBeenCalled();
+      unmount();
+      expect(chart.destroy).toHaveBeenCalledTimes(1);
+    });
+
+    it('updates the existing chart in place when labels change', () => {
       const { rerender } = render(<RdsCompScatterChart {...defaultProps} />);
+      const chart = ChartMock.mock.results[0].value;
       rerender(
         <RdsCompScatterChart
           {...defaultProps}
           labels={['A', 'B', 'C']}
         />
       );
-      expect(true).toBe(true);
+      expect(ChartMock).toHaveBeenCalledTimes(1);
+      expect(chart.destroy).not.toHaveBeenCalled();
+      expect(chart.update).toHaveBeenCalledWith('none');
+      expect(chart.data.labels).toEqual(['A', 'B', 'C']);
+    });
+
+    it('does not recreate or update the chart when rerendered with equal props', () => {
+      const { rerender } = render(<RdsCompScatterChart {...defaultProps} />);
+      const chart = ChartMock.mock.results[0].value;
+      rerender(
+        <RdsCompScatterChart
+          {...defaultProps}
+          labels={[...defaultProps.labels]}
+          dataSets={defaultProps.dataSets.map((dataset) => ({ ...dataset }))}
+          options={{ ...defaultProps.options }}
+        />
+      );
+      expect(ChartMock).toHaveBeenCalledTimes(1);
+      expect(chart.update).not.toHaveBeenCalled();
+      expect(chart.destroy).not.toHaveBeenCalled();
     });
   });
 
@@ -771,7 +803,6 @@ describe('RdsCompScatterChart', () => {
       const { rerender, container } = render(
         <RdsCompScatterChart {...defaultProps} />
       );
-      const canvas1 = container.querySelector('canvas');
 
       rerender(
         <RdsCompScatterChart
@@ -847,7 +878,6 @@ describe('RdsCompScatterChart', () => {
         <RdsCompScatterChart {...defaultProps} options={options} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
-      // Original options should not be mutated other than expected properties
       expect(options).toBeDefined();
     });
 
@@ -989,12 +1019,28 @@ describe('RdsCompScatterChart', () => {
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
 
-      // Simulate theme change
       document.documentElement.setAttribute('data-theme', 'dark');
       rerender(<RdsCompScatterChart {...defaultProps} />);
       expect(container.querySelector('canvas')).toBeInTheDocument();
 
       document.documentElement.removeAttribute('data-theme');
     });
+  });
+});
+describe('audit fixes', () => {
+  it('forwards className, ref and rest props to the root div', () => {
+    const ref = React.createRef<HTMLDivElement>();
+    const { container } = render(
+      <RdsCompScatterChart
+        {...(defaultProps as React.ComponentProps<typeof RdsCompScatterChart>)}
+        ref={ref}
+        className="my-class"
+        data-foo="bar"
+      />
+    );
+    const root = container.firstElementChild as HTMLElement;
+    expect(root).toBe(ref.current);
+    expect(root).toHaveClass('rds-comp-chart-scatter', 'my-class');
+    expect(root).toHaveAttribute('data-foo', 'bar');
   });
 });

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import RdsCompAiChatBot from "./rds-comp-ai-chat-bot";
 import { Message } from "./rds-comp-ai-chat-bot";
 import { StoryObj, Meta } from "@storybook/react-vite";
-import { expect } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 
 const meta: Meta = {
   title: "Components/AI ChatBox/AI Chat Bot",
@@ -14,9 +14,11 @@ const meta: Meta = {
   },
   tags: ["autodocs", 'stable'],
   argTypes: {
-    iconName: {
-      table: { disable: true },
-    },
+    title: { control: "text", description: "Title shown in the chat header." },
+    className: { control: "text", description: "CSS class applied to the chat container." },
+    sx: { control: "object", description: "MUI system styles applied to the chat container." },
+    ref: { control: false, description: "React ref to the chat container; assign it in code." },
+    slotProps: { control: "object", description: "Props passed to inner slots; `typingSection` reaches the prompt input." },
   },
 } satisfies Meta<typeof RdsCompAiChatBot>;
 
@@ -31,15 +33,21 @@ export const Default: Story = {
       <RdsCompAiChatBot
         {...args}
         messages={messages}
-        setMessages={setMessages}
+        onSend={(message) => setMessages((prev) => [...prev, message])}
       />
     );
   },
   args: {
-    aiLogoUrl: "https://raaghustorageaccount.blob.core.windows.net/raaghu-blob/raaghu_icon.png",
-    userAvatarUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJxA5cTf-5dh5Eusm0puHbvAhOrCRPtckzjA&usqp=CAU",
-    placeholderText: "Ask a followup",
-    iconName: "enhancer"
+    assistantAvatar: "https://raaghustorageaccount.blob.core.windows.net/raaghu-blob/raaghu_icon.png",
+    userAvatar: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJxA5cTf-5dh5Eusm0puHbvAhOrCRPtckzjA&usqp=CAU",
+    placeholder: "Ask a followup",
+    slotProps: {
+      typingSection: {
+        onNewProjectClick: fn(),
+        onImportFromFigmaClick: fn(),
+        autocompleteOptions: [{ label: "Raaghu", value: 1 }],
+      },
+    },
   },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.firstChild).toBeTruthy();

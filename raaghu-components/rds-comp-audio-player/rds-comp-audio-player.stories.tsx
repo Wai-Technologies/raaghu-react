@@ -1,4 +1,3 @@
-import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from 'storybook/test';
 import RdsCompAudioPlayer from './rds-comp-audio-player';
@@ -23,6 +22,7 @@ const meta: Meta<typeof RdsCompAudioPlayer> = {
                 options: ['Audio Edition', 'Audio Player', 'Collapsed'],
                 description: 'Select the audio player type',
             },
+            variant: { table: { disable: true } },
     },
 } satisfies Meta<typeof RdsCompAudioPlayer>;
 
@@ -34,7 +34,7 @@ export const Default: Story = {
     args: {
         type: 'Audio Player',
         showSettings: true,
-        showTranscript: true,
+        showVolume: true,
         showExport: true,
         showMoreOptions: true,
     }

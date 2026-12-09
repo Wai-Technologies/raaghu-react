@@ -1,7 +1,6 @@
-import React from "react";
 import RdsCompTextEditor from "./rds-comp-text-editor";
 import { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within, fn, waitFor } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 const meta: Meta = {
     title: 'Components/Text Editor',
@@ -12,7 +11,10 @@ const meta: Meta = {
     },
     tags: ['autodocs', 'stable'],
     argTypes: {
-        State: {
+        className: { control: 'text', description: 'CSS class applied to the text editor root.' },
+        sx: { control: 'object', description: 'MUI system styles applied to the text editor root.' },
+        ref: { control: false, description: 'React ref to the text editor root; assign it in code.' },
+        state: {
             options: [
                 "Default"   ,
                 "Active"  ,
@@ -31,17 +33,33 @@ type Story = StoryObj<typeof RdsCompTextEditor>;
 
 export const Default: Story = {
     args: {
-        State: "Default",
+        state: "Default",
         showTitle: true,
         label:"Label",
-        isMandatory: false,
+        required: false,
         rows:6,
         resizable:false,
-        placeholder:"Enter Description"
+        placeholder:"Enter Description",
+        onChange: fn(),
     },
-    play: async ({ canvasElement }) => {
-        const editor = canvasElement.querySelector('[contenteditable="true"], .ql-editor, .ProseMirror') || canvasElement.firstElementChild;
-        expect(editor).toBeTruthy();
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const editable = await waitFor(() => {
+            const node = canvasElement.querySelector('[contenteditable="true"]');
+            expect(node).toBeTruthy();
+            return node as HTMLElement;
+        });
+
+        await userEvent.click(editable);
+        await userEvent.type(editable, 'Hello React 19');
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Bold' }));
+
+        await waitFor(() => {
+            expect(args.onChange).toHaveBeenCalled();
+            const html = (args.onChange as ReturnType<typeof fn>).mock.calls.at(-1)?.[0] as string;
+            expect(html).toMatch(/Hello React 19/i);
+        });
     },
 } satisfies Story;
-Default.parameters = { controls: { include: ['State', 'showTitle', 'label', 'isMandatory','rows','resizable','placeholder'] } };
+Default.parameters = { controls: { include: ['state', 'showTitle', 'label', 'required','rows','resizable','placeholder','onChange','className','sx','ref'] } };

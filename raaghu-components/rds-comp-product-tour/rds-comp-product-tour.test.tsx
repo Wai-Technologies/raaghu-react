@@ -1,15 +1,19 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import RdsCompProductTour from './rds-comp-product-tour';
 import { RdsCompProductTourProps } from './product-tour-helpers';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
 
-// Mock SCSS
+jest.mock('../../raaghu-elements/shared/utils/deprecation', () => ({ warnDeprecatedProp: jest.fn() }));
+
 jest.mock('./rds-comp-product-tour.scss', () => ({}));
 
-// Mock MUI components
+const mockUnknownProps = ['activeIndex', 'controlStyle', 'endIcon', 'startIcon', 'fullWidth', 'helperText', 'hideClearAllOnMobile', 'openOnFocus', 'popupIcon', 'showCheckbox', 'showHintText', 'showHint', 'showPreview', 'showRadio', 'showTitle', 'showUser', 'slotProps', 'multiline', 'loading', 'loadingPosition'];
+const mockOmitUnknownProps = (props: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(props).filter(([key]) => !mockUnknownProps.includes(key)));
+
 jest.mock('@mui/material', () => ({
   Box: ({ children, className, sx, ...props }: any) => {
     const style = sx ? Object.keys(sx).reduce((acc: any, key: string) => {
@@ -17,45 +21,52 @@ jest.mock('@mui/material', () => ({
       return acc;
     }, {}) : {};
     return (
-      <div data-testid="box" className={className} style={style} {...props}>{children}</div>
+      <div data-testid="box" className={className} style={style} {...mockOmitUnknownProps(props)}>{children}</div>
     );
   },
   Typography: ({ children, variant, className, ...props }: any) => (
-    <div data-testid={`typography-${variant}`} className={className} {...props}>{children}</div>
+    <div data-testid={`typography-${variant}`} className={className} {...mockOmitUnknownProps(props)}>{children}</div>
   ),
   Paper: ({ children, className, ...props }: any) => (
-    <div data-testid="paper" className={className} {...props}>{children}</div>
+    <div data-testid="paper" className={className} {...mockOmitUnknownProps(props)}>{children}</div>
   ),
   IconButton: ({ children, onClick, className, ...props }: any) => (
     <button
       data-testid="icon-button"
       onClick={onClick}
       className={className}
-      {...props}
+      {...mockOmitUnknownProps(props)}
     >
       {children}
     </button>
   ),
 }));
 
-// Mock MUI Icons
-jest.mock('@mui/icons-material', () => ({
-  Close: () => <span data-testid="close-icon">×</span>,
-  InfoOutlined: () => <span data-testid="info-icon">ⓘ</span>,
-  ExpandMore: () => <span data-testid="expand-icon">▼</span>,
+jest.mock('@mui/icons-material/Close', () => ({
+  __esModule: true,
+  default: () => <span data-testid="close-icon">×</span>,
 }));
 
-// Mock Raaghu elements
+jest.mock('@mui/icons-material/InfoOutlined', () => ({
+  __esModule: true,
+  default: () => <span data-testid="info-icon">ⓘ</span>,
+}));
+
+jest.mock('@mui/icons-material/ExpandMore', () => ({
+  __esModule: true,
+  default: () => <span data-testid="expand-icon">▼</span>,
+}));
+
 jest.mock('../../raaghu-elements/rds-carousel/rds-carousel', () => ({
   __esModule: true,
-  default: ({ children, state, height, style, type, showDots, showArrows, ...props }: any) => (
+  default: ({ children, state, height, style, type, showDots: _showDots, showIndicators, showArrows, ...props }: any) => (
     <div
       data-testid="rds-carousel"
       data-state={state}
       data-height={height}
       data-style={style}
       data-type={type}
-      {...props}
+      {...mockOmitUnknownProps(props)}
     >
       {children}
     </div>
@@ -71,7 +82,7 @@ jest.mock('../../raaghu-elements/rds-badge/rds-badge', () => ({
       data-color-variant={colorVariant}
       data-shape={shape}
       data-layout={layout}
-      {...props}
+      {...mockOmitUnknownProps(props)}
     >
       {badgeContent}
     </span>
@@ -79,15 +90,15 @@ jest.mock('../../raaghu-elements/rds-badge/rds-badge', () => ({
 }));
 jest.mock('../../raaghu-elements/rds-file-uploader/rds-file-uploader', () => ({
   __esModule: true,
-  default: ({ accept, dragAndDrop, hintText, maxFiles, maxSize, onFilesChange, ...props }: any) => (
+  default: ({ accept, dragAndDrop, hintText, helperText, maxFiles, maxSize, onChange, ...props }: any) => (
     <div
       data-testid="rds-file-uploader"
       data-accept={accept}
       data-max-files={maxFiles}
       data-max-size={maxSize}
-      {...props}
+      {...mockOmitUnknownProps(props)}
     >
-      {hintText}
+      {helperText ?? hintText}
     </div>
   ),
 }));
@@ -99,14 +110,14 @@ jest.mock('../../raaghu-elements/rds-input/rds-input', () => ({
       placeholder={placeholder}
       value={value}
       onChange={onChange}
-      {...props}
+      {...mockOmitUnknownProps(props)}
     />
   ),
 }));
 jest.mock('../../raaghu-elements/rds-autocomplete/rds-autocomplete', () => ({
   __esModule: true,
   default: ({ options, placeholder, ...props }: any) => (
-    <div data-testid="rds-autocomplete" data-placeholder={placeholder} {...props}></div>
+    <div data-testid="rds-autocomplete" data-placeholder={placeholder} {...mockOmitUnknownProps(props)}></div>
   ),
 }));
 jest.mock('../../raaghu-elements/rds-button/rds-button', () => ({
@@ -118,7 +129,7 @@ jest.mock('../../raaghu-elements/rds-button/rds-button', () => ({
       className={className}
       data-style={style}
       data-size={size}
-      {...props}
+      {...mockOmitUnknownProps(props)}
     >
       {text}
     </button>
@@ -127,7 +138,7 @@ jest.mock('../../raaghu-elements/rds-button/rds-button', () => ({
 
 describe('RdsCompProductTour', () => {
   const defaultProps: RdsCompProductTourProps = {
-    state: 'Image',
+    variant: 'Image',
     header: 'Welcome',
     description: 'This is a tour step',
     stepsIndicator: '1/3',
@@ -154,7 +165,7 @@ describe('RdsCompProductTour', () => {
     });
 
     it('should render with Image state by default', () => {
-      const { container } = render(<RdsCompProductTour {...defaultProps} state="Image" />);
+      const { container } = render(<RdsCompProductTour {...defaultProps} variant="Image" />);
       expect(container.querySelector('.rds-comp-product-tour__container--image')).toBeInTheDocument();
     });
 
@@ -164,7 +175,7 @@ describe('RdsCompProductTour', () => {
     });
 
     it('should not render if not visible', () => {
-      const { rerender } = render(<RdsCompProductTour {...defaultProps} />);
+      render(<RdsCompProductTour {...defaultProps} />);
       expect(screen.getByTestId('paper')).toBeInTheDocument();
     });
   });
@@ -172,28 +183,28 @@ describe('RdsCompProductTour', () => {
   describe('State Variants', () => {
     it('should render Image state', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="Image" slides={mockSlides} />
+        <RdsCompProductTour {...defaultProps} variant="Image" slides={mockSlides} />
       );
       expect(container.querySelector('.rds-comp-product-tour__container--image')).toBeInTheDocument();
     });
 
     it('should render Carousel state', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="Carousel" slides={mockSlides} />
+        <RdsCompProductTour {...defaultProps} variant="Carousel" slides={mockSlides} />
       );
       expect(container.querySelector('.rds-comp-product-tour__container--carousel')).toBeInTheDocument();
     });
 
     it('should render GIF state', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="GIF" />
+        <RdsCompProductTour {...defaultProps} variant="GIF" />
       );
       expect(container.querySelector('.rds-comp-product-tour__container--animation')).toBeInTheDocument();
     });
 
     it('should render Form state', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="Form" formTitle="Sign Up" />
+        <RdsCompProductTour {...defaultProps} variant="Form" formTitle="Sign Up" />
       );
       expect(container.querySelector('.rds-comp-product-tour__container--form')).toBeInTheDocument();
     });
@@ -202,14 +213,14 @@ describe('RdsCompProductTour', () => {
   describe('Image State', () => {
     it('should render image section', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="Image" slides={mockSlides} />
+        <RdsCompProductTour {...defaultProps} variant="Image" slides={mockSlides} />
       );
       expect(container.querySelector('.rds-comp-product-tour__image-section')).toBeInTheDocument();
     });
 
     it('should display image from slides', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="Image" slides={mockSlides} />
+        <RdsCompProductTour {...defaultProps} variant="Image" slides={mockSlides} />
       );
       const img = container.querySelector('.rds-comp-product-tour__image');
       expect(img).toHaveAttribute('src', '/image1.jpg');
@@ -217,14 +228,14 @@ describe('RdsCompProductTour', () => {
 
     it('should show visual placeholder by default', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="Image" slides={mockSlides} showVisualPlaceholder={true} />
+        <RdsCompProductTour {...defaultProps} variant="Image" slides={mockSlides} showVisualPlaceholder={true} />
       );
       expect(container.querySelector('.rds-comp-product-tour__image-section')).toBeInTheDocument();
     });
 
     it('should hide visual placeholder when disabled', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="Image" slides={mockSlides} showVisualPlaceholder={false} />
+        <RdsCompProductTour {...defaultProps} variant="Image" slides={mockSlides} showVisualPlaceholder={false} />
       );
       const section = container.querySelector('.rds-comp-product-tour__image-section');
       expect(section).toBeInTheDocument();
@@ -234,7 +245,7 @@ describe('RdsCompProductTour', () => {
 
     it('should render info and nav section', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="Image" slides={mockSlides} />
+        <RdsCompProductTour {...defaultProps} variant="Image" slides={mockSlides} />
       );
       expect(container.querySelector('.rds-comp-product-tour__info-nav-section')).toBeInTheDocument();
     });
@@ -243,21 +254,21 @@ describe('RdsCompProductTour', () => {
   describe('Carousel State', () => {
     it('should render carousel container', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="Carousel" slides={mockSlides} />
+        <RdsCompProductTour {...defaultProps} variant="Carousel" slides={mockSlides} />
       );
       expect(container.querySelector('.rds-comp-product-tour__carousel-wrapper')).toBeInTheDocument();
     });
 
     it('should render RdsCarousel component', () => {
       render(
-        <RdsCompProductTour {...defaultProps} state="Carousel" slides={mockSlides} />
+        <RdsCompProductTour {...defaultProps} variant="Carousel" slides={mockSlides} />
       );
       expect(screen.getByTestId('rds-carousel')).toBeInTheDocument();
     });
 
     it('should render carousel dots for each slide', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="Carousel" slides={mockSlides} />
+        <RdsCompProductTour {...defaultProps} variant="Carousel" slides={mockSlides} />
       );
       const dots = container.querySelectorAll('.rds-comp-product-tour__carousel-dot');
       expect(dots.length).toBe(3);
@@ -265,7 +276,7 @@ describe('RdsCompProductTour', () => {
 
     it('should highlight active carousel dot', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="Carousel" slides={mockSlides} />
+        <RdsCompProductTour {...defaultProps} variant="Carousel" slides={mockSlides} />
       );
       const dots = container.querySelectorAll('.rds-comp-product-tour__carousel-dot');
       expect(dots[0]).toHaveClass('rds-comp-product-tour__carousel-dot--active');
@@ -273,7 +284,7 @@ describe('RdsCompProductTour', () => {
 
     it('should render carousel header with title and description', () => {
       render(
-        <RdsCompProductTour {...defaultProps} state="Carousel" slides={mockSlides} header="Carousel Title" description="Carousel Desc" />
+        <RdsCompProductTour {...defaultProps} variant="Carousel" slides={mockSlides} header="Carousel Title" description="Carousel Desc" />
       );
       expect(screen.getByText('Carousel Title')).toBeInTheDocument();
       expect(screen.getByText('Carousel Desc')).toBeInTheDocument();
@@ -282,7 +293,7 @@ describe('RdsCompProductTour', () => {
     it('should navigate carousel slides when next and previous are clicked', async () => {
       const user = userEvent.setup();
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="Carousel" slides={mockSlides} stepsIndicator="1/3" />
+        <RdsCompProductTour {...defaultProps} variant="Carousel" slides={mockSlides} stepsIndicator="1/3" />
       );
 
       expect(screen.getByText('1/3')).toBeInTheDocument();
@@ -303,14 +314,14 @@ describe('RdsCompProductTour', () => {
   describe('GIF State', () => {
     it('should render animation section', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="GIF" />
+        <RdsCompProductTour {...defaultProps} variant="GIF" />
       );
       expect(container.querySelector('.rds-comp-product-tour__animation-section')).toBeInTheDocument();
     });
 
     it('should display GIF image', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="GIF" showVisualPlaceholder={true} />
+        <RdsCompProductTour {...defaultProps} variant="GIF" showVisualPlaceholder={true} />
       );
       const gif = container.querySelector('.rds-comp-product-tour__gif');
       expect(gif).toHaveAttribute('src', '/assets/animation.gif');
@@ -318,16 +329,15 @@ describe('RdsCompProductTour', () => {
 
     it('should hide GIF placeholder when disabled', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="GIF" showVisualPlaceholder={false} />
+        <RdsCompProductTour {...defaultProps} variant="GIF" showVisualPlaceholder={false} />
       );
-        // When visual placeholder is disabled, the GIF element should not be rendered
         const gif = container.querySelector('.rds-comp-product-tour__gif');
         expect(gif).not.toBeInTheDocument();
     });
 
     it('should render animation info section', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="GIF" header="GIF Tutorial" description="Watch this animation" />
+        <RdsCompProductTour {...defaultProps} variant="GIF" header="GIF Tutorial" description="Watch this animation" />
       );
       expect(container.querySelector('.rds-comp-product-tour__animation-info')).toBeInTheDocument();
       expect(screen.getByText('GIF Tutorial')).toBeInTheDocument();
@@ -338,30 +348,30 @@ describe('RdsCompProductTour', () => {
   describe('Form State', () => {
     it('should render form container', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="Form" formTitle="Contact" />
+        <RdsCompProductTour {...defaultProps} variant="Form" formTitle="Contact" />
       );
       expect(container.querySelector('.rds-comp-product-tour__container--form')).toBeInTheDocument();
     });
 
     it('should display form title', () => {
       render(
-        <RdsCompProductTour {...defaultProps} state="Form" formTitle="Contact Form" />
+        <RdsCompProductTour {...defaultProps} variant="Form" formTitle="Contact Form" />
       );
       expect(screen.getByText('Contact Form')).toBeInTheDocument();
     });
 
     it('should render badge in form', () => {
       render(
-        <RdsCompProductTour {...defaultProps} state="Form" formTitle="Form" header="Step 1" />
+        <RdsCompProductTour {...defaultProps} variant="Form" formTitle="Form" header="Step 1" />
       );
       expect(screen.getByTestId('rds-badge')).toBeInTheDocument();
     });
 
     it('should render form tabs', () => {
-      const { container } = render(
+      render(
         <RdsCompProductTour
           {...defaultProps}
-          state="Form"
+          variant="Form"
           formTitle="Form"
           tabTitle={['Tab 1', 'Tab 2', 'Tab 3']}
         />
@@ -373,14 +383,14 @@ describe('RdsCompProductTour', () => {
 
     it('should render file uploader', () => {
       render(
-        <RdsCompProductTour {...defaultProps} state="Form" formTitle="Form" />
+        <RdsCompProductTour {...defaultProps} variant="Form" formTitle="Form" />
       );
       expect(screen.getByTestId('rds-file-uploader')).toBeInTheDocument();
     });
 
     it('should pass correct file uploader props', () => {
       render(
-        <RdsCompProductTour {...defaultProps} state="Form" formTitle="Form" />
+        <RdsCompProductTour {...defaultProps} variant="Form" formTitle="Form" />
       );
       const uploader = screen.getByTestId('rds-file-uploader');
       expect(uploader).toHaveAttribute('data-accept', '.pdf,.doc,.docx');
@@ -457,8 +467,8 @@ describe('RdsCompProductTour', () => {
     });
 
     it('should hide component when dismiss button clicked', () => {
-      const { container } = render(
-        <RdsCompProductTour {...defaultProps} showDismiss={true} state="Image" slides={mockSlides} />
+      render(
+        <RdsCompProductTour {...defaultProps} showDismiss={true} variant="Image" slides={mockSlides} />
       );
       expect(screen.getByTestId('paper')).toBeInTheDocument();
       const button = screen.getByTestId('icon-button');
@@ -470,7 +480,7 @@ describe('RdsCompProductTour', () => {
   describe('Buttons Display', () => {
     it('should not render buttons by default in Image state', () => {
       render(
-        <RdsCompProductTour {...defaultProps} state="Image" slides={mockSlides} showPrimaryButton={false} showSecondaryButton={false} showTertiaryButton={false} />
+        <RdsCompProductTour {...defaultProps} variant="Image" slides={mockSlides} showPrimaryButton={false} showSecondaryButton={false} showTertiaryButton={false} />
       );
       const buttons = screen.queryAllByTestId(/rds-button/);
       expect(buttons.length).toBe(0);
@@ -478,7 +488,7 @@ describe('RdsCompProductTour', () => {
 
     it('should render primary button when enabled', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="Image" slides={mockSlides} showPrimaryButton={true} />
+        <RdsCompProductTour {...defaultProps} variant="Image" slides={mockSlides} showPrimaryButton={true} />
       );
       const arrows = container.querySelector('.rds-comp-product-tour__arrows');
       expect(arrows).toBeInTheDocument();
@@ -488,7 +498,7 @@ describe('RdsCompProductTour', () => {
 
     it('should render secondary button when enabled', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="Image" slides={mockSlides} showSecondaryButton={true} />
+        <RdsCompProductTour {...defaultProps} variant="Image" slides={mockSlides} showSecondaryButton={true} />
       );
       const arrows = container.querySelector('.rds-comp-product-tour__arrows');
       expect(arrows).toBeInTheDocument();
@@ -498,7 +508,7 @@ describe('RdsCompProductTour', () => {
 
     it('should render tertiary button when enabled', () => {
       const { container } = render(
-        <RdsCompProductTour {...defaultProps} state="Image" slides={mockSlides} showTertiaryButton={true} />
+        <RdsCompProductTour {...defaultProps} variant="Image" slides={mockSlides} showTertiaryButton={true} />
       );
       const skipBtn = container.querySelector('.rds-comp-product-tour__skip');
       expect(skipBtn).toBeInTheDocument();
@@ -508,7 +518,7 @@ describe('RdsCompProductTour', () => {
       const { container } = render(
         <RdsCompProductTour
           {...defaultProps}
-          state="Image"
+          variant="Image"
           slides={mockSlides}
           showPrimaryButton={true}
           showSecondaryButton={true}
@@ -530,7 +540,7 @@ describe('RdsCompProductTour', () => {
       const { container } = render(
         <RdsCompProductTour
           {...defaultProps}
-          state="Image"
+          variant="Image"
           slides={mockSlides}
           showPrimaryButton={true}
         />
@@ -539,15 +549,13 @@ describe('RdsCompProductTour', () => {
       const currentImg = container.querySelector('.rds-comp-product-tour__image') as HTMLImageElement;
       expect(currentImg.src).toContain('/image1.jpg');
 
-      // Navigation would change the slide via button click
-      // This depends on button text/structure
     });
 
     it('should display steps indicator', () => {
       render(
         <RdsCompProductTour
           {...defaultProps}
-          state="Image"
+          variant="Image"
           slides={mockSlides}
           stepsIndicator="1/3"
         />
@@ -559,7 +567,7 @@ describe('RdsCompProductTour', () => {
       render(
         <RdsCompProductTour
           {...defaultProps}
-          state="Image"
+          variant="Image"
           slides={mockSlides}
           stepsIndicator="2/3"
         />
@@ -571,7 +579,7 @@ describe('RdsCompProductTour', () => {
   describe('Header and Description', () => {
     it('should render header text', () => {
       render(
-        <RdsCompProductTour {...defaultProps} header="Tour Header" state="Image" slides={mockSlides} />
+        <RdsCompProductTour {...defaultProps} header="Tour Header" variant="Image" slides={mockSlides} />
       );
       expect(screen.getByText('Tour Header')).toBeInTheDocument();
     });
@@ -581,7 +589,7 @@ describe('RdsCompProductTour', () => {
         <RdsCompProductTour
           {...defaultProps}
           description="Tour Description"
-          state="Image"
+          variant="Image"
           slides={mockSlides}
         />
       );
@@ -594,7 +602,7 @@ describe('RdsCompProductTour', () => {
           {...defaultProps}
           header="Header Text"
           description="Description Text"
-          state="Image"
+          variant="Image"
           slides={mockSlides}
         />
       );
@@ -608,7 +616,7 @@ describe('RdsCompProductTour', () => {
       const { container } = render(
         <RdsCompProductTour
           {...defaultProps}
-          state="Image"
+          variant="Image"
           slides={mockSlides}
         />
       );
@@ -619,7 +627,7 @@ describe('RdsCompProductTour', () => {
       render(
         <RdsCompProductTour
           {...defaultProps}
-          state="Image"
+          variant="Image"
           slides={[{ id: 1, imgUrl: '/single.jpg' }]}
         />
       );
@@ -630,7 +638,7 @@ describe('RdsCompProductTour', () => {
       render(
         <RdsCompProductTour
           {...defaultProps}
-          state="Image"
+          variant="Image"
           slides={[]}
         />
       );
@@ -641,7 +649,7 @@ describe('RdsCompProductTour', () => {
       render(
         <RdsCompProductTour
           {...defaultProps}
-          state="Carousel"
+          variant="Carousel"
           slides={mockSlides}
           showVisualPlaceholder={true}
         />
@@ -653,33 +661,33 @@ describe('RdsCompProductTour', () => {
   describe('State Transitions', () => {
     it('should handle state change from Image to Carousel', () => {
       const { rerender, container } = render(
-        <RdsCompProductTour {...defaultProps} state="Image" slides={mockSlides} />
+        <RdsCompProductTour {...defaultProps} variant="Image" slides={mockSlides} />
       );
       expect(container.querySelector('.rds-comp-product-tour__container--image')).toBeInTheDocument();
 
       rerender(
-        <RdsCompProductTour {...defaultProps} state="Carousel" slides={mockSlides} />
+        <RdsCompProductTour {...defaultProps} variant="Carousel" slides={mockSlides} />
       );
       expect(container.querySelector('.rds-comp-product-tour__container--carousel')).toBeInTheDocument();
     });
 
     it('should change state from Image to GIF', () => {
       const { rerender, container } = render(
-        <RdsCompProductTour {...defaultProps} state="Image" slides={mockSlides} />
+        <RdsCompProductTour {...defaultProps} variant="Image" slides={mockSlides} />
       );
       expect(container.querySelector('.rds-comp-product-tour__container--image')).toBeInTheDocument();
 
-      rerender(<RdsCompProductTour {...defaultProps} state="GIF" />);
+      rerender(<RdsCompProductTour {...defaultProps} variant="GIF" />);
       expect(container.querySelector('.rds-comp-product-tour__container--animation')).toBeInTheDocument();
     });
 
     it('should change state from GIF to Form', () => {
       const { rerender, container } = render(
-        <RdsCompProductTour {...defaultProps} state="GIF" />
+        <RdsCompProductTour {...defaultProps} variant="GIF" />
       );
       expect(container.querySelector('.rds-comp-product-tour__container--animation')).toBeInTheDocument();
 
-      rerender(<RdsCompProductTour {...defaultProps} state="Form" formTitle="Form" />);
+      rerender(<RdsCompProductTour {...defaultProps} variant="Form" formTitle="Form" />);
       expect(container.querySelector('.rds-comp-product-tour__container--form')).toBeInTheDocument();
     });
   });
@@ -726,7 +734,7 @@ describe('RdsCompProductTour', () => {
     it('should render complete Image tour with all features', () => {
       render(
         <RdsCompProductTour
-          state="Image"
+          variant="Image"
           slides={mockSlides}
           header="Complete Tour"
           description="This is a complete tour"
@@ -750,7 +758,7 @@ describe('RdsCompProductTour', () => {
     it('should render complete Carousel tour', () => {
       render(
         <RdsCompProductTour
-          state="Carousel"
+          variant="Carousel"
           slides={mockSlides}
           header="Carousel Tour"
           description="Carousel description"
@@ -767,7 +775,7 @@ describe('RdsCompProductTour', () => {
     it('should render complete GIF tour', () => {
       render(
         <RdsCompProductTour
-          state="GIF"
+          variant="GIF"
           header="GIF Tour"
           description="GIF description"
           showDismiss={true}
@@ -781,7 +789,7 @@ describe('RdsCompProductTour', () => {
     it('should render complete Form tour', () => {
       render(
         <RdsCompProductTour
-          state="Form"
+          variant="Form"
           header="Form Tour"
           description="Form description"
           formTitle="Sign Up Form"
@@ -799,39 +807,39 @@ describe('RdsCompProductTour', () => {
   describe('Edge Cases', () => {
     it('should handle undefined header', () => {
       render(
-        <RdsCompProductTour {...defaultProps} header={undefined} state="Image" slides={mockSlides} />
+        <RdsCompProductTour {...defaultProps} header={undefined} variant="Image" slides={mockSlides} />
       );
       expect(screen.getByTestId('paper')).toBeInTheDocument();
     });
 
     it('should handle undefined description', () => {
       render(
-        <RdsCompProductTour {...defaultProps} description={undefined} state="Image" slides={mockSlides} />
+        <RdsCompProductTour {...defaultProps} description={undefined} variant="Image" slides={mockSlides} />
       );
       expect(screen.getByTestId('paper')).toBeInTheDocument();
     });
 
     it('should handle empty stepsIndicator', () => {
       render(
-        <RdsCompProductTour {...defaultProps} stepsIndicator="" state="Image" slides={mockSlides} />
+        <RdsCompProductTour {...defaultProps} stepsIndicator="" variant="Image" slides={mockSlides} />
       );
       expect(screen.getByTestId('paper')).toBeInTheDocument();
     });
 
     it('should handle invalid stepsIndicator', () => {
       render(
-        <RdsCompProductTour {...defaultProps} stepsIndicator="invalid" state="Image" slides={mockSlides} />
+        <RdsCompProductTour {...defaultProps} stepsIndicator="invalid" variant="Image" slides={mockSlides} />
       );
       expect(screen.getByTestId('paper')).toBeInTheDocument();
     });
 
     it('should handle rapid state changes', () => {
       const { rerender } = render(
-        <RdsCompProductTour {...defaultProps} state="Image" slides={mockSlides} />
+        <RdsCompProductTour {...defaultProps} variant="Image" slides={mockSlides} />
       );
-      rerender(<RdsCompProductTour {...defaultProps} state="Carousel" slides={mockSlides} />);
-      rerender(<RdsCompProductTour {...defaultProps} state="GIF" />);
-      rerender(<RdsCompProductTour {...defaultProps} state="Form" formTitle="Form" />);
+      rerender(<RdsCompProductTour {...defaultProps} variant="Carousel" slides={mockSlides} />);
+      rerender(<RdsCompProductTour {...defaultProps} variant="GIF" />);
+      rerender(<RdsCompProductTour {...defaultProps} variant="Form" formTitle="Form" />);
       expect(screen.getByTestId('paper')).toBeInTheDocument();
     });
 
@@ -841,7 +849,7 @@ describe('RdsCompProductTour', () => {
         imgUrl: `/image${i + 1}.jpg`,
       }));
       render(
-        <RdsCompProductTour {...defaultProps} state="Carousel" slides={largeSlides} />
+        <RdsCompProductTour {...defaultProps} variant="Carousel" slides={largeSlides} />
       );
       expect(screen.getByTestId('paper')).toBeInTheDocument();
     });
@@ -851,7 +859,7 @@ describe('RdsCompProductTour', () => {
       render(
         <RdsCompProductTour
           {...defaultProps}
-          state="Form"
+          variant="Form"
           formTitle="Form"
           tabTitle={largeTabs}
         />
@@ -864,7 +872,7 @@ describe('RdsCompProductTour', () => {
       render(
         <RdsCompProductTour
           {...defaultProps}
-          state="Image"
+          variant="Image"
           slides={mockSlides}
           header={longHeader}
         />
@@ -877,7 +885,7 @@ describe('RdsCompProductTour', () => {
       render(
         <RdsCompProductTour
           {...defaultProps}
-          state="Image"
+          variant="Image"
           slides={mockSlides}
           header={specialHeader}
         />
@@ -891,6 +899,164 @@ describe('RdsCompProductTour', () => {
       const { container } = render(<RdsCompProductTour {...defaultProps} />);
       const results = await axe(container);
       expect(results).toHaveNoViolations();
+    });
+  });
+
+  describe('audit fixes', () => {
+    it('renders children instead of the mock form inputs and supports badge/imageSrc', () => {
+      const { rerender } = render(
+        <RdsCompProductTour variant="Form" formTitle="F" badge="New"><div data-testid="custom-form" /></RdsCompProductTour>
+      );
+      expect(screen.getByTestId('custom-form')).toBeInTheDocument();
+      expect(screen.queryByTestId('rds-autocomplete')).not.toBeInTheDocument();
+      expect(screen.getByTestId('rds-badge')).toHaveAttribute('data-badge-content', 'New');
+      rerender(<RdsCompProductTour variant="Form" formTitle="F" badge={null} />);
+      expect(screen.queryByTestId('rds-badge')).not.toBeInTheDocument();
+      rerender(<RdsCompProductTour variant="GIF" imageSrc="/x.gif" />);
+      expect(document.querySelector('.rds-comp-product-tour__gif')).toHaveAttribute('src', '/x.gif');
+    });
+
+    it('supports title, dialog role and labelling', () => {
+      render(<RdsCompProductTour variant="Image" title="My Title" />);
+      const dialog = screen.getByRole('dialog');
+      expect(screen.getByText('My Title')).toHaveAttribute('id', dialog.getAttribute('aria-labelledby'));
+    });
+
+    it('calls onNext/onBack/onSkip and labels arrows in every state', async () => {
+      const user = userEvent.setup();
+      const onNext = jest.fn(); const onBack = jest.fn(); const onSkip = jest.fn();
+      for (const state of ['Image', 'Carousel', 'GIF', 'Form'] as const) {
+        const { unmount } = render(
+          <RdsCompProductTour variant={state} stepsIndicator="1/3" slides={mockSlides} onNext={onNext} onBack={onBack} onSkip={onSkip} />
+        );
+        await user.click(screen.getByRole('button', { name: 'Next' }));
+        await user.click(screen.getByRole('button', { name: 'Previous' }));
+        await user.click(screen.getByText('Skip'));
+        unmount();
+      }
+      expect(onNext).toHaveBeenCalledTimes(4);
+      expect(onBack).toHaveBeenCalledTimes(4);
+      expect(onSkip).toHaveBeenCalledTimes(4);
+    });
+
+    it('makes Skip keyboard operable only with onSkip', async () => {
+      const user = userEvent.setup();
+      const onSkip = jest.fn();
+      const { rerender } = render(<RdsCompProductTour variant="Image" stepsIndicator="1/3" />);
+      expect(screen.getByText('Skip')).not.toHaveAttribute('role');
+      rerender(<RdsCompProductTour variant="Image" stepsIndicator="1/3" onSkip={onSkip} />);
+      screen.getByRole('button', { name: 'Skip' }).focus();
+      await user.keyboard('{Enter}');
+      await user.keyboard(' ');
+      expect(onSkip).toHaveBeenCalledTimes(2);
+    });
+
+    it('syncs index when stepsIndicator changes', () => {
+      const { rerender } = render(<RdsCompProductTour variant="Image" stepsIndicator="1/3" slides={mockSlides} />);
+      rerender(<RdsCompProductTour variant="Image" stepsIndicator="3/3" slides={mockSlides} />);
+      expect(screen.getByText('3/3')).toBeInTheDocument();
+    });
+  });
+
+  describe('audit fixes', () => {
+    it('variant, subtitle and items alias the old props', () => {
+      render(<RdsCompProductTour variant="Form" subtitle="Sub" items={['A', 'B']} />);
+      expect(screen.getByText('Sub')).toBeInTheDocument();
+      expect(screen.getByText('A')).toBeInTheDocument();
+      expect(screen.getByText('B')).toBeInTheDocument();
+    });
+
+    it('steps and activeStep render the same indicator', () => {
+      render(<RdsCompProductTour variant="Image" steps={4} activeStep={2} slides={mockSlides} />);
+      expect(screen.getByText('2/4')).toBeInTheDocument();
+    });
+
+    it('anchorCorner renders one dot and wins over booleans', () => {
+      const { container } = render(<RdsCompProductTour variant="Image" anchorCorner="bottom-right" topLeft />);
+      expect(container.querySelectorAll('.rds-comp-product-tour__corner-dot')).toHaveLength(1);
+      expect(container.querySelector('.rds-comp-product-tour__corner-dot--bottom-right')).toBeTruthy();
+    });
+
+    it('anchorCorner="all" shows all four corner dots', () => {
+      const { container } = render(<RdsCompProductTour variant="Image" anchorCorner="all" />);
+      expect(container.querySelectorAll('.rds-comp-product-tour__corner-dot')).toHaveLength(4);
+    });
+
+    it('anchorCorner="top" shows only the top two dots', () => {
+      const { container } = render(<RdsCompProductTour variant="Image" anchorCorner="top" />);
+      expect(container.querySelectorAll('.rds-comp-product-tour__corner-dot')).toHaveLength(2);
+      expect(container.querySelector('.rds-comp-product-tour__corner-dot--top-left')).toBeTruthy();
+      expect(container.querySelector('.rds-comp-product-tour__corner-dot--top-right')).toBeTruthy();
+    });
+
+    it('anchorCorner="bottom" shows only the bottom two dots', () => {
+      const { container } = render(<RdsCompProductTour variant="Image" anchorCorner="bottom" />);
+      expect(container.querySelectorAll('.rds-comp-product-tour__corner-dot')).toHaveLength(2);
+      expect(container.querySelector('.rds-comp-product-tour__corner-dot--bottom-left')).toBeTruthy();
+      expect(container.querySelector('.rds-comp-product-tour__corner-dot--bottom-right')).toBeTruthy();
+    });
+
+    it('G6-058: renders default form inputs and allows children to override them', () => {
+      const { rerender } = render(<RdsCompProductTour variant="Form" title="T" />);
+      expect(screen.getByPlaceholderText('Enter Project Name')).toBeInTheDocument();
+      rerender(<RdsCompProductTour variant="Form" title="T"><span data-testid="custom-form" /></RdsCompProductTour>);
+      expect(screen.getByTestId('custom-form')).toBeInTheDocument();
+      expect(screen.queryByPlaceholderText('Enter Project Name')).not.toBeInTheDocument();
+    });
+
+    it('warns for deprecated props', () => {
+      const { warnDeprecatedProp } = jest.requireMock('../../raaghu-elements/shared/utils/deprecation');
+      render(<RdsCompProductTour variant="Image" formTitle="x" tabTitle={['a']} stepsIndicator="1/2" topLeft />);
+      expect(warnDeprecatedProp).toHaveBeenCalledWith('RdsCompProductTour', 'formTitle', '`subtitle`');
+      expect(warnDeprecatedProp).toHaveBeenCalledWith('RdsCompProductTour', 'topLeft', '`anchorCorner`');
+    });
+  });
+
+  describe('focus management', () => {
+    it('RDS-014: respects controlled open={false}', () => {
+      render(<RdsCompProductTour variant="Image" title="T" open={false} />);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('RDS-014: defaultOpen={false} starts hidden', () => {
+      render(<RdsCompProductTour variant="Image" title="T" defaultOpen={false} />);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('RDS-016: form upload helper text matches 2MB maxSize', () => {
+      render(<RdsCompProductTour variant="Form" title="T" />);
+      expect(screen.getByText(/Maximum 2MB/i)).toBeInTheDocument();
+    });
+
+    it('sets aria-modal and moves focus into the dialog', () => {
+      render(<RdsCompProductTour variant="Image" title="T" />);
+      const dialog = screen.getByRole('dialog');
+      expect(dialog).toHaveAttribute('aria-modal', 'true');
+      expect(dialog).toHaveFocus();
+    });
+
+    it('closes on Escape via onClose and restores focus', async () => {
+      const user = userEvent.setup();
+      const onClose = jest.fn();
+      const opener = document.createElement('button');
+      document.body.appendChild(opener);
+      opener.focus();
+      render(<RdsCompProductTour variant="Image" title="T" onClose={onClose} />);
+      await user.keyboard('{Escape}');
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(opener).toHaveFocus();
+      opener.remove();
+    });
+
+    it('traps Tab within the dialog', async () => {
+      const user = userEvent.setup();
+      render(<RdsCompProductTour variant="Image" title="T" stepsIndicator="1/3" />);
+      const dialog = screen.getByRole('dialog');
+      await user.tab();
+      await user.tab({ shift: true });
+      await user.tab({ shift: true });
+      expect(dialog).toContainElement(document.activeElement as HTMLElement);
     });
   });
 });

@@ -2,7 +2,7 @@
   "compilerOptions": {
     "target": "ES2022",
     "useDefineForClassFields": true,
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "skipLibCheck": true,
     "moduleResolution": "bundler",
@@ -26,5 +26,15 @@
     "raaghu-react-themes",
     "utils",
     "types"
+  ],
+  // The 3D charts are type-checked by tsconfig.charts-3d.json (`npm run type-check:all`). @react-three/fiber adds
+  // global JSX typings that make unrelated components fail with TS2590 ("union type too complex"), so these
+  // folders must stay out of this program. `npm run type-check` alone does not check them.
+  "exclude": [
+    "**/*.figma.ts",
+    "**/*.figma.tsx",
+    "raaghu-components/chart-3d-shared",
+    "raaghu-components/rds-comp-chart-3d-pie",
+    "raaghu-components/rds-comp-chart-3d-pyramid"
   ]
 }

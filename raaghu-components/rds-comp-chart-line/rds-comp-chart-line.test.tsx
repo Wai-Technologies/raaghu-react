@@ -1,31 +1,23 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
-import RdsCompLineChart from './rds-comp-chart-line';
+import RdsCompLineChart, { type RdsCompLineProps } from './rds-comp-chart-line';
 
-// Mock SCSS
 jest.mock('./rds-comp-chart-line.scss', () => ({}));
 
-// Mock Chart.js
-jest.mock('chart.js/auto', () => {
-  return jest.fn().mockImplementation((ctx, config) => {
-    return {
-      ctx,
-      config,
-      canvas: {
-        style: {
-          height: '',
-          width: '',
-        },
-      },
-      destroy: jest.fn(),
-      update: jest.fn(),
-      resize: jest.fn(),
-      width: 300,
-      height: 300,
-    };
-  });
+jest.mock('chart.js', () => {
+  const MockChart = jest.fn().mockImplementation((ctx, config) => ({
+    ctx,
+    config,
+    canvas: ctx?.canvas ?? { style: { height: '', width: '' } },
+    destroy: jest.fn(),
+    update: jest.fn(),
+    resize: jest.fn(),
+    width: 300,
+    height: 300,
+  }));
+  return { Chart: Object.assign(MockChart, { register: jest.fn(), getChart: jest.fn() }) };
 });
 
 const defaultProps = {
@@ -118,6 +110,22 @@ describe('RdsCompLineChart', () => {
       );
       const canvas = container.querySelector('canvas');
       expect(canvas).toHaveAttribute('id', 'custom-id');
+    });
+
+    it('defaults the canvas width to 100% and keeps the legacy linechart1 size', () => {
+      const getContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement) {
+        return { canvas: this } as unknown as CanvasRenderingContext2D;
+      } as unknown as HTMLCanvasElement['getContext'];
+      const { container, rerender } = render(<RdsCompLineChart {...defaultProps} id="sales" />);
+      const canvas = container.querySelector('canvas') as HTMLCanvasElement;
+      expect(canvas.style.width).toBe('100%');
+      expect(canvas.style.height).toBe('76vh');
+      rerender(<RdsCompLineChart {...defaultProps} id="linechart1" />);
+      const legacy = container.querySelector('canvas') as HTMLCanvasElement;
+      expect(legacy.style.width).toBe('100vh');
+      expect(legacy.style.height).toBe('65vh');
+      HTMLCanvasElement.prototype.getContext = getContext;
     });
 
     it('handles different id values', () => {
@@ -575,14 +583,14 @@ describe('RdsCompLineChart', () => {
         },
       ];
       const { container } = render(
-        <RdsCompLineChart {...defaultProps} dataSets={stringDataset} />
+        <RdsCompLineChart {...defaultProps} dataSets={stringDataset as unknown as RdsCompLineProps['dataSets']} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
 
     it('handles null options gracefully', () => {
       const { container } = render(
-        <RdsCompLineChart {...defaultProps} options={null} />
+        <RdsCompLineChart {...defaultProps} options={null as unknown as RdsCompLineProps['options']} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
@@ -650,7 +658,6 @@ describe('RdsCompLineChart', () => {
       const { rerender, container } = render(
         <RdsCompLineChart {...defaultProps} />
       );
-      const canvas1 = container.querySelector('canvas');
 
       rerender(
         <RdsCompLineChart
@@ -899,5 +906,17 @@ describe('RdsCompLineChart', () => {
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
+  });
+});
+describe('audit fixes', () => {
+  it('forwards className, ref and rest props to the root div', () => {
+    const ref = React.createRef<HTMLDivElement>();
+    const { container } = render(
+      <RdsCompLineChart {...defaultProps} ref={ref} className="my-class" data-foo="bar" />
+    );
+    const root = container.firstElementChild as HTMLElement;
+    expect(root).toBe(ref.current);
+    expect(root).toHaveClass('rds-comp-chart-line', 'my-class');
+    expect(root).toHaveAttribute('data-foo', 'bar');
   });
 });

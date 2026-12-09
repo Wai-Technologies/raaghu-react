@@ -1,4 +1,8 @@
 import { type MouseEvent } from 'react';
+import { colorTokens } from '../../raaghu-react-themes/tokens/design-tokens';
+
+const NEUTRAL_BLACK = colorTokens.neutral[1000];
+
 export const rgbToHsb = (rgb: { r: number; g: number; b: number }) => {
   const r = rgb.r / 255;
   const g = rgb.g / 255;
@@ -37,6 +41,21 @@ export const rgbToHsl = (rgb: { r: number; g: number; b: number }) => {
   const l = (max + min) / 2;
   const s = delta === 0 ? 0 : delta / (1 - Math.abs(2 * l - 1));
   return { h: Math.round(h * 60), s: Math.round(s * 100), l: Math.round(l * 100) };
+};
+
+export const hslToRgb = (h: number, s: number, l: number) => {
+  const sat = s / 100;
+  const light = l / 100;
+  const a = sat * Math.min(light, 1 - light);
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12;
+    return light - a * Math.max(-1, Math.min(k - 3, Math.min(9 - k, 1)));
+  };
+  return {
+    r: Math.round(255 * f(0)),
+    g: Math.round(255 * f(8)),
+    b: Math.round(255 * f(4)),
+  };
 };
 
 export const componentToHex = (c: number) => {
@@ -108,7 +127,7 @@ export const resolveColorToHex = (color: string) => {
     return { hex, rgb: { ...rgb, a: 1 } };
   }
 
-  return { hex: "#000000", rgb: { r: 0, g: 0, b: 0, a: 1 } };
+  return { hex: NEUTRAL_BLACK, rgb: { r: 0, g: 0, b: 0, a: 1 } };
 };
 
 export const hsvToRgb = (h: number, s: number, v: number) => {

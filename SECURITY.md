@@ -22,3 +22,4 @@ Include in your report:
 - Potential impact
 
 We aim to acknowledge reports within **3 business days** and provide a resolution or mitigation plan within **14 days**. We will credit reporters in the release notes unless you prefer to remain anonymous.
+

@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, within, waitFor } from 'storybook/test';
 import RdsSnackbar from './rds-snackbar';
 import { useState, useEffect } from 'react';
 import RdsButton from '../rds-button/rds-button';
@@ -17,7 +16,7 @@ const meta: Meta<typeof RdsSnackbar> = {
       control: 'text',
       description: 'Message to display',
     },
-    type: {
+    color: {
       control: 'select',
       options: ['error', 'warning', 'info', 'success'],
       description: 'Type of snackbar',
@@ -50,12 +49,12 @@ const SnackbarTemplate = (args: any) => {
         layout="text-only"
         shape="rectangle"
         size="medium"
-        state="default"
-        style="filled"
-        text="Show Snackbar"
+        variant="filled"
         textCase="unset"
         onClick={() => setOpen(true)}
-      />
+      >
+        Show Snackbar
+      </RdsButton>
       <RdsSnackbar
         {...args}
         open={open}
@@ -65,19 +64,21 @@ const SnackbarTemplate = (args: any) => {
   );
 };
 
-export const Success = {
+export const Default = {
   render: SnackbarTemplate,
   args: {
     message: 'Operation completed successfully!',
-    type: 'success',
+    color: 'success' as const,
   },
 };
+
+export const Success: Story = { ...Default };
 
 export const Error = {
   render: SnackbarTemplate,
   args: {
     message: 'An error occurred. Please try again.',
-    type: 'error',
+    color: 'error',
   },
 };
 
@@ -85,7 +86,7 @@ export const Warning = {
   render: SnackbarTemplate,
   args: {
     message: 'This action cannot be undone.',
-    type: 'warning',
+    color: 'warning',
   },
 };
 
@@ -93,7 +94,7 @@ export const Info = {
   render: SnackbarTemplate,
   args: {
     message: 'Your changes have been saved.',
-    type: 'info',
+    color: 'info',
   },
 };
 
@@ -101,9 +102,8 @@ export const AutoHide = {
   render: SnackbarTemplate,
   args: {
     message: 'This will disappear in 2 seconds',
-    type: 'info',
+    color: 'info',
     autoHideDuration: 2000,
   },
 };
 
-export const Default: Story = { ...Success };

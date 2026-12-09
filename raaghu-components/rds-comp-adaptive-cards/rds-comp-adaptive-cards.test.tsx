@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
@@ -9,7 +9,6 @@ import { AdaptiveCardProps } from './rds-comp-adaptive-cards-helpers';
 
 jest.mock('./rds-comp-adaptive-cards.scss', () => ({}));
 
-// Mock child components with proper implementations 
 jest.mock('../../raaghu-elements', () => ({
   RdsBox: ({ children, className, ...props }: any) => (
     <div className={className} data-testid="rds-box" {...props}>{children}</div>
@@ -24,11 +23,11 @@ jest.mock('../../raaghu-elements', () => ({
   RdsButton: ({ text, onClick, className, style, disabled, fullWidth, ...props }: any) => (
     <button onClick={onClick} className={className} disabled={disabled} data-testid="rds-button" {...props}>{text}</button>
   ),
-  RdsButtonDropdown: ({ buttonText, onClick, options, ...props }: any) => (
-    <button onClick={onClick} data-testid="rds-button-dropdown" {...props}>{buttonText}</button>
+  RdsButtonDropdown: ({ buttonText, children, onClick, options, ...props }: any) => (
+    <button onClick={onClick} data-testid="rds-button-dropdown" {...props}>{children ?? buttonText}</button>
   ),
   RdsAvatar: ({ src, className, ...props }: any) => (
-    <img src={src} className={className} alt="avatar" data-testid="rds-avatar" {...props} />
+    <img src={src || undefined} className={className} alt="avatar" data-testid="rds-avatar" {...props} />
   ),
   RdsRadio: ({ options, value, onChange, className, ...props }: any) => (
     <div className={className} data-testid="rds-radio" {...props}>
@@ -129,7 +128,7 @@ jest.mock('../../raaghu-elements/rds-typography/rds-typography', () => {
 
 jest.mock('../../raaghu-elements/rds-avatar/rds-avatar', () => {
   return function MockRdsAvatar({ src, name, className, ...props }: any) {
-    return <img src={src} className={className} alt={name || 'avatar'} data-testid="rds-avatar-standalone" {...props} />;
+    return <img src={src || undefined} className={className} alt={name || 'avatar'} data-testid="rds-avatar-standalone" {...props} />;
   };
 });
 
@@ -145,10 +144,10 @@ jest.mock('../../raaghu-elements/rds-chip/rds-chip', () => {
 });
 
 jest.mock('../../raaghu-elements/rds-button/rds-button', () => {
-  return function MockRdsButton({ text, onClick, className, disabled, style, fullWidth, textCase, sx, ...props }: any) {
+  return function MockRdsButton({ text, children, onClick, className, disabled, style, fullWidth, textCase, sx, ...props }: any) {
     return (
       <button onClick={onClick} className={className} disabled={disabled} data-testid="rds-button-standalone" {...props}>
-        {text}
+        {text ?? children}
       </button>
     );
   };
@@ -187,10 +186,19 @@ jest.mock('@mui/material', () => ({
   ),
 }));
 
-jest.mock('@mui/icons-material', () => ({
-  Close: () => <span data-testid="close-icon">Close</span>,
-  ExpandMore: () => <span data-testid="expand-more-icon">ExpandMore</span>,
-  InfoOutlined: () => <span data-testid="info-icon">Info</span>,
+jest.mock('@mui/icons-material/Close', () => ({
+  __esModule: true,
+  default: () => <span data-testid="close-icon">Close</span>,
+}));
+
+jest.mock('@mui/icons-material/ExpandMore', () => ({
+  __esModule: true,
+  default: () => <span data-testid="expand-more-icon">ExpandMore</span>,
+}));
+
+jest.mock('@mui/icons-material/InfoOutlined', () => ({
+  __esModule: true,
+  default: () => <span data-testid="info-icon">Info</span>,
 }));
 
 describe('RdsCompAdaptiveCards', () => {
@@ -208,17 +216,24 @@ describe('RdsCompAdaptiveCards', () => {
       expect(screen.getByText('Test Text')).toBeInTheDocument();
     });
 
-    it('renders with dismiss button when showDismiss is true', () => {
+    it('renders title icon when showTitleIcon is true', () => {
       render(
         <RdsCompAdaptiveCards
           type="Default"
-          showDismiss={true}
+          showTitleIcon={true}
           showHeader={true}
           cardTitle="Test"
         />
       );
       const cards = screen.getAllByText('Test');
       expect(cards.length).toBeGreaterThan(0);
+    });
+
+    it('still honours deprecated showDismiss as alias for showTitleIcon', () => {
+      const { container } = render(
+        <RdsCompAdaptiveCards type="Default" showDismiss={true} showHeader={true} cardTitle="Test" />
+      );
+      expect(container.querySelector('.custom-box__circle')).toBeInTheDocument();
     });
 
     it('renders close icon when closeIcon is true', () => {
@@ -291,7 +306,7 @@ describe('RdsCompAdaptiveCards', () => {
     });
 
     it('applies correct button styles', () => {
-      const { container } = render(
+      render(
         <RdsCompAdaptiveCards
           type="Default"
           showBtn1={true}
@@ -1026,7 +1041,6 @@ describe('RdsCompAdaptiveCards', () => {
           showHeader={true}
         />
       );
-      // Special characters should be rendered in the heading
       expect(screen.getByRole('heading')).toBeInTheDocument();
     });
 

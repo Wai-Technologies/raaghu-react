@@ -1,52 +1,112 @@
-import { Suspense, lazy, useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type HTMLAttributes, type Ref } from "react";
+import { Box, FormHelperText, InputLabel as Label, type SxProps, type Theme } from "@mui/material";
 import clsx from 'clsx';
-import { InputLabel as Label } from "@mui/material";
-import { EditorState, convertToRaw, ContentState } from "draft-js";
-import draftToHtml from "draftjs-to-html";
-import htmlToDraft from "html-to-draftjs";
-import "react-draft-wysiwyg/dist/react-draft-wysiwyg.css";
-
-const Editor = lazy(() =>
-    import("react-draft-wysiwyg").then((m) => ({ default: m.Editor }))
-) as React.ComponentType<any>;
+import { LexicalComposer } from '@lexical/react/LexicalComposer';
+import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin';
+import { ContentEditable } from '@lexical/react/LexicalContentEditable';
+import { HistoryPlugin } from '@lexical/react/LexicalHistoryPlugin';
+import { OnChangePlugin } from '@lexical/react/LexicalOnChangePlugin';
+import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
+import { LexicalErrorBoundary } from '@lexical/react/LexicalErrorBoundary';
+import { LinkPlugin } from '@lexical/react/LexicalLinkPlugin';
+import { ListPlugin } from '@lexical/react/LexicalListPlugin';
+import { HeadingNode, QuoteNode } from '@lexical/rich-text';
+import { ListItemNode, ListNode } from '@lexical/list';
+import { AutoLinkNode, LinkNode } from '@lexical/link';
+import { $generateHtmlFromNodes, $generateNodesFromDOM } from '@lexical/html';
+import { $getRoot, $insertNodes, type EditorState, type LexicalEditor } from 'lexical';
+import { warnDeprecatedProp } from "../../raaghu-elements/shared/utils/deprecation";
+import { isSafeUrl, sanitizeEditorHtml } from "./sanitize-html";
+import { editorTheme } from './editor-theme';
+import { EditorToolbar } from './editor-toolbar';
+import { ImageNode } from './image-node';
+import { ImagePlugin } from './image-plugin';
 import "./rds-comp-text-editor.scss";
 
-export interface RdsCompTextEditorProps {
+export interface RdsCompTextEditorProps extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "onChange"> {
+    /** HTML id applied to the editor element. */
     id?: string;
+    /** Called with the sanitized HTML value whenever the editor content changes. */
     onChange?(value: string, delta: unknown, source: unknown, editor: unknown): void;
+    /** Placeholder text shown when the editor is empty. */
     placeholder?: string;
+    /** Makes the editor non-editable. */
     readOnly?: boolean;
+    /** Controlled HTML content of the editor. */
     value?: string;
+    /** Initial HTML content when `value` is not provided. */
+    defaultValue?: string;
+    /** Label shown above the editor when `showTitle` is true. */
     label?: string;
+    /** @deprecated Use `required` instead. */
     isMandatory?: boolean;
+    /** Marks the field as required. */
+    required?: boolean;
+    /** Applies the error style; falls back to `state === 'Error'` when omitted. */
+    error?: boolean;
+    /** Disables the editor; falls back to `state === 'Disabled'` when omitted. */
+    disabled?: boolean;
+    /** Extra class name applied to the label. */
     labelClass?: string;
-    State?: string;
+    /** Visual state: 'Selected', 'Active', 'Error' or 'Disabled'. */
+    state?: string;
+    /** Applies the active (focused) style. */
+    focused?: boolean;
+    /** Shows the label above the editor. */
     showTitle?: boolean;
+    /** Number of visible text rows used to size the editor. */
     rows?: number;
+    /** Whether the editor can be resized by the user. */
     resizable?: boolean;
+    /** Upload handler for toolbar images. Return a public URL (or data URL). When omitted, files are read as base64 data URLs. */
+    onImageUpload?: (file: File) => Promise<string> | string;
+    /** MUI system styles applied to the root element. */
+    sx?: SxProps<Theme>;
+    /** Ref forwarded to the root element. */
+    ref?: Ref<HTMLDivElement>;
 }
 
-interface DraftContentState {
-    getPlainText(): string;
+const EXTERNAL_VALUE_TAG = 'rds-external-value';
+
+function EditablePlugin({ editable }: { editable: boolean }): null {
+    const [editor] = useLexicalComposerContext();
+    useEffect(() => {
+        editor.setEditable(editable);
+    }, [editor, editable]);
+    return null;
 }
 
-interface DraftEditorStateInstance {
-    getCurrentContent(): DraftContentState;
+function HtmlValuePlugin({ html, lastEmittedRef }: { html?: string; lastEmittedRef: { current: string | undefined } }): null {
+    const [editor] = useLexicalComposerContext();
+    const appliedRef = useRef<string | undefined>(undefined);
+
+    useEffect(() => {
+        if (html === undefined || html === appliedRef.current || html === lastEmittedRef.current) return;
+        appliedRef.current = html;
+        editor.update(() => {
+            const root = $getRoot();
+            root.clear();
+            if (!html) return;
+            const dom = new DOMParser().parseFromString(sanitizeEditorHtml(html), 'text/html');
+            root.select();
+            $insertNodes($generateNodesFromDOM(editor, dom));
+        }, { tag: EXTERNAL_VALUE_TAG });
+    }, [editor, html, lastEmittedRef]);
+
+    return null;
 }
 
-const createEditorStateFromValue = (value?: string, showTitle?: boolean) => {
-    if (value) {
-        const contentBlock = htmlToDraft(value);
-        if (contentBlock) {
-            const contentState = ContentState.createFromBlockArray(contentBlock.contentBlocks);
-            return EditorState.createWithContent(contentState);
-        }
-    }
-    if (showTitle) {
-        return EditorState.createWithContent(ContentState.createFromText(""));
-    }
-    return EditorState.createEmpty();
-};
+function LinkValidationPlugin(): null {
+    const [editor] = useLexicalComposerContext();
+    useEffect(
+        () =>
+            editor.registerNodeTransform(LinkNode, (node) => {
+                if (!isSafeUrl(node.getURL())) node.setURL('#');
+            }),
+        [editor],
+    );
+    return null;
+}
 
 const RdsCompTextEditor = ({
     id,
@@ -54,111 +114,143 @@ const RdsCompTextEditor = ({
     placeholder,
     readOnly,
     value,
+    defaultValue,
     label,
     isMandatory,
+    required,
+    error,
+    disabled,
     labelClass,
-    State,
+    state,
+    focused,
     showTitle,
     rows,
     resizable,
+    onImageUpload,
+    className,
+    sx,
+    ref,
+    ...rest
 }: RdsCompTextEditorProps) => {
-    const [editorState, setEditorState] = useState(() =>
-        createEditorStateFromValue('', false)
-    );
-    const prevValueRef = useRef(value);
-    const prevShowTitleRef = useRef(showTitle);
-    if (value !== prevValueRef.current || showTitle !== prevShowTitleRef.current) {
-        prevValueRef.current = value;
-        prevShowTitleRef.current = showTitle;
-        setEditorState(createEditorStateFromValue(value, showTitle));
-    }
+    if (isMandatory !== undefined) warnDeprecatedProp('RdsCompTextEditor', 'isMandatory', '`required`');
+    const isRequired = required ?? isMandatory;
+    const isError = error ?? state === "Error";
+    const isDisabled = disabled ?? state === "Disabled";
+    const isEditable = !readOnly && !isDisabled;
+    const uid = useId();
+    const labelId = `${uid}-label`;
+    const errorId = `${uid}-error`;
+
+    const [initialDefault] = useState(defaultValue);
     const [isTouch, setIsTouch] = useState(false);
-    const editorRef = useRef<any>(null);
+    const [isEmpty, setIsEmpty] = useState(!(value ?? defaultValue));
+    const contentRef = useRef<HTMLDivElement>(null);
+    const lastEmittedRef = useRef<string | undefined>(undefined);
 
     const computedRows = typeof rows === "number" && rows > 0 ? rows : 6;
-    const lineHeightVar = "var(--rds-line-height-body, 26px)";
-    const editorMinHeight = `calc(${computedRows} * ${lineHeightVar})`;
+    const editorMinHeight = `calc(${computedRows} * var(--rds-line-height-body))`;
     const isResizable = resizable !== false;
+    const showRequiredError = Boolean(isRequired && isEmpty && isTouch);
+    const hasLabel = Boolean(showTitle && label);
 
-    const editorStyle = useMemo(
-        () => ({
-            minHeight: editorMinHeight,
-            resize: isResizable ? "vertical" as const : "none" as const,
-            overflow: "auto" as const,
-        }),
-        [editorMinHeight, isResizable],
+    const [initialConfig] = useState(() => ({
+        namespace: 'RdsCompTextEditor',
+        theme: editorTheme,
+        onError: (err: Error) => {
+            console.error('[RdsCompTextEditor]', err);
+        },
+        nodes: [HeadingNode, ListNode, ListItemNode, QuoteNode, LinkNode, AutoLinkNode, ImageNode],
+        editable: isEditable,
+    }));
+
+    const handleChange = useCallback(
+        (editorState: EditorState, editor: LexicalEditor, tags: Set<string>) => {
+            editorState.read(() => {
+                setIsEmpty($getRoot().getTextContent().trim() === '');
+                if (tags.has(EXTERNAL_VALUE_TAG)) return;
+                setIsTouch(true);
+                if (!onChange) return;
+                const html = sanitizeEditorHtml($generateHtmlFromNodes(editor, null));
+                lastEmittedRef.current = html;
+                onChange(html, { ops: [{ insert: html }] }, 'user', contentRef.current);
+            });
+        },
+        [onChange],
     );
 
-    const toolbarConfig = useMemo(
-        () => ({
-            options: ["inline", "blockType", "list", "textAlign", "link", "image", "history"],
-            inline: { options: ["bold", "italic", "underline", "strikethrough"] },
-            image: {
-                urlEnabled: true,
-                uploadEnabled: true,
-                alignmentEnabled: true,
-                uploadCallback: (file: File) =>
-                    new Promise<{ data: { link: string } }>((resolve) => {
-                        const reader = new FileReader();
-                        reader.onload = () => resolve({ data: { link: reader.result as string } });
-                        reader.readAsDataURL(file);
-                    }),
-                previewImage: true,
-                inputAccept: "image/gif,image/jpeg,image/jpg,image/png,image/svg",
-                alt: { present: true, mandatory: false },
-            },
-        }),
-        [],
-    );
-
-    const handleEditorChange = useCallback((state: any) => {
-        setEditorState(state);
-        setIsTouch(true);
-        if (onChange) {
-            const htmlContent = draftToHtml(convertToRaw(state.getCurrentContent()));
-            onChange(htmlContent, { ops: [{ insert: htmlContent }] }, "user", editorRef.current);
-        }
-    }, [onChange]);
-
-    const isEmpty = useMemo(() => editorState.getCurrentContent().getPlainText().trim() === "", [editorState]);
+    const contentProps = {
+        className: "rds-comp-text-editor__content",
+        "aria-multiline": true,
+        "aria-required": isRequired || undefined,
+        "aria-invalid": isError || showRequiredError || undefined,
+        "aria-describedby": showRequiredError ? errorId : undefined,
+        "aria-labelledby": hasLabel ? labelId : undefined,
+        "aria-label": hasLabel ? undefined : label || "Rich text editor",
+    };
 
     const stateClass = clsx(
-        State === "Selected" && "rds-comp-text-editor--selected",
-        State === "Error" && "rds-comp-text-editor--error",
-        State === "Active" && "rds-comp-text-editor--active",
-        State === "Disabled" && "rds-comp-text-editor--disabled",
+        state === "Selected" && "rds-comp-text-editor--selected",
+        isError && "rds-comp-text-editor--error",
+        (focused || state === "Active") && "rds-comp-text-editor--active",
+        isDisabled && "rds-comp-text-editor--disabled",
         isResizable && "rds-comp-text-editor--resizable"
     );
 
     return (
         <>
-            {showTitle && label && (
-                <Label className={clsx("rds-comp-text-editor-label", labelClass)}>
+            {hasLabel && (
+                <Label id={labelId} className={clsx("rds-comp-text-editor-label", labelClass)}>
                     {label}
-                    {isMandatory && <span className="text-danger">*</span>}
+                    {isRequired && <span className="rds-comp-text-editor__required" aria-hidden>*</span>}
                 </Label>
             )}
-            <div id={id} className={clsx("rds-comp-text-editor", stateClass)}>
-                <Suspense fallback={<div className="rds-comp-text-editor__loading" />}>
-                    <Editor
-                        key={placeholder}
-                        editorState={editorState}
-                        onEditorStateChange={handleEditorChange}
-                        readOnly={readOnly || State === "Disabled"}
-                        placeholder={placeholder}
-                        ref={editorRef}
-                        toolbarClassName="rds-comp-text-editor__toolbar"
-                        wrapperClassName="rds-comp-text-editor__wrapper"
-                        editorClassName="rds-comp-text-editor__content"
-                        editorStyle={editorStyle}
-                        toolbar={toolbarConfig}
-                    />
-                </Suspense>
-            </div>
-            {isMandatory && isEmpty && isTouch && (
-                <div className="form-control-feedback">
-                    <span className="text-danger">{label} is required</span>
-                </div>
+            <Box
+                {...rest}
+                id={id}
+                ref={ref}
+                className={clsx("rds-comp-text-editor", stateClass, className)}
+                sx={sx}
+                {...(hasLabel ? { role: "group", "aria-labelledby": labelId } : {})}
+            >
+                <LexicalComposer initialConfig={initialConfig}>
+                    <div className="rds-comp-text-editor__wrapper">
+                        <EditorToolbar disabled={!isEditable} onImageUpload={onImageUpload} />
+                        <RichTextPlugin
+                            contentEditable={
+                                <div
+                                    ref={contentRef}
+                                    className="rds-comp-text-editor__scroller"
+                                    style={{ minHeight: editorMinHeight, resize: isResizable ? 'vertical' : 'none', overflow: 'auto' }}
+                                    onBlur={() => setIsTouch(true)}
+                                >
+                                    {placeholder ? (
+                                        <ContentEditable
+                                            {...contentProps}
+                                            aria-placeholder={placeholder}
+                                            placeholder={<div className="rds-comp-text-editor__placeholder">{placeholder}</div>}
+                                        />
+                                    ) : (
+                                        <ContentEditable {...contentProps} />
+                                    )}
+                                </div>
+                            }
+                            ErrorBoundary={LexicalErrorBoundary}
+                        />
+                        <OnChangePlugin ignoreSelectionChange onChange={handleChange} />
+                        <EditablePlugin editable={isEditable} />
+                        <HtmlValuePlugin html={value ?? initialDefault} lastEmittedRef={lastEmittedRef} />
+                        <HistoryPlugin />
+                        <ListPlugin />
+                        <LinkPlugin validateUrl={isSafeUrl} />
+                        <LinkValidationPlugin />
+                        <ImagePlugin />
+                    </div>
+                </LexicalComposer>
+            </Box>
+            {showRequiredError && (
+                <FormHelperText id={errorId} error role="alert" className="rds-comp-text-editor__error">
+                    {label} is required
+                </FormHelperText>
             )}
         </>
     );

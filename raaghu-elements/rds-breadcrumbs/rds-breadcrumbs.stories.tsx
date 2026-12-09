@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, within, fn } from 'storybook/test';
 import RdsBreadcrumbs, { BreadcrumbSeparator } from './rds-breadcrumbs';
 
 const meta: Meta<typeof RdsBreadcrumbs> = {
@@ -13,20 +12,12 @@ const meta: Meta<typeof RdsBreadcrumbs> = {
   argTypes: {
     items: {
       control: 'object',
-      description: 'Array of breadcrumb items',
-    },
-    title: {
-      control: 'text',
-      description: 'Title for the first breadcrumb item',
+      description: 'Array of breadcrumb items. Each item supports `label`, `href`, `active`, `selected`, `level`, `layout`, `showIcon`, `icon`, and `onClick`. Set `selected: true` on an item to display it as selected.',
     },
     separatorType: {
       control: 'select',
       options: Object.values(BreadcrumbSeparator),
       description: 'Type of separator to use between breadcrumb items',
-    },
-    autoIcons: {
-      control: 'boolean',
-      description: 'Automatically assign different icons based on breadcrumb position and content',
     },
     level: {
       control: {
@@ -51,14 +42,9 @@ const meta: Meta<typeof RdsBreadcrumbs> = {
       control: 'boolean',
       description: 'Show icon in breadcrumb items',
     },
-    state: {
-      control: 'select',
-      options: ['default', 'hover', 'selected'],
-      description: 'Breadcrumb item state',
-    },
     icon: {
       control: 'text',
-      description: 'Icon to display in breadcrumb items',
+      description: "Icon to display in breadcrumb items: a built-in name ('home', 'folder', 'category', 'business', 'inventory', 'star') or any icon element",
     },
     separator: { control: { disable: true }, table: { disable: true } },
   },
@@ -76,29 +62,40 @@ export const Default: Story = {
       { label: 'Subcategory', href: '/products/category/subcategory' },
       { label: 'Current Page', active: true },
     ],
-    title: 'Home',
     layout: 'without background',
     showIcon: true,
-    state: 'default',
     level: 'level3',
     separatorType: BreadcrumbSeparator.GreaterThan,
-    autoIcons: false,
+    icon: 'home',
   },
 };
 
 export const Simple: Story = {
   args: {
     items: [
-      { label: 'Home', href: '/' },
-      { label: 'Current', active: true },
-      { label: 'Category', href: '/products/category' },
-      { label: 'Subcategory', href: '/products/category/subcategory' },
+      { label: 'Home', onClick: () => {} },
+      { label: 'Products', onClick: () => {} },
+      { label: 'Category', onClick: () => {} },
+      { label: 'Subcategory', onClick: () => {} },
       { label: 'Current Page', active: true },
     ],
     layout: 'without background',
     showIcon: false,
-    state: 'default',
     level: 'level2',
+    separatorType: BreadcrumbSeparator.GreaterThan,
+  },
+};
+
+export const WithSelectedItem: Story = {
+  args: {
+    items: [
+      { label: 'Home', href: '/' },
+      { label: 'Products', href: '/products', selected: true },
+      { label: 'Category', href: '/products/category' },
+      { label: 'Current Page', active: true },
+    ],
+    layout: 'without background',
+    showIcon: true,
     separatorType: BreadcrumbSeparator.GreaterThan,
   },
 };
@@ -114,9 +111,8 @@ export const WithClickHandlers: Story = {
     ],
     layout: 'pill background',
     showIcon: true,
-    state: 'default',
     separatorType: BreadcrumbSeparator.Arrow,
-    autoIcons: false,
+    icon: 'home',
     level: 'level3',
   },
 };

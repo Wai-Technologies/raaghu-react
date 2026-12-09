@@ -1,16 +1,15 @@
-import React from 'react';
+﻿import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
-import RdsCompChat, { UserData, Comment } from './rds-comp-chat';
+import RdsCompChat, { UserData } from './rds-comp-chat';
 
-// Mock dependencies
 jest.mock('./rds-comp-chat.scss', () => ({}));
 jest.mock('../../raaghu-elements/rds-avatar/rds-avatar', () => {
   return function MockRdsAvatar({ children, ...props }: any) {
-    const { title, ...restProps } = props;
-    return <div data-testid="rds-avatar" {...restProps}>{title || children}</div>;
+    const { title, name, src, alt } = props;
+    return <div data-testid="rds-avatar" data-src={src} aria-label={alt}>{name || title || children}</div>;
   };
 });
 jest.mock('../../raaghu-elements/rds-input/rds-input', () => {
@@ -19,7 +18,7 @@ jest.mock('../../raaghu-elements/rds-input/rds-input', () => {
   };
 });
 jest.mock('../../raaghu-elements/rds-button/rds-button', () => {
-  return function MockRdsButton({ children, style, ...props }: any) {
+  return function MockRdsButton({ children, style, showLeftIcon, showRightIcon, changeLeftIcon, changeRightIcon, textCase, ...props }: any) {
     return <button data-testid="rds-button" {...props}>{children}</button>;
   };
 });
@@ -27,7 +26,7 @@ jest.mock('../rds-comp-emoji-generator/rds-comp-emoji-generator', () => {
   return function MockRdsCompEmojiGenerator(props: any) {
     return (
       <div data-testid="emoji-generator">
-        <button onClick={() => props.onEmojiSelect?.('😊')}>Select Emoji</button>
+        <button onClick={() => props.onEmojiSelect?.('ðŸ˜Š')}>Select Emoji</button>
       </div>
     );
   };
@@ -46,7 +45,7 @@ const defaultUserData: UserData[] = [
     activeDotButton: true,
     status: 'online',
     size: 'medium',
-    colorVariant: 'primary',
+    color: 'primary',
     time: '10:30 AM',
     profilePic: 'https://example.com/john.jpg',
     messageStatus: 'Online',
@@ -55,7 +54,7 @@ const defaultUserData: UserData[] = [
       { firstName: 'Jane', lastName: 'Smith', comment: 'Hi there!' },
     ],
     profileType: 'user',
-    withProfilePic: true,
+    showProfilePic: true,
   },
   {
     firstName: 'Jane',
@@ -63,7 +62,7 @@ const defaultUserData: UserData[] = [
     activeDotButton: false,
     status: 'away',
     size: 'medium',
-    colorVariant: 'secondary',
+    color: 'secondary',
     time: '9:45 AM',
     profilePic: 'https://example.com/jane.jpg',
     messageStatus: 'Away',
@@ -72,9 +71,9 @@ const defaultUserData: UserData[] = [
 ];
 
 const defaultProps = {
-  isChatScreenEnabled: true,
+  chatScreenEnabled: true,
   userData: defaultUserData,
-  handleAddComment: jest.fn(),
+  onAddComment: jest.fn(),
 };
 
 describe('RdsCompChat', () => {
@@ -105,7 +104,21 @@ describe('RdsCompChat', () => {
   });
 
   describe('User List Display', () => {
-    it('renders user list when isChatScreenEnabled is true', () => {
+    it('renders each user from userData instead of placeholder data', () => {
+      const { container } = render(<RdsCompChat {...defaultProps} />);
+      const avatars = container.querySelectorAll('.rds-comp-chat__user-item [data-testid="rds-avatar"]');
+      expect(Array.from(avatars).map((a) => a.textContent)).toEqual(['John Doe', 'Jane Smith']);
+      expect(avatars[0]).toHaveAttribute('data-src', 'https://example.com/john.jpg');
+    });
+
+    it('selects a user with the keyboard', () => {
+      const { container } = render(<RdsCompChat {...defaultProps} />);
+      const items = container.querySelectorAll('.rds-comp-chat__user-item');
+      fireEvent.keyDown(items[1], { key: 'Enter' });
+      expect(items[1]).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('renders user list when chatScreenEnabled is true', () => {
       const { container } = render(<RdsCompChat {...defaultProps} />);
       expect(container.querySelector('.rds-comp-chat__screen')).toBeInTheDocument();
     });
@@ -116,8 +129,8 @@ describe('RdsCompChat', () => {
       expect(avatars.length).toBeGreaterThanOrEqual(2);
     });
 
-    it('does not render user list when isChatScreenEnabled is false', () => {
-      const props = { ...defaultProps, isChatScreenEnabled: false };
+    it('does not render user list when chatScreenEnabled is false', () => {
+      const props = { ...defaultProps, chatScreenEnabled: false };
       const { container } = render(<RdsCompChat {...props} />);
       const userList = container.querySelector('.rds-comp-chat__screen');
       expect(userList).not.toBeInTheDocument();
@@ -243,10 +256,10 @@ describe('RdsCompChat', () => {
       expect(sendButton).toBeInTheDocument();
     });
 
-    it('calls handleAddComment when send button is clicked', async () => {
+    it('calls onAddComment when send button is clicked', async () => {
       const handleAddComment = jest.fn();
       render(
-        <RdsCompChat {...defaultProps} handleAddComment={handleAddComment} />
+        <RdsCompChat {...defaultProps} onAddComment={handleAddComment} />
       );
       const input = screen.getByPlaceholderText('Type comment...') as HTMLInputElement;
       await userEvent.type(input, 'Test message');
@@ -259,6 +272,14 @@ describe('RdsCompChat', () => {
       });
     });
 
+    it('still calls deprecated handleAddComment alias', async () => {
+      const handleAddComment = jest.fn();
+      render(<RdsCompChat {...defaultProps} onAddComment={undefined} handleAddComment={handleAddComment} />);
+      await userEvent.type(screen.getByPlaceholderText('Type comment...'), 'Test message');
+      fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+      await waitFor(() => expect(handleAddComment).toHaveBeenCalled());
+    });
+
     it('clears input after sending message', async () => {
       render(<RdsCompChat {...defaultProps} />);
       const input = screen.getByPlaceholderText('Type comment...') as HTMLInputElement;
@@ -269,7 +290,7 @@ describe('RdsCompChat', () => {
     it('sends message on Enter key press', async () => {
       const handleAddComment = jest.fn();
       render(
-        <RdsCompChat {...defaultProps} handleAddComment={handleAddComment} />
+        <RdsCompChat {...defaultProps} onAddComment={handleAddComment} />
       );
       const input = screen.getByPlaceholderText('Type comment...');
       await userEvent.type(input, 'Test{Enter}');
@@ -282,7 +303,7 @@ describe('RdsCompChat', () => {
     it('does not send on Shift+Enter', async () => {
       const handleAddComment = jest.fn();
       render(
-        <RdsCompChat {...defaultProps} handleAddComment={handleAddComment} />
+        <RdsCompChat {...defaultProps} onAddComment={handleAddComment} />
       );
       const input = screen.getByPlaceholderText('Type comment...');
       await userEvent.type(input, 'Test{Shift>}{Enter}{/Shift}');
@@ -316,7 +337,7 @@ describe('RdsCompChat', () => {
       
       const input = screen.getByPlaceholderText('Type comment...') as HTMLInputElement;
       await waitFor(() => {
-        expect(input.value).toContain('😊');
+        expect(input.value).toContain('ðŸ˜Š');
       });
     });
 
@@ -369,7 +390,7 @@ describe('RdsCompChat', () => {
           ],
         },
       ];
-      const { container } = render(
+      render(
         <RdsCompChat {...defaultProps} userData={dataWithoutMedia} />
       );
       const mediaTab = screen.getByRole('tab', { name: 'Media' });
@@ -519,7 +540,7 @@ describe('RdsCompChat', () => {
         <RdsCompChat
           {...defaultProps}
           currentUserCommentTextColor="#FFFFFF"
-          OtherUserCommentTextColor="#000000"
+          otherUserCommentTextColor="#000000"
         />
       );
       expect(container.querySelector('.rds-comp-chat__window')).toBeInTheDocument();
@@ -611,18 +632,18 @@ describe('RdsCompChat', () => {
   });
 
   describe('Window Display Modes', () => {
-    it('renders full-width window when isChatScreenEnabled is false', () => {
+    it('renders full-width window when chatScreenEnabled is false', () => {
       const { container } = render(
-        <RdsCompChat {...defaultProps} isChatScreenEnabled={false} />
+        <RdsCompChat {...defaultProps} chatScreenEnabled={false} />
       );
       expect(
         container.querySelector('.rds-comp-chat__window--full-width')
       ).toBeInTheDocument();
     });
 
-    it('renders window with side panel when isChatScreenEnabled is true', () => {
+    it('renders window with side panel when chatScreenEnabled is true', () => {
       const { container } = render(
-        <RdsCompChat {...defaultProps} isChatScreenEnabled={true} />
+        <RdsCompChat {...defaultProps} chatScreenEnabled={true} />
       );
       expect(container.querySelector('.rds-comp-chat__screen')).toBeInTheDocument();
       expect(container.querySelector('.rds-comp-chat__window')).toBeInTheDocument();
@@ -707,5 +728,19 @@ describe('RdsCompChat', () => {
       const results = await axe(container);
       expect(results).toHaveNoViolations();
     });
+
+    it('shows comments from a later userData prop', () => {
+      const { rerender } = render(<RdsCompChat {...defaultProps} />);
+      expect(screen.getByText('Hello!')).toBeInTheDocument();
+      rerender(
+        <RdsCompChat
+          {...defaultProps}
+          userData={[{ ...defaultUserData[0], comments: [{ firstName: 'John', lastName: 'Doe', comment: 'Updated' }] }]}
+        />,
+      );
+      expect(screen.getByText('Updated')).toBeInTheDocument();
+      expect(screen.queryByText('Hello!')).not.toBeInTheDocument();
+    });
   });
 });
+

@@ -1,10 +1,12 @@
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from 'storybook/test';
+import { Box } from '@mui/material';
 import RdsCompAppShell, { AppShellDisplayType } from "./rds-comp-app-shell";
 import RdsAppBar from "../../raaghu-elements/rds-app-bar/rds-app-bar";
 import { BrowserRouter } from "react-router-dom";
 import "./rds-comp-app-shell.scss";
+import "./rds-comp-app-shell.stories.scss";
 import RdsCompDetailsPane from "../../raaghu-components/rds-comp-details-pane/rds-comp-details-pane";
 import RdsSidebar from "../../raaghu-elements/rds-sidebar/rds-sidebar";
 import { useRaaghuLogoSrc } from "../../raaghu-elements/shared/hooks/useRaaghuLogoSrc";
@@ -14,10 +16,6 @@ import {
   Person,
   Settings,
   Help,
-  Inbox,
-  Star,
-  Send,
-  Drafts,
   CalendarToday as CalendarIcon,
   Folder as ProjectsIcon,
   People as DirectoryIcon,
@@ -25,7 +23,7 @@ import {
 } from "@mui/icons-material";
 import { ProfileMenu } from "../../raaghu-elements/shared/components/ProfileMenu";
 import { RaaghuLogoImg } from "../../raaghu-elements/shared/components/RaaghuLogoImg";
-import { Notifications as BellIcon } from "@mui/icons-material";
+import BellIcon from '@mui/icons-material/Notifications';
 
 const meta: Meta<typeof RdsCompAppShell> = {
   title: "Application Shells",
@@ -41,6 +39,9 @@ const meta: Meta<typeof RdsCompAppShell> = {
   },
   tags: ["autodocs", 'stable'],
   argTypes: {
+    className: { control: 'text', description: 'CSS class applied to the application shell root.' },
+    sx: { control: 'object', description: 'MUI system styles applied to the application shell root.' },
+    ref: { control: false, description: 'React ref to the application shell root; assign it in code.' },
     displayType: {
       control: { type: "select" },
       options: [
@@ -99,7 +100,6 @@ const AppShellStory = (args: any) => {
           color="default"
           logo={<RaaghuLogoImg alt="Logo" className="rds-story-logo" />}
           onSearchChange={() => {}}
-          onTabChange={handleTabChange}
           searchPlaceholder="Search…"
           searchValue=""
           showLogo
@@ -144,7 +144,7 @@ const AppShellStory = (args: any) => {
               </div>
             </div>
           }
-          tabValue={selectedTab}
+          tabsProps={{ value: selectedTab, onChange: (_, value) => handleTabChange(value) }}
           tabs={['Home', 'News', 'Marketplace', 'Jobs']}
           title=""
         />
@@ -157,11 +157,10 @@ const AppShellStory = (args: any) => {
           color="default"
           position="relative"
           size="medium"
-          onTabChange={handleTabChange}
           showLogo={false}
           showMenuButton={true}
           onMenuClick={handleMobileSidebarToggle}
-          tabValue={selectedTab}
+          tabsProps={{ value: selectedTab, onChange: (_, value) => handleTabChange(value) }}
           tabs={["HOME", "NEWS", "MARKETPLACE", "JOBS"]}
           title=""
         />
@@ -179,14 +178,13 @@ const AppShellStory = (args: any) => {
               src={logoSrc}
             />
           }
-          onTabChange={handleTabChange}
           showLogo={args.displayType !== AppShellDisplayType.Default}
           showMenuButton={true}
           onMenuClick={handleMobileSidebarToggle}
-          tabValue={selectedTab}
+          tabsProps={{ value: selectedTab, onChange: (_, value) => handleTabChange(value) }}
           tabs={["HOME", "NEWS", "MARKETPLACE", "JOBS"]}
           title=""
-          rightActions={
+          endSlot={
             (args.displayType === AppShellDisplayType.TriPane || args.displayType === AppShellDisplayType.DoubleNav) ? (
               <button 
                 className="rds-toolbar-toggle-btn"
@@ -212,7 +210,7 @@ const AppShellStory = (args: any) => {
         onClick: () => {},
       },
       {
-        active: true,
+        selected: true,
         icon: <Dashboard />,
         label: "Dashboard",
         onClick: () => {},
@@ -236,7 +234,7 @@ const AppShellStory = (args: any) => {
 
     if (args.displayType === AppShellDisplayType.SideNav) {
       return (
-        <div className="rds-appshell-side-nav-layout d-flex flex-row align-items-stretch w-100">
+        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'stretch', width: '100%' }} className="rds-appshell-side-nav-layout">
           {mobileSidebarOpen && (
             <div 
               className="mobile-sidebar-backdrop" 
@@ -248,25 +246,25 @@ const AppShellStory = (args: any) => {
             <BrowserRouter>
               <RdsSidebar
                 avatarCollapsedSrc={logoSrc}
-                avatarSrc="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face"
-                isOpen
+                user={{ avatarSrc: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face" }}
+                open
                 items={sidebarItems}
-                variant="permanent"
+                variant="permanent" embedded
                 layout="raaghu"
                 showLogo
               />
             </BrowserRouter>
           </div>
           
-          <div className="rds-appshell-side-nav-right d-flex align-items-stretch justify-content-end rds-story-side-nav-right-container">
-            <div className="rds-story-side-nav-right-content" id="side-nav-icon-list">
+          <Box sx={{ display: 'flex', alignItems: 'stretch', justifyContent: 'flex-end' }} className="rds-appshell-side-nav-right rds-story-side-nav-right-container">
+            <div className="rds-story-side-nav-right-content rds-appshell__side-nav-icon-list">
               <BrowserRouter>
                 <RdsSidebar
                   avatarCollapsedSrc={logoSrc}
-                  avatarSrc="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face"
-                  isOpen
+                  user={{ avatarSrc: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face" }}
+                  open
                   items={sidebarItems}
-                  variant="permanent"
+                  variant="permanent" embedded
                   layout="toolbar"
                   typeOf="collapse"
                   anchor="right"
@@ -274,8 +272,8 @@ const AppShellStory = (args: any) => {
                 />
               </BrowserRouter>
             </div>
-          </div>
-        </div>
+          </Box>
+        </Box>
       );
     }
 
@@ -286,20 +284,20 @@ const AppShellStory = (args: any) => {
             <BrowserRouter>
               <RdsSidebar
                 avatarCollapsedSrc={logoSrc}
-                avatarSrc="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face"
-                isOpen
+                user={{ avatarSrc: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face" }}
+                open
                 items={sidebarItems}
-                variant="permanent"
+                variant="permanent" embedded
                 layout="raaghu"
                 typeOf="collapse"
                 anchor="left"
               />
               <RdsSidebar
                 avatarCollapsedSrc={logoSrc}
-                avatarSrc="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face"
-                isOpen
+                user={{ avatarSrc: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face" }}
+                open
                 items={sidebarItems}
-                variant="permanent"
+                variant="permanent" embedded
                 layout="raaghu"
                 typeOf="expanded"
               />
@@ -308,11 +306,12 @@ const AppShellStory = (args: any) => {
           <div className="rds-appshell-add-layout-flex-center">
             <span className="rds-appshell-add-layout-text">Add Layout</span>
           </div>
-          <div id="details-pane-app-shell">
+          <div className="rds-appshell__details-pane">
             <RdsCompDetailsPane
+              className="rds-comp-details-pane--flush"
               headerSubText="Agent Information"
               headerText="Bayshore Transportation System"
-              style="Selection"
+              variant="Selection"
             />
           </div>
         </div>
@@ -325,10 +324,10 @@ const AppShellStory = (args: any) => {
           <div>
             <RdsSidebar
                   avatarCollapsedSrc={logoSrc}
-              avatarSrc="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face"
-              isOpen
+              user={{ avatarSrc: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face" }}
+              open
               items={sidebarItems}
-              variant="permanent"
+              variant="permanent" embedded
               layout="raaghu"
               showLogo={false}
             />
@@ -336,9 +335,10 @@ const AppShellStory = (args: any) => {
           <div className="rds-appshell-add-layout-flex-center">
             <span className="rds-appshell-add-layout-text">Add Layout</span>
           </div>
-          <div id="detail-pane-one-three-one">
+          <div className="rds-appshell__details-pane-toolbar">
             <RdsCompDetailsPane 
-              style="Toolbar" 
+              className="rds-comp-details-pane--flush-toolbar"
+              variant="Toolbar"
               headerText={""} 
               figmaIconSrc="assets/figma.png"
               storybookIconSrc="assets/storybook.png"
@@ -352,10 +352,10 @@ const AppShellStory = (args: any) => {
       <BrowserRouter>
         <RdsSidebar
                   avatarCollapsedSrc={logoSrc}
-          avatarSrc="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face"
-          isOpen
+          user={{ avatarSrc: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face" }}
+          open
           items={sidebarItems}
-          variant="permanent"
+          variant="permanent" embedded
           layout="raaghu"
           showLogo={args.displayType !== AppShellDisplayType.Default}
         />
@@ -404,8 +404,8 @@ const AppShellStory = (args: any) => {
               <BrowserRouter>
                 <RdsSidebar
                   avatarCollapsedSrc={logoSrc}
-                  avatarSrc="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face"
-                  isOpen
+                  user={{ avatarSrc: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face" }}
+                  open
                   items={[
                     {
                       icon: <Home />,
@@ -413,7 +413,7 @@ const AppShellStory = (args: any) => {
                       onClick: () => {},
                     },
                     {
-                      active: true,
+                      selected: true,
                       icon: <Dashboard />,
                       label: "Dashboard",
                       onClick: () => {},
@@ -466,9 +466,10 @@ const AppShellStory = (args: any) => {
           <div className={`${args.displayType === AppShellDisplayType.DoubleNav ? 'doublenav' : 'tripane'}-mobile-toolbar ${mobileToolbarOpen ? 'open' : ''}`}>
             <div className={`${args.displayType === AppShellDisplayType.DoubleNav ? 'doublenav' : 'tripane'}-toolbar-content`}>
               <RdsCompDetailsPane
+                className={args.displayType === AppShellDisplayType.TriPane ? "rds-comp-details-pane--flush-toolbar" : "rds-comp-details-pane--flush"}
                 headerSubText="Agent Information"
                 headerText={args.displayType === AppShellDisplayType.TriPane ? "Toolbar" : "Bayshore Transportation System"}
-                style={args.displayType === AppShellDisplayType.TriPane ? "Toolbar" : "Selection"}
+                variant={args.displayType === AppShellDisplayType.TriPane ? "Toolbar" : "Selection"}
                 figmaIconSrc={args.displayType === AppShellDisplayType.TriPane ? "assets/figma.png" : undefined}
                 storybookIconSrc={args.displayType === AppShellDisplayType.TriPane ? "assets/storybook.png" : undefined}
               />
@@ -482,9 +483,8 @@ const AppShellStory = (args: any) => {
             />
           )}
           
-          {/* Add bottom navigation for DoubleNav and TriPane */}
           {(args.displayType === AppShellDisplayType.DoubleNav || args.displayType === AppShellDisplayType.TriPane) && !mobileSidebarOpen && !mobileToolbarOpen && (
-            <div className="rds-footer-navigation MuiBottomNavigation-root">
+            <div className="rds-footer-navigation rds-footer-navigation--docked MuiBottomNavigation-root">
               <div style={{ 
                 display: 'flex', 
                 width: '100%', 
@@ -504,7 +504,7 @@ const AppShellStory = (args: any) => {
                     textAlign: 'center',
                     fontSize: '11px',
                     fontWeight: selectedTab === 0 ? '600' : '400',
-                    color: selectedTab === 0 ? 'var(--rds-color-primary, #1976d2)' : 'inherit',
+                    color: selectedTab === 0 ? 'var(--rds-color-primary)' : 'inherit',
                     minWidth: 0,
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
@@ -529,7 +529,7 @@ const AppShellStory = (args: any) => {
                     textAlign: 'center',
                     fontSize: '11px',
                     fontWeight: selectedTab === 1 ? '600' : '400',
-                    color: selectedTab === 1 ? 'var(--rds-color-primary, #1976d2)' : 'inherit',
+                    color: selectedTab === 1 ? 'var(--rds-color-primary)' : 'inherit',
                     minWidth: 0,
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
@@ -554,7 +554,7 @@ const AppShellStory = (args: any) => {
                     textAlign: 'center',
                     fontSize: '11px',
                     fontWeight: selectedTab === 2 ? '600' : '400',
-                    color: selectedTab === 2 ? 'var(--rds-color-primary, #1976d2)' : 'inherit',
+                    color: selectedTab === 2 ? 'var(--rds-color-primary)' : 'inherit',
                     minWidth: 0,
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
@@ -579,7 +579,7 @@ const AppShellStory = (args: any) => {
                     textAlign: 'center',
                     fontSize: '11px',
                     fontWeight: selectedTab === 3 ? '600' : '400',
-                    color: selectedTab === 3 ? 'var(--rds-color-primary, #1976d2)' : 'inherit',
+                    color: selectedTab === 3 ? 'var(--rds-color-primary)' : 'inherit',
                     minWidth: 0,
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
@@ -617,10 +617,12 @@ const AppShellStory = (args: any) => {
   return (
     <RdsCompAppShell
       displayType={args.displayType}
-      mobileSidebarOpen={mobileSidebarOpen}
-      onMobileSidebarToggle={handleMobileSidebarToggle}
-      topbar={args.displayType !== AppShellDisplayType.SideNav ? renderTopbar() : renderTopbar()}
+      sidebarOpen={mobileSidebarOpen}
+      onSidebarOpenChange={handleMobileSidebarToggle}
+      header={renderTopbar()}
       sidebar={args.displayType !== AppShellDisplayType.TopNav ? renderSidebar() : undefined}
+      className={args.className}
+      sx={args.sx}
      
     >{renderChildren()}</RdsCompAppShell>
   );

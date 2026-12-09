@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, within, fn } from 'storybook/test';
 import RdsIconButton from './rds-icon-button';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
@@ -35,7 +34,7 @@ const meta: Meta<typeof RdsIconButton> = {
     },
     variant: {
       control: 'select',
-      options: ['filled', 'outlined'],
+      options: ['standard', 'outlined'],
       description: 'Visual variant for icon button',
     },
     tooltip: {
@@ -58,7 +57,7 @@ const meta: Meta<typeof RdsIconButton> = {
       control: { disable: true },
       table: { disable: true },
     },
-    component: {
+    ['component' as string]: {
       control: { disable: true },
       table: { disable: true },
     },
@@ -79,23 +78,26 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: {
     children: <FavoriteIcon />,
+    'aria-label': 'Add to favorites',
   },
 };
 export const Disabled: Story = {
   args: {
     disabled: true,
     children: <ShareIcon />,
+    'aria-label': 'Share',
   },
 };
 export const Delete_Button: Story = {
   args: {
     color: 'error',
     children: <DeleteIcon />,
+    'aria-label': 'Delete',
   },
 };
 export const FilledVariant: Story = {
   args: {
-    variant: 'filled',
+    variant: 'standard',
     iconOutlined: <FavoriteBorderIcon />,
     iconFilled: <FavoriteIcon />,
     tooltip: 'Filled Icon',
@@ -105,6 +107,7 @@ export const Large: Story = {
   args: {
     size: 'large',
     children: <AddIcon />,
+    'aria-label': 'Add',
   },
 };
 
@@ -121,6 +124,7 @@ export const Primary: Story = {
   args: {
     color: 'primary',
     children: <HomeIcon />,
+    'aria-label': 'Home',
   },
 };
 
@@ -128,6 +132,7 @@ export const Secondary: Story = {
   args: {
     color: 'secondary',
     children: <SettingsIcon />,
+    'aria-label': 'Settings',
   },
 };
 
@@ -135,5 +140,6 @@ export const Small: Story = {
   args: {
     size: 'small',
     children: <EditIcon />,
+    'aria-label': 'Edit',
   },
 };

@@ -1,8 +1,20 @@
 import React from 'react';
-import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import {FormatBold,FormatItalic,FormatUnderlined,FormatAlignLeft,FormatAlignCenter,FormatAlignRight,FormatAlignJustify,ViewList,ViewModule,ViewQuilt,Check,PhoneAndroid,Laptop,Tablet} from '@mui/icons-material';
 import RdsToggleButton, { RdsStandaloneToggleButton } from './rds-toggle-button';
+import FormatBold from '@mui/icons-material/FormatBold';
+import FormatItalic from '@mui/icons-material/FormatItalic';
+import FormatUnderlined from '@mui/icons-material/FormatUnderlined';
+import FormatAlignLeft from '@mui/icons-material/FormatAlignLeft';
+import FormatAlignCenter from '@mui/icons-material/FormatAlignCenter';
+import FormatAlignRight from '@mui/icons-material/FormatAlignRight';
+import FormatAlignJustify from '@mui/icons-material/FormatAlignJustify';
+import ViewList from '@mui/icons-material/ViewList';
+import ViewModule from '@mui/icons-material/ViewModule';
+import ViewQuilt from '@mui/icons-material/ViewQuilt';
+import Check from '@mui/icons-material/Check';
+import PhoneAndroid from '@mui/icons-material/PhoneAndroid';
+import Laptop from '@mui/icons-material/Laptop';
+import Tablet from '@mui/icons-material/Tablet';
 
 const meta: Meta<typeof RdsToggleButton> = {
   title: 'Elements/Toggle Button',
@@ -36,7 +48,7 @@ const meta: Meta<typeof RdsToggleButton> = {
     },
     color: {
       control: { type: 'select' },
-      options: ['standard', 'primary', 'secondary', 'error', 'info', 'success', 'warning'],
+      options: ['standard', 'primary', 'secondary', 'error', 'success', 'warning'],
       description: 'Sets the color of the toggle buttons. Controls the selected button color.',
       table: {
         defaultValue: { summary: 'standard' },
@@ -51,7 +63,7 @@ const meta: Meta<typeof RdsToggleButton> = {
       control: { type: 'number' },
       description: 'Sets the spacing between toggle buttons.',
     },
-    enforceSelected: {
+    required: {
       control: { type: 'boolean' },
       description: 'Enforces that at least one toggle button must be selected.',
     }
@@ -141,14 +153,14 @@ ExclusiveSelection.parameters = {
 export const EnforceValueSet: Story = {
   args: {
     options: deviceOptions,
-    enforceSelected: true,
+    required: true,
     color: 'primary',
     defaultValue: 'laptop',
   },
   parameters: {
     docs: {
       description: {
-        story: 'Ensures at least one toggle button must always be selected. Try clicking on the selected button - it will not deselect. The component handles this behavior internally with the enforceSelected prop.',
+        story: 'Ensures at least one toggle button must always be selected. Try clicking on the selected button - it will not deselect. The component handles this behavior internally with the required prop.',
       },
     },
   }

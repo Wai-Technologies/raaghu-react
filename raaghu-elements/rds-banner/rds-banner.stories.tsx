@@ -13,6 +13,9 @@ const meta: Meta<RdsBannerProps & { showOutline?: boolean }> = {
   },
   args: {
     showOutline: false,
+    showLink: true,
+    showSecondary: true,
+    showPrimary: true,
   },
   decorators: [
     (Story, ctx) => {
@@ -30,10 +33,10 @@ const meta: Meta<RdsBannerProps & { showOutline?: boolean }> = {
       control: 'text',
       description: 'Description to display in the banner',
     },
-    type: {
+    color: {
       control: 'select',
       options: ['error', 'warning', 'info', 'success'],
-      description: 'The type/severity of the banner',
+      description: 'Semantic color of the banner',
     },
     Icon: {
       control: 'boolean',
@@ -110,7 +113,7 @@ type Story = StoryObj<typeof meta>;
 export const Info: Story = {
   args: {
     description: 'This is the description of the banner.',
-    type: 'info',
+    color: 'info',
     Icon: true,
     showTitle: true,
     title: 'Heading Title.',
@@ -126,7 +129,7 @@ export const Info: Story = {
 export const Success: Story = {
   args: {
     description: 'This is the description of the banner.',
-    type: 'success',
+    color: 'success',
     Icon: true,
     showTitle: true,
     title: 'Heading Title.',
@@ -136,7 +139,7 @@ export const Success: Story = {
 export const Warning: Story = {
   args: {
     description: 'This is the description of the banner.',
-    type: 'warning',
+    color: 'warning',
     Icon: true,
     showTitle: true,
     title: 'Heading Title.',
@@ -146,7 +149,7 @@ export const Warning: Story = {
 export const Error: Story = {
   args: {
     description: 'This is the description of the banner.',
-    type: 'error',
+    color: 'error',
     Icon: true,
     showTitle: true,
     title: 'Heading Title.',
@@ -156,7 +159,7 @@ export const Error: Story = {
 export const Filled: Story = {
   args: {
     description: 'This is the description of the banner.',
-    type: 'success',
+    color: 'success',
     Icon: true,
     showTitle: true,
     title: 'Heading Title.',
@@ -166,7 +169,7 @@ export const Filled: Story = {
 export const Outlined: Story = {
   args: {
     description: 'This is the description of the banner.',
-    type: 'warning',
+    color: 'warning',
     Icon: true,
     showTitle: true,
     title: 'Heading Title.',
@@ -178,7 +181,7 @@ export const Outlined: Story = {
 export const NotClosable: Story = {
   args: {
     description: 'This banner cannot be dismissed.',
-    type: 'warning',
+    color: 'warning',
     closable: false,
   },
 };
@@ -186,7 +189,7 @@ export const NotClosable: Story = {
 export const WithActions: Story = {
   args: {
     description: 'New features are available!',
-    type: 'success',
+    color: 'success',
     actions: (
       <Box sx={{ display: 'flex', gap: 1, marginBottom: "3px" }}>
         <Button size="small" variant="outlined" color="inherit">
@@ -203,9 +206,9 @@ export const WithActions: Story = {
 export const Interactive: Story = {
   render: (args) => {
     const [banners, setBanners] = useState([
-      { id: 1, description: 'Welcome to our new dashboard!', type: 'info' as const, visible: true },
-      { id: 2, description: 'Your trial expires in 7 days.', type: 'warning' as const, visible: true },
-      { id: 3, description: 'System maintenance scheduled for tonight.', type: 'error' as const, visible: true },
+      { id: 1, description: 'Welcome to our new dashboard!', color: 'info' as const, visible: true },
+      { id: 2, description: 'Your trial expires in 7 days.', color: 'warning' as const, visible: true },
+      { id: 3, description: 'System maintenance scheduled for tonight.', color: 'error' as const, visible: true },
     ]);
 
     const handleClose = (id: number) => {
@@ -232,7 +235,7 @@ export const Interactive: Story = {
               <RdsBanner
                 key={banner.id}
                 description={banner.description}
-                type={banner.type}
+                color={banner.color}
     variantStyle={(args as any)?.variantStyle ?? 'style1'}
     style={(args as any)?.style}
                 onClose={() => handleClose(banner.id)}
@@ -250,25 +253,25 @@ export const AllTypes: Story = {
     <Box sx={{ width: 600, display: 'flex', flexDirection: 'column', gap: 1 }}>
       <RdsBanner
         description="This is an info banner with useful information."
-        type="info"
+        color="info"
         variantStyle={(args as any)?.variantStyle ?? 'style1'}
         style={(args as any)?.style}
       />
       <RdsBanner
         description="This is a success banner for positive feedback."
-        type="success"
+        color="success"
         variantStyle={(args as any)?.variantStyle ?? 'style1'}
         style={(args as any)?.style}
       />
       <RdsBanner
         description="This is a warning banner to alert users."
-        type="warning"
+        color="warning"
         variantStyle={(args as any)?.variantStyle ?? 'style1'}
         style={(args as any)?.style}
       />
       <RdsBanner
         description="This is an error banner for critical issues."
-        type="error"
+        color="error"
         variantStyle={(args as any)?.variantStyle ?? 'style1'}
         style={(args as any)?.style}
       />
@@ -282,7 +285,7 @@ export const AllTypes: Story = {
           borderBottomColor: 'transparent'
         }}
         title="Heading Title."
-        type="success"        
+        color="success"        
         variantStyle="style1"
       />
       <RdsBanner
@@ -292,7 +295,7 @@ export const AllTypes: Story = {
         showTitle
         size="medium"
         title="Heading Title."
-        type="warning"
+        color="warning"
         variantStyle="style1"
       />
     </Box>
@@ -302,7 +305,7 @@ export const AllTypes: Story = {
 export const Persistent: Story = {
   args: {
     description: 'This is a persistent banner that stays visible even when closed.',
-    type: 'info',
+    color: 'info',
     persistent: true,
   },
 };
@@ -310,7 +313,7 @@ export const Persistent: Story = {
 export const NotFullWidth: Story = {
   args: {
     description: 'This banner is not full width.',
-    type: 'success',
+    color: 'success',
     fullWidth: false,
   },
 };

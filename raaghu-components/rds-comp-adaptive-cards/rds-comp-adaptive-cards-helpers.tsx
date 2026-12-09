@@ -1,4 +1,4 @@
-import React, { useMemo, useState, type ChangeEvent } from "react";
+import { useMemo, useState, type ChangeEvent, type ReactNode } from "react";
 import clsx from 'clsx';
 import RdsRadio from "../../raaghu-elements/rds-radio/rds-radio";
 import RdsCard from "../../raaghu-elements/rds-card/rds-card";
@@ -17,7 +17,6 @@ import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
 import ImageList from "@mui/material/ImageList";
 import ImageListItem from "@mui/material/ImageListItem";
-// @ts-ignore Side-effect stylesheet import is resolved by bundler.
 import './rds-comp-adaptive-cards.scss';
 
 export interface AdaptiveCardProps {
@@ -47,6 +46,8 @@ export interface AdaptiveCardProps {
   cardText?: string;
   cardTitle?: string;
   showHeader?: boolean;
+  showTitleIcon?: boolean;
+  /** @deprecated Use `showTitleIcon`. */
   showDismiss?: boolean;
   type?: string;
   closeIcon?: boolean;
@@ -157,13 +158,6 @@ export function InputFormCard(props: AdaptiveCardProps) {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
 
-  const nameRef = React.useRef(name);
-  const emailRef = React.useRef(email);
-  const phoneRef = React.useRef(phone);
-  nameRef.current = name;
-  emailRef.current = email;
-  phoneRef.current = phone;
-
   return (
     <div>
       <div className="rds-adaptive-cards__input-form-label">{label}</div>
@@ -176,7 +170,7 @@ export function InputFormCard(props: AdaptiveCardProps) {
           required 
           aria-label={nameLabel || 'Name'}
           value={nameValue !== undefined ? nameValue : name} 
-          onChange={onNameChange ? onNameChange : (e => { const v = e.target.value; setName(v); onChange?.({ name: v, email: emailRef.current, phone: phoneRef.current }); })} 
+          onChange={onNameChange ? onNameChange : (e => { const v = e.target.value; setName(v); onChange?.({ name: v, email, phone }); })} 
           name="name" 
         />
         {nameError && <div className="rds-adaptive-cards__error-message">{nameError}</div>}
@@ -190,7 +184,7 @@ export function InputFormCard(props: AdaptiveCardProps) {
           type="email" 
           aria-label={emailLabel || 'Email'}
           value={emailValue !== undefined ? emailValue : email} 
-          onChange={onEmailChange ? onEmailChange : (e => { const v = e.target.value; setEmail(v); onChange?.({ name: nameRef.current, email: v, phone: phoneRef.current }); })} 
+          onChange={onEmailChange ? onEmailChange : (e => { const v = e.target.value; setEmail(v); onChange?.({ name, email: v, phone }); })} 
           name="email" 
         />
         {emailError && <div className="rds-adaptive-cards__error-message">{emailError}</div>}
@@ -204,7 +198,7 @@ export function InputFormCard(props: AdaptiveCardProps) {
           type="tel" 
           aria-label={phoneLabel || 'Phone number'}
           value={phoneValue !== undefined ? phoneValue : phone} 
-          onChange={onPhoneChange ? onPhoneChange : (e => { const v = e.target.value; setPhone(v); onChange?.({ name: nameRef.current, email: emailRef.current, phone: v }); })} 
+          onChange={onPhoneChange ? onPhoneChange : (e => { const v = e.target.value; setPhone(v); onChange?.({ name, email, phone: v }); })} 
           name="phone" 
         />
         {phoneError && <div className="rds-adaptive-cards__error-message">{phoneError}</div>}
@@ -213,13 +207,13 @@ export function InputFormCard(props: AdaptiveCardProps) {
   );
 }
 
-export function ImageGalleryCard({ cardTitle, smallText, images, showHeader, closeIcon, showDismiss, onImageClick }: AdaptiveCardProps & { cardTitle?: string; showHeader?: boolean; closeIcon?: boolean; showDismiss?: boolean; onImageClick?: (index: number) => void }) {
+export function ImageGalleryCard({ cardTitle, smallText, images, showHeader, closeIcon, showTitleIcon, onImageClick }: AdaptiveCardProps & { cardTitle?: string; showHeader?: boolean; closeIcon?: boolean; showTitleIcon?: boolean; onImageClick?: (index: number) => void }) {
   return (
     <RdsCard className="rds-adaptive-cards rds-adaptive-cards--image-gallery" showIcon={false} showIndicator={false}>
       {showHeader && (
         <div className="rds-adaptive-cards__header">
-          <RdsStack direction="row" spacing={2} alignItems="center" className="rds-adaptive-cards__header-title-row">
-            {showDismiss && <RdsBox className="rds-adaptive-cards__title-icon" />}
+          <RdsStack direction="row" spacing={0} alignItems="center" className="rds-adaptive-cards__header-title-row">
+            {showTitleIcon && <RdsBox className="rds-adaptive-cards__title-icon" />}
             <RdsTypography variant="h6" className="rds-adaptive-cards__title">{cardTitle}</RdsTypography>
             {closeIcon && (
               <IconButton aria-label="Close" size="small" className="rds-adaptive-cards__close-btn"><CloseIcon /></IconButton>
@@ -229,14 +223,14 @@ export function ImageGalleryCard({ cardTitle, smallText, images, showHeader, clo
       )}
       <div className="rds-adaptive-cards__content">
         <RdsTypography variant="body2" color="text.secondary" className="rds-adaptive-cards__small-text">{smallText}</RdsTypography>
-        <ImageList cols={4} className="rds-adaptive-cards__image-list">
-          {(images ?? []).reduce<React.ReactNode[]>((items, src, index) => {
+        <ImageList cols={4} className="rds-adaptive-cards__image-list" style={{ gridTemplateColumns: undefined }}>
+          {(images ?? []).reduce<ReactNode[]>((items, src, index) => {
             if (!src) {
               return items;
             }
             items.push(
-              <ImageListItem key={src} className="rds-adaptive-cards__image-list-item" onClick={() => onImageClick && onImageClick(index)}>
-                <img src={src} alt={`Thumbnail ${index + 1}`} loading="lazy" className="rds-adaptive-cards__image" />
+              <ImageListItem key={src} className="rds-adaptive-cards__image-list-item" style={{ height: undefined }} onClick={() => onImageClick && onImageClick(index)}>
+                <img src={src || undefined} alt={`Thumbnail ${index + 1}`} loading="lazy" className="rds-adaptive-cards__image" />
               </ImageListItem>
             );
             return items;
@@ -299,15 +293,15 @@ export function FootballScorecardCard({
           <RdsStack alignItems="center" className="rds-adaptive-cards__football-team rds-adaptive-cards__football-team--home">
             {homeTeam?.logo ? (
               <RdsBox className="rds-adaptive-cards__football-logo rds-adaptive-cards__football-logo--home">
-                <img src={homeTeam.logo} alt={homeTeam.name} className="rds-adaptive-cards__football-img" />
+                <img src={homeTeam.logo || undefined} alt={homeTeam.name} className="rds-adaptive-cards__football-img" />
               </RdsBox>
             ) : null}
             <RdsTypography variant="body1" className="rds-adaptive-cards__football-team-name">{homeTeam?.name}</RdsTypography>
             <RdsTypography variant="body2" color="text.secondary" className="rds-adaptive-cards__football-team-status">{homeTeam?.status}</RdsTypography>
           </RdsStack>
 
-          <RdsStack alignItems="center" className="rds-adaptive-cards__football-score-section">
-            <RdsStack direction="row" spacing={1} alignItems="center" className="rds-adaptive-cards__football-score-row">
+          <RdsStack alignItems="center" spacing={0} className="rds-adaptive-cards__football-score-section">
+            <RdsStack direction="row" spacing={0} alignItems="center" justifyContent="center" className="rds-adaptive-cards__football-score-row">
               <RdsTypography variant="h3" className="rds-adaptive-cards__football-score">{homeScore}</RdsTypography>
               <RdsTypography variant="h3" className="rds-adaptive-cards__football-score rds-adaptive-cards__football-score-colon">:</RdsTypography>
               <RdsTypography variant="h3" className="rds-adaptive-cards__football-score">{awayScore}</RdsTypography>
@@ -318,7 +312,7 @@ export function FootballScorecardCard({
           <RdsStack alignItems="center" className="rds-adaptive-cards__football-team rds-adaptive-cards__football-team--away">
              {awayTeam?.logo ? (
                 <RdsBox className="rds-adaptive-cards__football-logo rds-adaptive-cards__football-logo--away">
-                  <img src={awayTeam.logo} alt={awayTeam.name} className="rds-adaptive-cards__football-img rds-adaptive-cards__football-img--barca" />
+                  <img src={awayTeam.logo || undefined} alt={awayTeam.name} className="rds-adaptive-cards__football-img rds-adaptive-cards__football-img--barca" />
                 </RdsBox>
               ) : null}
             <RdsTypography variant="body1" className="rds-adaptive-cards__football-team-name">{awayTeam?.name}</RdsTypography>
@@ -348,6 +342,10 @@ export type CalendarReminderFormProps = {
   showBtn2?: boolean;
   btn1Label?: string;
   btn2Label?: string;
+  /** Variant of the first action button. @default 'outlined' */
+  btn1Variant?: 'filled' | 'outlined' | 'transparent';
+  /** Variant of the second action button. @default 'outlined' */
+  btn2Variant?: 'filled' | 'outlined' | 'transparent';
 };
 
 const EMPTY_CALENDAR_REMINDER_OPTIONS: CalendarReminderOption[] = [];
@@ -366,6 +364,8 @@ export function CalendarReminderForm({
   showBtn2,
   btn1Label,
   btn2Label,
+  btn1Variant = 'outlined',
+  btn2Variant = 'outlined',
 }: CalendarReminderFormProps) {
   const [selected, setSelected] = useState("");
   const resolvedSideOptions = sideOptions ?? EMPTY_CALENDAR_REMINDER_OPTIONS;
@@ -408,12 +408,12 @@ export function CalendarReminderForm({
       <RdsStack direction="row" spacing={1} justifyContent="flex-end" className="rds-adaptive-cards__calendar-reminder-actions">
         {showBtn1 && (
           <RdsBox className="rds-adaptive-cards__calendar-reminder-action-box rds-adaptive-cards__calendar-reminder-action-box--btn1">
-            <RdsButton style="outlined" className="rds-adaptive-cards__action-btn" text={snoozeLabel || btn1Label} />
+            <RdsButton variant={btn1Variant} className="rds-adaptive-cards__action-btn" textCase="unset">{snoozeLabel || btn1Label}</RdsButton>
           </RdsBox>
         )}
         {showBtn2 && (
           <RdsBox className="rds-adaptive-cards__calendar-reminder-action-box rds-adaptive-cards__calendar-reminder-action-box--btn2">
-            <RdsButton style="outlined" className="rds-adaptive-cards__action-btn" text={lateLabel || btn2Label} />
+            <RdsButton variant={btn2Variant} className="rds-adaptive-cards__action-btn" textCase="unset">{lateLabel || btn2Label}</RdsButton>
           </RdsBox>
         )}
       </RdsStack>
@@ -441,7 +441,6 @@ export function ActivityUpdateCard({ avatar, name, date, cardText, radioOptions 
         options={radioOptionsMapped}
         value={selectedValue}
         onChange={e => setSelectedValue(e.target.value)}
-        direction="column"
         layout="icon with label"
         className="rds-adaptive-cards__activity-update-radio-group"
       />
@@ -504,7 +503,7 @@ export function RestaurantOrderForm({
   const drinkRenderValue = renderSelectValue(drinkPlaceholder);
 
   return (
-    <RdsStack spacing={1} component="form" className="rds-adaptive-cards__restaurant-order">
+    <RdsStack spacing={1} {...({ component: "form" } as object)} className="rds-adaptive-cards__restaurant-order">
       <FormControl fullWidth required className="rds-adaptive-cards__restaurant-order-form">
         <RdsStack direction="row" spacing={0.5} alignItems="center">
           <RdsTypography variant="subtitle2" className="rds-adaptive-cards__restaurant-order-label">

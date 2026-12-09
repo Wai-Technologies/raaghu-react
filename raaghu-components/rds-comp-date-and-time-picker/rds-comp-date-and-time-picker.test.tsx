@@ -1,12 +1,15 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import dayjs, { Dayjs } from 'dayjs';
 import RdsCompDatePicker from './rds-comp-date-and-time-picker';
 
 // Mock SCSS module
 jest.mock('./rds-comp-date-and-time-picker.scss', () => ({}));
+
+const mockPickerOnlyProps = ['minDate', 'maxDate', 'minTime', 'maxTime', 'openTo', 'displayWeekNumber', 'ampm', 'timeSteps', 'fullWidth', 'justifyContent', 'views', 'format', 'closeOnSelect', 'disableFuture', 'disablePast', 'viewRenderers', 'slots'];
+const mockOmitPickerProps = (props: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(props).filter(([key]) => !mockPickerOnlyProps.includes(key)));
 
 jest.mock('../../raaghu-elements/rds-button/rds-button', () => ({
   __esModule: true,
@@ -40,7 +43,7 @@ jest.mock('@mui/x-date-pickers/DatePicker', () => {
             required={textFieldProps.required}
             placeholder={textFieldProps.placeholder}
             data-error={textFieldProps.error ? 'true' : 'false'}
-            {...props}
+            {...mockOmitPickerProps(props)}
           />
         </div>
       );
@@ -71,7 +74,9 @@ jest.mock('@mui/x-date-pickers/TimePicker', () => {
             required={textFieldProps.required}
             placeholder={textFieldProps.placeholder}
             data-error={textFieldProps.error ? 'true' : 'false'}
-            {...props}
+            data-format={props.format}
+            data-ampm={String(props.ampm)}
+            {...mockOmitPickerProps(props)}
           />
         </div>
       );
@@ -102,7 +107,7 @@ jest.mock('@mui/x-date-pickers/DateTimePicker', () => {
             required={textFieldProps.required}
             placeholder={textFieldProps.placeholder}
             data-error={textFieldProps.error ? 'true' : 'false'}
-            {...props}
+            {...mockOmitPickerProps(props)}
           />
         </div>
       );
@@ -112,7 +117,7 @@ jest.mock('@mui/x-date-pickers/DateTimePicker', () => {
 
 // Mock MUI DateCalendar
 jest.mock('@mui/x-date-pickers/DateCalendar', () => ({
-  DateCalendar: ({ value, onChange, slots, ...props }: any) => (
+  DateCalendar: ({ value, onChange }: any) => (
     <div data-testid="date-calendar" data-value={value?.format('YYYY-MM-DD')}>
       <button
         data-testid="calendar-day-select"
@@ -156,9 +161,9 @@ jest.mock('@mui/material/Popover', () => ({
   __esModule: true,
   default: ({ open, onClose, children }: any) => 
     open ? (
-      <button type="button" data-testid="popover" onClick={() => onClose && onClose()} onKeyDown={(e: any) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClose && onClose(); } }}>
+      <div role="presentation" data-testid="popover" onClick={() => onClose && onClose()} onKeyDown={(e: any) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClose && onClose(); } }}>
         {children}
-      </button>
+      </div>
     ) : null,
 }));
 
@@ -183,7 +188,7 @@ jest.mock('@mui/material/TextField', () => ({
         required={required}
         placeholder={placeholder}
         data-error={error ? 'true' : 'false'}
-        {...props}
+        {...mockOmitPickerProps(props)}
       />
       {endAdornment && (
         <div data-testid="input-adornment">{endAdornment}</div>
@@ -219,7 +224,7 @@ jest.mock('@mui/icons-material/Event', () => ({
 
 jest.mock('@mui/material/Box', () => ({
   __esModule: true,
-  default: ({ children, ...props }: any) => <div data-testid="box" {...props}>{children}</div>,
+  default: ({ children, ...props }: any) => <div data-testid="box" {...mockOmitPickerProps(props)}>{children}</div>,
 }));
 
 jest.mock('@mui/material/Button', () => ({
@@ -256,8 +261,8 @@ describe('RdsCompDatePicker', () => {
       expect(screen.getByTestId('text-field-label')).toHaveTextContent('Select Date');
     });
 
-    it('should render with required indicator when isRequired is true', () => {
-      render(<RdsCompDatePicker label="Required Date" isRequired={true} />);
+    it('should render with required indicator when required is true', () => {
+      render(<RdsCompDatePicker label="Required Date" required />);
       const label = screen.getByTestId('text-field-label');
       expect(label).toBeInTheDocument();
     });
@@ -562,8 +567,8 @@ describe('RdsCompDatePicker', () => {
       expect(wrapper).toBeInTheDocument();
     });
 
-    it('should apply required class when isRequired', () => {
-      const { container } = render(<RdsCompDatePicker isRequired={true} />);
+    it('should apply required class when required', () => {
+      const { container } = render(<RdsCompDatePicker required />);
       const wrapper = container.querySelector('.rds-date-picker--required');
       expect(wrapper).toBeInTheDocument();
     });
@@ -643,7 +648,7 @@ describe('RdsCompDatePicker', () => {
       expect(iconButton).toHaveAttribute('aria-label');
     });
 
-    it('should have required attribute when isRequired', () => {
+    it('should have required attribute when isRequired (deprecated alias)', () => {
       render(<RdsCompDatePicker isRequired={true} />);
       const input = screen.getByTestId('text-field-input');
       expect(input.hasAttribute('required')).toBe(true);
@@ -717,8 +722,14 @@ describe('RdsCompDatePicker', () => {
   });
 
   describe('Range Presets', () => {
+    it('should still accept the deprecated style="custom"', () => {
+      render(<RdsCompDatePicker variant="daterange" appearance="custom" />);
+      fireEvent.click(screen.getByTestId('text-field-input'));
+      expect(screen.getByTestId('popover')).toBeInTheDocument();
+    });
+
     it('should have preset buttons in custom range layout', () => {
-      render(<RdsCompDatePicker variant="daterange" style="custom" />);
+      render(<RdsCompDatePicker variant="daterange" appearance="custom" />);
       const input = screen.getByTestId('text-field-input');
       fireEvent.click(input);
       expect(screen.getByTestId('popover')).toBeInTheDocument();
@@ -726,7 +737,7 @@ describe('RdsCompDatePicker', () => {
 
     it('should apply preset values when selected', () => {
       const handleChange = jest.fn();
-      render(<RdsCompDatePicker variant="daterange" style="custom" onChange={handleChange} />);
+      render(<RdsCompDatePicker variant="daterange" appearance="custom" onChange={handleChange} />);
       const input = screen.getByTestId('text-field-input');
       fireEvent.click(input);
       expect(screen.getByTestId('popover')).toBeInTheDocument();
@@ -827,5 +838,21 @@ describe('RdsCompDatePicker', () => {
       input = screen.getByTestId('text-field-input') as HTMLInputElement;
       expect(input.value).toBe('01/01/2024');
     });
+
+    it('follows a later value prop after the first render', () => {
+      const { rerender } = render(<RdsCompDatePicker variant="date" value={dayjs('2024-01-01')} />);
+      expect(screen.getByTestId('text-field-input')).toHaveValue('01/01/2024');
+      rerender(<RdsCompDatePicker variant="date" value={dayjs('2024-06-15')} />);
+      expect(screen.getByTestId('text-field-input')).toHaveValue('06/15/2024');
+    });
+  });
+
+  it('uses a 12-hour token with the am/pm marker', () => {
+    render(<RdsCompDatePicker variant="time" />);
+    const input = screen.getByTestId('text-field-input');
+    const format = input.getAttribute('data-format') ?? '';
+    const ampm = input.getAttribute('data-ampm') === 'true';
+    expect(format.includes('HH') && format.includes('a')).toBe(false);
+    expect(ampm ? format.includes('hh') && format.includes('a') : format.includes('HH') && !format.includes('a')).toBe(true);
   });
 });

@@ -8,7 +8,8 @@ import RdsButtonDropdown from "../../raaghu-elements/rds-button-dropdown/rds-but
 import RdsButton from "../../raaghu-elements/rds-button/rds-button";
 import RdsCardDetail from "../../raaghu-elements/rds-card-detail/rds-card-detail";
 import { CardHeader, CardContent, CardActions, IconButton } from "@mui/material";
-import { Close as CloseIcon, ExpandMore as ExpandMoreIcon } from "@mui/icons-material";
+import Close from '@mui/icons-material/Close';
+import ExpandMore from '@mui/icons-material/ExpandMore';
 import {
   FootballScorecardCard,
   ActivityUpdateCard,
@@ -62,7 +63,6 @@ const VARIANT_DEFAULTS = {
   btn1Label: "Cancel",
   btn2Label: "Done",
   type: "Default",
-  showDismiss: false,
   closeIcon: false,
   label: "",
   smallText: "",
@@ -77,7 +77,6 @@ const RdsCompAdaptiveCards = (props: AdaptiveCardProps) => {
 
   const {
     showHeader,
-    showDismiss,
     cardTitle,
     showBtn1,
     showBtn2,
@@ -89,7 +88,6 @@ const RdsCompAdaptiveCards = (props: AdaptiveCardProps) => {
     cardText,
     closeIcon,
     label,
-    block,
     images,
     leagueName,
     leagueAvatar,
@@ -109,8 +107,11 @@ const RdsCompAdaptiveCards = (props: AdaptiveCardProps) => {
     activityProps = {} as Partial<ActivityProps>,
   } = merged;
 
+  const showTitleIcon = props.showTitleIcon ?? props.showDismiss ?? false;
   const resolvedBtn1Style = getRdsButtonStyle(btn1style);
   const resolvedBtn2Style = getRdsButtonStyle(btn2style);
+  // Input form and restaurant order buttons stay filled unless btn1style is passed, matching the previous look.
+  const formBtn1Style: ButtonStyle = props.btn1style ? resolvedBtn1Style : "filled";
 
   const calendarLabel =
     type === "CalenderReminder" ? label || VARIANT_DEFAULTS.label : label;
@@ -151,7 +152,7 @@ const RdsCompAdaptiveCards = (props: AdaptiveCardProps) => {
         images={images || []}
         showHeader={showHeader}
         closeIcon={closeIcon}
-        showDismiss={showDismiss}
+        showTitleIcon={showTitleIcon}
       />
     );
   }
@@ -198,7 +199,7 @@ const RdsCompAdaptiveCards = (props: AdaptiveCardProps) => {
               spacing={1}
               className="custom-box__title-stack"
             >
-              {showDismiss && <RdsBox className="custom-box__circle" />}
+              {showTitleIcon && <RdsBox className="custom-box__circle" />}
               {showHeader && (
                 <RdsTypography variant="h5" className="custom-box__title-text">
                   {cardTitle}
@@ -212,7 +213,7 @@ const RdsCompAdaptiveCards = (props: AdaptiveCardProps) => {
                   className="custom-box__close-icon"
                   onClick={handleDismiss}
                 >
-                  <CloseIcon />
+                  <Close />
                 </IconButton>
               )}
             </RdsStack>
@@ -234,23 +235,25 @@ const RdsCompAdaptiveCards = (props: AdaptiveCardProps) => {
             >
               {showBtn1 && (
                 <RdsButton
-                  style={resolvedBtn1Style}
+                  variant={resolvedBtn1Style}
                   className={clsx(
                     "custom-box__button--cancel",
                     resolvedBtn1Style === "filled" && "rds-button__primary"
                   )}
-                  text={btn1Label}
-                />
+                >
+                  {btn1Label}
+                </RdsButton>
               )}
               {showBtn2 && (
                 <RdsButton
-                  style={resolvedBtn2Style}
+                  variant={resolvedBtn2Style}
                   className={clsx(
                     "custom-box__button--done",
                     resolvedBtn2Style === "filled" && "rds-button__primary"
                   )}
-                  text={btn2Label}
-                />
+                >
+                  {btn2Label}
+                </RdsButton>
               )}
             </RdsStack>
           </RdsBox>
@@ -266,7 +269,7 @@ const RdsCompAdaptiveCards = (props: AdaptiveCardProps) => {
                     alignItems="center"
                     className="rds-adaptive-cards__header-title-row"
                   >
-                    {showDismiss && <RdsBox className="rds-adaptive-cards__title-icon" />}
+                    {showTitleIcon && <RdsBox className="rds-adaptive-cards__title-icon" />}
                     <RdsTypography
                       variant="h5"
                       className="rds-adaptive-cards__title"
@@ -285,7 +288,7 @@ const RdsCompAdaptiveCards = (props: AdaptiveCardProps) => {
                     className="rds-adaptive-cards__close-btn"
                     onClick={handleDismiss}
                   >
-                    <CloseIcon />
+                    <Close />
                   </IconButton>
                 )
               }
@@ -306,6 +309,9 @@ const RdsCompAdaptiveCards = (props: AdaptiveCardProps) => {
                   showBtn2={showBtn2}
                   btn1Label={props.snoozeLabel ? undefined : btn1Label}
                   btn2Label={props.lateLabel ? undefined : btn2Label}
+                  // Both outlined unless btn1style/btn2style are passed, matching the previous look.
+                  btn1Variant={props.btn1style ? resolvedBtn1Style : undefined}
+                  btn2Variant={props.btn2style ? resolvedBtn2Style : undefined}
                 />
               )}
               {type === "InputForm" && (
@@ -379,40 +385,52 @@ const RdsCompAdaptiveCards = (props: AdaptiveCardProps) => {
               {type === "RestaurantOrder" ? (
                 showBtn1 ? (
                   <RdsButton
-                    style="filled"
-                    className="rds-adaptive-cards__action-btn rds-adaptive-cards__action-btn--restaurant-order rds-button__primary"
+                    textCase="unset"
+                    variant={formBtn1Style}
+                    className={clsx(
+                      "rds-adaptive-cards__action-btn rds-adaptive-cards__action-btn--restaurant-order",
+                      formBtn1Style === "filled" && "rds-button__primary"
+                    )}
                     fullWidth
-                    text={btn1Label}
                     onClick={props.onBtn1Click}
-                  />
+                  >
+                    {btn1Label}
+                  </RdsButton>
                 ) : null
               ) : type === "CalenderReminder" ? null : (
                 <>
                   {showBtn1 &&
                     (type === "InputForm" ? (
                       <RdsButton
-                        style="filled"
-                        className="rds-adaptive-cards__action-btn rds-adaptive-cards__action-btn--input-form-button rds-button__primary"
+                        textCase="unset"
+                        variant={formBtn1Style}
+                        className={clsx(
+                          "rds-adaptive-cards__action-btn rds-adaptive-cards__action-btn--input-form-button",
+                          formBtn1Style === "filled" && "rds-button__primary"
+                        )}
                         fullWidth
-                        text={btn1Label}
                         onClick={props.onBtn1Click}
-                      />
+                      >
+                        {btn1Label}
+                      </RdsButton>
                     ) : type === "ActivityUpdateCard" ? (
                       <RdsButtonDropdown
-                        buttonText={btn1Label}
-                        styleType="outline"
+                        // Outlined unless btn1style is passed, matching the previous look.
+                        variant={props.btn1style ? resolvedBtn1Style : "outlined"}
                         options={activityDropdownOptions}
                         onChange={() => {}}
-                        state="default"
                         showRadio={true}
                         showUserAvatar={true}
-                        multiSelect={false}
-                        isShowLeftIcon={false}
-                        rightIcon={<ExpandMoreIcon />}
-                      />
+                        multiple={false}
+                        showLeftIcon={false}
+                        endIcon={<ExpandMore />}
+                      >
+                        {btn1Label}
+                      </RdsButtonDropdown>
                     ) : (
                       <RdsButton
-                        style={resolvedBtn1Style}
+                        textCase="unset"
+                        variant={resolvedBtn1Style}
                         className={clsx(
                           "rds-adaptive-cards__action-btn",
                           type === "RestaurantOrder" && "rds-adaptive-cards__action-btn--restaurant-order",
@@ -420,21 +438,24 @@ const RdsCompAdaptiveCards = (props: AdaptiveCardProps) => {
                           resolvedBtn1Style === "filled" && "rds-button__primary"
                         )}
                         size={type === "RestaurantOrder" ? "small" : undefined}
-                        text={btn1Label}
-                      />
+                      >
+                        {btn1Label}
+                      </RdsButton>
                     ))}
                   {showBtn2 &&
                     type !== "InputForm" && (
                       <RdsButton
-                        style={resolvedBtn2Style}
+                        textCase="unset"
+                        variant={resolvedBtn2Style}
                         className={clsx(
                           "rds-adaptive-cards__action-btn",
                           type === "ActivityUpdateCard" && "rds-adaptive-cards__action-btn--activity",
                           resolvedBtn2Style === "filled" && "rds-button__primary"
                         )}
                         size="medium"
-                        text={capitalizeFirstWord(btn2Label)}
-                      />
+                      >
+                        {capitalizeFirstWord(btn2Label)}
+                      </RdsButton>
                     )}
                 </>
               )}

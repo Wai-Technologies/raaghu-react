@@ -1,12 +1,11 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, type ReactNode } from "react";
 import clsx from 'clsx';
-import { 
-  History, 
-  StarBorder, 
-  Star, 
-  Edit,
-  Delete as DeleteIcon,
-} from '@mui/icons-material';
+import { Box, Typography } from '@mui/material';
+import History from '@mui/icons-material/History';
+import StarBorder from '@mui/icons-material/StarBorder';
+import Star from '@mui/icons-material/Star';
+import Edit from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
 import RdsButton from "../../raaghu-elements/rds-button/rds-button";
 import RdsCarousel from "../../raaghu-elements/rds-carousel/rds-carousel";
 import RdsTypography from "../../raaghu-elements/rds-typography/rds-typography";
@@ -41,15 +40,24 @@ export interface RealEstateContentProps {
   carouselImages?: { src: string; alt: string }[];
 }
 
+export interface DetailsPaneAgent {
+  id: number | string;
+  name: string;
+  designation?: string;
+  avatar?: string;
+  count?: number;
+}
+
 export interface SelectionContentProps {
   headerText?: string;
   headerSubText?: string;
+  agents?: DetailsPaneAgent[];
 }
 
 export interface ToolbarContentProps {
   initialTab?: string;
-  figmaIconSrc?: string;
-  storybookIconSrc?: string;
+  figmaIconSrc?: string | ReactNode;
+  storybookIconSrc?: string | ReactNode;
 }
 
 const TOOLBAR_TABS = [
@@ -68,8 +76,8 @@ export interface FigmaUIKitButtonProps {
   text?: string;
   onClick?: () => void;
   className?: string;
-  storybookIconSrc?: string;
-  figmaIconSrc?: string;
+  storybookIconSrc?: string | ReactNode;
+  figmaIconSrc?: string | ReactNode;
   iconAlt?: string;
 }
 
@@ -77,8 +85,8 @@ export interface StorybookButtonProps {
   text?: string;
   onClick?: () => void;
   className?: string;
-  figmaIconSrc?: string;
-  storybookIconSrc?: string;
+  figmaIconSrc?: string | ReactNode;
+  storybookIconSrc?: string | ReactNode;
   iconAlt?: string;
 }
 
@@ -89,10 +97,9 @@ export const FigmaUIKitButton = ({
   text = "Download the Figma UI Kit",
   onClick,
   figmaIconSrc,
-  storybookIconSrc,
   iconAlt = "Figma",
   className = ""
-}) => {
+}: FigmaUIKitButtonProps) => {
   return (
     <button 
       className={`rds-comp-details-pane__figma-ui-kit-button ${className}`}
@@ -101,11 +108,13 @@ export const FigmaUIKitButton = ({
     >
        {figmaIconSrc && (
         <span className="rds-comp-details-pane__figma-icon-wrapper" aria-hidden>
-          <img 
-            src={figmaIconSrc} 
-            alt={iconAlt} 
-            className="rds-comp-details-pane__figma-icon"
-          />
+          {typeof figmaIconSrc === 'string' ? (
+            <img
+              src={figmaIconSrc}
+              alt={iconAlt}
+              className="rds-comp-details-pane__figma-icon"
+            />
+          ) : figmaIconSrc}
         </span>
       )}
       <span className="rds-comp-details-pane__figma-button-text">{text}</span>
@@ -117,10 +126,9 @@ export const StorybookButton = ({
   text = "Go to Storybook",
   onClick,
   className = "",
-  figmaIconSrc,
   storybookIconSrc,
   iconAlt = "Storybook"
-}) => {
+}: StorybookButtonProps) => {
   return (
     <button 
       className={`rds-comp-details-pane__storybook-ui-kit-button ${className}`}
@@ -129,11 +137,13 @@ export const StorybookButton = ({
     >
       {storybookIconSrc && (
         <span className="rds-comp-details-pane__storybook-icon-wrapper" aria-hidden>
-          <img 
-            src={storybookIconSrc} 
-            alt={iconAlt} 
-            className="rds-comp-details-pane__storybook-icon"
-          />
+          {typeof storybookIconSrc === 'string' ? (
+            <img
+              src={storybookIconSrc}
+              alt={iconAlt}
+              className="rds-comp-details-pane__storybook-icon"
+            />
+          ) : storybookIconSrc}
         </span>
       )}
     
@@ -156,7 +166,7 @@ export const HistoryFavoritesTabs = ({
   handleDeleteOlderHistoryItem,
   favouriteCardTitle = 'Create a Login page for signing up with a discount offer. It should have a field for the user\'s email and a "Get Discount" button.',
   favouriteCardImage = "https://dummyimage.com/400x260/007bff/ffffff&text=Login+Page",
-}) => {
+}: HistoryFavoriteTabsProps) => {
   const [selectedIndexes, setSelectedIndexes] = useState<number[]>([]);
   const resolvedHistoryItems = historyItems ?? EMPTY_HISTORY_ITEMS;
   const resolvedOlderHistoryItems = olderHistoryItems ?? EMPTY_HISTORY_ITEMS;
@@ -276,7 +286,7 @@ export const HistoryFavoritesTabs = ({
                       className="rds-comp-details-pane__favourite-checkbox"
                       showText={false}
                       status={selectedIndexes.includes(idx) ? 'checked' : 'unchecked'}
-                      onChange={(e: React.ChangeEvent<HTMLInputElement>, checked?: boolean) => { e.stopPropagation(); toggleSelection(idx); }}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => { e.stopPropagation(); toggleSelection(idx); }}
                     />
                     <span className="rds-comp-details-pane__favourite-title">
                       {favouriteCardTitle}
@@ -328,16 +338,16 @@ export const HistoryFavoritesTabs = ({
 };
 
 const REAL_ESTATE_BADGES: { content: string; color: "primary" | "secondary" | "success" | "default" | "error" | "info" | "warning"; size: "small" | "medium" | "large"; shape?: "rectangle" | "pill" }[] = [
-  { content: "O Badge", color: "primary", size: "small", shape: "rectangle" },
-  { content: "O Badge", color: "primary", size: "small", shape: "rectangle" },
-  { content: "O Badge", color: "primary", size: "small", shape: "rectangle" }
+  { content: "O Badge", color: "secondary", size: "small", shape: "rectangle" },
+  { content: "O Badge", color: "secondary", size: "small", shape: "rectangle" },
+  { content: "O Badge", color: "secondary", size: "small", shape: "rectangle" }
 ];
 
 export const RealEstateContent = ({
   estateTitle,
   estateDescription,
   carouselImages
-}) => {
+}: RealEstateContentProps) => {
   const resolvedCarouselImages = carouselImages ?? EMPTY_CAROUSEL_IMAGES;
   const badges = REAL_ESTATE_BADGES;
 
@@ -347,10 +357,10 @@ export const RealEstateContent = ({
         <div className="rds-comp-details-pane__real-estate-carousel" id="carousel-indicator">
           <RdsCarousel
             autoPlay={false}
-            height="200px"
+            height="var(--rds-spacing-200)"
             showArrows={false}
-            showDots={true}
-            style="default"
+            showIndicators={true}
+            variant="default"
             type="circle"
           >
             {resolvedCarouselImages.map((image, index) => (
@@ -380,8 +390,7 @@ export const RealEstateContent = ({
               >
                 <RdsBadge 
                   badgeContent={badge.content} 
-                  color={badge.color} 
-                  colorVariant="secondary"
+                  color={badge.color}
                   size={badge.size}
                   shape={badge.shape}
                 />
@@ -425,8 +434,7 @@ export const RealEstateContent = ({
   showLeftIcon
   showRightIcon
   size="medium"
-  state="default"
-  style="filled"
+  variant="filled"
   text=" Add Guests"
   textCase="uppercase"
 />
@@ -438,22 +446,26 @@ export const RealEstateContent = ({
   );
 };
 
-const SELECTION_AGENTS = [
-  { id: 1, name: "Jane Doe", designation: "Designation", avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face", count: 4 },
-  { id: 2, name: "Jane Doe", designation: "Designation", avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face", count: 4 },
-  { id: 3, name: "Jane Doe", designation: "Designation", avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face", count: 4 }
+const SELECTION_AGENTS: DetailsPaneAgent[] = [
+  { id: 1, name: "Jane Doe", designation: "Designation", count: 4 },
+  { id: 2, name: "Jane Doe", designation: "Designation", count: 4 },
+  { id: 3, name: "Jane Doe", designation: "Designation", count: 4 }
 ];
 
 export const SelectionContent = ({
-  headerSubText = "Agent Information"
-}) => {
-  const agents = SELECTION_AGENTS;
-
+  headerText = "Bayshore Transportation System",
+  headerSubText = "Agent Information",
+  agents: agentList = SELECTION_AGENTS
+}: SelectionContentProps) => {
   const [searchValue, setSearchValue] = useState<string>("");
+  const query = searchValue.trim().toLowerCase();
+  const agents = query
+    ? agentList.filter((agent) => agent.name.toLowerCase().includes(query) || String(agent.id).toLowerCase().includes(query))
+    : agentList;
   const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
   const handleSearchChange = useCallback((value: string) => setSearchValue(value), []);
   const handleAgentSelect = useCallback((agentId: string) => setSelectedAgent(agentId), []);
-  const handleAgentCardKeyDown = useCallback((e: KeyboardEvent, agentId: string) => {
+  const handleAgentCardKeyDown = useCallback((e: React.KeyboardEvent<HTMLButtonElement>, agentId: string) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       setSelectedAgent(agentId);
@@ -464,7 +476,7 @@ export const SelectionContent = ({
     <div className="custom-content-wrapper" id="detail-pane-container-2">
       <div className="detail-pane-container rds-comp-details-pane__selection-container" id="detail-pain-lable">
         <div className="rds-comp-details-pane__header-container">
-          <h3 className="rds-comp-details-pane__title"> Bayshore Transportation System </h3>
+          <h3 className="rds-comp-details-pane__title">{headerText}</h3>
           <p className="rds-comp-details-pane__subtitle">{headerSubText}</p>
         </div>
         
@@ -474,7 +486,7 @@ export const SelectionContent = ({
           <RdsSearch
             value={searchValue}
             onChange={handleSearchChange}
-            iconPosition="right"
+            iconPosition="end"
             labelPosition="top"
             placeholder="Search for Agents by Name or # ID"
             size="small"
@@ -501,13 +513,13 @@ export const SelectionContent = ({
                     showDesignation
                     showName
                     src={agent.avatar}
-                    subText={agent.designation}
-                    title={agent.name}
+                    description={agent.designation}
+                    name={agent.name}
                   />
                 </div>
               </div>
               <div className="rds-comp-details-pane__agent-actions">
-                <div className="rds-comp-details-pane__agent-badge">{agent.count}</div>
+                {agent.count !== undefined && <div className="rds-comp-details-pane__agent-badge">{agent.count}</div>}
                 <div className="rds-comp-details-pane__agent-radio">
                   <RdsRadio
                     direction="row"
@@ -524,7 +536,6 @@ export const SelectionContent = ({
                       },
                     ]}
                     radioProps={{ name: 'agent-selection' }}
-                    state="default"
                     value={selectedAgent}
                   />
                 </div>
@@ -541,7 +552,7 @@ export const ToolbarContent = ({
   initialTab = 'icon_font',
   figmaIconSrc,
   storybookIconSrc
-}) => {
+}: ToolbarContentProps) => {
   const [toolbarState, setToolbarState] = useState({
     activeToolbarTab: initialTab,
     selectedFontSize: 16,
@@ -585,10 +596,10 @@ export const ToolbarContent = ({
             <div>
               {activeToolbarTab === 'icon_font' && (
                 <div>
-                  <div className="mb-3">
-                    <p className="rds-comp-details-pane__font-name fw-bold">Font Name : Poppins</p>
+                  <Box sx={{ mb: 'var(--rds-spacing-md)' }}>
+                    <Typography sx={{ fontWeight: 'var(--rds-font-weight-bold)' }} className="rds-comp-details-pane__font-name">Font Name : Poppins</Typography>
                     <hr className="rds-comp-details-pane__toolbar-divider"/>
-                  </div>
+                  </Box>
                   <div className="rds-comp-details-pane__font-size-btn-group">
                     <p className="rds-comp-details-pane__font-label">Font Size</p>
                     <div className="rds-comp-details-pane__font-size-grid">
@@ -667,7 +678,7 @@ export const ToolbarContent = ({
                       color="primary"
                       size="small"
                       layout="text-only"
-                      style="filled"
+                      variant="filled"
                       text="Primary"
                       fullWidth
                     />
@@ -675,7 +686,7 @@ export const ToolbarContent = ({
                       color="primary"
                       size="small"
                       layout="text-only"
-                      style="filled"
+                      variant="filled"
                       text="Primary"
                       fullWidth
                     />
@@ -683,7 +694,7 @@ export const ToolbarContent = ({
                       color="primary"
                       size="small"
                       layout="text-only"
-                      style="filled"
+                      variant="filled"
                       text="Primary"
                       fullWidth
                     />
@@ -691,7 +702,7 @@ export const ToolbarContent = ({
                       color="primary"
                       size="small"
                       layout="text-only"
-                      style="filled"
+                      variant="filled"
                       text="Primary"
                       fullWidth
                     />
@@ -784,10 +795,10 @@ export const ToolbarContent = ({
                   </RdsTypography>
                   <div>
                     <RdsCompTreeStructure
-                      Language="TypeScript"
+                      language="TypeScript"
                       level={TreeLevel.Level3}
                       showActions
-                      showChewron
+                      showChevron
                       showFolder
                       text="Name"
                       treeData={[
@@ -899,10 +910,10 @@ export const ToolbarContent = ({
   type={IconType.Folder}
 />
 <RdsCompTreeStructure
-  Language="TypeScript"
+  language="TypeScript"
   level={TreeLevel.Level2}
   showActions
-  showChewron
+  showChevron
   showFolder 
   text="App Shell"
   
@@ -993,7 +1004,7 @@ const THUMBNAIL_ACCORDION_ITEMS = [
 
 export const ThumbnailViewContent = ({
   thumbnailButtonName
-}) => {
+}: ThumbnailViewContentProps) => {
   const accordionItems = THUMBNAIL_ACCORDION_ITEMS;
 
   return (
@@ -1014,11 +1025,10 @@ export const ThumbnailViewContent = ({
           {accordionItems.map((item) => (
             <RdsAccordion
               key={item.id}
-              accordionStyle="borderhide"
+              variant="plain"
               size="medium"
-              state="default"
               title={item.title}
-              ShowLeftIcon={false}
+              startIcon={null}
             >
               <div className="rds-comp-details-pane__thumbnail-image-wrap">
                 <img 

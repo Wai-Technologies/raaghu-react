@@ -5,7 +5,6 @@ import RdsLoader from './rds-loader';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
 
-// Mock SCSS
 jest.mock('./rds-loader.scss', () => ({}));
 
 const renderWithTheme = (component: React.ReactElement, isDark = false) => {
@@ -227,12 +226,13 @@ describe('RdsLoader', () => {
       expect(circularProgress).toHaveClass('MuiCircularProgress-colorWarning');
     });
 
-    it('should apply info color when specified', () => {
+    it('maps deprecated info color to primary', () => {
       const { container } = renderWithTheme(
         <RdsLoader color="info" />
       );
       const circularProgress = container.querySelector('.MuiCircularProgress-root');
-      expect(circularProgress).toHaveClass('MuiCircularProgress-colorInfo');
+      expect(circularProgress).toHaveClass('MuiCircularProgress-colorPrimary');
+      expect(circularProgress).not.toHaveClass('MuiCircularProgress-colorInfo');
     });
 
     it('should apply success color when specified', () => {
@@ -291,7 +291,6 @@ describe('RdsLoader', () => {
       );
       const overlayBox = container.firstChild as HTMLElement;
       expect(overlayBox).toBeInTheDocument();
-      // Check that it's a overlay container with flex display
       const childCircularProgress = overlayBox.querySelector('.MuiCircularProgress-root');
       expect(childCircularProgress).toBeInTheDocument();
     });
@@ -544,7 +543,6 @@ describe('RdsLoader', () => {
 
       expect(screen.getByText('Processing...')).toBeInTheDocument();
       expect(screen.getByText('60%')).toBeInTheDocument();
-      // Check that loader is rendered
       const circularProgress = container.querySelector('.MuiCircularProgress-root');
       expect(circularProgress).toBeInTheDocument();
     });
@@ -596,7 +594,7 @@ describe('RdsLoader', () => {
     });
 
     it('should work with only value specified', () => {
-      const { container } = renderWithTheme(
+      renderWithTheme(
         <RdsLoader value={50} />
       );
       expect(screen.getByText('50%')).toBeInTheDocument();
@@ -605,7 +603,7 @@ describe('RdsLoader', () => {
 
   describe('Accessibility', () => {
     it('should render proper structure for circular progress', () => {
-      const { container } = renderWithTheme(
+      renderWithTheme(
         <RdsLoader variant="circular" label="Loading content" />
       );
       expect(screen.getByText('Loading content')).toBeInTheDocument();
@@ -625,5 +623,21 @@ describe('RdsLoader', () => {
       expect(screen.getByText('Upload progress')).toBeInTheDocument();
       expect(screen.getByText('75%')).toBeInTheDocument();
     });
+  });
+});
+describe('audit fixes', () => {
+  it('forwards className, sx, ref and rest to the root', () => {
+    const ref = React.createRef<HTMLDivElement>();
+    renderWithTheme(<RdsLoader className="x" ref={ref} data-testid="r" sx={{ margin: '3px' }} />);
+    const el = screen.getByTestId('r');
+    expect(el).toHaveClass('x');
+    expect(ref.current).toBe(el);
+  });
+
+  it('forwards props on overlay and type paths', () => {
+    renderWithTheme(<RdsLoader overlay className="o" data-testid="o" />);
+    expect(screen.getByTestId('o')).toHaveClass('rds-loader--overlay', 'o');
+    renderWithTheme(<RdsLoader type="hash" className="t" data-testid="t" />);
+    expect(screen.getByTestId('t')).toHaveClass('t', 'rds-loader__type-wrap');
   });
 });

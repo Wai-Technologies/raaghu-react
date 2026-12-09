@@ -20,17 +20,17 @@ figma.connect(
       showSecondaryButton: figma.boolean("🔶 Show Secondary Button"),
       showPrimaryButton: figma.boolean("🔷 Show Primary Button"),
       showButton: figma.boolean("🕹️ Show Button"),
-      layout: figma.enum("📱 Layout", {
+      orientation: figma.enum("📱 Layout", {
         Vertical: NotificationLayout.Vertical,
         Horizontal: NotificationLayout.Horizontal,
       }),
-      style: figma.enum("✨ Style", {
+      variant: figma.enum("✨ Style", {
         Default: NotificationStyle.Default,
         Avatar: NotificationStyle.Avatar,
         Icon: NotificationStyle.Icon,
         Image: NotificationStyle.Image,
       }),
-      type: figma.enum("⚠️ Type", {
+      color: figma.enum("⚠️ Type", {
         Error: NotificationType.Error,
         Info: NotificationType.Info,
         Success: NotificationType.Success,
@@ -39,7 +39,7 @@ figma.connect(
     },
     example: (props) => <RdsCompNotification 
     {...props} 
-    notifications={[
+    items={[
       {
         description: 'Lorem Ipsum is simply dummy text of the printing and typesetting industry',
         status: 'success',

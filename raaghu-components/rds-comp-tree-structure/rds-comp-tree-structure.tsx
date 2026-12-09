@@ -1,22 +1,21 @@
 import { useCallback, useMemo, useState } from "react";
+import { Box } from "@mui/material";
+import clsx from "clsx";
 import "./rds-comp-tree-structure.scss";
-import * as FileType from './fileTypeIcons';
 import { getAllNodeIds } from './tree-structure-utils';
-import { TreeNodeRow as DirectTreeNodeRow } from './TreeNodeRow';
+import { TreeNodeRow } from './TreeNodeRow';
+import { warnDeprecatedProp } from '../../raaghu-elements/shared/utils/deprecation';
 import { 
   TreeLevel,
-  NodeState,
-  IconType,
   type RdsCompTreeStructureProps,
 } from './tree-structure-types';
 import { type TreeNode } from './tree-structure-types';
 
-export { TreeLevel, NodeState, IconType, type RdsCompTreeStructureProps } from './tree-structure-types';
+export { TreeLevel, IconType, type RdsCompTreeStructureProps } from './tree-structure-types';
 
 const RdsCompTreeStructure = (props: RdsCompTreeStructureProps) => {
-  const ResolvedTreeNodeRow = DirectTreeNodeRow ?? (FileType as any).TreeNodeRow ?? (FileType as any).default?.TreeNodeRow;
   const [expandedNodeIds, setExpandedNodeIds] = useState<number[]>(() =>
-    props.showCollapsed ? getAllNodeIds(props.treeData) : []
+    props.showCollapsed ? getAllNodeIds(props.treeData ?? []) : []
   );
   const [hoveredNodeId, setHoveredNodeId] = useState<number | null>(null);
   const [checkedNodeIds, setCheckedNodeIds] = useState<number[]>(props.checkedNodes || []);
@@ -58,15 +57,20 @@ const RdsCompTreeStructure = (props: RdsCompTreeStructureProps) => {
   }, []);
 
   const maxLevel = useMemo(() => getMaxLevelFromEnum(props.level), [getMaxLevelFromEnum, props.level]);
+  // Prefer controlled `checkedNodes` when provided so parent updates are visible.
+  const resolvedCheckedNodes = props.checkedNodes ?? checkedNodeIds;
+  const { className, sx, ref } = props;
+  if (props.showChewron !== undefined) warnDeprecatedProp('RdsCompTreeStructure', 'showChewron', '`showChevron`');
+  const showChevron = props.showChevron ?? props.showChewron;
   return (
-    <div className="rds-comp-tree-structure">
+    <Box ref={ref} className={clsx("rds-comp-tree-structure", className)} sx={sx}>
       {props.treeData?.map((node: TreeNode) => (
-        <ResolvedTreeNodeRow
+        <TreeNodeRow
           key={node.id}
           node={node}
           level={1}
           maxLevel={maxLevel}
-          props={{...props, checkedNodes: checkedNodeIds}}
+          props={{ ...props, showChevron, checkedNodes: resolvedCheckedNodes }}
           expandedNodeIds={expandedNodeIds}
           hoveredNodeId={hoveredNodeId}
           setHoveredNodeId={setHoveredNodeId}
@@ -74,7 +78,7 @@ const RdsCompTreeStructure = (props: RdsCompTreeStructureProps) => {
           onCheckboxClick={handleCheckboxClick}
         />
       ))}
-    </div>
+    </Box>
   );
 };
 

@@ -1,39 +1,37 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
-import RdsCompGaugeChart from './rds-comp-chart-gauge';
+import RdsCompGaugeChart, { type RdsCompGaugeProps } from './rds-comp-chart-gauge';
 
-// Mock SCSS
 jest.mock('./rds-comp-chart-gauge.scss', () => ({}));
 
-// Mock Chart.js
-jest.mock('chart.js/auto', () => {
-  return jest.fn().mockImplementation((ctx, config) => {
-    return {
-      ctx,
-      config,
-      canvas: {
-        style: {
-          height: '',
-          width: '',
-        },
+jest.mock('../../raaghu-elements/shared/utils/deprecation', () => ({ warnDeprecatedProp: jest.fn() }));
+jest.mock('chart.js', () => {
+  const MockChart = jest.fn().mockImplementation((ctx, config) => ({
+    ctx,
+    config,
+    canvas: {
+      style: {
+        height: '',
+        width: '',
       },
-      destroy: jest.fn(),
-      update: jest.fn(),
-      resize: jest.fn(),
-      width: 300,
-      height: 300,
-      chartArea: {
-        top: 10,
-        right: 290,
-        bottom: 290,
-        left: 10,
-        width: 280,
-        height: 280,
-      },
-    };
-  });
+    },
+    destroy: jest.fn(),
+    update: jest.fn(),
+    resize: jest.fn(),
+    width: 300,
+    height: 300,
+    chartArea: {
+      top: 10,
+      right: 290,
+      bottom: 290,
+      left: 10,
+      width: 280,
+      height: 280,
+    },
+  }));
+  return { Chart: Object.assign(MockChart, { register: jest.fn(), getChart: jest.fn() }) };
 });
 
 const defaultProps = {
@@ -124,7 +122,7 @@ describe('RdsCompGaugeChart', () => {
         },
       };
       const { container } = render(
-        <RdsCompGaugeChart {...defaultProps} options={customOptions} />
+        <RdsCompGaugeChart {...defaultProps} options={customOptions as RdsCompGaugeProps['options']} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
@@ -322,22 +320,51 @@ describe('RdsCompGaugeChart', () => {
     });
   });
 
-  describe('Chart Destruction', () => {
-    it('destroys chart on unmount', () => {
-      const { unmount } = render(<RdsCompGaugeChart {...defaultProps} />);
-      unmount();
-      expect(true).toBe(true);
+  describe('Chart Lifecycle', () => {
+    const ChartMock = jest.requireMock('chart.js').Chart as jest.Mock;
+
+    beforeEach(() => {
+      ChartMock.mockClear();
+      jest
+        .spyOn(HTMLCanvasElement.prototype, 'getContext')
+        .mockReturnValue({} as unknown as ReturnType<HTMLCanvasElement['getContext']>);
     });
 
-    it('destroys previous chart on props update', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('destroys chart on unmount', () => {
+      const { unmount } = render(<RdsCompGaugeChart {...defaultProps} />);
+      const chart = ChartMock.mock.results[0].value;
+      expect(chart.destroy).not.toHaveBeenCalled();
+      unmount();
+      expect(chart.destroy).toHaveBeenCalledTimes(1);
+    });
+
+    it('updates the existing chart in place and refreshes the centre-text plugin on props update', () => {
       const { rerender } = render(<RdsCompGaugeChart {...defaultProps} />);
-      rerender(
-        <RdsCompGaugeChart
-          {...defaultProps}
-          titleText="Updated Title"
-        />
-      );
-      expect(true).toBe(true);
+      const chart = ChartMock.mock.results[0].value;
+      const plugins = ChartMock.mock.calls[0][1].plugins;
+      const originalPlugin = plugins[0];
+
+      rerender(<RdsCompGaugeChart {...defaultProps} titleText="Updated Title" />);
+
+      expect(ChartMock).toHaveBeenCalledTimes(1);
+      expect(chart.destroy).not.toHaveBeenCalled();
+      expect(chart.update).toHaveBeenCalledWith('none');
+      expect(plugins).toHaveLength(1);
+      expect(plugins[0]).not.toBe(originalPlugin);
+    });
+
+    it('does not recreate or update the chart when rerendered with equal value/maxValue', () => {
+      const props = { id: 'gauge-stable', options: { responsive: true }, value: 40, maxValue: 100 };
+      const { rerender } = render(<RdsCompGaugeChart {...props} options={{ ...props.options }} />);
+      const chart = ChartMock.mock.results[0].value;
+      rerender(<RdsCompGaugeChart {...props} options={{ ...props.options }} />);
+      expect(ChartMock).toHaveBeenCalledTimes(1);
+      expect(chart.update).not.toHaveBeenCalled();
+      expect(chart.destroy).not.toHaveBeenCalled();
     });
   });
 
@@ -585,7 +612,7 @@ describe('RdsCompGaugeChart', () => {
 
     it('handles null options gracefully', () => {
       const { container } = render(
-        <RdsCompGaugeChart {...defaultProps} options={null} />
+        <RdsCompGaugeChart {...defaultProps} options={null as unknown as RdsCompGaugeProps['options']} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
@@ -653,7 +680,6 @@ describe('RdsCompGaugeChart', () => {
       const { rerender, container } = render(
         <RdsCompGaugeChart {...defaultProps} />
       );
-      const canvas1 = container.querySelector('canvas');
 
       rerender(
         <RdsCompGaugeChart
@@ -765,7 +791,7 @@ describe('RdsCompGaugeChart', () => {
         },
       };
       const { container } = render(
-        <RdsCompGaugeChart {...defaultProps} options={optionsWithPlugins} />
+        <RdsCompGaugeChart {...defaultProps} options={optionsWithPlugins as RdsCompGaugeProps['options']} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
@@ -783,7 +809,6 @@ describe('RdsCompGaugeChart', () => {
         <RdsCompGaugeChart {...defaultProps} options={options} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
-      // Original options should not be mutated
       expect((options.plugins.legend as any).labels).toBeUndefined();
     });
   });
@@ -862,5 +887,72 @@ describe('RdsCompGaugeChart', () => {
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
+  });
+});
+describe('audit fixes', () => {
+  const ChartMock = jest.requireMock('chart.js').Chart as jest.Mock;
+  const { warnDeprecatedProp } = jest.requireMock('../../raaghu-elements/shared/utils/deprecation');
+
+  beforeEach(() => {
+    ChartMock.mockClear();
+    jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({} as any);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('forwards className, ref and rest props to the root div', () => {
+    const ref = React.createRef<HTMLDivElement>();
+    const { container } = render(
+      <RdsCompGaugeChart {...defaultProps} ref={ref} className="my-class" data-foo="bar" />
+    );
+    const root = container.firstElementChild as HTMLElement;
+    expect(root).toBe(ref.current);
+    expect(root).toHaveClass('rds-comp-chart-gauge', 'my-class');
+    expect(root).toHaveAttribute('data-foo', 'bar');
+  });
+
+  it('warns that value and maxValue are deprecated in favour of dataSets', () => {
+    render(<RdsCompGaugeChart {...defaultProps} />);
+    expect(warnDeprecatedProp).toHaveBeenCalledWith('RdsCompGaugeChart', 'value', '`dataSets`');
+    expect(warnDeprecatedProp).toHaveBeenCalledWith('RdsCompGaugeChart', 'maxValue', '`dataSets`');
+  });
+
+  it('builds doughnut data from value/maxValue when datasets are omitted (G3-040)', () => {
+    const ChartMock = jest.requireMock('chart.js').Chart as jest.Mock;
+    ChartMock.mockClear();
+    const spy = jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({} as any);
+    render(
+      <RdsCompGaugeChart
+        id="gauge-from-value"
+        options={defaultProps.options}
+        value={40}
+        maxValue={100}
+      />
+    );
+    const datasets = ChartMock.mock.calls[0][1].data.datasets;
+    expect(datasets[0].data).toEqual([40, 60]);
+    spy.mockRestore();
+  });
+
+  it('keeps the theme colour and point style when consumer legend labels are passed', () => {
+    render(
+      <RdsCompGaugeChart
+        {...defaultProps}
+        options={{ plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } } }}
+      />
+    );
+    const legend = ChartMock.mock.calls[0][1].options.plugins.legend;
+    expect(legend.position).toBe('bottom');
+    expect(legend.labels).toMatchObject({ boxWidth: 10, usePointStyle: true, pointStyle: 'circle' });
+    expect(typeof legend.labels.color).toBe('string');
+  });
+
+  it('draws the title and subtitle with the shared centre-text plugin', () => {
+    render(<RdsCompGaugeChart {...defaultProps} />);
+    const plugin = ChartMock.mock.calls[0][1].plugins[0];
+    const ctx = { save: jest.fn(), restore: jest.fn(), fillText: jest.fn() };
+    plugin.beforeDraw({ ctx, chartArea: { left: 40, top: 10, width: 280, height: 300 } });
+    expect(plugin.id).toBe('gaugeText');
+    expect(ctx.fillText).toHaveBeenNthCalledWith(1, 'Completion', 180, 210);
+    expect(ctx.fillText).toHaveBeenNthCalledWith(2, '75%', 180, 260);
   });
 });

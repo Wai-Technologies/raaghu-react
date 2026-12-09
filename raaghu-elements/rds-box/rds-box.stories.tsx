@@ -90,33 +90,33 @@ export const FlexContainer: Story = {
   layout="text-only"
   shape="rectangle"
   size="medium"
-  state="default"
-  style="filled"
-  text="Button 1"
+  variant="filled"
   textCase="capitalize"
-/>,
+  >
+    Button 1
+  </RdsButton>,
  <RdsButton
   key="2"
   color="primary"
   layout="text-only"
   shape="rectangle"
   size="medium"
-  state="default"
-  style="outlined"
-  text="Button 2"
+  variant="outlined"
   textCase="capitalize"
-/>,
+ >
+   Button 2
+ </RdsButton>,
  <RdsButton
   key="3"
   color="primary"
   layout="text-only"
   shape="rectangle"
   size="medium"
-  state="default"
-  style="transparent"
-  text="Button 3"
+  variant="transparent"
   textCase="capitalize"
-/>
+ >
+   Button 3
+ </RdsButton>
     ],
   },
     argTypes: {
@@ -132,8 +132,7 @@ export const FlexContainer: Story = {
     layout="text-only"
     shape="rectangle"
     size="medium"
-    state="default"
-    style="filled"
+    variant="filled"
     text="Button 1"
     textCase="capitalize"
   />
@@ -142,8 +141,7 @@ export const FlexContainer: Story = {
     layout="text-only"
     shape="rectangle"
     size="medium"
-    state="default"
-    style="outlined"
+    variant="outlined"
     text="Button 2"
     textCase="capitalize"
   />
@@ -152,8 +150,7 @@ export const FlexContainer: Story = {
     layout="text-only"
     shape="rectangle"
     size="medium"
-    state="default"
-    style="transparent"
+    variant="transparent"
     text="Button 3"
     textCase="capitalize"
   />
@@ -208,5 +205,4 @@ export const CustomComponent: Story = {
     }
   }
 };
-
 

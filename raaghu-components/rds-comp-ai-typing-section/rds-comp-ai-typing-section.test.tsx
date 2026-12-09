@@ -5,35 +5,34 @@ import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
 import RdsCompAiTypingSection, { RdsCompAiTypingSectionProps } from './rds-comp-ai-typing-section';
 
-// Mock SCSS
 jest.mock('./rds-comp-ai-typing-section.scss', () => ({}));
+jest.mock('../../raaghu-elements/shared/utils/deprecation', () => ({ warnDeprecatedProp: jest.fn() }));
 
-// Mock Material UI Icon
 jest.mock('@mui/icons-material/AutoAwesomeOutlined', () => {
   return React.forwardRef((props: any, ref: any) => (
     <svg ref={ref} data-icon-name="auto-awesome" {...props} />
   ));
 });
 
-// Mock RdsButton component
 jest.mock('../../raaghu-elements/rds-button/rds-button', () => {
   return function MockRdsButton(props: any) {
     return (
       <button
-        data-testid={`btn-${props.text || 'icon-only'}`}
+        data-testid={`btn-${props.text || props.children || 'icon-only'}`}
         onClick={props.onClick}
+        disabled={props.disabled}
+        aria-label={props['aria-label']}
         data-color={props.color}
-        data-style={props.style}
+        data-style={props.variant ?? props.placement ?? props.style}
         data-layout={props.layout}
         data-size={props.size}
       >
-        {props.text || 'Button'}
+        {props.text || props.children || 'Button'}
       </button>
     );
   };
 });
 
-// Mock RdsAutocomplete component
 jest.mock('../../raaghu-elements/rds-autocomplete/rds-autocomplete', () => {
   return function MockRdsAutocomplete(props: any) {
     return (
@@ -42,6 +41,7 @@ jest.mock('../../raaghu-elements/rds-autocomplete/rds-autocomplete', () => {
         data-placeholder={props.placeholder}
         data-label={props.label}
         data-helper-text={props.helperText}
+        data-sx={JSON.stringify(props.sx)}
       >
         Autocomplete
       </div>
@@ -49,13 +49,11 @@ jest.mock('../../raaghu-elements/rds-autocomplete/rds-autocomplete', () => {
   };
 });
 
-// Mock RdsCompAiIcon component
 jest.mock('../rds-comp-ai-icon/rds-comp-ai-icon', () => {
   return {
     __esModule: true,
     default: function MockRdsCompAiIcon(props: any) {
-      const { colorVariant, isCursorPointer, name, ...svgProps } = props;
-      // Filter out non-standard SVG attributes
+      const { colorVariant, isCursorPointer, name, stroke, ...svgProps } = props;
       Object.keys(svgProps).forEach(key => {
         if (key.startsWith('is') || key.startsWith('show') || key.startsWith('backgroundType') || key.startsWith('styleType')) {
           delete svgProps[key];
@@ -73,14 +71,13 @@ jest.mock('../rds-comp-ai-icon/rds-comp-ai-icon', () => {
   };
 });
 
-// Mock RdsCompAiAttachment component
 jest.mock('../rds-comp-ai-attachment/rds-comp-ai-attachment', () => {
   return function MockRdsCompAiAttachment(props: any) {
     return (
       <div
         data-testid="rds-attachment"
-        data-menu-icon={props.menuIcon}
-        data-badge-label={props.badgeLabel}
+        data-menu-icon={props.icon ?? props.menuIcon}
+        data-badge-label={props.badge ?? props.badgeLabel}
         onClick={() => props.onFileSelect?.(new File([''], 'test.txt'))}
       >
         Attachment
@@ -89,7 +86,8 @@ jest.mock('../rds-comp-ai-attachment/rds-comp-ai-attachment', () => {
   };
 });
 
-// Default props for testing
+const frontendOptions = [{ label: 'Raaghu', value: 1 }];
+
 const defaultProps: RdsCompAiTypingSectionProps = {
   iconName: 'enhance',
   placeholderText: 'Type your message...',
@@ -130,10 +128,10 @@ describe('RdsCompAiTypingSection', () => {
       expect(textarea.placeholder).toBe(placeholder);
     });
 
-    it('renders default placeholder when not provided', () => {
+    it('renders empty placeholder when not provided', () => {
       const { container } = render(<RdsCompAiTypingSection iconName="test" />);
       const textarea = container.querySelector('.rds-comp-ai-typing-section__input-box') as HTMLTextAreaElement;
-      expect(textarea.placeholder).toBe('Placeholder Text');
+      expect(textarea.placeholder).toBe('');
     });
 
     it('hides placeholder when enhanced image is present', () => {
@@ -143,7 +141,6 @@ describe('RdsCompAiTypingSection', () => {
       const textarea = container.querySelector('.rds-comp-ai-typing-section__input-box') as HTMLTextAreaElement;
       expect(textarea.placeholder).toBe('Type your message...');
 
-      // Simulate file upload by rendering with mock state
       rerender(<RdsCompAiTypingSection {...defaultProps} previewImage="https://example.com/image.jpg" />);
     });
   });
@@ -161,7 +158,7 @@ describe('RdsCompAiTypingSection', () => {
       const { container } = render(<RdsCompAiTypingSection {...defaultProps} />);
       const textarea = container.querySelector('.rds-comp-ai-typing-section__input-box') as HTMLTextAreaElement;
       
-      await userEvent.type(textarea, 'Line 1{enter}Line 2');
+      fireEvent.change(textarea, { target: { value: 'Line 1\nLine 2' } });
       expect(textarea.value).toContain('Line 1');
       expect(textarea.value).toContain('Line 2');
     });
@@ -180,13 +177,24 @@ describe('RdsCompAiTypingSection', () => {
       expect(textarea.value).toBe('');
     });
 
-    it('handles empty input submission', () => {
+    it('disables send and does not call onSend when empty', () => {
       const onSend = jest.fn();
       render(<RdsCompAiTypingSection {...defaultProps} onSend={onSend} />);
       const sendButton = screen.getByTestId('btn-icon-only');
-      
+      expect(sendButton).toBeDisabled();
       fireEvent.click(sendButton);
-      expect(onSend).toHaveBeenCalledWith('', undefined);
+      expect(onSend).not.toHaveBeenCalled();
+    });
+
+    it('sends on Enter and inserts newline on Shift+Enter', async () => {
+      const onSend = jest.fn();
+      const { container } = render(<RdsCompAiTypingSection {...defaultProps} onSend={onSend} />);
+      const textarea = container.querySelector('.rds-comp-ai-typing-section__input-box') as HTMLTextAreaElement;
+      fireEvent.change(textarea, { target: { value: 'Hello' } });
+      fireEvent.keyDown(textarea, { key: 'Enter', shiftKey: true });
+      expect(onSend).not.toHaveBeenCalled();
+      fireEvent.keyDown(textarea, { key: 'Enter' });
+      expect(onSend).toHaveBeenCalledWith('Hello', undefined);
     });
 
     it('handles very long text input', async () => {
@@ -194,7 +202,6 @@ describe('RdsCompAiTypingSection', () => {
       const textarea = container.querySelector('.rds-comp-ai-typing-section__input-box') as HTMLTextAreaElement;
       const longText = 'a'.repeat(1000);
       
-      // Use fireEvent to set value directly to avoid userEvent timeout
       fireEvent.change(textarea, { target: { value: longText } });
       expect(textarea.value).toBe(longText);
     }, 10000);
@@ -222,7 +229,6 @@ it('hides enhance icon when input has text', () => {
 
       fireEvent.change(textarea, { target: { value: 'Some text' } });
       const iconSpan = container.querySelector('.rds-comp-ai-typing-section__input-icon');
-      // Icon should have no visible content when input has text
       expect(!iconSpan?.textContent || iconSpan?.textContent === '').toBe(true);
     });
 
@@ -284,19 +290,23 @@ it('hides enhance icon when input has text', () => {
     });
 
     it('passes required props to attachment', () => {
-      render(<RdsCompAiTypingSection {...defaultProps} />);
+      render(<RdsCompAiTypingSection {...defaultProps} attachmentBadge="Premium" />);
       const attachment = screen.getByTestId('rds-attachment');
       expect(attachment).toHaveAttribute('data-badge-label', 'Premium');
       expect(attachment).toHaveAttribute('data-menu-icon', 'attachment_icon');
     });
 
+    it('renders no attachment badge by default', () => {
+      render(<RdsCompAiTypingSection {...defaultProps} />);
+      expect(screen.getByTestId('rds-attachment')).not.toHaveAttribute('data-badge-label');
+    });
+
     it('handles file selection from attachment', async () => {
-      const { container } = render(<RdsCompAiTypingSection {...defaultProps} />);
+      render(<RdsCompAiTypingSection {...defaultProps} />);
       const attachment = screen.getByTestId('rds-attachment');
       
       fireEvent.click(attachment);
       
-      // Since we're mocking file selection, verify the component handles it
       expect(attachment).toBeInTheDocument();
     });
 
@@ -316,20 +326,28 @@ it('hides enhance icon when input has text', () => {
       expect(sendButton).toBeInTheDocument();
     });
 
-    it('renders New Project button', () => {
-      render(<RdsCompAiTypingSection {...defaultProps} />);
+    it('renders New Project button when onNewProjectClick is provided', () => {
+      render(<RdsCompAiTypingSection {...defaultProps} onNewProjectClick={jest.fn()} />);
       const newProjectBtn = screen.getByTestId('btn-New Project');
       expect(newProjectBtn).toBeInTheDocument();
     });
 
-    it('renders Import From Figma button', () => {
-      render(<RdsCompAiTypingSection {...defaultProps} />);
+    it('renders Import From Figma button when onImportFromFigmaClick is provided', () => {
+      render(<RdsCompAiTypingSection {...defaultProps} onImportFromFigmaClick={jest.fn()} />);
       const importBtn = screen.getByTestId('btn-Import From Figma');
       expect(importBtn).toBeInTheDocument();
     });
 
+    it('hides project actions and autocomplete by default', () => {
+      const { container } = render(<RdsCompAiTypingSection {...defaultProps} />);
+      expect(screen.queryByTestId('btn-New Project')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('btn-Import From Figma')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('rds-autocomplete')).not.toBeInTheDocument();
+      expect(container.querySelector('.rds-comp-ai-typing-section__button-sections')).not.toBeInTheDocument();
+    });
+
     it('buttons have correct styling props', () => {
-      render(<RdsCompAiTypingSection {...defaultProps} />);
+      render(<RdsCompAiTypingSection {...defaultProps} onNewProjectClick={jest.fn()} />);
       const newProjectBtn = screen.getByTestId('btn-New Project');
       expect(newProjectBtn).toHaveAttribute('data-color', 'primary');
       expect(newProjectBtn).toHaveAttribute('data-style', 'filled');
@@ -338,13 +356,13 @@ it('hides enhance icon when input has text', () => {
 
   describe('Autocomplete Component', () => {
     it('renders autocomplete component', () => {
-      render(<RdsCompAiTypingSection {...defaultProps} />);
+      render(<RdsCompAiTypingSection {...defaultProps} autocompleteOptions={frontendOptions} />);
       const autocomplete = screen.getByTestId('rds-autocomplete');
       expect(autocomplete).toBeInTheDocument();
     });
 
     it('renders autocomplete with correct props', () => {
-      render(<RdsCompAiTypingSection {...defaultProps} />);
+      render(<RdsCompAiTypingSection {...defaultProps} autocompleteOptions={frontendOptions} />);
       const autocomplete = screen.getByTestId('rds-autocomplete');
       expect(autocomplete).toHaveAttribute('data-placeholder', 'Select Frontend');
       expect(autocomplete).not.toHaveAttribute('data-helper-text', 'Select one of the available options');
@@ -354,7 +372,8 @@ it('hides enhance icon when input has text', () => {
       const { container } = render(
         <RdsCompAiTypingSection 
           {...defaultProps} 
-          autoCompleteMaxWidth="500px"
+          autocompleteOptions={frontendOptions}
+            autoCompleteMaxWidth="500px"
         />
       );
       const autocompleteDiv = container.querySelector('.rds-comp-ai-typing-section__autocomplete');
@@ -364,7 +383,6 @@ it('hides enhance icon when input has text', () => {
 
   describe('Mobile Responsiveness', () => {
     it('applies mobile class on mobile viewport', () => {
-      // Mock window.innerWidth for mobile
       Object.defineProperty(window, 'innerWidth', {
         writable: true,
         configurable: true,
@@ -378,7 +396,6 @@ it('hides enhance icon when input has text', () => {
     });
 
     it('does not apply mobile class on desktop viewport', () => {
-      // Mock window.innerWidth for desktop
       Object.defineProperty(window, 'innerWidth', {
         writable: true,
         configurable: true,
@@ -400,7 +417,6 @@ it('hides enhance icon when input has text', () => {
 
       const { container } = render(<RdsCompAiTypingSection {...defaultProps} />);
       
-      // Trigger resize event
       Object.defineProperty(window, 'innerWidth', { value: 375 });
       fireEvent.resize(window);
 
@@ -465,13 +481,13 @@ it('hides enhance icon when input has text', () => {
     });
 
     it('renders button sections container', () => {
-      const { container } = render(<RdsCompAiTypingSection {...defaultProps} />);
+      const { container } = render(<RdsCompAiTypingSection {...defaultProps} onNewProjectClick={jest.fn()} />);
       const buttonSections = container.querySelector('.rds-comp-ai-typing-section__button-sections');
       expect(buttonSections).toBeInTheDocument();
     });
 
     it('renders project actions container', () => {
-      const { container } = render(<RdsCompAiTypingSection {...defaultProps} />);
+      const { container } = render(<RdsCompAiTypingSection {...defaultProps} onNewProjectClick={jest.fn()} />);
       const projectActions = container.querySelector('.rds-comp-ai-typing-section__project-actions');
       expect(projectActions).toBeInTheDocument();
     });
@@ -508,7 +524,7 @@ it('hides enhance icon when input has text', () => {
         <RdsCompAiTypingSection iconName="test" />
       );
       const textarea = container.querySelector('.rds-comp-ai-typing-section__input-box') as HTMLTextAreaElement;
-      expect(textarea.placeholder).toBe('Placeholder Text');
+      expect(textarea.placeholder).toBe('');
     });
 
     it('handles empty previewImage prop', () => {
@@ -519,10 +535,9 @@ it('hides enhance icon when input has text', () => {
     });
 
     it('handles undefined callbacks gracefully', async () => {
-      const { container } = render(<RdsCompAiTypingSection {...defaultProps} />);
+      render(<RdsCompAiTypingSection {...defaultProps} />);
       const sendButton = screen.getByTestId('btn-icon-only');
       
-      // Should not throw even without callbacks
       expect(() => fireEvent.click(sendButton)).not.toThrow();
     });
 
@@ -572,10 +587,9 @@ it('handles emoji input', () => {
   });
 
   describe('Accessibility', () => {
-    it('textarea has title attribute', () => {
-      const { container } = render(<RdsCompAiTypingSection {...defaultProps} />);
-      const textarea = container.querySelector('.rds-comp-ai-typing-section__input-box');
-      expect(textarea).toHaveAttribute('title', 'Enter your prompt here');
+    it('textarea has an accessible name', () => {
+      render(<RdsCompAiTypingSection {...defaultProps} />);
+      expect(screen.getByRole('textbox', { name: 'Prompt input' })).toBeInTheDocument();
     });
   
     it('has no axe accessibility violations', async () => {
@@ -584,14 +598,15 @@ it('handles emoji input', () => {
       expect(results).toHaveNoViolations();
     });
 
-    it('buttons are keyboard accessible', () => {
+    it('send button is disabled when empty and enabled with text', async () => {
       const onSend = jest.fn();
       const { container } = render(
         <RdsCompAiTypingSection {...defaultProps} onSend={onSend} />
       );
       const sendButton = screen.getByTestId('btn-icon-only');
-      
-      expect(sendButton).toBeVisible();
+      expect(sendButton).toBeDisabled();
+      const textarea = container.querySelector('.rds-comp-ai-typing-section__input-box') as HTMLTextAreaElement;
+      fireEvent.change(textarea, { target: { value: 'Hi' } });
       expect(sendButton).toBeEnabled();
     });
 
@@ -616,6 +631,37 @@ it('handles emoji input', () => {
       const { container } = render(<RdsCompAiTypingSection {...defaultProps} />);
       const textarea = container.querySelector('.rds-comp-ai-typing-section__input-box');
       expect(textarea).toHaveClass('rds-comp-ai-typing-section__input-box--muted-placeholder');
+    });
+  });
+
+  describe('audit fixes', () => {
+    it('uses the placeholder prop over the deprecated placeholderText (G3-148)', () => {
+      const { container } = render(<RdsCompAiTypingSection placeholder="New" placeholderText="Old" />);
+      expect(container.querySelector('textarea')).toHaveAttribute('placeholder', 'New');
+    });
+
+    it('calls the project action callbacks (G3-139)', () => {
+      const onNewProjectClick = jest.fn();
+      const onImportFromFigmaClick = jest.fn();
+      render(
+        <RdsCompAiTypingSection onNewProjectClick={onNewProjectClick} onImportFromFigmaClick={onImportFromFigmaClick} />
+      );
+      fireEvent.click(screen.getByTestId('btn-New Project'));
+      fireEvent.click(screen.getByTestId('btn-Import From Figma'));
+      expect(onNewProjectClick).toHaveBeenCalled();
+      expect(onImportFromFigmaClick).toHaveBeenCalled();
+    });
+
+    it("merges slotProps.autocomplete.sx into the frontend selector", () => {
+      render(<RdsCompAiTypingSection autocompleteOptions={frontendOptions} slotProps={{ autocomplete: { sx: { maxWidth: "400px" } } }} />);
+      expect(screen.getByTestId("rds-autocomplete")).toHaveAttribute("data-sx", JSON.stringify({ maxWidth: "400px" }));
+    });
+
+    it("sends imageSrc over the deprecated previewImage", () => {
+      const onSend = jest.fn();
+      render(<RdsCompAiTypingSection onSend={onSend} imageSrc="new.png" previewImage="old.png" />);
+      fireEvent.click(screen.getByTestId("btn-icon-only"));
+      expect(onSend).toHaveBeenCalledWith("", "new.png");
     });
   });
 });

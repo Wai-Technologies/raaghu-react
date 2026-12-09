@@ -18,7 +18,6 @@ This folder contains all technical guides for the Raaghu Design System. Start wi
 | Guide | What It Covers |
 |-------|---------------|
 | [THEME_INTEGRATION_GUIDE.md](./THEME_INTEGRATION_GUIDE.md) | How to integrate `raaghu-react-themes` into a consuming app |
-| [GRIFFEL_INTEGRATION_GUIDE.md](./GRIFFEL_INTEGRATION_GUIDE.md) | Optional `@griffel/react` notes (superseded; use RaaghuThemeProvider) |
 | [DESIGN_TOKENS_CHANGELOG.md](./DESIGN_TOKENS_CHANGELOG.md) | History of token additions, renames, and removals; guidelines for token authors |
 
 ## Testing
@@ -38,7 +37,7 @@ This folder contains all technical guides for the Raaghu Design System. Start wi
 
 | Guide | What It Covers |
 |-------|---------------|
-| [LOCALIZATION_GUIDE.md](./LOCALIZATION_GUIDE.md) | i18next setup, supported locales, RTL support |
+| [LOCALIZATION_GUIDE.md](./LOCALIZATION_GUIDE.md) | Translating component text, date locales, known gaps |
 
 ---
 
@@ -59,7 +58,7 @@ rds-{name}/
 ├── rds-{name}.scss           # BEM styles using var(--rds-*) CSS variables
 ├── rds-{name}.test.tsx       # Jest unit tests
 ├── rds-{name}.stories.tsx    # Storybook stories with play() tests
-└── rds-{name}.figma.tsx      # Figma Code Connect metadata
+└── rds-{name}.figma.tsx      # Figma Code Connect metadata (optional; not every component has one yet)
 ```
 
 ## BEM Naming Convention
@@ -74,7 +73,7 @@ rds-{name}/
 All color and spacing values come from CSS custom properties injected by `raaghu-react-themes`:
 
 ```scss
-color: var(--rds-primary-700);
+color: var(--rds-color-primary-700);
 background: var(--rds-neutral-50);
 ```
 

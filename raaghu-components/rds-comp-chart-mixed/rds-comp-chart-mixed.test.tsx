@@ -1,34 +1,32 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
-import RdsCompMixedChart from './rds-comp-chart-mixed';
+import RdsCompMixedChart, { type RdsCompMixedChartProps } from './rds-comp-chart-mixed';
+import type { ChartDataset, ChartOptions } from 'chart.js';
 
-// Mock SCSS
 jest.mock('./rds-comp-chart-mixed.scss', () => ({}));
 
-// Mock Chart.js
-jest.mock('chart.js/auto', () => {
-  return jest.fn().mockImplementation((ctx, config) => {
-    return {
-      ctx,
-      config,
-      canvas: {
-        style: {
-          height: '',
-          width: '',
-        },
+jest.mock('chart.js', () => {
+  const MockChart = jest.fn().mockImplementation((ctx, config) => ({
+    ctx,
+    config,
+    canvas: {
+      style: {
+        height: '',
+        width: '',
       },
-      destroy: jest.fn(),
-      update: jest.fn(),
-      resize: jest.fn(),
-      width: 300,
-      height: 300,
-    };
-  });
+    },
+    destroy: jest.fn(),
+    update: jest.fn(),
+    resize: jest.fn(),
+    width: 300,
+    height: 300,
+  }));
+  return { Chart: Object.assign(MockChart, { register: jest.fn(), getChart: jest.fn() }) };
 });
 
-const defaultProps = {
+const defaultProps: RdsCompMixedChartProps = {
   labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
   dataSets: [
     {
@@ -95,7 +93,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('passes dataSets to chart', () => {
-      const customDatasets = [
+      const customDatasets: ChartDataset[] = [
         {
           label: 'Custom',
           type: 'bar',
@@ -143,7 +141,7 @@ describe('RdsCompMixedChart', () => {
 
   describe('Mixed Chart Types', () => {
     it('renders with bar and line datasets mixed', () => {
-      const mixedDatasets = [
+      const mixedDatasets: ChartDataset[] = [
         {
           label: 'Bar',
           type: 'bar',
@@ -164,7 +162,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('renders with multiple bar datasets', () => {
-      const multiBarDatasets = [
+      const multiBarDatasets: ChartDataset[] = [
         {
           label: 'Bar 1',
           type: 'bar',
@@ -185,7 +183,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('renders with multiple line datasets', () => {
-      const multiLineDatasets = [
+      const multiLineDatasets: ChartDataset[] = [
         {
           label: 'Line 1',
           type: 'line',
@@ -206,7 +204,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('renders with bar, line, and area datasets', () => {
-      const complexDatasets = [
+      const complexDatasets: ChartDataset[] = [
         {
           label: 'Bar',
           type: 'bar',
@@ -400,7 +398,7 @@ describe('RdsCompMixedChart', () => {
 
   describe('Color Configuration', () => {
     it('applies custom background colors to bars', () => {
-      const coloredDatasets = [
+      const coloredDatasets: ChartDataset[] = [
         {
           label: 'Colored Bar',
           type: 'bar',
@@ -415,7 +413,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('applies custom border colors to lines', () => {
-      const borderedDatasets = [
+      const borderedDatasets: ChartDataset[] = [
         {
           label: 'Colored Line',
           type: 'line',
@@ -431,7 +429,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('applies gradient colors', () => {
-      const gradientDatasets = [
+      const gradientDatasets: ChartDataset[] = [
         {
           label: 'Gradient',
           type: 'bar',
@@ -504,7 +502,7 @@ describe('RdsCompMixedChart', () => {
 
   describe('Props Variants', () => {
     it('renders with minimal props', () => {
-      const minimalProps = {
+      const minimalProps: RdsCompMixedChartProps = {
         id: 'chart-1',
         labels: ['A', 'B'],
         dataSets: [{ type: 'bar', data: [10, 20] }],
@@ -538,7 +536,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('handles very large data values', () => {
-      const largeData = [
+      const largeData: ChartDataset[] = [
         {
           label: 'Large',
           type: 'bar',
@@ -553,7 +551,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('handles negative data values', () => {
-      const negativeData = [
+      const negativeData: ChartDataset[] = [
         {
           label: 'Negative',
           type: 'bar',
@@ -568,7 +566,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('handles zero values in dataset', () => {
-      const zeroData = [
+      const zeroData: ChartDataset[] = [
         {
           label: 'Zero',
           type: 'bar',
@@ -583,7 +581,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('handles mixed positive and negative values', () => {
-      const mixedData = [
+      const mixedData: ChartDataset[] = [
         {
           label: 'Mixed',
           type: 'bar',
@@ -599,7 +597,7 @@ describe('RdsCompMixedChart', () => {
 
     it('handles null options gracefully', () => {
       const { container } = render(
-        <RdsCompMixedChart {...defaultProps} options={null} />
+        <RdsCompMixedChart {...defaultProps} options={null as unknown as ChartOptions<'bar'>} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
@@ -674,7 +672,6 @@ describe('RdsCompMixedChart', () => {
       const { rerender, container } = render(
         <RdsCompMixedChart {...defaultProps} />
       );
-      const canvas1 = container.querySelector('canvas');
 
       rerender(
         <RdsCompMixedChart
@@ -738,7 +735,7 @@ describe('RdsCompMixedChart', () => {
 
   describe('Plugin Configuration', () => {
     it('processes options with plugins', () => {
-      const optionsWithPlugins = {
+      const optionsWithPlugins: ChartOptions<'bar'> = {
         responsive: true,
         plugins: {
           legend: {
@@ -769,7 +766,6 @@ describe('RdsCompMixedChart', () => {
         <RdsCompMixedChart {...defaultProps} options={options} />
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
-      // Original options should not be mutated
       expect((options.scales as any).x.grid).toBeUndefined();
     });
   });
@@ -825,7 +821,7 @@ describe('RdsCompMixedChart', () => {
 
   describe('Dataset Type Variants', () => {
     it('handles bar type datasets', () => {
-      const barDatasets = [
+      const barDatasets: ChartDataset[] = [
         {
           label: 'Bars',
           type: 'bar',
@@ -840,7 +836,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('handles line type datasets', () => {
-      const lineDatasets = [
+      const lineDatasets: ChartDataset[] = [
         {
           label: 'Lines',
           type: 'line',
@@ -856,7 +852,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('handles area type (line with fill) datasets', () => {
-      const areaDatasets = [
+      const areaDatasets: ChartDataset[] = [
         {
           label: 'Area',
           type: 'line',
@@ -873,7 +869,7 @@ describe('RdsCompMixedChart', () => {
     });
 
     it('handles multiple bar datasets grouped', () => {
-      const groupedBars = [
+      const groupedBars: ChartDataset[] = [
         {
           label: 'Group A',
           type: 'bar',
@@ -892,5 +888,17 @@ describe('RdsCompMixedChart', () => {
       );
       expect(container.querySelector('canvas')).toBeInTheDocument();
     });
+  });
+});
+describe('audit fixes', () => {
+  it('forwards className, ref and rest props to the root div', () => {
+    const ref = React.createRef<HTMLDivElement>();
+    const { container } = render(
+      <RdsCompMixedChart {...(defaultProps as React.ComponentProps<typeof RdsCompMixedChart>)} ref={ref} className="my-class" data-foo="bar" />
+    );
+    const root = container.firstElementChild as HTMLElement;
+    expect(root).toBe(ref.current);
+    expect(root).toHaveClass('rds-comp-chart-mixed', 'my-class');
+    expect(root).toHaveAttribute('data-foo', 'bar');
   });
 });

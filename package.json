@@ -1,7 +1,7 @@
 {
   "name": "@waiin/raaghu-react",
-  "version": "2.0.0",
-  "description": "@waiin/raaghu-react is an React based design system from Raaghu Design System built on top of MUI and Fluent UI. @waiin/raaghu-react employs React, Typescript, Vite, Millions and Storybook features to develop highly customizable UI components and pages, that provides application shells, layouts, elements, components, map and charts.",
+  "version": "2.1.0",
+  "description": "@waiin/raaghu-react is a React design system from the Raaghu Design System, built on MUI. It uses React, TypeScript, Vite and Storybook to provide customizable application shells, layouts, elements, components, maps and charts.",
   "keywords": [
     "react",
     "typescript",
@@ -20,7 +20,10 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/Wai-Technologies/raaghu-react"
+    "url": "git+https://github.com/Wai-Technologies/raaghu-react.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Wai-Technologies/raaghu-react/issues"
   },
   "author": {
     "name": "Wai Technologies",
@@ -29,18 +32,159 @@
   },
   "homepage": "https://waiin.com/raaghu-open-source-design-system",
   "license": "Apache-2.0",
-  "main": "./dist/raaghu-react.umd.js",
-  "module": "./dist/raaghu-react.es.js",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
   "style": "./dist/raaghu-react.css",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/raaghu-react.es.js",
-      "require": "./dist/raaghu-react.umd.js"
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./styles.css": "./dist/raaghu-react.css",
-    "./raaghu-react.css": "./dist/raaghu-react.css"
+    "./raaghu-react.css": "./dist/raaghu-react.css",
+    "./charts": {
+      "import": {
+        "types": "./dist/charts.d.mts",
+        "default": "./dist/charts.mjs"
+      },
+      "require": {
+        "types": "./dist/charts.d.ts",
+        "default": "./dist/charts.cjs"
+      }
+    },
+    "./charts-3d": {
+      "import": {
+        "types": "./dist/charts-3d.d.mts",
+        "default": "./dist/charts-3d.mjs"
+      },
+      "require": {
+        "types": "./dist/charts-3d.d.ts",
+        "default": "./dist/charts-3d.cjs"
+      }
+    },
+    "./editor": {
+      "import": {
+        "types": "./dist/editor.d.mts",
+        "default": "./dist/editor.mjs"
+      },
+      "require": {
+        "types": "./dist/editor.d.ts",
+        "default": "./dist/editor.cjs"
+      }
+    },
+    "./date": {
+      "import": {
+        "types": "./dist/date.d.mts",
+        "default": "./dist/date.mjs"
+      },
+      "require": {
+        "types": "./dist/date.d.ts",
+        "default": "./dist/date.cjs"
+      }
+    },
+    "./kanban": {
+      "import": {
+        "types": "./dist/kanban.d.mts",
+        "default": "./dist/kanban.mjs"
+      },
+      "require": {
+        "types": "./dist/kanban.d.ts",
+        "default": "./dist/kanban.cjs"
+      }
+    },
+    "./timeline": {
+      "import": {
+        "types": "./dist/timeline.d.mts",
+        "default": "./dist/timeline.mjs"
+      },
+      "require": {
+        "types": "./dist/timeline.d.ts",
+        "default": "./dist/timeline.cjs"
+      }
+    },
+    "./video": {
+      "import": {
+        "types": "./dist/video.d.mts",
+        "default": "./dist/video.mjs"
+      },
+      "require": {
+        "types": "./dist/video.d.ts",
+        "default": "./dist/video.cjs"
+      }
+    },
+    "./map": {
+      "import": {
+        "types": "./dist/map.d.mts",
+        "default": "./dist/map.mjs"
+      },
+      "require": {
+        "types": "./dist/map.d.ts",
+        "default": "./dist/map.cjs"
+      }
+    },
+    "./lottie": {
+      "import": {
+        "types": "./dist/lottie.d.mts",
+        "default": "./dist/lottie.mjs"
+      },
+      "require": {
+        "types": "./dist/lottie.d.ts",
+        "default": "./dist/lottie.cjs"
+      }
+    },
+    "./treegrid": {
+      "import": {
+        "types": "./dist/treegrid.d.mts",
+        "default": "./dist/treegrid.mjs"
+      },
+      "require": {
+        "types": "./dist/treegrid.d.ts",
+        "default": "./dist/treegrid.cjs"
+      }
+    },
+    "./raaghu-react-themes/src/styles/index.scss": "./raaghu-react-themes/src/styles/index.scss",
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "charts": [
+        "./dist/charts.d.ts"
+      ],
+      "charts-3d": [
+        "./dist/charts-3d.d.ts"
+      ],
+      "editor": [
+        "./dist/editor.d.ts"
+      ],
+      "date": [
+        "./dist/date.d.ts"
+      ],
+      "kanban": [
+        "./dist/kanban.d.ts"
+      ],
+      "timeline": [
+        "./dist/timeline.d.ts"
+      ],
+      "video": [
+        "./dist/video.d.ts"
+      ],
+      "map": [
+        "./dist/map.d.ts"
+      ],
+      "lottie": [
+        "./dist/lottie.d.ts"
+      ],
+      "treegrid": [
+        "./dist/treegrid.d.ts"
+      ]
+    }
   },
   "sideEffects": [
     "**/*.css",
@@ -52,36 +196,55 @@
   ],
   "files": [
     "dist/",
-    "raaghu-components/",
-    "raaghu-elements/",
-    "raaghu-layouts/",
-    "raaghu-react-themes/",
-    "utils/",
-    "index.ts",
+    "scripts/migrate-v3-imports.mjs",
+    "raaghu-react-themes/src/styles/index.scss",
     "README.md",
+    "AGENTS.md",
+    "llms.txt",
+    "docs/ai/",
+    "docs/TOKENS.md",
     "CHANGELOG.md",
     "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
     "!**/*.stories.*",
     "!**/*.story.*",
+    "!**/*.figma.*",
     "!**/.storybook/",
     "!**/*.test.*",
     "!**/*.spec.*",
-    "!**/stories/"
+    "!**/stories/",
+    "!**/rds-carousel-figma-slide.tsx",
+    "!**/rds-file-uploader-render.tsx",
+    "!**/rds-carousel-figma-slide.d.ts",
+    "!**/rds-file-uploader-render.d.ts"
   ],
   "scripts": {
     "size": "size-limit",
-    "dev": "vite",
+    "check:package": "node scripts/check-package.mjs",
     "build": "vite build && npm run build:types",
     "build:lib": "vite build && npm run build:types",
     "build:types": "node scripts/emit-declarations.js",
     "type-check:declarations": "node scripts/emit-declarations.js --strict",
-    "lint": "eslint .",
-    "preview": "vite preview",
+    "lint": "eslint . && npm run lint:scss && npm run lint:hex && npm run lint:rgba && npm run lint:important && npm run lint:spacing && npm run lint:raw-px && npm run lint:local-dim-px && npm run lint:typography-motion && npm run lint:orphaned-vars && npm run lint:ts-raw-values",
+    "lint:scss": "stylelint \"raaghu-components/**/*.{scss,css}\" \"raaghu-elements/**/*.{scss,css}\" \"raaghu-layouts/**/*.{scss,css}\" \"raaghu-react-themes/**/*.{scss,css}\"",
+    "lint:hex": "node scripts/check-no-hex.mjs",
+    "lint:rgba": "node scripts/check-no-rgba-in-scss.mjs",
+    "lint:important": "node scripts/check-no-important-in-scss.mjs",
+    "lint:spacing": "node scripts/check-spacing-in-scss.mjs",
+    "lint:raw-px": "node scripts/check-raw-px-in-scss.mjs",
+    "lint:local-dim-px": "node scripts/check-local-dim-px-in-scss.mjs",
+    "lint:typography-motion": "node scripts/check-typography-motion-in-scss.mjs",
+    "lint:orphaned-vars": "node scripts/check-orphaned-css-vars.mjs",
+    "lint:ts-raw-values": "node scripts/check-raw-values-in-ts.mjs",
+    "docs:ai": "node scripts/generate-ai-manifest.mjs",
     "test": "jest",
+    "test:consumer-smoke": "node --max-old-space-size=4096 scripts/consumer-smoke.mjs",
+    "test:consumer-isolated": "node scripts/consumer-isolated.mjs",
     "test:visual": "npm run test:storybook",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "test:accessibility": "jest --testPathPattern=accessibility",
+    "test:a11y": "vitest --maxWorkers=1",
     "test:storybook": "vitest --maxWorkers=1",
     "test:ui": "vitest --ui",
     "test:storybook:coverage": "vitest --coverage",
@@ -94,128 +257,320 @@
     "pages:preview": "npm --workspace raaghu-pages run preview",
     "clean": "rimraf node_modules dist storybook-static package-lock.json",
     "clean:install": "npm run clean && npm install",
-    "type-check": "tsc --noEmit",
-    "type-check:all": "tsc --noEmit --project tsconfig.library.json",
+    "type-check": "tsc --noEmit --project tsconfig.library.json",
+    "type-check:all": "tsc --noEmit --project tsconfig.library.json && tsc --noEmit --project tsconfig.charts-3d.json",
     "prepublishOnly": "npm run build && npm run type-check:declarations && npm test -- --ci --maxWorkers=2",
     "test:visual:all": "npm run test:storybook"
   },
   "dependencies": {
+    "clsx": "^2.1.1",
+    "dompurify": "^3.5.0"
+  },
+  "devDependencies": {
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
-    "@griffel/react": "^1.5.30",
-    "@hello-pangea/dnd": "^18.0.1",
-    "@mui/icons-material": "^7.3.11",
-    "@mui/lab": "^7.0.0",
-    "@mui/material": "^7.3.11",
-    "@mui/system": "^7.3.11",
-    "@mui/x-date-pickers": "^8.10.2",
-    "chart.js": "^4.5.0",
-    "date-fns": "^4.1.0",
-    "dayjs": "^1.11.13",
-    "draft-js": "^0.11.7",
-    "draftjs-to-html": "^0.9.1",
-    "emojibase": "^16.0.0",
-    "emojibase-data": "^16.0.3",
-    "html-to-draftjs": "^1.5.0",
-    "immutable": "^4.3.8",
-    "lottie-react": "^2.4.1",
-    "react-color": "^2.19.3",
-    "react-datepicker": "^8.4.0",
-    "react-draft-wysiwyg": "^1.15.0",
-    "react-measure": "^2.5.2",
-    "react-player": "^2.13.0",
-    "react-router-dom": "^7.8.1",
-    "react-svg-worldmap": "^2.0.0-alpha.16",
-    "react-syntax-highlighter": "^15.5.0"
-  },
-  "devDependencies": {
     "@eslint/js": "^9.30.1",
     "@figma/code-connect": "^1.3.4",
-    "@griffel/vite-plugin": "^0.1.13",
+    "@lexical/html": "~0.53.0",
+    "@lexical/link": "~0.53.0",
+    "@lexical/list": "~0.53.0",
+    "@lexical/react": "~0.53.0",
+    "@lexical/rich-text": "~0.53.0",
+    "@lexical/selection": "~0.53.0",
+    "@mui/icons-material": "^7.3.11",
+    "@mui/lab": "^7.0.1-beta.25",
+    "@mui/material": "^7.3.11",
+    "@mui/x-date-pickers": "^8.10.2",
+    "@react-three/fiber": "^9.8.2",
     "@size-limit/preset-small-lib": "^12.1.0",
-    "@storybook/addon-a11y": "^10.4.1",
+    "@storybook/addon-a11y": "^10.6.2",
     "@storybook/addon-coverage": "^3.0.1",
-    "@storybook/addon-docs": "^10.4.1",
-    "@storybook/addon-links": "^10.4.1",
+    "@storybook/addon-docs": "^10.6.2",
     "@storybook/addon-mcp": "^0.6.0",
-    "@storybook/addon-vitest": "^10.4.1",
-    "@storybook/mcp": "^0.7.0",
-    "@storybook/react-vite": "^10.4.1",
+    "@storybook/addon-vitest": "^10.6.2",
+    "@storybook/react-vite": "^10.6.2",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.5.2",
-    "@types/chart.js": "^2.9.41",
     "@types/jest": "^29.5.12",
     "@types/node": "^22.0.0",
     "@types/react": "^19.1.10",
-    "@types/react-color": "^3.0.13",
-    "@types/react-datepicker": "^7.0.0",
     "@types/react-dom": "^19.1.6",
-    "@types/react-measure": "^2.0.12",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^4.6.0",
-    "@vitest/browser": "^4.1.9",
-    "@vitest/runner": "^4.1.7",
+    "@vitest/browser": "^4.1.12",
+    "@vitest/runner": "^4.1.12",
     "axe-core": "^4.8.4",
-    "clsx": "^2.1.1",
+    "chart.js": "^4.6.2",
+    "dayjs": "^1.11.23",
+    "emojibase": "^16.0.0",
+    "emojibase-data": "^16.0.3",
     "eslint": "^9.30.1",
-    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.4.20",
-    "eslint-plugin-storybook": "10.4.1",
+    "eslint-plugin-storybook": "10.6.2",
+    "exceljs": "^4.4.0",
     "globals": "^16.3.0",
     "identity-obj-proxy": "^3.0.0",
     "jest": "^29.7.0",
     "jest-axe": "^8.0.0",
     "jest-environment-jsdom": "^29.7.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "lexical": "~0.53.0",
+    "lottie-react": "^2.4.1",
+    "postcss-scss": "^4.0.9",
     "react": "19.2.5",
     "react-dom": "19.2.5",
+    "react-player": "^3.4.0",
+    "react-router-dom": "^7.18.2",
+    "react-svg-worldmap": "^2.7.0",
+    "react-syntax-highlighter": "^16.1.2",
     "remark-gfm": "^4.0.1",
     "rimraf": "^6.0.1",
     "sass": "^1.89.2",
     "size-limit": "^12.1.0",
-    "storybook": "^10.4.1",
+    "storybook": "^10.6.2",
+    "stylelint": "^16.26.1",
+    "stylelint-config-standard-scss": "^14.0.0",
+    "stylelint-scss": "^6.14.0",
+    "three": "^0.187.0",
     "ts-jest": "^29.1.2",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.35.1",
-    "vite": "^7.0.4",
-    "vite-plugin-dts": "^3.9.1",
-    "vitest": "^4.1.7"
+    "vite": "^7.3.7",
+    "vitest": "^4.1.12"
   },
   "overrides": {
     "sass-embedded": "npm:sass@^1.89.2",
-    "react-draft-wysiwyg": {
-      "react": "$react",
-      "react-dom": "$react-dom"
-    }
-  },
-  "optionalDependencies": {
-    "@rollup/rollup-linux-x64-gnu": "4.9.5"
+    "zod-validation-error": "^4.0.0"
   },
   "peerDependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@mui/icons-material": "^7.0.0",
+    "@mui/material": "^7.0.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "@mui/lab": "^7.0.1-beta.25",
+    "@mui/x-date-pickers": "^8.10.0",
+    "dayjs": "^1.11.13",
+    "chart.js": "^4.5.0",
+    "@react-three/fiber": "^9.8.2",
+    "three": ">=0.156.0",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "lexical": "~0.53.0",
+    "@lexical/html": "~0.53.0",
+    "@lexical/link": "~0.53.0",
+    "@lexical/list": "~0.53.0",
+    "@lexical/react": "~0.53.0",
+    "@lexical/rich-text": "~0.53.0",
+    "@lexical/selection": "~0.53.0",
+    "react-player": "^3.4.0",
+    "react-svg-worldmap": "^2.7.0",
+    "lottie-react": "^2.4.1 || ^3.1.0",
+    "exceljs": "^4.4.0",
+    "jspdf": "^3.0.0 || ^4.0.0",
+    "jspdf-autotable": "^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@mui/lab": {
+      "optional": true
+    },
+    "@mui/x-date-pickers": {
+      "optional": true
+    },
+    "dayjs": {
+      "optional": true
+    },
+    "chart.js": {
+      "optional": true
+    },
+    "@react-three/fiber": {
+      "optional": true
+    },
+    "three": {
+      "optional": true
+    },
+    "@dnd-kit/core": {
+      "optional": true
+    },
+    "@dnd-kit/sortable": {
+      "optional": true
+    },
+    "@dnd-kit/utilities": {
+      "optional": true
+    },
+    "lexical": {
+      "optional": true
+    },
+    "@lexical/html": {
+      "optional": true
+    },
+    "@lexical/link": {
+      "optional": true
+    },
+    "@lexical/list": {
+      "optional": true
+    },
+    "@lexical/react": {
+      "optional": true
+    },
+    "@lexical/rich-text": {
+      "optional": true
+    },
+    "@lexical/selection": {
+      "optional": true
+    },
+    "react-player": {
+      "optional": true
+    },
+    "react-svg-worldmap": {
+      "optional": true
+    },
+    "lottie-react": {
+      "optional": true
+    },
+    "exceljs": {
+      "optional": true
+    },
+    "jspdf": {
+      "optional": true
+    },
+    "jspdf-autotable": {
+      "optional": true
+    }
   },
   "size-limit": [
     {
-      "name": "Elements (all)",
-      "path": "raaghu-elements/index.ts",
-      "limit": "500 kB",
-      "import": "*"
+      "name": "RdsButton only (tree-shaken, deps + peers external)",
+      "path": "dist/index.mjs",
+      "import": "{ RdsButton }",
+      "limit": "2 kB",
+      "ignore": [
+        "clsx",
+        "dompurify",
+        "@emotion/react",
+        "@emotion/styled",
+        "@mui/icons-material",
+        "@mui/material",
+        "react",
+        "react-dom",
+        "@mui/lab",
+        "@mui/x-date-pickers",
+        "dayjs",
+        "chart.js",
+        "@dnd-kit/core",
+        "@dnd-kit/sortable",
+        "@dnd-kit/utilities",
+        "lexical",
+        "@lexical/html",
+        "@lexical/link",
+        "@lexical/list",
+        "@lexical/react",
+        "@lexical/rich-text",
+        "@lexical/selection",
+        "react-player",
+        "react-svg-worldmap",
+        "lottie-react"
+      ]
     },
     {
-      "name": "Components (all)",
-      "path": "raaghu-components/index.ts",
-      "limit": "500 kB",
-      "import": "*"
+      "name": "Full ESM entry (deps + peers external)",
+      "path": "dist/index.mjs",
+      "import": "*",
+      "limit": "250 kB",
+      "ignore": [
+        "clsx",
+        "dompurify",
+        "@emotion/react",
+        "@emotion/styled",
+        "@mui/icons-material",
+        "@mui/material",
+        "react",
+        "react-dom",
+        "@mui/lab",
+        "@mui/x-date-pickers",
+        "dayjs",
+        "chart.js",
+        "@dnd-kit/core",
+        "@dnd-kit/sortable",
+        "@dnd-kit/utilities",
+        "lexical",
+        "@lexical/html",
+        "@lexical/link",
+        "@lexical/list",
+        "@lexical/react",
+        "@lexical/rich-text",
+        "@lexical/selection",
+        "react-player",
+        "react-svg-worldmap",
+        "lottie-react"
+      ]
     },
     {
-      "name": "Themes",
-      "path": "raaghu-react-themes/tokens/design-tokens.ts",
-      "limit": "50 kB",
-      "import": "*"
+      "name": "Charts subpath (deps + peers external)",
+      "path": "dist/charts.mjs",
+      "import": "*",
+      "limit": "20.5 kB",
+      "ignore": [
+        "chart.js",
+        "clsx",
+        "@emotion/react",
+        "@emotion/styled",
+        "@mui/icons-material",
+        "@mui/material",
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "name": "Charts-3d subpath (deps + peers external)",
+      "path": "dist/charts-3d.mjs",
+      "import": "*",
+      "limit": "8.5 kB",
+      "ignore": [
+        "three",
+        "@react-three/fiber",
+        "clsx",
+        "@emotion/react",
+        "@emotion/styled",
+        "@mui/icons-material",
+        "@mui/material",
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "name": "Lottie subpath (deps + peers external)",
+      "path": "dist/lottie.mjs",
+      "import": "*",
+      "limit": "1 kB",
+      "ignore": [
+        "lottie-react",
+        "clsx",
+        "@emotion/react",
+        "@emotion/styled",
+        "@mui/icons-material",
+        "@mui/material",
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "name": "Themes (design tokens)",
+      "path": "dist/raaghu-react-themes/tokens/design-tokens.mjs",
+      "import": "*",
+      "limit": "9 kB"
     }
-  ]
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }
