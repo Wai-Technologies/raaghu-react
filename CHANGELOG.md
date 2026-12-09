@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Breaking (3.0.0): optional feature packages
+## [2.1.0] - 2026-12-09
+
+### Breaking: optional feature packages
 
 - **Specialised components moved to subpath entries.** Import them from:
   - `@waiin/raaghu-react/charts`: the 13 `RdsComp*Chart` components and their prop types
