@@ -33,7 +33,7 @@ jobs:
       - name: install and build storybook
         run: |
           npm install
-          npm run build-storybook
+          NODE_OPTIONS=--max-old-space-size=6144 npm run build-storybook
           # mkdir storybook-static/assets
           # cp .storybook/assets/* storybook-static/assets
           cp web.config storybook-static
