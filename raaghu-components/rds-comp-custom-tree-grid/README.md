@@ -294,6 +294,9 @@ How it stays fast:
 - Scroll state lives in refs; React re-renders only when the visible window moves. Pointer
   events are off during scroll. One click listener for the whole body.
 - Heavy libraries (exceljs, jspdf) load on demand; dnd-kit is bundled only with `rowDragFeature`.
+  `@dnd-kit/core` must still be installed for any `@waiin/raaghu-react/treegrid` import, because
+  the entry re-exports `RowDragHandle`; `exceljs` and `jspdf` + `jspdf-autotable` are needed only
+  when you export.
 
 Rules for consumers: memoize `columns` and `features`; cache `Intl.NumberFormat` instances;
 prefer a fixed numeric `rowHeight` (use `dynamicRowHeight` only when rows wrap); keep `cell`

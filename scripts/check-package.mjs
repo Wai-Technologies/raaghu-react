@@ -83,6 +83,27 @@ for (const f of files.filter((x) => x.path.startsWith('dist/') && /\.(mjs|cjs)$/
   }
 }
 
+// Node ESM cannot resolve an extensionless deep import ("dayjs/plugin/x") into a package that has
+// no "exports" map, so SSR and Vitest break even though bundlers accept it. Write the ".js".
+const hasExportsMap = new Map();
+const exportsMapOf = (name) => {
+  if (!hasExportsMap.has(name)) {
+    const manifest = path.join(root, 'node_modules', name, 'package.json');
+    hasExportsMap.set(name, fs.existsSync(manifest) ? Boolean(JSON.parse(fs.readFileSync(manifest, 'utf8')).exports) : true);
+  }
+  return hasExportsMap.get(name);
+};
+for (const f of files.filter((x) => x.path.startsWith('dist/') && x.path.endsWith('.mjs'))) {
+  const code = fs.readFileSync(path.join(root, f.path), 'utf8');
+  for (const m of code.matchAll(bare)) {
+    const name = packageName(m[1]);
+    const subpath = m[1].slice(name.length);
+    if (subpath && !/\.[cm]?js$|\.json$/.test(subpath) && !exportsMapOf(name)) {
+      fail(`${f.path} imports "${m[1]}" without a file extension; Node ESM cannot resolve it (use "${m[1]}.js")`);
+    }
+  }
+}
+
 for (const f of files) {
   const text = /\.(map|d\.ts|d\.mts)$/.test(f.path) ? fs.readFileSync(path.join(root, f.path), 'utf8') : '';
   if (f.path.endsWith('.map') && /"sourcesContent"\s*:\s*\[\s*"/.test(text)) fail(`Source map embeds source: ${f.path}`);

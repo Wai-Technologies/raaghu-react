@@ -1,6 +1,6 @@
 {
   "name": "@waiin/raaghu-react",
-  "version": "3.0.0",
+  "version": "2.1.0",
   "description": "@waiin/raaghu-react is a React design system from the Raaghu Design System, built on MUI. It uses React, TypeScript, Vite and Storybook to provide customizable application shells, layouts, elements, components, maps and charts.",
   "keywords": [
     "react",
@@ -221,7 +221,6 @@
   "scripts": {
     "size": "size-limit",
     "check:package": "node scripts/check-package.mjs",
-    "dev": "vite",
     "build": "vite build && npm run build:types",
     "build:lib": "vite build && npm run build:types",
     "build:types": "node scripts/emit-declarations.js",
@@ -238,7 +237,6 @@
     "lint:orphaned-vars": "node scripts/check-orphaned-css-vars.mjs",
     "lint:ts-raw-values": "node scripts/check-raw-values-in-ts.mjs",
     "docs:ai": "node scripts/generate-ai-manifest.mjs",
-    "preview": "vite preview",
     "test": "jest",
     "test:consumer-smoke": "node --max-old-space-size=4096 scripts/consumer-smoke.mjs",
     "test:consumer-isolated": "node scripts/consumer-isolated.mjs",
@@ -291,10 +289,8 @@
     "@storybook/addon-a11y": "^10.6.2",
     "@storybook/addon-coverage": "^3.0.1",
     "@storybook/addon-docs": "^10.6.2",
-    "@storybook/addon-links": "^10.6.2",
     "@storybook/addon-mcp": "^0.6.0",
     "@storybook/addon-vitest": "^10.6.2",
-    "@storybook/mcp": "^0.7.0",
     "@storybook/react-vite": "^10.6.2",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
