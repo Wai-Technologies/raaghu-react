@@ -1354,11 +1354,7 @@
   :is(.rds-comp-app-shell--top-nav, .top-nav, .TopNav) {
     .MuiTabs-root,
     .rds-header__navigation,
-    .rds-header__tabs-inline,
-    .rds-appshell-appbar .MuiTabs-root,
-    .rds-header .MuiTabs-root,
-    .MuiAppBar-root .MuiTabs-root,
-    .rds-header__toolbar .MuiTabs-root {
+    .rds-header__tabs-inline {
       position: fixed;
       bottom: 0;
       left: 0;
@@ -1370,26 +1366,27 @@
       box-shadow: var(--rds-elevation-3);
       display: flex;
       width: 100%;
-      .MuiTabs-flexContainer {
-        width: 100%;
-        display: flex;
-        justify-content: space-between;
+    }
+
+    .MuiTabs-flexContainer {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .MuiTab-root {
+      flex: 1;
+      max-width: none;
+      min-width: 0;
+
+      &.Mui-selected {
+        color: var(--rds-color-primary);
+        font-weight: var(--rds-font-weight-semibold);
       }
-      
-      .MuiTab-root {
-        flex: 1;
-        max-width: none;
-        min-width: 0;
-        
-        &.Mui-selected {
-          color: var(--rds-color-primary);
-          font-weight: var(--rds-font-weight-semibold);
-        }
-      }
-      
-      .MuiTabs-indicator {
-        display: none;
-      }
+    }
+
+    .MuiTabs-indicator {
+      display: none;
     }
   }
 }
