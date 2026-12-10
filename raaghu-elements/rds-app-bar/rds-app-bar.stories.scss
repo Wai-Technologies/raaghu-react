@@ -26,6 +26,9 @@ $rds-app-bar-breakpoint-xs: 320px;
   --rds-header-logo-height: var(--rds-size-xl);
   --rds-header-logo-min-width: 120px;
   height: var(--rds-spacing-xl);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
 
   @media (max-width: $rds-app-bar-breakpoint-md) {
     height: var(--rds-spacing-xl);

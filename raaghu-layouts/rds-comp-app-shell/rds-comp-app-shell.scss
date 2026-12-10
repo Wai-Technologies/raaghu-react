@@ -445,7 +445,7 @@
   :is(.rds-comp-app-shell--top-nav, .TopNav) {
     .rds-header__sub-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       grid-gap: var(--rds-spacing-sm);
       padding: var(--rds-spacing-sm) var(--rds-spacing-md);
       justify-content: start;
@@ -585,6 +585,7 @@
     &:is(.rds-comp-app-shell--relaxing, .relaxing).mobile-sidebar-open .sidebar-layout .rds-sidebar__logo {
       display: block;
       width: auto;
+      max-width: 100%;
       height: auto;
       max-height: var(--rds-size-xl);
       object-fit: contain;
@@ -876,6 +877,7 @@
     &.mobile-sidebar-open .sidebar-layout .rds-sidebar__logo {
       display: block;
       width: auto;
+      max-width: 100%;
       height: auto;
       max-height: var(--rds-size-xl);
       object-fit: contain;
@@ -1181,18 +1183,6 @@
 
 @media (min-width: 769px) and (max-width: 833px) {
   :is(.rds-comp-app-shell--top-nav, .TopNav) {
-    .rds-header__navigation,
-    .MuiTabs-root:not(.rds-header__sub-tabs .MuiTabs-root),
-    .rds-appshell-appbar .MuiTabs-root,
-    .rds-header .MuiTabs-root:not(.rds-header__sub-tabs .MuiTabs-root),
-    .MuiAppBar-root .MuiTabs-root:not(.rds-header__sub-tabs .MuiTabs-root) {
-      display: none;
-    }
-    
-    .rds-header__toolbar .MuiTabs-root:not(.rds-header__sub-tabs .MuiTabs-root) {
-      display: none;
-    }
-    
     .rds-header__sub-tabs,
     .rds-header__sub-header {
       display: flex;
@@ -1360,6 +1350,50 @@
   }
 }
 
+@media (min-width: 768px) and (max-width: 1112px) {
+  :is(.rds-comp-app-shell--top-nav, .top-nav, .TopNav) {
+    .MuiTabs-root,
+    .rds-header__navigation,
+    .rds-header__tabs-inline,
+    .rds-appshell-appbar .MuiTabs-root,
+    .rds-header .MuiTabs-root,
+    .MuiAppBar-root .MuiTabs-root,
+    .rds-header__toolbar .MuiTabs-root {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      margin: var(--rds-spacing-none);
+      z-index: var(--rds-z-index-toast, 1700);
+      background: var(--rds-background-paper);
+      border-top: var(--rds-border-width-thin) solid var(--rds-border-default);
+      box-shadow: var(--rds-elevation-3);
+      display: flex;
+      width: 100%;
+      .MuiTabs-flexContainer {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+      }
+      
+      .MuiTab-root {
+        flex: 1;
+        max-width: none;
+        min-width: 0;
+        
+        &.Mui-selected {
+          color: var(--rds-color-primary);
+          font-weight: var(--rds-font-weight-semibold);
+        }
+      }
+      
+      .MuiTabs-indicator {
+        display: none;
+      }
+    }
+  }
+}
+
 @media (min-width: 834px) and (max-width: 1112px) {
   :is(.rds-comp-app-shell--default, .Default, .default) {
     .rds-header__toolbar .MuiIconButton-root[aria-label="menu"] {
@@ -1391,6 +1425,7 @@
       bottom: 0;
       left: 0;
       right: 0;
+      margin: var(--rds-spacing-none);
       z-index: var(--rds-z-index-toast, 1700);
       background: transparent;
       border-top: var(--rds-border-width-thin) solid var(--rds-border-default);

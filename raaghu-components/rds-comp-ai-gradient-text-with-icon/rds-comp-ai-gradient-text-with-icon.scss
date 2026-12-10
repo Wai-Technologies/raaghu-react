@@ -4,7 +4,9 @@
 
   &__logo {
     height: var(--rds-spacing-xl);
-    width: var(--rds-spacing-xl);
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
     margin-right: var(--rds-spacing-sm);
   }
 
