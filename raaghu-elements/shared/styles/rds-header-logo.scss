@@ -1,0 +1,13 @@
+/*
+ * Default size for a logo image placed in the app bar / header logo slot.
+ * Fits the slot height and keeps the wordmark's aspect ratio. `:where()` keeps
+ * the specificity at zero so consumer classes (for example `.rds-story-logo`)
+ * still take precedence.
+ */
+:where(.rds-header__logo) img {
+  display: block;
+  height: var(--rds-header-logo-height, var(--rds-size-xl));
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}

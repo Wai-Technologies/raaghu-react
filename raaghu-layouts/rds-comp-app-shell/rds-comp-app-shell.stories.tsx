@@ -323,13 +323,13 @@ const AppShellStory = (args: any) => {
         <div className="tripane-sidebar rds-story-tripane-layout">
           <div>
             <RdsSidebar
-                  avatarCollapsedSrc={logoSrc}
+              avatarCollapsedSrc={logoSrc}
               user={{ avatarSrc: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face" }}
               open
               items={sidebarItems}
               variant="permanent" embedded
               layout="raaghu"
-              showLogo={false}
+              showLogo
             />
           </div>
           <div className="rds-appshell-add-layout-flex-center">
@@ -493,106 +493,35 @@ const AppShellStory = (args: any) => {
                 padding: '0', 
                 height: '56px'
               }}>
-                <button 
-                  data-active={selectedTab === 0}
-                  style={{ 
-                    background: 'none', 
-                    border: 'none', 
-                    padding: '8px 4px', 
-                    cursor: 'pointer',
-                    flex: 1,
-                    textAlign: 'center',
-                    fontSize: '11px',
-                    fontWeight: selectedTab === 0 ? '600' : '400',
-                    color: selectedTab === 0 ? 'var(--rds-color-primary)' : 'inherit',
-                    minWidth: 0,
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    height: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}
-                  onClick={() => handleTabChange(0)}
-                >
-                  HOME
-                </button>
-                <button 
-                  data-active={selectedTab === 1}
-                  style={{ 
-                    background: 'none', 
-                    border: 'none', 
-                    padding: '8px 4px', 
-                    cursor: 'pointer',
-                    flex: 1,
-                    textAlign: 'center',
-                    fontSize: '11px',
-                    fontWeight: selectedTab === 1 ? '600' : '400',
-                    color: selectedTab === 1 ? 'var(--rds-color-primary)' : 'inherit',
-                    minWidth: 0,
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    height: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}
-                  onClick={() => handleTabChange(1)}
-                >
-                  NEWS
-                </button>
-                <button 
-                  data-active={selectedTab === 2}
-                  style={{ 
-                    background: 'none', 
-                    border: 'none', 
-                    padding: '8px 4px', 
-                    cursor: 'pointer',
-                    flex: 1,
-                    textAlign: 'center',
-                    fontSize: '11px',
-                    fontWeight: selectedTab === 2 ? '600' : '400',
-                    color: selectedTab === 2 ? 'var(--rds-color-primary)' : 'inherit',
-                    minWidth: 0,
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    height: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}
-                  onClick={() => handleTabChange(2)}
-                >
-                  MARKETPLACE
-                </button>
-                <button 
-                  data-active={selectedTab === 3}
-                  style={{ 
-                    background: 'none', 
-                    border: 'none', 
-                    padding: '8px 4px', 
-                    cursor: 'pointer',
-                    flex: 1,
-                    textAlign: 'center',
-                    fontSize: '11px',
-                    fontWeight: selectedTab === 3 ? '600' : '400',
-                    color: selectedTab === 3 ? 'var(--rds-color-primary)' : 'inherit',
-                    minWidth: 0,
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    height: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}
-                  onClick={() => handleTabChange(3)}
-                >
-                  JOBS
-                </button>
+                {(['Home', 'News', 'Marketplace', 'Jobs'] as const).map((label, idx) => (
+                  <button
+                    key={label}
+                    data-active={selectedTab === idx}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      padding: 'var(--rds-spacing-sm) var(--rds-spacing-xs)',
+                      cursor: 'pointer',
+                      flex: 1,
+                      textAlign: 'center',
+                      fontFamily: 'var(--rds-font-family-base)',
+                      fontSize: 'var(--rds-font-size-sm)',
+                      fontWeight: selectedTab === idx ? 'var(--rds-font-weight-semibold)' : 'var(--rds-font-weight-medium)',
+                      color: selectedTab === idx ? 'var(--rds-color-primary)' : 'inherit',
+                      minWidth: 0,
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      height: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                    onClick={() => handleTabChange(idx)}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
             </div>
           )}

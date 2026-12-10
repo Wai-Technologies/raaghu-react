@@ -7,14 +7,17 @@
   
   &__logo {
     flex-shrink: 0;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
     &--small {
-      height: 1.5rem;
+      height: var(--rds-size-lg);
     }
     &--medium {
-      height: 2.5rem;
+      height: calc(var(--rds-size-xl) + var(--rds-size-sm));
     }
     &--large {
-      height: 3.5rem;
+      height: calc(var(--rds-size-2xl) + var(--rds-size-sm));
     }
   }
 

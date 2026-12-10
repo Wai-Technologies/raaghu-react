@@ -56,6 +56,8 @@ jobs:
         run: npm run type-check:declarations
 
       - name: Strict library type-check
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: npm run type-check:all
 
       - name: ESLint (library sources)
