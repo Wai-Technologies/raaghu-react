@@ -2,6 +2,7 @@ import { useId, useMemo, type Ref } from "react";
 import clsx from "clsx";
 import { Chart, type ChartData, type ChartOptions, type Plugin } from "chart.js";
 import RdsBox, { type RdsBoxProps } from "../../raaghu-elements/rds-box/rds-box";
+import { componentTokens } from "../../raaghu-react-themes/tokens/design-tokens";
 import { registerBarChart, registerChartSubTitle } from "../chart-js-register";
 import { getCSSVar, resolveChartData, resolveChartLabel } from "../chart-utils";
 import {
@@ -120,7 +121,31 @@ const RdsCompCylinder3dChart = ({
           ...themed,
           plugins: {
             ...themed.plugins,
+            ...(themed.plugins?.subtitle
+              ? {
+                  subtitle: {
+                    ...themed.plugins.subtitle,
+                    color: getCSSVar("--rds-text-secondary"),
+                  },
+                }
+              : {}),
             tooltip: {
+              xAlign: "center",
+              yAlign: "bottom",
+              caretPadding: Number(componentTokens.chart.cylinder3d.tooltipCaretPadding),
+              padding: {
+                top: Number(componentTokens.chart.cylinder3d.tooltipPaddingY),
+                right: Number(componentTokens.chart.cylinder3d.tooltipPaddingX),
+                bottom: Number(componentTokens.chart.cylinder3d.tooltipPaddingY),
+                left: Number(componentTokens.chart.cylinder3d.tooltipPaddingX),
+              },
+              titleFont: { size: Number(componentTokens.chart.cylinder3d.tooltipFontSize), weight: "bold" },
+              bodyFont: { size: Number(componentTokens.chart.cylinder3d.tooltipFontSize) },
+              titleMarginBottom: Number(componentTokens.chart.cylinder3d.tooltipTitleMarginBottom),
+              boxWidth: Number(componentTokens.chart.cylinder3d.tooltipBoxSize),
+              boxHeight: Number(componentTokens.chart.cylinder3d.tooltipBoxSize),
+              boxPadding: Number(componentTokens.chart.cylinder3d.tooltipBoxPadding),
+              cornerRadius: Number(componentTokens.chart.cylinder3d.tooltipCornerRadius),
               ...themed.plugins?.tooltip,
               backgroundColor: getCSSVar("--rds-tooltip-bg"),
               titleColor: tooltipColor,

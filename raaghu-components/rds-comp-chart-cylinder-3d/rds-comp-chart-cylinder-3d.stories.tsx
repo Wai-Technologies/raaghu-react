@@ -18,15 +18,16 @@ const AGE_GROUPS = [
   "90+",
 ] as const;
 
-const ENROLLMENT_BY_AGE = [
-  42000, 88000, 112000, 96000, 74000, 51000, 28000, 16000, 7500, 2100,
+/** Approximate reported cases per age group, read from the reference chart. */
+const REPORTED_CASES_BY_AGE = [
+  93000, 164000, 112000, 124000, 91000, 37000, 22000, 12000, 7000, 3000,
 ] as const;
 
-const enrollmentCylinderOptions: ChartOptions<"bar"> = {
+const reportedCylinderOptions: ChartOptions<"bar"> = {
   responsive: true,
   maintainAspectRatio: false,
   layout: {
-    padding: { top: 20, right: 44, bottom: 44, left: 44 },
+    padding: { top: 72, right: 44, bottom: 44, left: 44 },
   },
   plugins: {
     legend: { display: false },
@@ -65,7 +66,7 @@ const enrollmentCylinderOptions: ChartOptions<"bar"> = {
         label: (item) => {
           const value = item.parsed.y;
           if (value == null) return "";
-          return `Enrolled: ${value.toLocaleString()}`;
+          return `Reported: ${value.toLocaleString()}`;
         },
       },
     },
@@ -89,15 +90,15 @@ const enrollmentCylinderOptions: ChartOptions<"bar"> = {
     },
     y: {
       beginAtZero: true,
-      max: 120000,
+      max: 200000,
       title: {
         display: true,
-        text: "Enrolled members",
+        text: "Reported cases",
         color: "var(--rds-text-secondary)",
       },
       ticks: {
         color: "var(--rds-text-secondary)",
-        stepSize: 30000,
+        stepSize: 50000,
         callback: (value) => {
           const n = typeof value === "string" ? Number(value) : value;
           if (!Number.isFinite(n)) return value;
@@ -173,12 +174,14 @@ export const Default: Story = {
       justifyContent="center"
       minWidth={0}
     >
-      <RdsCompCylinder3dChart {...args} options={enrollmentCylinderOptions} />
+      <RdsCompCylinder3dChart {...args} options={reportedCylinderOptions} />
     </RdsBox>
   ),
   args: {
     id: "cylinder-3d-default",
-    ariaLabel: "Program enrollment by age group",
+    ariaLabel: "Reported cases by age group",
+    // 400px default plot height plus the 52px extra top padding that fits the title and subtitle.
+    height: 452,
     options: {
       responsive: true,
       maintainAspectRatio: false,
@@ -194,8 +197,8 @@ export const Default: Story = {
       labels: [...AGE_GROUPS],
       datasets: [
         {
-          label: "Enrolled",
-          data: [...ENROLLMENT_BY_AGE],
+          label: "Reported cases",
+          data: [...REPORTED_CASES_BY_AGE],
           backgroundColor: [...CHART_SERIES_VARS.slice(0, AGE_GROUPS.length)],
           borderWidth: 0,
           barPercentage: 0.38,
