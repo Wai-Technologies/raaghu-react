@@ -1,0 +1,131 @@
+.rds-comp-stat-card {
+  .rds-card__additional-content {
+    margin-top: var(--rds-spacing-none);
+  }
+
+  &__body {
+    gap: var(--rds-spacing-sm);
+    padding: var(--rds-spacing-md);
+  }
+
+  &__header {
+    gap: var(--rds-spacing-sm);
+  }
+
+  &__label {
+    margin: var(--rds-spacing-none);
+    color: var(--rds-text-secondary);
+    font-size: var(--rds-font-size-sm);
+    font-weight: var(--rds-font-weight-medium);
+    line-height: var(--rds-line-height-snug);
+  }
+
+  &__icon {
+    color: var(--rds-text-secondary);
+    font-size: var(--rds-size-lg);
+    line-height: var(--rds-line-height-none);
+
+    > svg {
+      font-size: var(--rds-size-lg);
+      width: var(--rds-size-lg);
+      height: var(--rds-size-lg);
+    }
+  }
+
+  &__value {
+    margin: var(--rds-spacing-none);
+    color: var(--rds-text-primary);
+    font-weight: var(--rds-font-weight-bold);
+    line-height: var(--rds-line-height-tight);
+  }
+
+  & &__value--small {
+    font-size: var(--rds-font-size-xl);
+  }
+
+  & &__value--medium {
+    font-size: var(--rds-font-size-2xl);
+  }
+
+  & &__value--large {
+    font-size: var(--rds-font-size-3xl);
+  }
+
+  &__meta {
+    gap: var(--rds-spacing-xs) var(--rds-spacing-sm);
+  }
+
+  &__trend {
+    gap: var(--rds-spacing-xs);
+    font-size: var(--rds-font-size-sm);
+    font-weight: var(--rds-font-weight-medium);
+    line-height: var(--rds-line-height-snug);
+  }
+
+  &__trend-icon {
+    font-size: var(--rds-size-md);
+  }
+
+  &__trend-value {
+    margin: var(--rds-spacing-none);
+    font-size: var(--rds-font-size-sm);
+    font-weight: var(--rds-font-weight-medium);
+    line-height: var(--rds-line-height-snug);
+  }
+
+  &__trend--up {
+    color: var(--rds-success-main);
+
+    .rds-comp-stat-card__trend-value {
+      color: var(--rds-success-main);
+    }
+  }
+
+  &__trend--down {
+    color: var(--rds-error-main);
+
+    .rds-comp-stat-card__trend-value {
+      color: var(--rds-error-main);
+    }
+  }
+
+  &__trend--neutral {
+    color: var(--rds-text-secondary);
+
+    .rds-comp-stat-card__trend-value {
+      color: var(--rds-text-secondary);
+    }
+  }
+
+  &__caption {
+    margin: var(--rds-spacing-none);
+    color: var(--rds-text-secondary);
+    font-size: var(--rds-font-size-sm);
+    font-weight: var(--rds-font-weight-regular);
+    line-height: var(--rds-line-height-snug);
+  }
+
+  &__skeleton--label {
+    font-size: var(--rds-font-size-sm);
+  }
+
+  &__skeleton--value {
+    font-size: var(--rds-font-size-2xl);
+  }
+
+  &__skeleton--trend {
+    font-size: var(--rds-font-size-sm);
+  }
+
+  &--small &__skeleton--value {
+    font-size: var(--rds-font-size-xl);
+  }
+
+  &--medium &__skeleton--value {
+    font-size: var(--rds-font-size-2xl);
+  }
+
+  &--large &__skeleton--value {
+    font-size: var(--rds-font-size-3xl);
+  }
+}
