@@ -2,28 +2,18 @@
   "name": "raaghu-pages",
   "private": true,
   "version": "0.0.0",
+  "description": "Reference app that uses @waiin/raaghu-react the way a consumer would.",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "eslint .",
-    "preview": "vite preview"
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "type-check": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@mui/icons-material": "^7.3.11",
     "react": "19.2.5",
-    "react-dom": "19.2.5"
-  },
-  "devDependencies": {
-    "@eslint/js": "^9.30.1",
-    "@types/react": "^19.1.10",
-    "@types/react-dom": "^19.1.6",
-    "@vitejs/plugin-react": "^4.6.0",
-    "eslint": "^9.30.1",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.4.20",
-    "globals": "^16.3.0",
-    "typescript": "~5.8.3",
-    "typescript-eslint": "^8.35.1",
-    "vite": "^7.0.4"
+    "react-dom": "19.2.5",
+    "react-router-dom": "^7.18.2"
   }
 }

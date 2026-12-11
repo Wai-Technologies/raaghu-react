@@ -1,7 +1,14 @@
 {
-  "files": [],
-  "references": [
-    { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" }
-  ]
+  // Same compiler options as the library (../tsconfig.json), so library source imported
+  // through `@waiin/raaghu-react` type-checks the same way here.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client"],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@waiin/raaghu-react": ["../raaghu-components/index.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts", "../types"],
+  "exclude": []
 }

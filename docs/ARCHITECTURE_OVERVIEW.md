@@ -119,19 +119,11 @@ rds-comp-{layout}/
 └── rds-comp-{layout}.stories.tsx
 ```
 
-### raaghu-pages (demo app)
+### raaghu-pages (reference app)
 
-Vite + React app that imports components via `@raaghu/*` path aliases
-configured in `raaghu-pages/vite.config.ts` and `tsconfig.app.json`.
-
-```
-raaghu-pages/
-├── vite.config.ts             ← @raaghu/* aliases via fileURLToPath
-├── tsconfig.app.json          ← paths mirrors vite aliases (TS type resolution)
-└── src/
-    ├── main.tsx               ← RaaghuThemeProvider + BrowserRouter
-    └── pages/DashboardPage.tsx ← RdsCompAppShell + sidebar + KPI demo
-```
+Vite + React app that imports `@waiin/raaghu-react` exactly as a consumer would. The
+package name is aliased to the library source in `raaghu-pages/vite.config.ts` and
+`raaghu-pages/tsconfig.json`. See `raaghu-pages/README.md` for its folder structure.
 
 ---
 

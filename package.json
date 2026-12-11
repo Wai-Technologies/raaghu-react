@@ -243,7 +243,7 @@
     "pages": "npm --workspace raaghu-pages run dev",
     "pages:dev": "npm --workspace raaghu-pages run dev",
     "pages:build": "npm --workspace raaghu-pages run build",
-    "pages:lint": "npm --workspace raaghu-pages run lint",
+    "pages:type-check": "npm --workspace raaghu-pages run type-check",
     "pages:preview": "npm --workspace raaghu-pages run preview",
     "clean": "rimraf node_modules dist storybook-static package-lock.json",
     "clean:install": "npm run clean && npm install",
