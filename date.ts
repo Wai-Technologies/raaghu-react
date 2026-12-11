@@ -6,6 +6,7 @@ export { DatePickerStyleType, DatePickerLayout } from './raaghu-components/rds-c
 export type { RdsCompDatepickerProps } from './raaghu-components/rds-comp-datepicker/rds-comp-datepicker.types';
 export type {
   RdsCompDateRangePickerProps,
+  RdsDateRangeLabels,
   RdsDateRangePreset,
   RdsDateRangeValue,
 } from './raaghu-components/rds-comp-datepicker/rds-comp-date-range-picker.types';

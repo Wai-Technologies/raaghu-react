@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import dayjs, { type Dayjs } from "dayjs";
 import RdsButton from "../../raaghu-elements/rds-button/rds-button";
-import { DATE_RANGE_FORMATS, DATE_RANGE_LABELS, DAY_KEY_STEPS } from "./rds-comp-date-range-picker.constants";
+import { DATE_RANGE_FORMATS, DAY_KEY_STEPS } from "./rds-comp-date-range-picker.constants";
 import { MonthCalendar } from "./rds-comp-date-range-picker-calendar";
 import {
   applyTime,
   formatRangeText,
   isDayDisabled,
+  isSpanBlocked,
   keyOfDay,
   monthsFor,
   type CalendarSide,
@@ -45,9 +46,9 @@ const RangeList = ({ presets, activeKey, cfg, onPreset, onCustom }: RangeListPro
   );
 
   return (
-    <ul className={`${BLOCK}__ranges`} aria-label={DATE_RANGE_LABELS.quickRanges}>
+    <ul className={`${BLOCK}__ranges`} aria-label={cfg.labels.quickRanges}>
       <li className={`${BLOCK}__ranges-title`} aria-hidden="true">
-        {DATE_RANGE_LABELS.quickSelect}
+        {cfg.labels.quickSelect}
       </li>
       {presets.map((preset, index) => item(presetKey(index), preset.label, () => onPreset(index)))}
       {cfg.showCustomRange && item(CUSTOM_KEY, cfg.customRangeLabel, onCustom)}
@@ -97,6 +98,7 @@ export const RangePanel = ({ committed, presets, cfg, autoFocus, onCommit, onCan
 
   const pick = (day: Dayjs) => {
     const { start, end } = draft;
+    if (isSpanBlocked(day, start, end, cfg)) return;
     if (cfg.single) {
       const single = applyTime(day, start, false, cfg);
       setDraft({ start: single, end: null });
@@ -154,7 +156,7 @@ export const RangePanel = ({ committed, presets, cfg, autoFocus, onCommit, onCan
           : event.key === "PageDown"
             ? day.add(1, unit)
             : null;
-    if (!target || isDayDisabled(target, cfg)) return;
+    if (!target || isDayDisabled(target, cfg) || isSpanBlocked(target, draft.start, draft.end, cfg)) return;
     event.preventDefault();
     const visible = rootRef.current?.querySelector(`[data-date="${keyOfDay(target)}"]:not(:disabled)`);
     if (visible && !event.key.startsWith("Page")) {
@@ -183,7 +185,7 @@ export const RangePanel = ({ committed, presets, cfg, autoFocus, onCommit, onCan
   const dayCount = draft.start && draft.end ? draft.end.startOf("day").diff(draft.start.startOf("day"), "day") + 1 : 0;
   const summary =
     formatRangeText(draft.start, draft.end, cfg) +
-    (dayCount > 1 ? DATE_RANGE_FORMATS.summarySeparator + DATE_RANGE_LABELS.dayCount(dayCount) : "");
+    (dayCount > 1 ? DATE_RANGE_FORMATS.summarySeparator + cfg.labels.dayCount(dayCount) : "");
   const canApply = !!draft.start && (cfg.single || !!draft.end);
   const showFooter = !!summary || !immediate || cfg.showCancel || cfg.showClear;
 
@@ -211,7 +213,7 @@ export const RangePanel = ({ committed, presets, cfg, autoFocus, onCommit, onCan
               time={
                 cfg.timePicker
                   ? {
-                      label: cfg.single ? DATE_RANGE_LABELS.time : DATE_RANGE_LABELS.startTime,
+                      label: cfg.single ? cfg.labels.time : cfg.labels.startTime,
                       value: draft.start,
                       onChange: (next) => setTime("start", next),
                     }
@@ -225,7 +227,7 @@ export const RangePanel = ({ committed, presets, cfg, autoFocus, onCommit, onCan
                 showNext
                 time={
                   cfg.timePicker
-                    ? { label: DATE_RANGE_LABELS.endTime, value: draft.end, onChange: (next) => setTime("end", next) }
+                    ? { label: cfg.labels.endTime, value: draft.end, onChange: (next) => setTime("end", next) }
                     : undefined
                 }
               />

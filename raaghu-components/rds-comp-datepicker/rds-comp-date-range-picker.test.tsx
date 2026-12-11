@@ -135,6 +135,41 @@ describe('RdsCompDateRangePicker', () => {
     expect(end.getMinutes()).toBe(30);
   });
 
+  it('disables days beyond maxSpan once the start is picked', async () => {
+    setup({ ranges: [], maxSpan: 3, defaultValue: { start: base, end: base } });
+    await open();
+    await userEvent.click(dayIn('left', '2026-06-10'));
+    expect(dayIn('left', '2026-06-12')).toBeEnabled();
+    expect(dayIn('left', '2026-06-13')).toBeDisabled();
+    expect(dayIn('left', '2026-06-09')).toBeEnabled();
+  });
+
+  it('disables days short of minSpan and skips short presets', async () => {
+    setup({ minSpan: 3, defaultValue: { start: base, end: base } });
+    await open();
+    expect(screen.queryByRole('button', { name: 'Today' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Last 7 Days' })).toBeInTheDocument();
+    await userEvent.click(dayIn('left', '2026-06-10'));
+    expect(dayIn('left', '2026-06-11')).toBeDisabled();
+    expect(dayIn('left', '2026-06-12')).toBeEnabled();
+  });
+
+  it('rejects a typed range longer than maxSpan', async () => {
+    const onChange = jest.fn();
+    setup({ maxSpan: 3, onChange });
+    await userEvent.type(screen.getByPlaceholderText('Select date range'), '03/01/2026 - 03/09/2026{Enter}');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('translates the built-in texts with labels', async () => {
+    setup({ labels: { quickSelect: 'Schnellwahl', presets: { today: 'Heute' }, previousMonth: 'Voriger Monat' }, defaultValue: { start: base, end: base } });
+    await open();
+    expect(screen.getByText('Schnellwahl')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Heute' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Voriger Monat' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Yesterday' })).toBeInTheDocument();
+  });
+
   it('accepts a typed range', async () => {
     const onChange = jest.fn();
     setup({ onChange });

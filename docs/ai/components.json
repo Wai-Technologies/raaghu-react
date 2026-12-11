@@ -10295,7 +10295,7 @@
           "name": "applyLabel",
           "type": "string",
           "required": false,
-          "default": "Apply",
+          "default": "'Apply'",
           "description": "Text of the Apply button."
         },
         {
@@ -10309,7 +10309,7 @@
           "name": "cancelLabel",
           "type": "string",
           "required": false,
-          "default": "Cancel",
+          "default": "'Cancel'",
           "description": "Text of the Cancel button."
         },
         {
@@ -10323,14 +10323,14 @@
           "name": "clearLabel",
           "type": "string",
           "required": false,
-          "default": "Clear",
+          "default": "'Clear'",
           "description": "Text of the Clear button."
         },
         {
           "name": "customRangeLabel",
           "type": "string",
           "required": false,
-          "default": "Custom Range",
+          "default": "'Custom Range'",
           "description": "Text of the \"Custom Range\" entry."
         },
         {
@@ -10385,6 +10385,12 @@
           "description": "Label above the field."
         },
         {
+          "name": "labels",
+          "type": "RdsDateRangeLabels",
+          "required": false,
+          "description": "Overrides for the built-in texts, such as month and year labels, time labels and screen reader text."
+        },
+        {
           "name": "linkedCalendars",
           "type": "boolean",
           "required": false,
@@ -10404,10 +10410,22 @@
           "description": "Latest selectable date."
         },
         {
+          "name": "maxSpan",
+          "type": "number",
+          "required": false,
+          "description": "Most days a range may cover, counting both ends. Days past the limit are disabled once the start is picked. Ignored in single-date mode."
+        },
+        {
           "name": "minDate",
           "type": "Date",
           "required": false,
           "description": "Earliest selectable date."
+        },
+        {
+          "name": "minSpan",
+          "type": "number",
+          "required": false,
+          "description": "Fewest days a range may cover, counting both ends. Ignored in single-date mode."
         },
         {
           "name": "onCancel",

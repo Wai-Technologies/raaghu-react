@@ -1,8 +1,8 @@
 import dayjs, { type Dayjs } from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat.js";
 import isoWeek from "dayjs/plugin/isoWeek.js";
-import { DATE_RANGE_FORMATS, DATE_RANGE_GRID, DATE_RANGE_LABELS, DATE_RANGE_TIME } from "./rds-comp-date-range-picker.constants";
-import type { RdsDateRangePreset } from "./rds-comp-date-range-picker.types";
+import { DATE_RANGE_FORMATS, DATE_RANGE_GRID, DATE_RANGE_LABELS, DATE_RANGE_TIME, type DateRangeLabels } from "./rds-comp-date-range-picker.constants";
+import type { RdsDateRangeLabels, RdsDateRangePreset } from "./rds-comp-date-range-picker.types";
 
 dayjs.extend(customParseFormat);
 dayjs.extend(isoWeek);
@@ -43,6 +43,9 @@ export interface PanelConfig {
   dropdowns: boolean;
   min?: Dayjs;
   max?: Dayjs;
+  minSpan?: number;
+  maxSpan?: number;
+  labels: DateRangeLabels;
   isInvalidDate?: (date: Date) => boolean;
   firstDay: number;
   format: string;
@@ -94,10 +97,24 @@ export const isDayDisabled = (day: Dayjs, cfg: Pick<PanelConfig, "min" | "max" |
   (!!cfg.max && day.isAfter(cfg.max, "day")) ||
   !!cfg.isInvalidDate?.(day.toDate());
 
-export const getDefaultDateRangePresets = (now: Date = new Date()): RdsDateRangePreset[] => {
+export const mergeLabels = (labels?: RdsDateRangeLabels): DateRangeLabels => ({
+  ...DATE_RANGE_LABELS,
+  ...labels,
+  presets: { ...DATE_RANGE_LABELS.presets, ...labels?.presets },
+});
+
+export const spanDays = (start: Dayjs, end: Dayjs) => end.startOf("day").diff(start.startOf("day"), "day") + 1;
+
+const spanAllowed = (days: number, cfg: Pick<PanelConfig, "minSpan" | "maxSpan">) =>
+  (!cfg.minSpan || days >= cfg.minSpan) && (!cfg.maxSpan || days <= cfg.maxSpan);
+
+export const isSpanBlocked = (day: Dayjs, start: Dayjs | null, end: Dayjs | null, cfg: Pick<PanelConfig, "single" | "minSpan" | "maxSpan">) =>
+  !cfg.single && !!start && !end && !day.isBefore(start, "day") && !spanAllowed(spanDays(start, day), cfg);
+
+export const getDefaultDateRangePresets = (now: Date = new Date(), names: DateRangeLabels["presets"] = DATE_RANGE_LABELS.presets): RdsDateRangePreset[] => {
   const today = dayjs(now);
   const lastMonth = today.subtract(1, "month");
-  const presets = DATE_RANGE_LABELS.presets;
+  const presets = names;
   const span = (start: Dayjs, end: Dayjs): [Date, Date] => [start.startOf("day").toDate(), end.endOf("day").toDate()];
   return [
     { label: presets.today, range: span(today, today) },
@@ -114,6 +131,7 @@ export const resolvePresets = (
   min: Dayjs | undefined,
   max: Dayjs | undefined,
   timePicker: boolean,
+  span: Pick<PanelConfig, "minSpan" | "maxSpan"> = {},
 ): ResolvedPreset[] =>
   source.flatMap(({ label, range: [from, to] }) => {
     let start = timePicker ? dayjs(from) : dayjs(from).startOf("day");
@@ -121,7 +139,7 @@ export const resolvePresets = (
     if (min && start.isBefore(min, "day")) start = min.startOf("day");
     if (max && end.isAfter(max, "day")) end = max.endOf("day");
     const outOfBounds = (!!min && end.isBefore(min, "day")) || (!!max && start.isAfter(max, "day"));
-    return outOfBounds || start.isAfter(end) ? [] : [{ label, start, end }];
+    return outOfBounds || start.isAfter(end) || !spanAllowed(spanDays(start, end), span) ? [] : [{ label, start, end }];
   });
 
 export const buildMonthGrid = (month: Dayjs, firstDay: number): Dayjs[][] => {
@@ -151,7 +169,7 @@ export const parseTypedRange = (text: string, cfg: PanelConfig): DateRangeDraft 
   const parsed = parts.map((part) => dayjs(part.trim(), cfg.format, true));
   if (!parsed.every((date) => date.isValid() && !isDayDisabled(date, cfg))) return null;
   const [start, end] = parsed;
-  if (end?.isBefore(start)) return null;
+  if (end?.isBefore(start) || (end && !spanAllowed(spanDays(start, end), cfg))) return null;
   return {
     start: cfg.timePicker ? start : start.startOf("day"),
     end: cfg.single ? null : cfg.timePicker ? end : end.endOf("day"),

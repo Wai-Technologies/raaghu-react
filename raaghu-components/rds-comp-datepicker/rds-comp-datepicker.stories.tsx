@@ -107,6 +107,8 @@ const RANGE_CONTROLS: Partial<Record<RangeProp, RangeControl>> = {
     timePicker24Hour: { control: 'boolean' },
     timePickerSeconds: { control: 'boolean' },
     timePickerIncrement: { control: { type: 'number', min: 1, max: 30, step: 1 } },
+    minSpan: { control: { type: 'number', min: 1, step: 1 } },
+    maxSpan: { control: { type: 'number', min: 1, step: 1 } },
     firstDay: { control: 'select', options: [0, 1, 2, 3, 4, 5, 6] },
     opens: { control: 'select', options: ['left', 'right', 'center'] },
     drops: { control: 'select', options: ['down', 'up'] },
@@ -182,6 +184,35 @@ export const MinMaxAndUnlinked = rangeStory(
     },
     ['label', 'disabled', 'linkedCalendars', 'showCancel', 'opens', 'drops'],
     'Dates outside `minDate` and `maxDate` are disabled and presets are clipped to them. The calendars move independently.',
+);
+
+export const LimitedRangeLength = rangeStory(
+    { label: 'Report window', minSpan: 2, maxSpan: 14, showCancel: true },
+    ['label', 'disabled', 'minSpan', 'maxSpan', 'showCancel', 'autoApply'],
+    'A range must cover between `minSpan` and `maxSpan` days, counting both ends. Days outside the limit are disabled once the start is picked, and quick ranges that do not fit are hidden.',
+);
+
+export const TranslatedLabels = rangeStory(
+    {
+        label: 'Zeitraum',
+        showCancel: true,
+        firstDay: 1,
+        locale: 'de',
+        applyLabel: 'Übernehmen',
+        cancelLabel: 'Abbrechen',
+        labels: {
+            placeholderRange: 'Zeitraum wählen',
+            quickSelect: 'Schnellauswahl',
+            customRange: 'Benutzerdefiniert',
+            dialog: 'Zeitraum auswählen',
+            previousMonth: 'Voriger Monat',
+            nextMonth: 'Nächster Monat',
+            dayCount: (count: number) => `${count} Tage`,
+            presets: { today: 'Heute', yesterday: 'Gestern', last7Days: 'Letzte 7 Tage', last30Days: 'Letzte 30 Tage', thisMonth: 'Dieser Monat', lastMonth: 'Letzter Monat' },
+        },
+    },
+    ['label', 'disabled', 'showCancel'],
+    'Pass `labels` to translate the built-in texts and `locale` for month and weekday names. Keys you leave out keep their English default.',
 );
 
 export const Inline = rangeStory(

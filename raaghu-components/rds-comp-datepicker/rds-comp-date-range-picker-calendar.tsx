@@ -7,10 +7,11 @@ import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import RdsButton from "../../raaghu-elements/rds-button/rds-button";
 import RdsIconButton from "../../raaghu-elements/rds-icon-button/rds-icon-button";
 import RdsSelect from "../../raaghu-elements/rds-select/rds-select";
-import { DATE_RANGE_GRID, DATE_RANGE_LABELS, DATE_RANGE_TIME } from "./rds-comp-date-range-picker.constants";
+import { DATE_RANGE_GRID, DATE_RANGE_TIME } from "./rds-comp-date-range-picker.constants";
 import {
   buildMonthGrid,
   isDayDisabled,
+  isSpanBlocked,
   keyOfDay,
   pad,
   range,
@@ -106,7 +107,7 @@ const TimeSelect = ({ label, value, onChange, cfg }: TimeSelectProps) => {
   return (
     <div className={`${BLOCK}__time`} role="group" aria-label={label}>
       <UnitSelect
-        label={`${label} ${DATE_RANGE_LABELS.hour}`}
+        label={`${label} ${cfg.labels.hour}`}
         value={cfg.use24 ? current.hour() : hour12}
         options={cfg.use24 ? range(0, hours) : range(1, hours12 + 1)}
         disabled={disabled}
@@ -114,7 +115,7 @@ const TimeSelect = ({ label, value, onChange, cfg }: TimeSelectProps) => {
       />
       <span aria-hidden="true">:</span>
       <UnitSelect
-        label={`${label} ${DATE_RANGE_LABELS.minute}`}
+        label={`${label} ${cfg.labels.minute}`}
         value={current.minute()}
         options={minuteOptions}
         disabled={disabled}
@@ -124,7 +125,7 @@ const TimeSelect = ({ label, value, onChange, cfg }: TimeSelectProps) => {
         <>
           <span aria-hidden="true">:</span>
           <UnitSelect
-            label={`${label} ${DATE_RANGE_LABELS.second}`}
+            label={`${label} ${cfg.labels.second}`}
             value={current.second()}
             options={range(0, seconds)}
             disabled={disabled}
@@ -134,11 +135,11 @@ const TimeSelect = ({ label, value, onChange, cfg }: TimeSelectProps) => {
       )}
       {!cfg.use24 && (
         <UnitSelect
-          label={`${label} ${DATE_RANGE_LABELS.meridiem}`}
-          value={pm ? DATE_RANGE_LABELS.pm : DATE_RANGE_LABELS.am}
-          options={[DATE_RANGE_LABELS.am, DATE_RANGE_LABELS.pm]}
+          label={`${label} ${cfg.labels.meridiem}`}
+          value={pm ? cfg.labels.pm : cfg.labels.am}
+          options={[cfg.labels.am, cfg.labels.pm]}
           disabled={disabled}
-          onChange={(v) => onChange(current.hour(withMeridiem(current.hour(), v === DATE_RANGE_LABELS.pm)))}
+          onChange={(v) => onChange(current.hour(withMeridiem(current.hour(), v === cfg.labels.pm)))}
         />
       )}
     </div>
@@ -186,9 +187,9 @@ const YearView = ({ years, selected, cfg, onSelect }: YearViewProps) => {
   return (
     <>
       <div className={`${BLOCK}__header`}>
-        <div className={`${BLOCK}__title ${BLOCK}__title--static`}>{DATE_RANGE_LABELS.selectYear}</div>
+        <div className={`${BLOCK}__title ${BLOCK}__title--static`}>{cfg.labels.selectYear}</div>
       </div>
-      <div className={`${BLOCK}__years`} role="group" aria-label={DATE_RANGE_LABELS.years} ref={boxRef}>
+      <div className={`${BLOCK}__years`} role="group" aria-label={cfg.labels.years} ref={boxRef}>
         {years.map((year) => (
           <PickerButton
             key={year}
@@ -218,21 +219,21 @@ const MonthView = ({ year, month, cfg, onYearChange, onChooseYear, onSelect }: M
     <div className={`${BLOCK}__header`}>
       <NavButton
         direction="prev"
-        label={DATE_RANGE_LABELS.previousYear}
+        label={cfg.labels.previousYear}
         disabled={!!cfg.min && year <= cfg.min.year()}
         onClick={() => onYearChange(year - 1)}
       />
-      <TitleButton label={DATE_RANGE_LABELS.chooseYear(year)} onClick={onChooseYear}>
+      <TitleButton label={cfg.labels.chooseYear(year)} onClick={onChooseYear}>
         {year}
       </TitleButton>
       <NavButton
         direction="next"
-        label={DATE_RANGE_LABELS.nextYear}
+        label={cfg.labels.nextYear}
         disabled={!!cfg.max && year >= cfg.max.year()}
         onClick={() => onYearChange(year + 1)}
       />
     </div>
-    <div className={`${BLOCK}__months`} role="group" aria-label={DATE_RANGE_LABELS.monthsOf(year)}>
+    <div className={`${BLOCK}__months`} role="group" aria-label={cfg.labels.monthsOf(year)}>
       {range(0, DATE_RANGE_GRID.monthsInYear).map((index) => {
         const target = dayjs(new Date(year, index, 1));
         return (
@@ -300,7 +301,7 @@ const DayCell = ({ day, month, side, draft, previewEnd, today, tabTarget, cfg, o
         )}
         aria-label={cfg.fmt.day(day)}
         aria-current={isToday ? "date" : undefined}
-        disabled={isDayDisabled(day, cfg)}
+        disabled={isDayDisabled(day, cfg) || isSpanBlocked(day, start, end, cfg)}
         tabIndex={day.isSame(tabTarget, "day") ? 0 : -1}
         onClick={() => onPick(day)}
         onMouseEnter={() => onHover(day)}
@@ -381,22 +382,22 @@ export const MonthCalendar = ({
   const renderDays = () => (
     <>
       <div className={`${BLOCK}__header`}>
-        <NavButton direction="prev" label={DATE_RANGE_LABELS.previousMonth} disabled={prevDisabled} hidden={!showPrev} onClick={() => onShift(-1)} />
+        <NavButton direction="prev" label={cfg.labels.previousMonth} disabled={prevDisabled} hidden={!showPrev} onClick={() => onShift(-1)} />
         {cfg.dropdowns ? (
           <div className={`${BLOCK}__dropdowns`}>
-            <TitleButton chip label={DATE_RANGE_LABELS.chooseMonth(cfg.fmt.monthName(month.month()))} onClick={openMonths}>
+            <TitleButton chip label={cfg.labels.chooseMonth(cfg.fmt.monthName(month.month()))} onClick={openMonths}>
               {cfg.fmt.monthName(month.month())}
             </TitleButton>
-            <TitleButton chip label={DATE_RANGE_LABELS.chooseYear(month.year())} onClick={() => openYears("days")}>
+            <TitleButton chip label={cfg.labels.chooseYear(month.year())} onClick={() => openYears("days")}>
               {month.year()}
             </TitleButton>
           </div>
         ) : (
-          <TitleButton label={DATE_RANGE_LABELS.chooseMonth(title)} onClick={openMonths}>
+          <TitleButton label={cfg.labels.chooseMonth(title)} onClick={openMonths}>
             {title}
           </TitleButton>
         )}
-        <NavButton direction="next" label={DATE_RANGE_LABELS.nextMonth} disabled={nextDisabled} hidden={!showNext} onClick={() => onShift(1)} />
+        <NavButton direction="next" label={cfg.labels.nextMonth} disabled={nextDisabled} hidden={!showNext} onClick={() => onShift(1)} />
       </div>
       <table
         className={clsx(`${BLOCK}__grid`, cfg.weekNumbers && `${BLOCK}__grid--weeks`)}
@@ -406,7 +407,7 @@ export const MonthCalendar = ({
       >
         <thead>
           <tr>
-            {cfg.weekNumbers && <th scope="col" className={`${BLOCK}__week-head`} aria-label={DATE_RANGE_LABELS.week} />}
+            {cfg.weekNumbers && <th scope="col" className={`${BLOCK}__week-head`} aria-label={cfg.labels.week} />}
             {cfg.fmt.weekdays.map((name, index) => (
               <th key={index} scope="col" className={`${BLOCK}__weekday`}>
                 {name}

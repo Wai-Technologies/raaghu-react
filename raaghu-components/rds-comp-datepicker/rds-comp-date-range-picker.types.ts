@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import type { SxProps, Theme } from "@mui/material";
+import type { DateRangeLabels } from "./rds-comp-date-range-picker.constants";
 
 /** A selected date range. `end` is `null` while only the start is picked; both are `null` when empty. */
 export interface RdsDateRangeValue {
@@ -14,6 +15,12 @@ export interface RdsDateRangePreset {
   /** Inclusive `[start, end]` of the range. */
   range: [Date, Date];
 }
+
+/** Overrides for the built-in texts. Any key you leave out keeps its English default. */
+export type RdsDateRangeLabels = Partial<Omit<DateRangeLabels, "presets">> & {
+  /** Names of the default quick-select ranges. */
+  presets?: Partial<DateRangeLabels["presets"]>;
+};
 
 export interface RdsCompDateRangePickerProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "children" | "defaultValue"> {
@@ -57,6 +64,10 @@ export interface RdsCompDateRangePickerProps
   showWeekNumbers?: boolean;
   /** Replaces the month title with month and year dropdowns. @default false */
   showDropdowns?: boolean;
+  /** Fewest days a range may cover, counting both ends. Ignored in single-date mode. */
+  minSpan?: number;
+  /** Most days a range may cover, counting both ends. Days past the limit are disabled once the start is picked. Ignored in single-date mode. */
+  maxSpan?: number;
   /** Earliest selectable date. */
   minDate?: Date;
   /** Latest selectable date. */
@@ -87,6 +98,8 @@ export interface RdsCompDateRangePickerProps
   disabled?: boolean;
   /** Shows the clear button inside the field when a value is set. @default false */
   clearable?: boolean;
+  /** Overrides for the built-in texts, such as month and year labels, time labels and screen reader text. */
+  labels?: RdsDateRangeLabels;
   /** Text of the Apply button. @default 'Apply' */
   applyLabel?: string;
   /** Text of the Cancel button. @default 'Cancel' */

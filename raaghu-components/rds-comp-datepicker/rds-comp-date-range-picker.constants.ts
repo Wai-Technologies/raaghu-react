@@ -36,7 +36,9 @@ export const DATE_RANGE_LABELS = {
   chooseYear: (year: number) => `${year}, choose year`,
   monthsOf: (year: number) => `Months of ${year}`,
   dayCount: (count: number) => `${count} days`,
-} as const;
+};
+
+export type DateRangeLabels = typeof DATE_RANGE_LABELS;
 
 export const DATE_RANGE_DEFAULTS = {
   separator: " - ",

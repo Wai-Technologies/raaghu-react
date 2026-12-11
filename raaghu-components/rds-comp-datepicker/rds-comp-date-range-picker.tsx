@@ -6,13 +6,14 @@ import ClickAwayListener from "@mui/material/ClickAwayListener";
 import Paper from "@mui/material/Paper";
 import Popper from "@mui/material/Popper";
 import { CustomInputWithClear } from "./CustomInputWithClear";
-import { DATE_RANGE_DEFAULTS, DATE_RANGE_LABELS } from "./rds-comp-date-range-picker.constants";
+import { DATE_RANGE_DEFAULTS } from "./rds-comp-date-range-picker.constants";
 import { RangePanel } from "./rds-comp-date-range-picker-panel";
 import {
   buildDefaultFormat,
   createDateFormatters,
   formatRangeText,
   getDefaultDateRangePresets,
+  mergeLabels,
   parseTypedRange,
   resolvePresets,
   type DateRangeDraft,
@@ -35,8 +36,11 @@ const RdsCompDateRangePicker = ({
   onCancel,
   onOpenChange,
   ranges,
+  labels,
+  minSpan,
+  maxSpan,
   showCustomRangeLabel = true,
-  customRangeLabel = DATE_RANGE_LABELS.customRange,
+  customRangeLabel,
   singleDatePicker = false,
   timePicker = false,
   timePicker24Hour = true,
@@ -64,9 +68,9 @@ const RdsCompDateRangePicker = ({
   required,
   disabled,
   clearable = false,
-  applyLabel = DATE_RANGE_LABELS.apply,
-  cancelLabel = DATE_RANGE_LABELS.cancel,
-  clearLabel = DATE_RANGE_LABELS.clear,
+  applyLabel,
+  cancelLabel,
+  clearLabel,
   openPickerIcon,
   className,
   sx,
@@ -88,6 +92,7 @@ const RdsCompDateRangePicker = ({
   const min = useMemo(() => (minDate ? dayjs(minDate) : undefined), [minDate]);
   const max = useMemo(() => (maxDate ? dayjs(maxDate) : undefined), [maxDate]);
   const fmt = useMemo(() => createDateFormatters(locale, firstDay), [locale, firstDay]);
+  const text = useMemo(() => mergeLabels(labels), [labels]);
   const formatString = format ?? buildDefaultFormat(timePicker, timePicker24Hour, timePickerSeconds);
 
   const cfg = useMemo<PanelConfig>(
@@ -106,27 +111,30 @@ const RdsCompDateRangePicker = ({
       dropdowns: showDropdowns,
       min,
       max,
+      minSpan,
+      maxSpan,
+      labels: text,
       isInvalidDate,
       firstDay,
       format: formatString,
       separator,
-      customRangeLabel,
+      customRangeLabel: customRangeLabel ?? text.customRange,
       showCustomRange: showCustomRangeLabel,
-      applyLabel,
-      cancelLabel,
-      clearLabel,
+      applyLabel: applyLabel ?? text.apply,
+      cancelLabel: cancelLabel ?? text.cancel,
+      clearLabel: clearLabel ?? text.clear,
       fmt,
     }),
     [
       singleDatePicker, timePicker, timePicker24Hour, timePickerSeconds, timePickerIncrement, autoApply, showCancel,
-      showClearButton, alwaysShowCalendars, linkedCalendars, showWeekNumbers, showDropdowns, min, max, isInvalidDate,
+      showClearButton, alwaysShowCalendars, linkedCalendars, showWeekNumbers, showDropdowns, min, max, minSpan, maxSpan, text, isInvalidDate,
       firstDay, formatString, separator, customRangeLabel, showCustomRangeLabel, applyLabel, cancelLabel, clearLabel, fmt,
     ],
   );
 
   const presets = useMemo(
-    () => resolvePresets(ranges ?? getDefaultDateRangePresets(), min, max, timePicker),
-    [ranges, min, max, timePicker],
+    () => resolvePresets(ranges ?? getDefaultDateRangePresets(new Date(), text.presets), min, max, timePicker, { minSpan, maxSpan }),
+    [ranges, min, max, timePicker, minSpan, maxSpan, text],
   );
 
   const setOpen = (next: boolean) => {
@@ -203,10 +211,10 @@ const RdsCompDateRangePicker = ({
                   commitTyped(typed);
                 } else if (event.key === "Escape" && open) dismiss(false);
               }}
-              placeholder={placeholder ?? (singleDatePicker ? DATE_RANGE_LABELS.placeholderSingle : DATE_RANGE_LABELS.placeholderRange)}
+              placeholder={placeholder ?? (singleDatePicker ? text.placeholderSingle : text.placeholderRange)}
               isDisabled={disabled}
               aria-required={required ? "true" : undefined}
-              aria-label={label ? undefined : (placeholder ?? DATE_RANGE_LABELS.placeholderRange)}
+              aria-label={label ? undefined : (placeholder ?? text.placeholderRange)}
               showClearDate={clearable}
               clearDate={() => commit(null, null)}
               openPickerIcon={openPickerIcon}
@@ -221,7 +229,7 @@ const RdsCompDateRangePicker = ({
                   <Paper
                     elevation={0}
                     role="dialog"
-                    aria-label={DATE_RANGE_LABELS.dialog}
+                    aria-label={text.dialog}
                     className={`rds-datepicker__calendar ${BLOCK}__paper`}
                     onKeyDown={(event: KeyboardEvent) => {
                       if (event.key !== "Escape") return;
