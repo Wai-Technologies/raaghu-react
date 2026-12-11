@@ -1,5 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import { DocsContainer, type DocsContainerProps } from '@storybook/addon-docs/blocks';
+import React, { Component, useEffect, useState, type ReactNode } from 'react';
+import {
+  AnchorMdx,
+  CodeOrSourceMdx,
+  Docs,
+  DocsContainer,
+  HeadersMdx,
+  type DocsContainerProps,
+} from '@storybook/addon-docs/blocks';
+import { MDXProvider } from '@storybook/addon-docs/mdx-react-shim';
+import { renderElement, unmountElement } from '@storybook/react-dom-shim';
 import { create, themes } from 'storybook/theming/create';
 import {
   getStorybookThemeFromUrl,
@@ -54,4 +63,63 @@ export function RaaghuDocsContainer({ children, context }: DocsContainerProps) {
   }, [context]);
 
   return React.createElement(DocsContainer, { context, theme: getDocsTheme(mode) }, children);
+}
+
+class DocsErrorBoundary extends Component<{ showException: (err: Error) => void; children?: ReactNode }, { hasError: boolean }> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(err: Error) {
+    this.props.showException(err);
+  }
+
+  render() {
+    return this.state.hasError ? null : this.props.children;
+  }
+}
+
+const docsKeys = new WeakMap<object, number>();
+let nextDocsKey = 0;
+const docsKeyFor = (context: object) => {
+  if (!docsKeys.has(context)) docsKeys.set(context, (nextDocsKey += 1));
+  return docsKeys.get(context);
+};
+
+/**
+ * Same as Storybook's DocsRenderer, but keeps the docs tree mounted when the docs page
+ * re-renders (e.g. on a theme/globals change). Storybook's renderer uses
+ * `key={Math.random()}`, which remounts every story while they are re-rendering for the
+ * new globals; its teardown then gives up and calls `location.reload()`, so the whole
+ * Docs page reloaded on every light/dark switch. The key now only changes when a
+ * different docs page (a new docs context) is rendered.
+ */
+export class RaaghuDocsRenderer {
+  render = (
+    context: DocsContainerProps['context'],
+    docsParameter: Record<string, unknown> & { components?: Record<string, unknown> },
+    element: HTMLElement,
+  ) => {
+    const components = { code: CodeOrSourceMdx, a: AnchorMdx, ...HeadersMdx, ...docsParameter?.components };
+    return new Promise<void>((resolve, reject) => {
+      renderElement(
+        React.createElement(
+          DocsErrorBoundary,
+          { showException: reject, key: docsKeyFor(context) },
+          React.createElement(
+            MDXProvider,
+            { components } as React.ComponentProps<typeof MDXProvider>,
+            React.createElement(Docs, { context, docsParameter } as React.ComponentProps<typeof Docs>),
+          ),
+        ),
+        element,
+      ).then(() => resolve());
+    });
+  };
+
+  unmount = (element: HTMLElement) => {
+    unmountElement(element);
+  };
 }
