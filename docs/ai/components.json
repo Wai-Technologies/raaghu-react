@@ -1,6 +1,6 @@
 {
   "package": "@waiin/raaghu-react",
-  "version": "3.0.0",
+  "version": "2.1.0",
   "components": [
     {
       "name": "RdsButton",
@@ -27,7 +27,7 @@
         },
         {
           "name": "color",
-          "type": "OverridableStringUnion<\"inherit\" | \"primary\" | \"secondary\" | \"success\" | \"error\" | \"info\" | \"warning\", ButtonPropsColorOverrides>",
+          "type": "OverridableStringUnion<\"error\" | \"inherit\" | \"primary\" | \"secondary\" | \"success\" | \"info\" | \"warning\", ButtonPropsColorOverrides>",
           "required": false,
           "default": "primary",
           "description": "Button color. `'info'` is deprecated; use `'primary'`."
@@ -275,7 +275,7 @@
       "props": [
         {
           "name": "component",
-          "type": "(ElementType & \"symbol\") | (ElementType & \"object\") | (ElementType & \"text\") | (ElementType & \"style\") | (ElementType & \"button\") | ... 175 more ...",
+          "type": "(ElementType & \"symbol\") | (ElementType & \"object\") | (ElementType & \"text\") | (ElementType & \"style\") | (ElementType & \"button\") | ... 386 more ...",
           "required": false,
           "description": "Root element or component to render, e.g. `\"a\"` together with `href` for a link chip."
         }
@@ -1308,7 +1308,7 @@
         },
         {
           "name": "color",
-          "type": "\"primary\" | \"secondary\" | \"success\" | \"error\" | \"info\" | \"warning\" | \"default\" | \"danger\" | \"light\" | \"tertiary\"",
+          "type": "\"error\" | \"primary\" | \"secondary\" | \"success\" | \"info\" | \"warning\" | \"light\" | \"default\" | \"danger\" | \"tertiary\"",
           "required": false,
           "description": "Palette used for standalone / BEM styling.\nPrefer this over `colorVariant`. `'danger'` is deprecated; use `'error'`."
         },
@@ -1359,7 +1359,7 @@
         },
         {
           "name": "variant",
-          "type": "OverridableStringUnion<\"standard\" | \"dot\", BadgePropsVariantOverrides> | BadgeStyleVariant",
+          "type": "OverridableStringUnion<\"dot\" | \"standard\", BadgePropsVariantOverrides> | BadgeStyleVariant",
           "required": false,
           "description": "MUI badge variant (`standard` | `dot`), or the visual style (`primary` | `outline` | `transparent`). Preferred over `styleType`."
         }
@@ -1594,7 +1594,7 @@
         },
         {
           "name": "variant",
-          "type": "\"standard\" | \"default\" | \"confirm\"",
+          "type": "\"default\" | \"standard\" | \"confirm\"",
           "required": false,
           "default": "default",
           "description": "`confirm` is the centred layout with primary/secondary buttons."
@@ -1905,7 +1905,7 @@
       "props": [
         {
           "name": "color",
-          "type": "OverridableStringUnion<\"success\" | \"error\" | \"info\" | \"warning\" | Color, FabPropsColorOverrides>",
+          "type": "OverridableStringUnion<\"error\" | \"success\" | \"info\" | \"warning\" | Color, FabPropsColorOverrides>",
           "required": false,
           "description": "FAB color. `'info'` is deprecated; use `'primary'`."
         },
@@ -2532,7 +2532,7 @@
         },
         {
           "name": "color",
-          "type": "\"primary\" | \"secondary\" | \"success\" | \"error\" | \"info\" | \"warning\"",
+          "type": "\"error\" | \"primary\" | \"secondary\" | \"success\" | \"info\" | \"warning\"",
           "required": false,
           "default": "primary",
           "description": "Palette color of the indicator."
@@ -2551,7 +2551,7 @@
         },
         {
           "name": "mode",
-          "type": "\"indeterminate\" | \"determinate\" | \"buffer\" | \"query\"",
+          "type": "\"buffer\" | \"indeterminate\" | \"determinate\" | \"query\"",
           "required": false,
           "description": "Progress mode: determinate, indeterminate, buffer or query."
         },
@@ -3252,7 +3252,7 @@
       "props": [
         {
           "name": "color",
-          "type": "OverridableStringUnion<\"primary\" | \"secondary\" | \"success\" | \"error\" | \"info\" | \"warning\" | \"default\", SwitchPropsColorOverrides>",
+          "type": "OverridableStringUnion<\"error\" | \"primary\" | \"secondary\" | \"success\" | \"info\" | \"warning\" | \"default\", SwitchPropsColorOverrides>",
           "required": false,
           "default": "'primary'",
           "description": "Switch color. `'info'` is deprecated; use `'primary'`."
@@ -3557,7 +3557,7 @@
       "props": [
         {
           "name": "color",
-          "type": "OverridableStringUnion<\"primary\" | \"secondary\" | \"success\" | \"error\" | \"info\" | \"warning\" | \"standard\", ToggleButtonGroupPropsColorOverrides>",
+          "type": "OverridableStringUnion<\"error\" | \"primary\" | \"secondary\" | \"success\" | \"info\" | \"warning\" | \"standard\", ToggleButtonGroupPropsColorOverrides>",
           "required": false,
           "description": "Color of the selected button. `'info'` is deprecated; use `'primary'`."
         },
@@ -3746,7 +3746,7 @@
         },
         {
           "name": "indicatorVariant",
-          "type": "\"circle\" | \"line\"",
+          "type": "\"line\" | \"circle\"",
           "required": false,
           "description": "Indicator shape. Takes precedence over `type`."
         },
@@ -3789,7 +3789,7 @@
         },
         {
           "name": "type",
-          "type": "\"circle\" | \"line\"",
+          "type": "\"line\" | \"circle\"",
           "required": false,
           "description": "Indicator shape (Figma \"Type\")."
         },
@@ -3980,7 +3980,7 @@
         },
         {
           "name": "color",
-          "type": "\"primary\" | \"secondary\" | \"success\" | \"error\" | \"info\" | \"warning\"",
+          "type": "\"error\" | \"primary\" | \"secondary\" | \"success\" | \"info\" | \"warning\"",
           "required": false,
           "default": "'primary'",
           "description": "Theme color of the MUI progress indicator. `'info'` is deprecated; use `'primary'`."
@@ -4038,7 +4038,7 @@
         },
         {
           "name": "variant",
-          "type": "\"circular\" | \"linear\"",
+          "type": "\"linear\" | \"circular\"",
           "required": false,
           "default": "'circular'",
           "description": "Loader shape for the MUI-based loaders."
@@ -4470,7 +4470,7 @@
         },
         {
           "name": "variant",
-          "type": "\"compact\" | \"default\"",
+          "type": "\"default\" | \"compact\"",
           "required": false,
           "default": "default",
           "description": "Visual variant of the counter."
@@ -4748,7 +4748,7 @@
         },
         {
           "name": "mode",
-          "type": "\"standard\" | \"default\"",
+          "type": "\"default\" | \"standard\"",
           "required": false,
           "default": "standard",
           "description": "Rendering mode: the standard view or the default drop-zone view."
@@ -5966,7 +5966,7 @@
         },
         {
           "name": "backDrop",
-          "type": "\"true\" | \"false\" | \"static\" | RdsOffcanvasBackDrop",
+          "type": "\"static\" | \"true\" | \"false\" | RdsOffcanvasBackDrop",
           "required": false,
           "default": "RdsOffcanvasBackDrop.True",
           "description": "Backdrop behavior: shown, hidden, or static (clicking it does not close and Escape is disabled)."
@@ -6792,7 +6792,7 @@
         },
         {
           "name": "variant",
-          "type": "\"compact\" | \"default\"",
+          "type": "\"default\" | \"compact\"",
           "required": false,
           "description": "Layout variant of the picker."
         }
@@ -7793,7 +7793,7 @@
         },
         {
           "name": "color",
-          "type": "\"primary\" | \"secondary\" | \"success\" | \"error\" | \"info\" | \"warning\" | \"danger\" | \"light\" | \"dark\"",
+          "type": "\"error\" | \"primary\" | \"secondary\" | \"success\" | \"info\" | \"warning\" | \"light\" | \"danger\" | \"dark\"",
           "required": false,
           "description": "Color of the trigger button."
         },
@@ -8514,7 +8514,7 @@
         },
         {
           "name": "template",
-          "type": "\"sections\" | \"basic\" | \"highlight\" | \"board\" | \"boxify\" | \"cardify\" | \"collage\" | \"gridify\" | \"matrix\" | \"mosaic\" | \"nexus\" | \"pinboard\" | \"snapshots\" | \"splitz\" | \"spotlight\" | \"stacks\" | \"dashboard\" | \"relaxed\"",
+          "type": "\"matrix\" | \"sections\" | \"basic\" | \"highlight\" | \"board\" | \"boxify\" | \"cardify\" | \"collage\" | \"gridify\" | \"mosaic\" | \"nexus\" | \"pinboard\" | \"snapshots\" | \"splitz\" | \"spotlight\" | \"stacks\" | \"dashboard\" | \"relaxed\"",
           "required": false,
           "description": "Renders the predefined layout template."
         },
@@ -9399,7 +9399,7 @@
         },
         {
           "name": "data",
-          "type": "ChartData<keyof ChartTypeRegistry, (number | Point | [number, number] | BubbleDataPoint | null)[], unknown>",
+          "type": "ChartData<keyof ChartTypeRegistry, (number | [number, number] | Point | BubbleDataPoint | null)[], unknown>",
           "required": false,
           "description": "Chart.js data (labels and datasets). Takes precedence over `labels` and `dataSets`. Set `type: \"line\"` on a dataset to draw it as a line over the bars."
         },
@@ -9644,7 +9644,7 @@
         },
         {
           "name": "data",
-          "type": "ChartData<keyof ChartTypeRegistry, (number | Point | [number, number] | BubbleDataPoint | null)[], unknown>",
+          "type": "ChartData<keyof ChartTypeRegistry, (number | [number, number] | Point | BubbleDataPoint | null)[], unknown>",
           "required": false,
           "description": "Chart.js data (labels and datasets). Takes precedence over `labels` and `dataSets`."
         },
@@ -10273,6 +10273,288 @@
           "use": "Use `clearable` instead."
         }
       ]
+    },
+    {
+      "name": "RdsCompDateRangePicker",
+      "kind": "component",
+      "import": "import { RdsCompDateRangePicker } from '@waiin/raaghu-react/date';",
+      "requires": [
+        "@mui/x-date-pickers",
+        "dayjs"
+      ],
+      "source": "raaghu-components/rds-comp-datepicker/rds-comp-date-range-picker.tsx",
+      "props": [
+        {
+          "name": "alwaysShowCalendars",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Keeps the calendars visible next to the quick-select ranges. When false they appear only after \"Custom Range\" is chosen."
+        },
+        {
+          "name": "applyLabel",
+          "type": "string",
+          "required": false,
+          "default": "Apply",
+          "description": "Text of the Apply button."
+        },
+        {
+          "name": "autoApply",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Applies as soon as a range is picked, without Apply. Ignored when `timePicker` is on."
+        },
+        {
+          "name": "cancelLabel",
+          "type": "string",
+          "required": false,
+          "default": "Cancel",
+          "description": "Text of the Cancel button."
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the clear button inside the field when a value is set."
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "required": false,
+          "default": "Clear",
+          "description": "Text of the Clear button."
+        },
+        {
+          "name": "customRangeLabel",
+          "type": "string",
+          "required": false,
+          "default": "Custom Range",
+          "description": "Text of the \"Custom Range\" entry."
+        },
+        {
+          "name": "defaultValue",
+          "type": "RdsDateRangeValue",
+          "required": false,
+          "description": "Initial range for uncontrolled use."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Disables the picker."
+        },
+        {
+          "name": "drops",
+          "type": "\"up\" | \"down\"",
+          "required": false,
+          "default": "down",
+          "description": "Whether the panel opens below or above the field."
+        },
+        {
+          "name": "firstDay",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "First day of the week, 0 (Sunday) to 6 (Saturday)."
+        },
+        {
+          "name": "format",
+          "type": "string",
+          "required": false,
+          "description": "dayjs format of the field and the selection summary. Defaults to `MM/DD/YYYY`, plus the time when `timePicker` is on."
+        },
+        {
+          "name": "inline",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Renders the panel in place, with no field or popup."
+        },
+        {
+          "name": "isInvalidDate",
+          "type": "((date: Date) => boolean)",
+          "required": false,
+          "description": "Marks a day as unselectable."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "Label above the field."
+        },
+        {
+          "name": "linkedCalendars",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Moves both calendars together; the right one always shows the month after the left."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "Locale for month and weekday names, e.g. `de`. Defaults to the browser locale."
+        },
+        {
+          "name": "maxDate",
+          "type": "Date",
+          "required": false,
+          "description": "Latest selectable date."
+        },
+        {
+          "name": "minDate",
+          "type": "Date",
+          "required": false,
+          "description": "Earliest selectable date."
+        },
+        {
+          "name": "onCancel",
+          "type": "(() => void)",
+          "required": false,
+          "description": "Fires when the user cancels or dismisses the picker without applying."
+        },
+        {
+          "name": "onChange",
+          "type": "((value: RdsDateRangeValue) => void)",
+          "required": false,
+          "description": "Fires when a range is committed (Apply, auto-apply, typed input or clear)."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "((open: boolean) => void)",
+          "required": false,
+          "description": "Fires when the calendar opens or closes."
+        },
+        {
+          "name": "openPickerIcon",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Icon of the open-calendar button."
+        },
+        {
+          "name": "opens",
+          "type": "\"left\" | \"right\" | \"center\"",
+          "required": false,
+          "default": "right",
+          "description": "Where the panel opens relative to the field."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "Placeholder of the field."
+        },
+        {
+          "name": "ranges",
+          "type": "RdsDateRangePreset[]",
+          "required": false,
+          "description": "Quick-select ranges. Pass `[]` to hide the list. Defaults to `getDefaultDateRangePresets()`."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "Ref forwarded to the root element."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "description": "Marks the field as required."
+        },
+        {
+          "name": "separator",
+          "type": "string",
+          "required": false,
+          "default": "-",
+          "description": "Text between start and end in the field."
+        },
+        {
+          "name": "showCancel",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the Cancel button."
+        },
+        {
+          "name": "showClearButton",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows the Clear button."
+        },
+        {
+          "name": "showCustomRangeLabel",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Shows the \"Custom Range\" entry after the quick-select ranges."
+        },
+        {
+          "name": "showDropdowns",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Replaces the month title with month and year dropdowns."
+        },
+        {
+          "name": "showWeekNumbers",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows ISO week numbers."
+        },
+        {
+          "name": "singleDatePicker",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Selects a single date instead of a range."
+        },
+        {
+          "name": "sx",
+          "type": "SxProps<Theme>",
+          "required": false,
+          "description": "MUI system styles applied to the root element."
+        },
+        {
+          "name": "timePicker",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Adds hour and minute selectors to the start and end date."
+        },
+        {
+          "name": "timePicker24Hour",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Uses a 24 hour clock for the time selectors."
+        },
+        {
+          "name": "timePickerIncrement",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Minute step of the time selector."
+        },
+        {
+          "name": "timePickerSeconds",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Adds a seconds selector."
+        },
+        {
+          "name": "value",
+          "type": "RdsDateRangeValue",
+          "required": false,
+          "description": "Selected range; the picker re-syncs whenever it changes."
+        }
+      ],
+      "deprecatedProps": []
     },
     {
       "name": "RdsCompContribution",

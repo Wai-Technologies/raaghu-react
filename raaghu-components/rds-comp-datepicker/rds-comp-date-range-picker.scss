@@ -1,0 +1,455 @@
+@use '../../raaghu-react-themes/tokens/breakpoints' as bp;
+
+$compact-width: 576;
+
+.rds-date-range-picker {
+  --rds-datepicker-field-width: 22rem;
+
+  &__paper {
+    border-radius: var(--rds-border-radius-lg);
+  }
+
+  &__field {
+    position: relative;
+    width: 100%;
+    max-width: var(--rds-datepicker-field-width);
+  }
+
+  &--inline &__inline {
+    display: inline-block;
+    border: var(--rds-border-width-thin) solid var(--rds-color-border);
+    border-radius: var(--rds-border-radius-lg);
+    background-color: var(--rds-color-background);
+    overflow: hidden;
+  }
+
+  &__panel {
+    --rds-date-range-picker-cell-size: var(--rds-size-40);
+    --rds-date-range-picker-tint: color-mix(in srgb, var(--rds-color-primary) 12%, transparent);
+    --rds-date-range-picker-surface: color-mix(in srgb, var(--rds-color-text) 3%, transparent);
+    --rds-date-range-picker-grid-width: calc(var(--rds-date-range-picker-cell-size) * 7);
+    --rds-date-range-picker-grid-width-weeks: calc(var(--rds-date-range-picker-cell-size) * 8);
+    --rds-date-range-picker-ranges-width: 10rem;
+    --rds-date-range-picker-ranges-padding: 0.75rem 0.5rem;
+    --rds-date-range-picker-caption-padding: 0.25rem 0.75rem 0.5rem;
+    --rds-date-range-picker-range-padding: 0.5rem 0.75rem;
+    --rds-date-range-picker-calendars-padding: 1rem 1.25rem;
+    --rds-date-range-picker-calendar-gap: 1.25rem;
+    --rds-date-range-picker-stack-gap: 1rem;
+    --rds-date-range-picker-time-offset: 0.75rem;
+    --rds-date-range-picker-footer-padding: 0.75rem 1rem;
+    --rds-date-range-picker-select-height: 1.75rem;
+    --rds-date-range-picker-dot-size: 0.25rem;
+    --rds-date-range-picker-dot-offset: 0.3125rem;
+    --rds-date-range-picker-band-edge: 50%;
+
+    display: flex;
+    flex-direction: column;
+    color: var(--rds-color-text);
+    background-color: var(--rds-color-background);
+    font-size: var(--rds-font-size-sm);
+  }
+
+  &__body {
+    display: flex;
+    align-items: stretch;
+
+    @include bp.down($compact-width) {
+      flex-direction: column;
+    }
+  }
+
+  &__ranges {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-xs);
+    min-width: var(--rds-date-range-picker-ranges-width);
+    margin: 0;
+    padding: var(--rds-date-range-picker-ranges-padding);
+    list-style: none;
+    background-color: var(--rds-date-range-picker-surface);
+    border-inline-end: var(--rds-border-width-thin) solid var(--rds-color-border);
+
+    @include bp.down($compact-width) {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      border-inline-end: none;
+      border-bottom: var(--rds-border-width-thin) solid var(--rds-color-border);
+    }
+  }
+
+  &__ranges-title {
+    padding: var(--rds-date-range-picker-caption-padding);
+    font-size: var(--rds-font-size-xs);
+    font-weight: var(--rds-font-weight-medium);
+    letter-spacing: var(--rds-letter-spacing-wide);
+    text-transform: uppercase;
+    color: var(--rds-color-text-secondary);
+
+    @include bp.down($compact-width) {
+      display: none;
+    }
+  }
+
+  &__range {
+    display: block;
+    width: 100%;
+    padding: var(--rds-date-range-picker-range-padding);
+    border: none;
+    border-radius: var(--rds-border-radius-md);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--rds-motion-duration-fast) ease-in-out;
+
+    &:hover {
+      background-color: var(--rds-color-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--rds-border-width-medium) solid var(--rds-color-primary);
+    }
+
+    &--active,
+    &--active:hover {
+      background-color: var(--rds-date-range-picker-tint);
+      color: var(--rds-color-primary);
+      font-weight: var(--rds-font-weight-medium);
+    }
+
+    @include bp.down($compact-width) {
+      width: auto;
+    }
+  }
+
+  &__calendars {
+    display: flex;
+    align-items: flex-start;
+    padding: var(--rds-date-range-picker-calendars-padding);
+
+    @include bp.down($compact-width) {
+      flex-direction: column;
+    }
+  }
+
+  &__calendar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-xs);
+  }
+
+  &__calendar + &__calendar {
+    margin-inline-start: var(--rds-date-range-picker-calendar-gap);
+    padding-inline-start: var(--rds-date-range-picker-calendar-gap);
+    border-inline-start: var(--rds-border-width-thin) solid var(--rds-color-border);
+
+    @include bp.down($compact-width) {
+      margin-inline-start: 0;
+      padding-inline-start: 0;
+      margin-top: var(--rds-date-range-picker-stack-gap);
+      padding-top: var(--rds-date-range-picker-stack-gap);
+      border-inline-start: none;
+      border-top: var(--rds-border-width-thin) solid var(--rds-color-border);
+    }
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rds-spacing-xs);
+    min-height: var(--rds-date-range-picker-cell-size);
+  }
+
+  &__title {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: var(--rds-spacing-xs);
+    height: var(--rds-date-range-picker-cell-size);
+    padding: 0 var(--rds-spacing-sm);
+    border: none;
+    border-radius: var(--rds-border-radius);
+    background: transparent;
+    color: var(--rds-color-text);
+    font: inherit;
+    font-weight: var(--rds-font-weight-semibold);
+    cursor: pointer;
+    transition: background-color var(--rds-motion-duration-fast) ease-in-out;
+
+    &:hover {
+      background-color: var(--rds-color-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--rds-border-width-medium) solid var(--rds-color-primary);
+    }
+
+    &--chip {
+      flex: 0 0 auto;
+      border: var(--rds-border-width-thin) solid var(--rds-color-border);
+    }
+
+    &--static {
+      cursor: default;
+
+      &:hover {
+        background-color: transparent;
+      }
+    }
+  }
+
+  &__years {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--rds-spacing-xs);
+    align-content: start;
+    height: var(--rds-date-range-picker-grid-width);
+    width: var(--rds-date-range-picker-grid-width);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  &__months {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--rds-spacing-sm);
+    align-content: center;
+    min-height: var(--rds-date-range-picker-grid-width);
+    width: var(--rds-date-range-picker-grid-width);
+  }
+
+  &__month {
+    height: var(--rds-size-44);
+    border: none;
+    border-radius: var(--rds-border-radius-md);
+    background: transparent;
+    color: var(--rds-color-text);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color var(--rds-motion-duration-fast) ease-in-out;
+
+    &:hover:not(:disabled) {
+      background-color: var(--rds-color-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--rds-border-width-medium) solid var(--rds-color-primary);
+    }
+
+    &:disabled {
+      color: var(--rds-color-text-disabled);
+      cursor: not-allowed;
+    }
+
+    &--current,
+    &--current:hover:not(:disabled) {
+      background-color: var(--rds-color-primary);
+      color: var(--rds-color-on-primary);
+    }
+  }
+
+  &__dropdowns {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    gap: var(--rds-spacing-xs);
+  }
+
+  &__nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--rds-date-range-picker-cell-size);
+    height: var(--rds-date-range-picker-cell-size);
+    padding: 0;
+    border: none;
+    border-radius: var(--rds-border-radius-full);
+    background: transparent;
+    color: var(--rds-color-text);
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background-color: var(--rds-color-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--rds-border-width-medium) solid var(--rds-color-primary);
+    }
+
+    &:disabled {
+      color: var(--rds-color-text-disabled);
+      cursor: default;
+    }
+
+    &--hidden {
+      visibility: hidden;
+    }
+  }
+
+  &__select {
+    height: var(--rds-date-range-picker-select-height);
+    padding: 0 var(--rds-spacing-sm);
+    border: var(--rds-border-width-thin) solid var(--rds-color-border);
+    border-radius: var(--rds-border-radius-sm);
+    background-color: var(--rds-color-background);
+    color: var(--rds-color-text);
+    font-size: var(--rds-font-size-sm);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--rds-color-primary);
+      box-shadow: 0 0 0 var(--rds-border-width-thin) var(--rds-color-primary);
+    }
+
+    &:disabled {
+      color: var(--rds-color-text-disabled);
+      cursor: default;
+    }
+  }
+
+  &__grid {
+    width: var(--rds-date-range-picker-grid-width);
+    border-collapse: collapse;
+    border-spacing: 0;
+    table-layout: fixed;
+
+    &--weeks {
+      width: var(--rds-date-range-picker-grid-width-weeks);
+    }
+  }
+
+  &__weekday,
+  &__week-head,
+  &__week-number {
+    width: var(--rds-date-range-picker-cell-size);
+    height: var(--rds-date-range-picker-cell-size);
+    padding: 0;
+    font-size: var(--rds-font-size-xs);
+    font-weight: var(--rds-font-weight-medium);
+    text-align: center;
+    color: var(--rds-color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: var(--rds-letter-spacing-wide);
+  }
+
+  &__week-number {
+    font-weight: var(--rds-font-weight-regular);
+  }
+
+  &__cell {
+    padding: 0;
+    text-align: center;
+
+    &--in-range,
+    &--band-start,
+    &--band-end {
+      background-color: var(--rds-date-range-picker-tint);
+    }
+
+    &--band-start {
+      background: linear-gradient(to right, transparent var(--rds-date-range-picker-band-edge), var(--rds-date-range-picker-tint) var(--rds-date-range-picker-band-edge));
+    }
+
+    &--band-end {
+      background: linear-gradient(to left, transparent var(--rds-date-range-picker-band-edge), var(--rds-date-range-picker-tint) var(--rds-date-range-picker-band-edge));
+    }
+
+    &--band-start#{&}--band-end {
+      background: none;
+    }
+  }
+
+  &__day {
+    position: relative;
+    width: var(--rds-date-range-picker-cell-size);
+    height: var(--rds-date-range-picker-cell-size);
+    padding: 0;
+    border: none;
+    border-radius: var(--rds-border-radius-full);
+    background: transparent;
+    color: var(--rds-color-text);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color var(--rds-motion-duration-fast) ease-in-out;
+
+    &:hover:not(:disabled) {
+      background-color: var(--rds-color-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--rds-border-width-medium) solid var(--rds-color-primary);
+      outline-offset: calc(var(--rds-border-width-medium) * -1);
+    }
+
+    &:disabled {
+      color: var(--rds-color-text-disabled);
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+
+    &--today {
+      font-weight: var(--rds-font-weight-semibold);
+      color: var(--rds-color-primary);
+
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: var(--rds-date-range-picker-dot-offset);
+        left: 50%;
+        width: var(--rds-date-range-picker-dot-size);
+        height: var(--rds-date-range-picker-dot-size);
+        border-radius: var(--rds-border-radius-full);
+        background-color: currentcolor;
+        transform: translateX(-50%);
+      }
+    }
+
+    &--start,
+    &--end,
+    &--start:hover:not(:disabled),
+    &--end:hover:not(:disabled) {
+      background-color: var(--rds-color-primary);
+      color: var(--rds-color-on-primary);
+      font-weight: var(--rds-font-weight-medium);
+    }
+  }
+
+  &__time {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--rds-spacing-xs);
+    padding-top: var(--rds-date-range-picker-time-offset);
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rds-spacing-sm);
+    padding: var(--rds-date-range-picker-footer-padding);
+    border-top: var(--rds-border-width-thin) solid var(--rds-color-border);
+    background-color: var(--rds-date-range-picker-surface);
+  }
+
+  &__selected {
+    font-size: var(--rds-font-size-sm);
+    color: var(--rds-color-text);
+    font-weight: var(--rds-font-weight-medium);
+  }
+
+  &__actions {
+    display: flex;
+    gap: var(--rds-spacing-sm);
+    margin-inline-start: auto;
+  }
+}

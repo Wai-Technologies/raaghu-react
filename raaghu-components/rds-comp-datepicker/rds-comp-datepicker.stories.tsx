@@ -1,6 +1,8 @@
 import RdsCompDatepicker from "./rds-comp-datepicker";
 import SettingsIcon from "@mui/icons-material/Settings";
 import { DatePickerLayout } from "./rds-comp-datepicker.types";
+import RdsCompDateRangePicker from "./rds-comp-date-range-picker";
+import type { RdsCompDateRangePickerProps } from "./rds-comp-date-range-picker.types";
 import { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from 'storybook/test';
 
@@ -80,3 +82,108 @@ export const Default: Story = {
     },
 } satisfies Story;
 Default.parameters = { controls: { include: ['type','openPickerIcon','layout','showTitle','datePickerLabel','required','disabled','placeholder','variant','selected','className','sx','ref'] } };
+
+type RangeProp = keyof RdsCompDateRangePickerProps;
+type RangeStory = StoryObj<typeof RdsCompDateRangePicker>;
+
+const RANGE_CONTROLS: Partial<Record<RangeProp, NonNullable<RangeStory['argTypes']>[string]>> = {
+    label: { control: 'text' },
+    placeholder: { control: 'text' },
+    required: { control: 'boolean' },
+    disabled: { control: 'boolean' },
+    clearable: { control: 'boolean' },
+    showCancel: { control: 'boolean' },
+    showClearButton: { control: 'boolean' },
+    autoApply: { control: 'boolean' },
+    alwaysShowCalendars: { control: 'boolean' },
+    linkedCalendars: { control: 'boolean' },
+    showWeekNumbers: { control: 'boolean' },
+    showDropdowns: { control: 'boolean' },
+    showCustomRangeLabel: { control: 'boolean' },
+    singleDatePicker: { control: 'boolean' },
+    timePicker: { control: 'boolean' },
+    timePicker24Hour: { control: 'boolean' },
+    timePickerSeconds: { control: 'boolean' },
+    timePickerIncrement: { control: { type: 'number', min: 1, max: 30, step: 1 } },
+    firstDay: { control: 'select', options: [0, 1, 2, 3, 4, 5, 6] },
+    opens: { control: 'select', options: ['left', 'right', 'center'] },
+    drops: { control: 'select', options: ['down', 'up'] },
+};
+
+const RANGE_DEFAULTS: RdsCompDateRangePickerProps = {
+    required: false,
+    disabled: false,
+    clearable: false,
+    showCancel: false,
+    showClearButton: false,
+    autoApply: false,
+    alwaysShowCalendars: true,
+    linkedCalendars: true,
+    showWeekNumbers: false,
+    showDropdowns: false,
+    showCustomRangeLabel: true,
+    singleDatePicker: false,
+    timePicker: false,
+    timePicker24Hour: true,
+    timePickerSeconds: false,
+    timePickerIncrement: 1,
+    firstDay: 0,
+    opens: 'right',
+    drops: 'down',
+};
+
+const rangeStory = (args: RdsCompDateRangePickerProps, controls: RangeProp[], description: string): RangeStory => ({
+    args: { ...Object.fromEntries(controls.filter((key) => key in RANGE_DEFAULTS).map((key) => [key, RANGE_DEFAULTS[key]])), ...args },
+    argTypes: Object.fromEntries(controls.map((key) => [key, RANGE_CONTROLS[key]])),
+    parameters: {
+        controls: { include: controls },
+        docs: { story: { inline: false, height: '520px' }, description: { story: description } },
+    },
+    render: (storyArgs) => <RdsCompDateRangePicker {...storyArgs} />,
+});
+
+export const AdvancedDateRange = rangeStory(
+    { label: 'Date range', showCancel: true, clearable: true },
+    ['label', 'placeholder', 'required', 'disabled', 'clearable', 'showCancel', 'showClearButton', 'showCustomRangeLabel', 'alwaysShowCalendars', 'opens', 'drops'],
+    'Dual linked calendars with quick-select ranges (Today to Last Month), a Custom Range entry, Apply and Cancel actions, and a clear button in the field.',
+);
+AdvancedDateRange.play = async ({ canvas }) => {
+    await expect(await canvas.findByPlaceholderText(/select date range/i)).toBeInTheDocument();
+};
+
+export const WithTimePicker = rangeStory(
+    { label: 'Date and time range', timePicker: true, timePicker24Hour: false, timePickerIncrement: 5, showCancel: true },
+    ['label', 'disabled', 'timePicker24Hour', 'timePickerSeconds', 'timePickerIncrement', 'showCancel'],
+    'Adds a start and end time under the calendars. Set `timePicker24Hour` to false for AM/PM and `timePickerSeconds` for seconds.',
+);
+
+export const AutoApplyWithDropdowns = rangeStory(
+    { label: 'Report period', autoApply: true, showDropdowns: true, showWeekNumbers: true, firstDay: 1 },
+    ['label', 'disabled', 'autoApply', 'showDropdowns', 'showWeekNumbers', 'alwaysShowCalendars', 'firstDay'],
+    'Applies as soon as the second date is picked, with month and year dropdowns, ISO week numbers and Monday as first day.',
+);
+
+export const SingleDate = rangeStory(
+    { label: 'Due date', singleDatePicker: true, autoApply: true },
+    ['label', 'placeholder', 'required', 'disabled', 'clearable', 'autoApply', 'showDropdowns', 'showCancel'],
+    'One calendar, one date.',
+);
+
+export const MinMaxAndUnlinked = rangeStory(
+    {
+        label: 'Booking window',
+        linkedCalendars: false,
+        minDate: new Date(new Date().getFullYear(), new Date().getMonth() - 2, 1),
+        maxDate: new Date(new Date().getFullYear(), new Date().getMonth() + 3, 0),
+        opens: 'right',
+        showCancel: true,
+    },
+    ['label', 'disabled', 'linkedCalendars', 'showCancel', 'opens', 'drops'],
+    'Dates outside `minDate` and `maxDate` are disabled and presets are clipped to them. The calendars move independently.',
+);
+
+export const Inline = rangeStory(
+    { inline: true, showCancel: true },
+    ['showCancel', 'linkedCalendars', 'alwaysShowCalendars', 'showWeekNumbers', 'singleDatePicker', 'timePicker'],
+    'The panel rendered in place, with no field or popup.',
+);
