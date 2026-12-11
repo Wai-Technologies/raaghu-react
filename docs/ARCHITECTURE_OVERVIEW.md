@@ -23,7 +23,6 @@
 │   └── src/
 │       ├── main.tsx                  ← RaaghuThemeProvider bootstrap
 │       └── pages/DashboardPage.tsx   ← RdsCompAppShell demo
-├── utils/                            ← shared helpers (performance exported; a11y/i18n/quality reference)
 └── .storybook/                       ← component documentation (primary demo today)
 ```
 

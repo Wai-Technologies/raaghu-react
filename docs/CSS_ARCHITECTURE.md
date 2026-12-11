@@ -219,3 +219,26 @@ Phase B is independent of Phase A token work — a themed `var(--rds-*)` under
   `--rds-spacing-*` / `--rds-size-*` on exact match; no new numbered `dim-N` names
 - **No new `!important`** — follow the override hierarchy; CI baseline ratchet
 - **Comments:** only when the WHY is non-obvious (workarounds, known browser bugs)
+
+---
+
+## Focus, motion and hidden text
+
+```scss
+.rds-x__control {
+  // List the properties that animate; never `transition: all`.
+  transition: background-color var(--rds-motion-duration-quick) ease;
+
+  &:focus-visible {
+    outline: var(--rds-focus-ring-width) solid var(--rds-focus-color);
+    outline-offset: var(--rds-focus-ring-offset);
+  }
+}
+
+// Keyframes are named after the block.
+@keyframes rds-x-fade-in { from { opacity: 0; } to { opacity: 1; } }
+```
+
+- Every interactive element needs visible hover and `:focus-visible` states.
+- Text for screen readers only: use the `VisuallyHidden` component in
+  `raaghu-elements/shared/components/visually-hidden.tsx`, not a local `.sr-only` class.

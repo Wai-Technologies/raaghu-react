@@ -60,8 +60,7 @@ export type { RdsCompAiChatHeaderProps } from './rds-comp-ai-chat-header/rds-com
 export { ChatHeaderSize } from './rds-comp-ai-chat-header/rds-comp-ai-chat-header-types';
 
 // Package root entry (`@waiin/raaghu-react`): this barrel is also what the root import exposes,
-// so it re-exports the elements, layouts, theme and performance utilities alongside the components.
+// so it re-exports the elements, layouts and theme alongside the components.
 export * from '../raaghu-elements/index';
 export * from '../raaghu-layouts/index';
 export * from '../raaghu-react-themes/index';
-export * from '../utils/performance/index';
