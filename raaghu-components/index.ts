@@ -15,9 +15,7 @@ export { default as RdsCompProductTour } from './rds-comp-product-tour/rds-comp-
 export {default as RdsCompEmojiGenerator, RdsCompEmojiPicker} from './rds-comp-emoji-generator/rds-comp-emoji-generator';
 export {default as RdsCompEmptyState} from './rds-comp-empty-state/rds-comp-empty-state';
 export {default as RdsCompESignature} from './rds-comp-e-signature/rds-comp-e-signature';
-
 export { default as RdsCompAiAttachment } from './rds-comp-ai-attachment/rds-comp-ai-attachment';
-/** @deprecated Use `RdsCompAiAttachment` — typo alias kept for backwards compatibility */
 export { default as RdsCompAiAttachement } from './rds-comp-ai-attachment/rds-comp-ai-attachment';
 export { default as RdsCompAiTypingSection } from './rds-comp-ai-typing-section/rds-comp-ai-typing-section';
 export { default as RdsCompAiFabMenu } from './rds-comp-ai-fab-menu/rds-comp-ai-fab-menu';
@@ -25,7 +23,6 @@ export { default as RdsCompAiIcon } from './rds-comp-ai-icon/rds-comp-ai-icon';
 export { default as RdsCompAiGradientTextWithIcon } from './rds-comp-ai-gradient-text-with-icon/rds-comp-ai-gradient-text-with-icon';
 export { default as RdsCompAiMessageBox } from './rds-comp-ai-message-box/rds-comp-ai-message-box';
 export { default as RdsCompAiChatHeader } from './rds-comp-ai-chat-header/rds-comp-ai-chat-header';
-
 export type { RdsCompSpinnerProps } from './rds-comp-spinner/rds-comp-spinner-types';
 export { SpinnerSize, SpinnerLayout, SpinnerLevel } from './rds-comp-spinner/rds-comp-spinner-types';
 export { RdsOffcanvasPlacement, RdsOffcanvasBackDrop } from './rds-comp-off-canvas/rds-comp-off-canvas-types';
@@ -56,11 +53,7 @@ export type { RdsCompAiIconProps } from './rds-comp-ai-icon/rds-comp-ai-icon';
 export type { RdsCompAiGradientTextWithIconProps } from './rds-comp-ai-gradient-text-with-icon/rds-comp-ai-gradient-text-with-icon';
 export type { RdsCompAiMessageBoxProps } from './rds-comp-ai-message-box/rds-comp-ai-message-box';
 export type { RdsCompAiChatHeaderProps } from './rds-comp-ai-chat-header/rds-comp-ai-chat-header';
-/** @deprecated Pass the size as a string ('small' | 'medium' | 'large'). */
 export { ChatHeaderSize } from './rds-comp-ai-chat-header/rds-comp-ai-chat-header-types';
-
-// Package root entry (`@waiin/raaghu-react`): this barrel is also what the root import exposes,
-// so it re-exports the elements, layouts and theme alongside the components.
 export * from '../raaghu-elements/index';
 export * from '../raaghu-layouts/index';
 export * from '../raaghu-react-themes/index';
