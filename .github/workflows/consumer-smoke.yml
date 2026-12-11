@@ -11,8 +11,7 @@ on:
       - 'utils/**'
       - 'index.ts'
       - 'vite.config.ts'
-      - 'scripts/consumer-smoke.mjs'
-      - 'scripts/consumer-smoke/**'
+      - 'tests/consumer/**'
       - 'package.json'
       - 'package-lock.json'
   push:
@@ -25,8 +24,7 @@ on:
       - 'utils/**'
       - 'index.ts'
       - 'vite.config.ts'
-      - 'scripts/consumer-smoke.mjs'
-      - 'scripts/consumer-smoke/**'
+      - 'tests/consumer/**'
       - 'package.json'
       - 'package-lock.json'
   workflow_dispatch:

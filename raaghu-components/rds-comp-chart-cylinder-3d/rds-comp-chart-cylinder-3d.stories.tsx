@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ChartOptions } from "chart.js";
 import RdsBox from "../../raaghu-elements/rds-box/rds-box";
-import { CHART_SERIES_VARS } from "../chart-utils";
+import { CHART_SERIES_VARS } from "../chart-shared/chart-utils";
 import RdsCompCylinder3dChart from "./rds-comp-chart-cylinder-3d";
 import "./rds-comp-chart-cylinder-3d.scss";
 

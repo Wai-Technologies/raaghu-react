@@ -3,12 +3,12 @@ import clsx from "clsx";
 import { Box } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material/styles";
 import type { Chart, ChartData, ChartOptions, ChartDataset } from "chart.js";
-import { registerLineChart } from "../chart-js-register";
+import { registerLineChart } from "../chart-shared/chart-js-register";
 
 registerLineChart();
-import { applyCanvasSize, getCSSVar, resolveChartData, resolveChartLabel } from "../chart-utils";
-import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart-accessible-alternative";
-import { useChart } from "../use-chart";
+import { applyCanvasSize, getCSSVar, resolveChartData, resolveChartLabel } from "../chart-shared/chart-utils";
+import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart-shared/chart-accessible-alternative";
+import { useChart } from "../chart-shared/use-chart";
 import "./rds-comp-chart-line.scss";
 
 /** Props for {@link RdsCompLineChart}. */

@@ -12,19 +12,19 @@ import type { SxProps, Theme } from '@mui/material/styles';
 import {
   ChartAccessibleAlternative,
   chartAccessibleDescribedBy,
-} from '../chart-accessible-alternative';
+} from '../chart-shared/chart-accessible-alternative';
 import {
   resolveExtrusion,
   type Chart3DCallout,
   type Chart3DDoughnutSlice,
   type Chart3DHoverInfo,
-} from '../chart-3d-doughnut';
+} from '../chart-shared/chart-3d-doughnut';
 import {
   CHART_SERIES_VARS,
   resolveChartLabel,
   resolveDatasetColors,
-} from '../chart-utils';
-import { useChart3D } from '../use-chart-3d';
+} from '../chart-shared/chart-utils';
+import { useChart3D } from '../chart-shared/use-chart-3d';
 import RdsBox from '../../raaghu-elements/rds-box/rds-box';
 import './rds-comp-chart-doughnut-3d.scss';
 

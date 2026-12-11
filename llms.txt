@@ -6,9 +6,7 @@ Import from the package root, wrap the app in `RaaghuThemeProvider` and import `
 
 ## Docs
 
-- [AGENTS.md](AGENTS.md): usage, component selection guide, token and prop rules for contributors
-- [docs/ai/components.json](docs/ai/components.json): every exported component with props, defaults and deprecations
-- [docs/ai/tokens.json](docs/ai/tokens.json): every `--rds-*` variable with light and dark values
+- [.claude/CLAUDE.md](.claude/CLAUDE.md) (also `.cursor/rules/raaghu-design-system.mdc`): usage, component selection guide, token and prop rules for contributors
 - [docs/TOKENS.md](docs/TOKENS.md): token reference table
 - [docs/CSS_ARCHITECTURE.md](docs/CSS_ARCHITECTURE.md): SCSS structure, BEM naming, override order
 - [docs/THEME_INTEGRATION_GUIDE.md](docs/THEME_INTEGRATION_GUIDE.md): theme provider and brand overrides

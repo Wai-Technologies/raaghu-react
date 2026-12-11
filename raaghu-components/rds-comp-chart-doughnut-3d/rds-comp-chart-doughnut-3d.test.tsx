@@ -5,7 +5,7 @@ import { axe } from 'jest-axe';
 
 jest.mock('./rds-comp-chart-doughnut-3d.scss', () => ({}));
 
-jest.mock('../chart-3d-doughnut', () => {
+jest.mock('../chart-shared/chart-3d-doughnut', () => {
   const mockDestroy = jest.fn();
   const mockUpdate = jest.fn();
   const mockResize = jest.fn();
@@ -84,7 +84,7 @@ jest.mock('../../raaghu-elements/shared/utils/deprecation', () => ({
 
 import RdsCompDoughnutChart3D from './rds-comp-chart-doughnut-3d';
 
-const { __mocks } = jest.requireMock('../chart-3d-doughnut') as {
+const { __mocks } = jest.requireMock('../chart-shared/chart-3d-doughnut') as {
   __mocks: {
     createChart3DDoughnutScene: jest.Mock;
     mockDestroy: jest.Mock;

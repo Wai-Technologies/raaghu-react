@@ -106,7 +106,7 @@ Before removing:
 2. Search for any remaining usages: `grep -r "RdsOldButton" --include="*.tsx" --include="*.ts"`
 3. Delete the component folder
 4. Remove the export from the relevant `index.ts`
-5. Add a `### Removed` entry to the main `CHANGELOG.md`
+5. List the removal under "Removed" in the GitHub release notes
 6. Update this document — move the entry from Current Deprecations to the Removed section below
 
 ---

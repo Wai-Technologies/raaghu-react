@@ -1,4 +1,4 @@
-import { chartSeriesColors, getCSSVar } from "../chart-utils";
+import { chartSeriesColors, getCSSVar } from "../chart-shared/chart-utils";
 
 export function resolveCssColor(value: string): string {
   const match = value.match(/^var\((--[\w-]+)(?:,\s*([^)]+))?\)$/);

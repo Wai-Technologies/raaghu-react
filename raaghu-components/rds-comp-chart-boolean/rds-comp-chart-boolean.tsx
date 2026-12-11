@@ -8,7 +8,7 @@ import {
     type ChartOptions,
     type ChartDataset,
 } from "chart.js";
-import { registerDoughnutChart } from "../chart-js-register";
+import { registerDoughnutChart } from "../chart-shared/chart-js-register";
 
 registerDoughnutChart();
 import { ChartIcons, type ChartIconName } from "./chart-icons";
@@ -17,9 +17,9 @@ import {
     getCSSVar,
     resolveChartData,
     resolveChartLabel,
-} from "../chart-utils";
-import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart-accessible-alternative";
-import { useChart } from "../use-chart";
+} from "../chart-shared/chart-utils";
+import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart-shared/chart-accessible-alternative";
+import { useChart } from "../chart-shared/use-chart";
 import { warnDeprecatedProp } from "../../raaghu-elements/shared/utils/deprecation";
 import "./rds-comp-chart-boolean.scss";
 

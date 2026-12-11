@@ -17,12 +17,12 @@ import { Box } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material/styles";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart-accessible-alternative";
+import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart-shared/chart-accessible-alternative";
 import { CanvasStoreBridge, useCanvasResizeSync } from "../chart-3d-shared/chart-3d-canvas";
 import { easeOutCubic } from "../chart-3d-shared/chart-3d-easing";
 import { placeChart3DTooltip } from "../chart-3d-shared/chart-3d-tooltip-placement";
 import { chart3dColors, prefersReducedMotion, toCssSize } from "../chart-3d-shared/chart-3d-utils";
-import { useChartThemeMode } from "../chart-utils";
+import { useChartThemeMode } from "../chart-shared/chart-utils";
 import { pyramid3dTokens } from "../../raaghu-react-themes/tokens/pyramid3d-tokens";
 import "./rds-comp-chart-3d-pyramid.scss";
 

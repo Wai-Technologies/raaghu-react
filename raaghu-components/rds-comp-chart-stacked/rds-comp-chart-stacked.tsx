@@ -3,12 +3,12 @@ import clsx from "clsx";
 import { Box } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material/styles";
 import type { ChartData, ChartOptions } from "chart.js";
-import { registerBarChart } from "../chart-js-register";
+import { registerBarChart } from "../chart-shared/chart-js-register";
 
 registerBarChart();
-import { applyCanvasSize, resolveChartData, resolveChartLabel } from "../chart-utils";
-import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart-accessible-alternative";
-import { useChart } from "../use-chart";
+import { applyCanvasSize, resolveChartData, resolveChartLabel } from "../chart-shared/chart-utils";
+import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart-shared/chart-accessible-alternative";
+import { useChart } from "../chart-shared/use-chart";
 import "./rds-comp-chart-stacked.scss";
 
 /** Props for {@link RdsCompStackedChart}. */

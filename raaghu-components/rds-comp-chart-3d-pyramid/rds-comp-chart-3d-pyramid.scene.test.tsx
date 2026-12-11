@@ -1,4 +1,4 @@
-import React, { useRef, type ReactElement } from 'react';
+import { useRef, type ReactElement } from 'react';
 import { act as domAct, render, waitFor } from '@testing-library/react';
 import { _roots, act, advance, createRoot, extend } from '@react-three/fiber';
 import * as THREE from 'three';

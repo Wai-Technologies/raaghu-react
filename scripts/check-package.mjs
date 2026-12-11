@@ -23,7 +23,6 @@ const BUDGETS = {
 /** Published files allowed to exceed `largestFileBytes`, each with its own limit. */
 const LARGE_FILE_LIMITS = {
   'dist/raaghu-react.css': BUDGETS.cssBytes,
-  'docs/ai/components.json': 400_000,
   'dist/vendor/emojibase-data/en/data.json.mjs': 240_000,
   'dist/vendor/emojibase-data/en/data.json.cjs': 240_000,
 };

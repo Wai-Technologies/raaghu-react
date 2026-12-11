@@ -8,15 +8,15 @@ import {
   type Plugin,
 } from "chart.js";
 import RdsBox, { type RdsBoxProps } from "../../raaghu-elements/rds-box/rds-box";
-import { registerBarChart } from "../chart-js-register";
+import { registerBarChart } from "../chart-shared/chart-js-register";
 
 registerBarChart();
-import { resolveChartData, resolveChartLabel } from "../chart-utils";
+import { resolveChartData, resolveChartLabel } from "../chart-shared/chart-utils";
 import {
   ChartAccessibleAlternative,
   chartAccessibleDescribedBy,
-} from "../chart-accessible-alternative";
-import { useChart } from "../use-chart";
+} from "../chart-shared/chart-accessible-alternative";
+import { useChart } from "../chart-shared/use-chart";
 import "./rds-comp-chart-bar.scss";
 
 /** Props for {@link RdsCompBarChart}. */

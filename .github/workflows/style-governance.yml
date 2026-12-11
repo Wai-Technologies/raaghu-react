@@ -7,22 +7,8 @@ on:
       - 'raaghu-elements/**/*.scss'
       - 'raaghu-components/**/*.scss'
       - 'raaghu-layouts/**/*.scss'
-      - 'scripts/check-no-hex.mjs'
-      - 'scripts/rgba-baseline.txt'
-      - 'scripts/check-no-rgba-in-scss.mjs'
-      - 'scripts/important-baseline.txt'
-      - 'scripts/check-no-important-in-scss.mjs'
-      - 'scripts/spacing-baseline.txt'
-      - 'scripts/check-spacing-in-scss.mjs'
-      - 'scripts/raw-px-baseline.txt'
-      - 'scripts/check-raw-px-in-scss.mjs'
-      - 'scripts/local-dim-px-baseline.txt'
-      - 'scripts/check-local-dim-px-in-scss.mjs'
-      - 'scripts/typography-motion-baseline.txt'
-      - 'scripts/check-typography-motion-in-scss.mjs'
-      - 'scripts/check-orphaned-css-vars.mjs'
-      - 'scripts/ts-raw-values-baseline.txt'
-      - 'scripts/check-raw-values-in-ts.mjs'
+      - 'scripts/check-tokens.mjs'
+      - 'scripts/token-baselines.json'
       - 'raaghu-react-themes/tokens/**'
       - 'raaghu-elements/**/*.{ts,tsx}'
       - 'raaghu-components/**/*.{ts,tsx}'
@@ -34,22 +20,8 @@ on:
       - 'raaghu-elements/**/*.scss'
       - 'raaghu-components/**/*.scss'
       - 'raaghu-layouts/**/*.scss'
-      - 'scripts/check-no-hex.mjs'
-      - 'scripts/rgba-baseline.txt'
-      - 'scripts/check-no-rgba-in-scss.mjs'
-      - 'scripts/important-baseline.txt'
-      - 'scripts/check-no-important-in-scss.mjs'
-      - 'scripts/spacing-baseline.txt'
-      - 'scripts/check-spacing-in-scss.mjs'
-      - 'scripts/raw-px-baseline.txt'
-      - 'scripts/check-raw-px-in-scss.mjs'
-      - 'scripts/local-dim-px-baseline.txt'
-      - 'scripts/check-local-dim-px-in-scss.mjs'
-      - 'scripts/typography-motion-baseline.txt'
-      - 'scripts/check-typography-motion-in-scss.mjs'
-      - 'scripts/check-orphaned-css-vars.mjs'
-      - 'scripts/ts-raw-values-baseline.txt'
-      - 'scripts/check-raw-values-in-ts.mjs'
+      - 'scripts/check-tokens.mjs'
+      - 'scripts/token-baselines.json'
       - 'raaghu-react-themes/tokens/**'
       - 'raaghu-elements/**/*.{ts,tsx}'
       - 'raaghu-components/**/*.{ts,tsx}'
@@ -77,32 +49,8 @@ jobs:
           node-version: '20'
           cache: npm
 
-      - name: Check for unauthorized hex (allowlist)
-        run: node scripts/check-no-hex.mjs
-
-      - name: Check for new rgb()/rgba() literals in SCSS
-        run: node scripts/check-no-rgba-in-scss.mjs
-
-      - name: Check for new !important in SCSS
-        run: node scripts/check-no-important-in-scss.mjs
-
-      - name: Check for new hardcoded px spacing in SCSS
-        run: node scripts/check-spacing-in-scss.mjs
-
-      - name: Check for bare size/border/radius/font px in SCSS
-        run: node scripts/check-raw-px-in-scss.mjs
-
-      - name: Check for bare px/rem in local --rds-* custom properties
-        run: node scripts/check-local-dim-px-in-scss.mjs
-
-      - name: Check for typography/motion literals in SCSS
-        run: node scripts/check-typography-motion-in-scss.mjs
-
-      - name: Check for orphaned var(--rds-*) references
-        run: node scripts/check-orphaned-css-vars.mjs
-
-      - name: Check for raw px/rem/duration literals in TS/TSX styles
-        run: node scripts/check-raw-values-in-ts.mjs
+      - name: Check design-token usage (hex, rgba, !important, px, typography/motion, orphaned vars, TS raw values)
+        run: node scripts/check-tokens.mjs
 
       - name: Install dependencies
         run: npm ci --legacy-peer-deps

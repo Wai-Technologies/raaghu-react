@@ -2,13 +2,13 @@ import { useId, useMemo, type Ref } from "react";
 import clsx from "clsx";
 import { Chart, type ChartData, type ChartOptions, type Plugin } from "chart.js";
 import RdsBox, { type RdsBoxProps } from "../../raaghu-elements/rds-box/rds-box";
-import { registerBarChart, registerChartSubTitle } from "../chart-js-register";
-import { getCSSVar, resolveChartData, resolveChartLabel } from "../chart-utils";
+import { registerBarChart, registerChartSubTitle } from "../chart-shared/chart-js-register";
+import { getCSSVar, resolveChartData, resolveChartLabel } from "../chart-shared/chart-utils";
 import {
   ChartAccessibleAlternative,
   chartAccessibleDescribedBy,
-} from "../chart-accessible-alternative";
-import { useChart } from "../use-chart";
+} from "../chart-shared/chart-accessible-alternative";
+import { useChart } from "../chart-shared/use-chart";
 import {
   createCylinder3dPlugin,
   type Cylinder3dViewOptions,

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import RdsCompDoughnutChart3D from './rds-comp-chart-doughnut-3d';
-import { CHART_NAMED_VARS, CHART_SERIES_VARS } from '../chart-utils';
+import { CHART_NAMED_VARS, CHART_SERIES_VARS } from '../chart-shared/chart-utils';
 
 const doughnutData = {
   labels: ['Red', 'Orange', 'Yellow', 'Green', 'Blue'],

@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
 import RdsCompBarChart, { type RdsCompBarChartProps } from './rds-comp-chart-bar';
-import { applyCanvasSize } from '../chart-utils';
+import { applyCanvasSize } from '../chart-shared/chart-utils';
 
 jest.mock('../../raaghu-elements/shared/utils/deprecation', () => ({ warnDeprecatedProp: jest.fn() }));
 

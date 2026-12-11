@@ -1,7 +1,44 @@
 {
-  "files": [],
-  "references": [
-    { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" }
+  // Main TypeScript program: the library (elements, components, layouts, theme, utils) and vite.config.ts.
+  // Used by editors, `npm run type-check`, Storybook's prop docs and the declaration build
+  // (scripts/emit-declarations.js).
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "verbatimModuleSyntax": false,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "erasableSyntaxOnly": false,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": [
+    "global.d.ts",
+    "raaghu-elements",
+    "raaghu-components",
+    "raaghu-layouts",
+    "raaghu-react-themes",
+    "utils",
+    "types",
+    "vite.config.ts"
+  ],
+  // The 3D charts are type-checked by tsconfig.app.json (`npm run type-check:all`). @react-three/fiber adds
+  // global JSX typings that make unrelated components fail with TS2590 ("union type too complex"), so these
+  // folders must stay out of this program. `npm run type-check` alone does not check them.
+  "exclude": [
+    "**/*.figma.ts",
+    "**/*.figma.tsx",
+    "raaghu-components/chart-3d-shared",
+    "raaghu-components/rds-comp-chart-3d-pie",
+    "raaghu-components/rds-comp-chart-3d-pyramid"
   ]
 }

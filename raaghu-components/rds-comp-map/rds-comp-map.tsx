@@ -5,7 +5,7 @@ import type { SxProps, Theme } from '@mui/material';
 import { useEffect, useId, useMemo, useState } from 'react';
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
 import { useTheme } from '@mui/material/styles';
-import { getCSSVar } from '../chart-utils';
+import { getCSSVar } from '../chart-shared/chart-utils';
 import { WorldMap } from 'react-svg-worldmap';
 import type { CountryContext, Data } from 'react-svg-worldmap';
 import './rds-comp-map.scss';
