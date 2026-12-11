@@ -58,3 +58,6 @@ export type { RdsCompAiMessageBoxProps } from './rds-comp-ai-message-box/rds-com
 export type { RdsCompAiChatHeaderProps } from './rds-comp-ai-chat-header/rds-comp-ai-chat-header';
 /** @deprecated Pass the size as a string ('small' | 'medium' | 'large'). */
 export { ChatHeaderSize } from './rds-comp-ai-chat-header/rds-comp-ai-chat-header-types';
+export { default as RdsCompEventCalendar } from './rds-comp-event-calendar/rds-comp-event-calendar';
+export type { RdsCompEventCalendarProps, RdsCompEventCalendarEvent } from './rds-comp-event-calendar/rds-comp-event-calendar.types';
+export { EventCalendarView, EventCalendarColor } from './rds-comp-event-calendar/rds-comp-event-calendar.types';

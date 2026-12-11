@@ -11654,6 +11654,229 @@
         }
       ],
       "deprecatedProps": []
+    },
+    {
+      "name": "RdsCompEventCalendar",
+      "kind": "component",
+      "import": "import { RdsCompEventCalendar } from '@waiin/raaghu-react';",
+      "source": "raaghu-components/rds-comp-event-calendar/rds-comp-event-calendar.tsx",
+      "props": [
+        {
+          "name": "agendaDayCount",
+          "type": "number | \"month\"",
+          "required": false,
+          "default": "month",
+          "description": "Days listed in agenda view, starting at the visible date, or `'month'` for the whole visible month. Previous and Next move by the same amount."
+        },
+        {
+          "name": "agendaShowEmptyDays",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "List days without events in agenda view."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "description": "CSS class applied to the root."
+        },
+        {
+          "name": "compact",
+          "type": "boolean",
+          "required": false,
+          "description": "Use the compact layout for narrow screens. Leave unset to switch automatically below 600px of width."
+        },
+        {
+          "name": "date",
+          "type": "Date",
+          "required": false,
+          "description": "Controlled visible date: any day inside the period shown."
+        },
+        {
+          "name": "dayEndHour",
+          "type": "number",
+          "required": false,
+          "default": "24",
+          "description": "Last hour (1-24) shown in the week and day grids."
+        },
+        {
+          "name": "dayStartHour",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "First hour (0-23) shown in the week and day grids."
+        },
+        {
+          "name": "defaultDate",
+          "type": "Date",
+          "required": false,
+          "default": "today",
+          "description": "Initial visible date when uncontrolled."
+        },
+        {
+          "name": "defaultView",
+          "type": "EventCalendarView",
+          "required": false,
+          "default": "'month' as EventCalendarView",
+          "description": "Initial view when uncontrolled."
+        },
+        {
+          "name": "editable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Allow moving events by dragging (or Alt + arrow keys) and resizing timed events by their bottom edge. Report changes with `onEventChange`."
+        },
+        {
+          "name": "events",
+          "type": "RdsCompEventCalendarEvent[]",
+          "required": false,
+          "default": "[]",
+          "description": "Events to display."
+        },
+        {
+          "name": "height",
+          "type": "string | number",
+          "required": false,
+          "description": "Total height of the calendar; the grids scroll inside it. Leave unset to size to the content."
+        },
+        {
+          "name": "hour24",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Show 24-hour times."
+        },
+        {
+          "name": "initialScrollHour",
+          "type": "number",
+          "required": false,
+          "description": "Hour (0-23) the week and day grids scroll to when they open. Leave unset to scroll to the first event, or an hour before now when today is visible."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<EventCalendarLabels>",
+          "required": false,
+          "description": "Text overrides (buttons, view names, empty state, \"+N more\") for translation. Merged over the English defaults."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "default": "the browser locale",
+          "description": "BCP 47 locale for month, day and time names."
+        },
+        {
+          "name": "maxEventsPerDay",
+          "type": "number",
+          "required": false,
+          "default": "3",
+          "description": "Events listed per day in month view before \"+N more\"."
+        },
+        {
+          "name": "onDateChange",
+          "type": "((date: Date) => void)",
+          "required": false,
+          "description": "Called when the visible date changes (navigation, \"Today\", or a day was picked)."
+        },
+        {
+          "name": "onEventChange",
+          "type": "((event: RdsCompEventCalendarEvent, change: { start: Date; end: Date; }) => void)",
+          "required": false,
+          "description": "Called when an event was moved or resized. Update your `events` to apply it."
+        },
+        {
+          "name": "onEventClick",
+          "type": "((event: RdsCompEventCalendarEvent) => void)",
+          "required": false,
+          "description": "Called when an event is clicked."
+        },
+        {
+          "name": "onEventCreate",
+          "type": "((event: Omit<RdsCompEventCalendarEvent, \"id\">) => void)",
+          "required": false,
+          "description": "Called with the new event when the user saves the \"New event\" dialog. Setting it adds a \"New event\" button and opens the dialog when an empty time slot is clicked."
+        },
+        {
+          "name": "onEventDelete",
+          "type": "((event: RdsCompEventCalendarEvent) => void)",
+          "required": false,
+          "description": "Called when the user confirms deleting an event in the edit dialog."
+        },
+        {
+          "name": "onEventUpdate",
+          "type": "((event: RdsCompEventCalendarEvent) => void)",
+          "required": false,
+          "description": "Called with the edited event (same `id`) when the user saves the edit dialog. Setting it adds an Edit button to the event details."
+        },
+        {
+          "name": "onSlotClick",
+          "type": "((date: Date) => void)",
+          "required": false,
+          "description": "Called when an empty time slot in week or day view is clicked. Receives the slot start rounded to 30 minutes."
+        },
+        {
+          "name": "onViewChange",
+          "type": "((view: EventCalendarView) => void)",
+          "required": false,
+          "description": "Called when the view changes."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLDivElement>",
+          "required": false,
+          "description": "React ref to the root element."
+        },
+        {
+          "name": "showEventDetails",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Open a details popover when an event is clicked."
+        },
+        {
+          "name": "showWeekends",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Show Saturday and Sunday columns."
+        },
+        {
+          "name": "sx",
+          "type": "SxProps<Theme>",
+          "required": false,
+          "description": "MUI system styles applied to the root."
+        },
+        {
+          "name": "timeGridEvents",
+          "type": "\"shorter-than-one-day\" | \"same-day-only\"",
+          "required": false,
+          "default": "shorter-than-one-day",
+          "description": "Which timed events are drawn in the week and day time grid. `'shorter-than-one-day'` also keeps events that cross midnight (split across the days); `'same-day-only'` keeps only events that start and end on the same day. All other events are drawn in the all-day row above the grid."
+        },
+        {
+          "name": "view",
+          "type": "EventCalendarView",
+          "required": false,
+          "description": "Controlled current view."
+        },
+        {
+          "name": "views",
+          "type": "EventCalendarView[]",
+          "required": false,
+          "default": "['month', 'week', 'day', 'agenda']",
+          "description": "Views offered in the switcher, in order."
+        },
+        {
+          "name": "weekStartsOn",
+          "type": "0 | 1",
+          "required": false,
+          "default": "0 as 0 | 1",
+          "description": "First day of the week: 0 = Sunday, 1 = Monday."
+        }
+      ],
+      "deprecatedProps": []
     }
   ]
 }
