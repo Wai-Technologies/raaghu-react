@@ -176,7 +176,7 @@ Hex in component SCSS is already at baseline **0**. Remaining work is Phase A:
 3. Test in Storybook with both light and dark toggle active
 4. Lower the counts in `scripts/token-baselines.json` (`npm run lint:tokens -- --set-baseline`)
 
-See `docs/THEME_INTEGRATION_COMPLETE.md` for current baselines and inventory.
+Current baselines are in `scripts/token-baselines.json`; list every violation with `npm run lint:tokens -- --inventory`.
 
 ---
 

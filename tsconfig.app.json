@@ -23,7 +23,6 @@
     "noUncheckedSideEffectImports": true
   },
   "include": [
-    "global.d.ts",
     "types",
     "utils",
     "raaghu-components/chart-3d-shared",

@@ -4,19 +4,17 @@
   "description": "@waiin/raaghu-react is a React design system from the Raaghu Design System, built on MUI. It uses React, TypeScript, Vite and Storybook to provide customizable application shells, layouts, elements, components, maps and charts.",
   "keywords": [
     "react",
+    "design-system",
+    "ui-components",
+    "component-library",
+    "mui",
+    "material-ui",
     "typescript",
-    "vite",
-    "storybook",
+    "design-tokens",
+    "dark-mode",
+    "charts",
     "raaghu",
-    "rds-generator",
-    "@waiin/raaghu-react",
-    "raaghu-elements-themes",
-    "raaghu-components-themes",
-    "raaghu-layout-themes",
-    "raaghu-appshell-themes",
-    "wai-technologies",
-    "utility",
-    "common"
+    "wai-technologies"
   ],
   "repository": {
     "type": "git",
@@ -32,6 +30,9 @@
   },
   "homepage": "https://waiin.com/raaghu-open-source-design-system",
   "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
