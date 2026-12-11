@@ -22,7 +22,6 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": [
-    "global.d.ts",
     "raaghu-elements",
     "raaghu-components",
     "raaghu-layouts",

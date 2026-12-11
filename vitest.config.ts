@@ -15,7 +15,7 @@ export default defineConfig({
       './raaghu-elements/**/*.stories.tsx',
       './raaghu-components/**/*.stories.tsx',
       './raaghu-layouts/**/*.stories.tsx',
-      './vitest.setup.ts',
+      './tests/vitest.setup.ts',
     ],
     include: [
       '@testing-library/jest-dom/matchers',
@@ -109,7 +109,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: [
-      './vitest.setup.ts',
+      './tests/vitest.setup.ts',
     ],
     coverage: {
       provider: 'istanbul',

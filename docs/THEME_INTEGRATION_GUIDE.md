@@ -180,7 +180,7 @@ Enforcement:
 - `npm run lint:scss` — stylelint `color-no-hex`
 - `npm run lint:tokens` — `scripts/check-tokens.mjs`: hex outside the token source and allowlisted files, `rgb()`/`rgba()`, `!important`, bare px spacing and sizes, bare `px`/`rem` in `--` custom-property definitions, typography/motion literals, raw values in TS styles and orphaned `var(--rds-*)`. Run one check with `npm run lint:tokens -- rgba`; list every violation with `--inventory`.
 
-Phase A backlog: `docs/THEME_INTEGRATION_COMPLETE.md`.
+Remaining debt is capped in `scripts/token-baselines.json` (see `docs/ARCHITECTURE_OVERVIEW.md`, Token Adoption Status).
 
 ```scss
 // Good

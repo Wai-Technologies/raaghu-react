@@ -169,10 +169,10 @@ export default defineConfig(() => {
           // One output file per source module so bundlers can tree-shake per component (RDS-066).
           preserveModules: true,
           preserveModulesRoot: __dirname,
-          sourcemapExcludeSources: true,
         },
       },
-      sourcemap: true,
+      // No source maps: the sources are not published, so maps would only add weight.
+      sourcemap: false,
       emptyOutDir: true,
     },
     optimizeDeps: {
