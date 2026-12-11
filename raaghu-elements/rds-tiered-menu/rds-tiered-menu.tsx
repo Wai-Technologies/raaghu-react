@@ -43,7 +43,7 @@ export interface RdsTieredMenuItem {
 export interface RdsTieredMenuProps
   extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onSelect'> {
   /** Hierarchical list of menu items, separators, and group headings. */
-  items: RdsTieredMenuItem[];
+  items?: RdsTieredMenuItem[];
   /**
    * When true, renders a trigger button that opens the tiered menu as a popup overlay.
    * @default false
@@ -383,7 +383,7 @@ function SubmenuPanel({
  * supporting both inline and popup modes with full keyboard navigation.
  */
 const RdsTieredMenu = ({
-  items,
+  items = [],
   popup = false,
   triggerLabel = 'Open Menu',
   trigger,
