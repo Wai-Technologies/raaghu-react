@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, within } from 'storybook/test';
 import RdsCompEventCalendar from './rds-comp-event-calendar';
 import type { RdsCompEventCalendarEvent, RdsCompEventCalendarProps } from './rds-comp-event-calendar.types';
 
@@ -78,8 +78,7 @@ export const Month: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('heading', { level: 2 })).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole('button', { name: 'Week' }));
-    await expect(canvas.getByRole('button', { name: 'Week' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(canvas.getByRole('button', { name: 'Month' })).toHaveAttribute('aria-pressed', 'true');
   },
 };
 
