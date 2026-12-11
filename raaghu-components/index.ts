@@ -67,8 +67,7 @@ export type { RdsCompEventCalendarProps, RdsCompEventCalendarEvent } from './rds
 export { EventCalendarView, EventCalendarColor } from './rds-comp-event-calendar/rds-comp-event-calendar.types';
 
 // Package root entry (`@waiin/raaghu-react`): this barrel is also what the root import exposes,
-// so it re-exports the elements, layouts, theme and performance utilities alongside the components.
+// so it re-exports the elements, layouts and theme alongside the components.
 export * from '../raaghu-elements/index';
 export * from '../raaghu-layouts/index';
 export * from '../raaghu-react-themes/index';
-export * from '../utils/performance/index';
