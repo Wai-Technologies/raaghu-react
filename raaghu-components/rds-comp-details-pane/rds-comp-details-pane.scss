@@ -582,7 +582,8 @@
       transition: background-color var(--rds-motion-duration-quick) ease;
       
       &:hover {
-        background-color: var(--rds-color-primary-dark);
+        background-color: var(--rds-primary-dark);
+        color: var(--rds-color-on-primary);
       }
     }
   }
@@ -1708,7 +1709,8 @@
       transition: background-color var(--rds-motion-duration-quick) ease;
       
       &:hover {
-        background-color: var(--rds-color-primary-dark);
+        background-color: var(--rds-primary-dark);
+        color: var(--rds-color-on-primary);
       }
       
       &:active {
