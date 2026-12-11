@@ -86,7 +86,9 @@ Default.parameters = { controls: { include: ['type','openPickerIcon','layout','s
 type RangeProp = keyof RdsCompDateRangePickerProps;
 type RangeStory = StoryObj<typeof RdsCompDateRangePicker>;
 
-const RANGE_CONTROLS: Partial<Record<RangeProp, NonNullable<RangeStory['argTypes']>[string]>> = {
+type RangeControl = { control: string | { type: string; min?: number; max?: number; step?: number }; options?: unknown[] };
+
+const RANGE_CONTROLS: Partial<Record<RangeProp, RangeControl>> = {
     label: { control: 'text' },
     placeholder: { control: 'text' },
     required: { control: 'boolean' },
