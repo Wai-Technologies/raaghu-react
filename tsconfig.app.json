@@ -1,6 +1,5 @@
 {
   "compilerOptions": {
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
     "target": "ES2022",
     "useDefineForClassFields": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
@@ -23,5 +22,13 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["utils"]
+  "include": [
+    "global.d.ts",
+    "types",
+    "utils",
+    "raaghu-components/chart-3d-shared",
+    "raaghu-components/rds-comp-chart-3d-pie",
+    "raaghu-components/rds-comp-chart-3d-pyramid"
+  ],
+  "exclude": ["**/*.figma.ts", "**/*.figma.tsx"]
 }

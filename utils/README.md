@@ -12,7 +12,7 @@ This folder contains utility modules shipped with the Raaghu Design System. Thes
 
 ## `performance/index.ts` — Active
 
-Exported from the root `index.ts`. Provides:
+Exported from the package entry `raaghu-components/index.ts`. Provides:
 
 - **`PerformanceMonitor`** — measures component render time and flags slowdowns
 - **`BundleSizeAnalyzer`** — checks that component bundles stay under the 10KB budget
@@ -28,7 +28,7 @@ Usage: see `docs/PERFORMANCE_MONITORING.md`
 1. Create a folder: `utils/{utility-name}/index.ts`
 2. Export only what is reusable across multiple components or test files
 3. Add an entry to this README
-4. If it should be part of the published package, re-export it from the root `index.ts`
+4. If it should be part of the published package, re-export it from `raaghu-components/index.ts`
 
 ## Related
 

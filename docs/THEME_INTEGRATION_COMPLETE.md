@@ -11,7 +11,7 @@ scheduled for Phase A component-by-component cleanup.
 
 **Phase B (cascade)** is a separate track: pervasive `!important` fighting MUI
 Emotion, Bootstrap leftovers, and third-party CSS. Gated by
-`scripts/important-baseline.txt` / `lint:important`. See override hierarchy in
+`scripts/token-baselines.json` / `lint:tokens -- important`. See override hierarchy in
 `docs/CSS_ARCHITECTURE.md`.
 
 ---
@@ -43,7 +43,7 @@ tokens/semantic-palette.ts          ← shared semantic roles
 - Light/dark toolbar toggle switches tokens and MUI theme simultaneously
 
 ### Hex governance (complete)
-- Stylelint `color-no-hex` + `npm run lint:hex` (`scripts/check-no-hex.mjs`)
+- Stylelint `color-no-hex` + `npm run lint:tokens -- hex` (`scripts/check-tokens.mjs hex`)
 - Legitimate exceptions: `design-tokens.ts`, color-picker spectrum/API, map SVG
   attribute selectors, stories/tests/figma fixtures
 
@@ -55,11 +55,11 @@ Frozen by CI; **do not raise** baselines. Ratchet down in component PRs.
 
 | Gate | Script | Baseline | npm script |
 |---|---|---|---|
-| `rgb()` / `rgba()` in SCSS | `scripts/check-no-rgba-in-scss.mjs` | **11** | `lint:rgba` |
-| Bare `px`/`rem` in `--…:` defs | `scripts/check-local-dim-px-in-scss.mjs` | **564** | `lint:local-dim-px` |
-| Literal typography / motion values in SCSS | `scripts/check-typography-motion-in-scss.mjs` | **95** | `lint:typography-motion` |
-| Hex in SCSS | `scripts/check-no-hex.mjs` | **0** | `lint:hex` |
-| `!important` in SCSS (Phase B) | `scripts/check-no-important-in-scss.mjs` | **0** | `lint:important` |
+| `rgb()` / `rgba()` in SCSS | `scripts/check-tokens.mjs rgba` | **11** | `lint:tokens -- rgba` |
+| Bare `px`/`rem` in `--…:` defs | `scripts/check-tokens.mjs local-dim-px` | **564** | `lint:tokens -- local-dim-px` |
+| Literal typography / motion values in SCSS | `scripts/check-tokens.mjs typography-motion` | **95** | `lint:tokens -- typography-motion` |
+| Hex in SCSS | `scripts/check-tokens.mjs hex` | **0** | `lint:tokens -- hex` |
+| `!important` in SCSS (Phase B) | `scripts/check-tokens.mjs important` | **0** | `lint:tokens -- important` |
 
 ---
 
@@ -78,11 +78,11 @@ Opened at **~3337**; current baseline **0** (Phase B debt cleared in component S
 
 Heavy files cleared via BEM specificity, `--flush` / `--docked` modifiers, and
 `mui/overrides.ts` (Switch, Badge, Accordion, Button skins). New `!important`
-fails CI (`lint:important`). Re-seed only if a documented third-party escape is
+fails CI (`lint:tokens -- important`). Re-seed only if a documented third-party escape is
 intentionally added:
 
 ```bash
-node scripts/check-no-important-in-scss.mjs --set-baseline
+npm run lint:tokens -- important --set-baseline
 ```
 
 ### Top files by `rgb()`/`rgba()` count
@@ -104,7 +104,7 @@ Prefer `var(--rds-*)`, `color-mix(in srgb, var(--rds-*) …)`, or tokens from
 
 ### Local custom-property lengths — Phase A inventory
 
-Classification from `node scripts/check-local-dim-px-in-scss.mjs --inventory`
+Classification from `npm run lint:tokens -- local-dim-px --inventory`
 (against current spacing/size token pixel values):
 
 | Class | Count | Action in Phase A |
@@ -208,17 +208,17 @@ manual light or dark mode.
 ## Phase A migration (per component)
 
 1. Replace `rgb()`/`rgba()` with `var(--rds-*)` / `color-mix` / alpha tokens;
-   ratchet `scripts/rgba-baseline.txt` down.
+   ratchet `scripts/token-baselines.json` down.
 2. For each bare length in a `--rds-*:` definition: map exact matches to
    spacing/size tokens; rename remaining `dim-N` to semantic locals; ratchet
-   `scripts/local-dim-px-baseline.txt` down.
+   `scripts/token-baselines.json` down.
 3. Map non-zero bare `border-radius` rem to `--rds-border-radius-*`.
 4. Verify light + dark in Storybook before merging.
 
 Re-run inventory anytime:
 
 ```bash
-node scripts/check-local-dim-px-in-scss.mjs --inventory
+npm run lint:tokens -- local-dim-px --inventory
 ```
 
 Common color mappings:

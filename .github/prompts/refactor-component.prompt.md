@@ -312,7 +312,6 @@ npm run storybook
 - **Full Guide:** See COMPONENT_REFACTORING_GUIDE.md for detailed patterns
 - **Theme Variables:** See raaghu-react-theme.scss for available variables
 - **Patterns:** See DESIGN_SYSTEM_IMPLEMENTATION_GUIDE.md for common utilities
-- **Audit:** See DESIGN_SYSTEM_AUDIT_REPORT.md for complete analysis
 
 ## Power Users
 

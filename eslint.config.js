@@ -1,5 +1,4 @@
 import storybook from "eslint-plugin-storybook";
-import noBootstrapClasses from './scripts/eslint-rule-no-bootstrap-classes.cjs';
 
 import js from '@eslint/js'
 import globals from 'globals'
@@ -7,6 +6,48 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import { globalIgnores } from 'eslint/config'
+
+/** Forbids Bootstrap utility class names in className (RDS-069): use MUI Stack/Box or rds-* classes. */
+const BOOTSTRAP_CLASS = new RegExp(
+  '^(' +
+    [
+      'd-(flex|block|inline|inline-block|none|grid)',
+      'row', 'col', 'col-\\d+', 'col-(sm|md|lg|xl|xxl)(-\\d+)?', 'container', 'container-fluid',
+      'flex-(row|column)(-reverse)?',
+      'justify-content-(start|end|center|between|around|evenly)',
+      'align-(items|self)-(start|end|center|baseline|stretch)',
+      '[mp][tblrxy]?-[0-5]', '[mp][tblrxy]?-auto', '(mb|mt|ms|me|ps|pe|pt|pb)-\\d+',
+      'text-(start|end|center|left|right|justify|lowercase|uppercase|capitalize)',
+      'fw-(bold|bolder|normal|light|lighter)',
+      '[wh]-(\\d+|auto)', 'm[wh]-\\d+',
+    ].join('|') +
+    ')$'
+);
+const noBootstrapClasses = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'Forbid Bootstrap utility class names' },
+    messages: { bootstrapClass: 'Bootstrap utility class "{{className}}" is forbidden. Use MUI Stack, Box, or rds-* classes instead.' },
+    schema: [],
+  },
+  create(context) {
+    const check = (node, value) => {
+      if (typeof value !== 'string') return;
+      for (const className of value.split(/\s+/)) {
+        if (BOOTSTRAP_CLASS.test(className)) context.report({ node, messageId: 'bootstrapClass', data: { className } });
+      }
+    };
+    return {
+      JSXAttribute(node) {
+        if (node.name.name !== 'className' || !node.value) return;
+        if (node.value.type === 'Literal') return check(node.value, node.value.value);
+        const expr = node.value.type === 'JSXExpressionContainer' ? node.value.expression : null;
+        if (expr?.type === 'Literal') check(expr, expr.value);
+        if (expr?.type === 'TemplateLiteral') expr.quasis.forEach((quasi) => check(quasi, quasi.value.cooked));
+      },
+    };
+  },
+};
 
 export default tseslint.config([
   globalIgnores(['dist', 'node_modules', 'storybook-static', 'coverage', '.claude', '**/*.figma.tsx', '**/*.figma.ts']),
@@ -74,9 +115,9 @@ export default tseslint.config([
     ignores: [
       'raaghu-components/rds-comp-chart-*/**',
       'raaghu-components/chart-3d-shared/**',
-      'raaghu-components/chart-utils.ts',
-      'raaghu-components/chart-js-register.ts',
-      'raaghu-components/use-chart.ts',
+      'raaghu-components/chart-shared/chart-utils.ts',
+      'raaghu-components/chart-shared/chart-js-register.ts',
+      'raaghu-components/chart-shared/use-chart.ts',
       'raaghu-components/rds-comp-empty-state/lottie-animation-renderer.tsx',
       'raaghu-components/rds-comp-video-player/**',
       'raaghu-components/rds-comp-map/**',

@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom';
 import 'jest-axe/extend-expect';
 
-jest.mock('../raaghu-components/chart-js-register', () => {
+jest.mock('../raaghu-components/chart-shared/chart-js-register', () => {
   const noop = () => undefined;
   return {
     registerBarChart: noop,

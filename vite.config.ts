@@ -62,11 +62,55 @@ function prependStaticTokensCss(): Plugin {
   };
 }
 
+/**
+ * Package entry points: published file name (`dist/<name>.mjs|.cjs|.d.ts`, see package.json "exports")
+ * → the barrel that lists its exports. Each barrel sits with the components it exports.
+ */
+const packageEntries: Record<string, string> = {
+  index: 'raaghu-components/index.ts',
+  charts: 'raaghu-components/chart-shared/index.ts',
+  'charts-3d': 'raaghu-components/chart-3d-shared/index.ts',
+  editor: 'raaghu-components/rds-comp-text-editor/index.ts',
+  date: 'raaghu-components/rds-comp-datepicker/index.ts',
+  kanban: 'raaghu-components/rds-comp-kanban-board/index.ts',
+  timeline: 'raaghu-elements/rds-timeline/index.ts',
+  video: 'raaghu-components/rds-comp-video-player/index.ts',
+  map: 'raaghu-components/rds-comp-map/index.ts',
+  lottie: 'raaghu-components/rds-comp-empty-state/lottie-animation-renderer.tsx',
+  treegrid: 'raaghu-components/rds-comp-custom-tree-grid/index.ts',
+};
+const withoutExtension = (file: string) => file.replace(/\.tsx?$/, '');
+/** preserveModules names an entry chunk by its source path; map it back to the published name. */
+const entryNameBySource: Record<string, string> = Object.fromEntries(
+  Object.entries(packageEntries).map(([name, source]) => [withoutExtension(source), name])
+);
+
+/**
+ * Writes `dist/<name>.d.ts` for every package entry: a re-export of the declarations tsc emits for
+ * its barrel (`npm run build:types`), so the types sit next to `dist/<name>.mjs` as "exports" expects.
+ */
+function emitEntryDeclarations(): Plugin {
+  return {
+    name: 'emit-entry-declarations',
+    apply: 'build',
+    generateBundle(options, bundle) {
+      if (options.format !== 'es') return;
+      for (const [name, source] of Object.entries(packageEntries)) {
+        const chunk = bundle[`${name}.mjs`];
+        if (!chunk || chunk.type !== 'chunk') continue;
+        const target = `./${withoutExtension(source)}`;
+        const lines = [`export * from '${target}';`];
+        if (chunk.exports.includes('default')) lines.push(`export { default } from '${target}';`);
+        this.emitFile({ type: 'asset', fileName: `${name}.d.ts`, source: `${lines.join('\n')}\n` });
+      }
+    },
+  };
+}
+
 /** Prepends "use client" to component, index, provider and hook modules for React Server Components. */
 function addUseClientDirective(): Plugin {
   const directive = '"use client";\n';
-  const subpathEntries =
-    'index|charts|charts-3d|editor|date|kanban|timeline|video|map|lottie|treegrid';
+  const subpathEntries = Object.keys(packageEntries).join('|');
   const isClientModule = (fileName: string) =>
     !fileName.includes('vendor') &&
     (/\/rds-[^/]+\/rds-[^/]+\.(mjs|cjs)$/.test(fileName) ||
@@ -90,6 +134,7 @@ export default defineConfig(() => {
       react(),
       prependStaticTokensCss(),
       addUseClientDirective(),
+      emitEntryDeclarations(),
       trimEmojiData(),
     ],
     resolve: {
@@ -100,29 +145,20 @@ export default defineConfig(() => {
     },
     build: {
       lib: {
-        entry: {
-          index: path.resolve(__dirname, 'index.ts'),
-          charts: path.resolve(__dirname, 'charts.ts'),
-          'charts-3d': path.resolve(__dirname, 'charts-3d.ts'),
-          editor: path.resolve(__dirname, 'editor.ts'),
-          date: path.resolve(__dirname, 'date.ts'),
-          kanban: path.resolve(__dirname, 'kanban.ts'),
-          timeline: path.resolve(__dirname, 'timeline.ts'),
-          video: path.resolve(__dirname, 'video.ts'),
-          map: path.resolve(__dirname, 'map.ts'),
-          lottie: path.resolve(__dirname, 'lottie.ts'),
-          treegrid: path.resolve(__dirname, 'treegrid.ts'),
-        },
+        entry: Object.fromEntries(
+          Object.entries(packageEntries).map(([name, source]) => [name, path.resolve(__dirname, source)])
+        ),
         name: 'RaaghuReact',
         formats: ['es', 'cjs'],
         // With preserveModules, `entryName` is the module path relative to
-        // `preserveModulesRoot` (e.g. `index`, `raaghu-elements/rds-button/rds-button`).
+        // `preserveModulesRoot` (e.g. `raaghu-elements/rds-button/rds-button`). Entry barrels are
+        // renamed to their published name at the dist root (`raaghu-components/charts` → `charts`).
         // `.mjs` / `.cjs` keep Node resolving each file with the right module system
         // (package.json has no "type" field).
         // Inlined third-party JSON (e.g. emojibase-data) is rewritten from `node_modules/` to
         // `vendor/` because npm never packs nested `node_modules` directories.
         fileName: (format, entryName) =>
-          `${entryName.replace(/(^|\/)node_modules\//g, '$1vendor/')}.${format === 'es' ? 'mjs' : 'cjs'}`,
+          `${(entryNameBySource[entryName] ?? entryName).replace(/(^|\/)node_modules\//g, '$1vendor/')}.${format === 'es' ? 'mjs' : 'cjs'}`,
         // Keep the stylesheet at dist/raaghu-react.css (package exports + prependStaticTokensCss).
         cssFileName: 'raaghu-react',
       },

@@ -173,16 +173,12 @@ Always use tokens. Never hardcode hex, `rgb()`/`rgba()`, spacing, size, border-w
 
 Lengths may only be authored in `raaghu-react-themes/tokens/design-tokens.ts` (globals) or as component-local `--rds-*:` definitions at the top of a component block. Consumers use bare `var(--rds-*)` (no color hex or `px`/`rem` fallbacks). `@media` breakpoints may keep px.
 
-**Pragmatic local lengths:** prefer `--rds-spacing-*` / `--rds-size-*` when the value matches the scale. True one-offs may stay as component-local custom properties with **semantic names** (e.g. `--rds-app-bar-logo-min-width`). Do **not** author new numbered `--rds-*-dim-N` names. New bare `px`/`rem` inside `--…:` definitions are blocked by `lint:local-dim-px` (baseline ratchet).
+**Pragmatic local lengths:** prefer `--rds-spacing-*` / `--rds-size-*` when the value matches the scale. True one-offs may stay as component-local custom properties with **semantic names** (e.g. `--rds-app-bar-logo-min-width`). Do **not** author new numbered `--rds-*-dim-N` names. New bare `px`/`rem` inside `--…:` definitions are blocked by `npm run lint:tokens -- local-dim-px` (baseline ratchet).
 
 Enforcement:
 
 - `npm run lint:scss` — stylelint `color-no-hex`
-- `npm run lint:hex` — `scripts/check-no-hex.mjs` (allowlists token source, color-picker spectrum/API, map SVG selectors, stories/tests/figma fixtures)
-- `npm run lint:rgba` — `scripts/check-no-rgba-in-scss.mjs` (no new `rgb()`/`rgba()` in SCSS)
-- `npm run lint:spacing` — `scripts/check-spacing-in-scss.mjs` (no new bare `padding`/`margin`/`gap` px)
-- `npm run lint:raw-px` — `scripts/check-raw-px-in-scss.mjs` (no bare width/height/border/radius/font-size px in declarations)
-- `npm run lint:local-dim-px` — `scripts/check-local-dim-px-in-scss.mjs` (no new bare `px`/`rem` inside `--` custom-property definitions)
+- `npm run lint:tokens` — `scripts/check-tokens.mjs`: hex outside the token source and allowlisted files, `rgb()`/`rgba()`, `!important`, bare px spacing and sizes, bare `px`/`rem` in `--` custom-property definitions, typography/motion literals, raw values in TS styles and orphaned `var(--rds-*)`. Run one check with `npm run lint:tokens -- rgba`; list every violation with `--inventory`.
 
 Phase A backlog: `docs/THEME_INTEGRATION_COMPLETE.md`.
 

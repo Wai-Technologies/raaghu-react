@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Generates TypeScript declaration files into dist/ using tsconfig.declaration.json.
+ * Generates TypeScript declaration files into dist/ from tsconfig.json and tsconfig.app.json.
  *
  * Usage:
  *   node scripts/emit-declarations.js          # soft: emit even with type errors (exit 0 if index.d.ts exists)
@@ -14,27 +14,37 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const strict = process.argv.includes('--strict');
-const indexDts = path.join(process.cwd(), 'dist', 'index.d.ts');
+// dist/index.d.ts itself is a re-export stub written by the Vite build; check what tsc emits behind it.
+const indexDts = path.join(process.cwd(), 'dist', 'raaghu-components', 'index.d.ts');
 
-const result = spawnSync(
-  'tsc',
-  ['--project', 'tsconfig.declaration.json'],
-  { stdio: 'inherit', shell: true }
-);
-
-if (result.error) {
-  console.error('Failed to run tsc:', result.error.message);
-  process.exit(1);
+// The two type-check programs, emitting declarations instead of nothing: tsconfig.json (the library) and
+// tsconfig.app.json (the 3D charts, kept apart because of @react-three/fiber's JSX typings). Both also
+// emit tests and stories; finalizeDeclarations() deletes every .d.ts no package entry reaches.
+const declarationFlags = [
+  '--noEmit', 'false',
+  '--declaration',
+  '--emitDeclarationOnly',
+  '--declarationDir', 'dist',
+  '--rootDir', '.',
+  '--noEmitOnError', 'false',
+];
+let tscCode = 0;
+for (const project of ['tsconfig.json', 'tsconfig.app.json']) {
+  const result = spawnSync('tsc', ['--project', project, ...declarationFlags], { stdio: 'inherit', shell: true });
+  if (result.error) {
+    console.error('Failed to run tsc:', result.error.message);
+    process.exit(1);
+  }
+  if ((result.status ?? 1) !== 0) tscCode = result.status ?? 1;
 }
-
-const tscCode = result.status ?? 1;
 const hasIndex = fs.existsSync(indexDts);
 
 if (!hasIndex) {
-  console.error('Declaration emit failed: dist/index.d.ts was not created.');
+  console.error('Declaration emit failed: dist/raaghu-components/index.d.ts was not created.');
   process.exit(1);
 }
 
+inlineEntryDeclarations();
 finalizeDeclarations();
 
 if (strict && tscCode !== 0) {
@@ -53,6 +63,33 @@ if (!strict && tscCode !== 0) {
 }
 
 process.exit(0);
+
+/**
+ * The Vite build writes each package entry's types as a stub (`dist/charts.d.ts`:
+ * `export * from './raaghu-components/chart-shared/index';`). Replace each stub with the barrel's own
+ * declarations, its relative imports rebased to the dist root, so finalizeDeclarations() prunes the
+ * barrel's copy instead of publishing both.
+ */
+function inlineEntryDeclarations() {
+  const dist = path.join(process.cwd(), 'dist');
+  const stubLine = /^export (?:\*|\{ default \}) from '(\.\/[^']+)';$/;
+  for (const name of fs.readdirSync(dist)) {
+    if (!name.endsWith('.d.ts')) continue;
+    const stub = path.join(dist, name);
+    const lines = fs.readFileSync(stub, 'utf8').trim().split('\n');
+    const targets = new Set(lines.map((line) => line.match(stubLine)?.[1]));
+    if (targets.size !== 1 || targets.has(undefined)) continue;
+    const barrel = path.join(dist, `${[...targets][0]}.d.ts`);
+    if (!fs.existsSync(barrel)) continue;
+    const code = fs
+      .readFileSync(barrel, 'utf8')
+      .replace(/((?:from\s*|import\(\s*)['"])(\.[^'"]*)(['"])/g, (match, head, spec, tail) => {
+        const rel = path.relative(dist, path.resolve(path.dirname(barrel), spec)).split(path.sep).join('/');
+        return `${head}${rel.startsWith('.') ? rel : `./${rel}`}${tail}`;
+      });
+    fs.writeFileSync(stub, code);
+  }
+}
 
 /**
  * Finishes the emitted declarations for publishing:

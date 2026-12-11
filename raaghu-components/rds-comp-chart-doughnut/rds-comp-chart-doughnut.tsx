@@ -3,12 +3,12 @@ import clsx from "clsx";
 import { Box } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material/styles";
 import type { ChartData, ChartOptions, ChartDataset } from "chart.js";
-import { registerDoughnutChart } from "../chart-js-register";
+import { registerDoughnutChart } from "../chart-shared/chart-js-register";
 
 registerDoughnutChart();
-import { applyCanvasSize, createCenterTextPlugin, resolveChartData, resolveChartLabel } from "../chart-utils";
-import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart-accessible-alternative";
-import { useChart } from "../use-chart";
+import { applyCanvasSize, createCenterTextPlugin, resolveChartData, resolveChartLabel } from "../chart-shared/chart-utils";
+import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart-shared/chart-accessible-alternative";
+import { useChart } from "../chart-shared/use-chart";
 import { warnDeprecatedProp } from "../../raaghu-elements/shared/utils/deprecation";
 import "./rds-comp-chart-doughnut.scss";
 

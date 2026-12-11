@@ -13,7 +13,6 @@ on:
       - 'vite.config.ts'
       - 'tsconfig*.json'
       - 'scripts/**'
-      - 'docs/ai/**'
       - 'package.json'
       - 'package-lock.json'
   push:
