@@ -88,6 +88,10 @@
       opacity: 1;
     }
 
+    p {
+      margin: 0;
+    }
+
     blockquote {
       border-left: var(--rds-blockquote-border-width) solid var(--rds-color-border-light);
       padding-left: var(--rds-spacing-sm);
@@ -137,7 +141,7 @@
     left: 0;
     padding: var(--rds-spacing-sm);
     font-size: var(--rds-font-size-body);
-    line-height: var(--rds-line-height-body);
+    line-height: var(--rds-line-height-body, 1.5);
     color: var(--rds-text-secondary);
     pointer-events: none;
     user-select: none;
