@@ -289,26 +289,27 @@ describe('RdsDatepicker', () => {
     it('shows three linked months for Multi Month', async () => {
       setup({ layout: DatePickerLayout.MultiMonth, value: new Date(2025, 0, 15) });
       await userEvent.click(openButton());
-      expect(screen.getAllByRole('combobox', { name: 'Month' })).toHaveLength(3);
-      const months = screen.getAllByRole('combobox', { name: 'Month' }) as HTMLSelectElement[];
-      expect(months.map((m) => m.value)).toEqual(['0', '1', '2']);
-      await userEvent.selectOptions(months[1], '5');
-      const after = screen.getAllByRole('combobox', { name: 'Month' }) as HTMLSelectElement[];
-      expect(after.map((m) => m.value)).toEqual(['4', '5', '6']);
+      const months = () => screen.getAllByRole('button', { name: 'Month' }).map((m) => m.textContent);
+      expect(months()).toEqual(['Jan', 'Feb', 'Mar']);
+      await userEvent.click(screen.getAllByRole('button', { name: 'Month' })[1]);
+      await userEvent.click(screen.getByRole('radio', { name: 'June' }));
+      expect(months()).toEqual(['May', 'Jun', 'Jul']);
     });
 
-    it('shows labelled month/year selects without arrow navigation for the Dropdown style', async () => {
+    it('opens the month and year pickers inside the calendar for the Dropdown style', async () => {
       setup({ value: new Date(2025, 0, 15), datePickerStyleType: DatePickerStyleType.Dropdown, layout: DatePickerLayout.Default });
       await userEvent.click(openButton());
       expect(screen.queryByRole('button', { name: 'Next Month' })).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Previous Month' })).not.toBeInTheDocument();
-      await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Month' }), '1');
-      expect((screen.getByRole('combobox', { name: 'Month' }) as HTMLSelectElement).value).toBe('1');
-      await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Year' }), '2030');
-      expect((screen.getByRole('combobox', { name: 'Year' }) as HTMLSelectElement).value).toBe('2030');
+      await userEvent.click(screen.getByRole('button', { name: 'Month' }));
+      await userEvent.click(screen.getByRole('radio', { name: 'February' }));
+      expect(screen.getByRole('button', { name: 'Month' })).toHaveTextContent('Feb');
+      await userEvent.click(screen.getByRole('button', { name: 'Year' }));
+      await userEvent.click(screen.getByRole('radio', { name: '2030' }));
+      expect(screen.getByRole('button', { name: 'Year' })).toHaveTextContent('2030');
     });
 
-    it('limits the year options to minDate/maxDate', async () => {
+    it('limits the selectable years to minDate/maxDate', async () => {
       setup({
         value: new Date(2025, 0, 15),
         variant: 'dropdown',
@@ -316,14 +317,15 @@ describe('RdsDatepicker', () => {
         maxDate: new Date(2026, 0, 1),
       });
       await userEvent.click(openButton());
-      const options = Array.from(screen.getByRole('combobox', { name: 'Year' }).querySelectorAll('option')).map((o) => o.getAttribute('value'));
-      expect(options).toEqual(['2024', '2025', '2026']);
+      await userEvent.click(screen.getByRole('button', { name: 'Year' }));
+      const years = screen.getAllByRole('radio').map((r) => r.textContent);
+      expect(years).toEqual(['2024', '2025', '2026']);
     });
 
     it('uses the locale for month names in the header', async () => {
       setup({ value: new Date(2025, 2, 15), locale: 'de-DE', variant: 'dropdown' });
       await userEvent.click(openButton());
-      expect(within(screen.getByRole('combobox', { name: 'Month' })).getByRole('option', { name: /Mär/ })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Month' })).toHaveTextContent(/Mär/);
     });
   });
 
