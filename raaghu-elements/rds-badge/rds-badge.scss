@@ -5,6 +5,9 @@
   --rds-badge-dim-2: 15px;
   --rds-badge-dim-3: 22px;
   --rds-badge-dim-4: 60px;
+  // Count badge colors. Set by the color modifiers below; read here and by the MuiBadge theme override.
+  --rds-badge-color: var(--rds-primary-main);
+  --rds-badge-contrast: var(--rds-neutral-0);
 
   position: relative;
   display: inline-flex;
@@ -12,8 +15,8 @@
   justify-content: center;
   
   & .MuiBadge-badge {
-    background-color: var(--rds-primary-main);
-    color: var(--rds-neutral-0);
+    background-color: var(--rds-badge-color);
+    color: var(--rds-badge-contrast);
     font-weight: var(--rds-font-weight-medium, 500);
     font-size: var(--rds-badge-dot-font-size);
     min-width: var(--rds-badge-dot-min-size);
@@ -62,8 +65,8 @@
     border: none;
   }
   &--primary .MuiBadge-badge {
-    background-color: var(--rds-primary-main);
-    color: var(--rds-neutral-0);
+    background-color: var(--rds-badge-color);
+    color: var(--rds-badge-contrast);
   }
   
   &--outline > .rds-badge__badge {
@@ -74,8 +77,8 @@
   }
   &--outline .MuiBadge-badge {
     background-color: transparent;
-    color: var(--rds-primary-main);
-    border: var(--rds-border-width-medium) solid var(--rds-primary-main);
+    color: var(--rds-badge-color);
+    border: var(--rds-border-width-medium) solid var(--rds-badge-color);
   }
   
   &--transparent > .rds-badge__badge {
@@ -86,7 +89,7 @@
   }
   &--transparent .MuiBadge-badge {
     background-color: transparent;
-    color: var(--rds-primary-main);
+    color: var(--rds-badge-color);
     border: none;
     box-shadow: none;
   }
@@ -103,15 +106,18 @@
   );
 
   @each $key, $value in $rds-badge-colors {
+    // `rds-badge--primary` is also the default style class, so primary keeps the defaults set on .rds-badge.
+    @if $key != primary {
+      &.rds-badge--#{$key} {
+        --rds-badge-color: #{list.nth($value, 1)};
+        --rds-badge-contrast: #{list.nth($value, 2)};
+      }
+    }
+
     &.rds-badge--primary.rds-badge--#{$key} > .rds-badge__badge {
       background-color: list.nth($value, 1);
       color: list.nth($value, 2);
       border: none;
-    }
-    
-    &.rds-badge--primary.rds-badge--#{$key} .MuiBadge-badge {
-      background-color: list.nth($value, 1);
-      color: list.nth($value, 2);
     }
 
     &.rds-badge--outline.rds-badge--#{$key} > .rds-badge__badge {
@@ -120,23 +126,10 @@
       border: var(--rds-border-width-medium) solid list.nth($value, 1);
       box-shadow: none;
     }
-    
-    &.rds-badge--outline.rds-badge--#{$key} .MuiBadge-badge {
-      background-color: transparent;
-      color: list.nth($value, 1);
-      border: var(--rds-border-width-medium) solid list.nth($value, 1);
-    }
 
     &.rds-badge--transparent.rds-badge--#{$key} > .rds-badge__badge {
       color: list.nth($value, 1);
       background-color: transparent;
-      border: none;
-      box-shadow: none;
-    }
-    
-    &.rds-badge--transparent.rds-badge--#{$key} .MuiBadge-badge {
-      background-color: transparent;
-      color: list.nth($value, 1);
       border: none;
       box-shadow: none;
     }

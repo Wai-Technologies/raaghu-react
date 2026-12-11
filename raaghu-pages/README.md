@@ -1,92 +1,49 @@
-# raaghu-pages — Design System Demo App
+# raaghu-pages
 
-This is a standalone React application used to manually test and demonstrate how the Raaghu Design System integrates into a real app. It is **not published as an npm package** and is not included in the library build.
+A reference app that uses `@waiin/raaghu-react` the way a consumer would: an app shell with a dashboard page. It is not published and is not part of the library build. For component docs, use Storybook (`npm run storybook`).
 
-## Purpose
+`@waiin/raaghu-react` is aliased to the library source in this repo (`vite.config.ts`, `tsconfig.json`), so changes to components show up here immediately.
 
-| What it is | What it isn't |
-|------------|---------------|
-| A sandbox for testing component integrations | A production app |
-| A place to verify raaghu-react-themes setup | Part of the published library |
-| A reference for how to import and use the design system | A comprehensive component showcase (Storybook is for that) |
+## Run
 
-For component documentation and interaction demos, use the **Storybook** at the repo root (`npm run storybook`).
-
-## Getting Started
-
-### Prerequisites
-
-Make sure you have installed dependencies from the repo root first:
+From the repo root, after `npm install`:
 
 ```bash
-# From repo root
-npm install
+npm run pages:dev         # http://localhost:5174
+npm run pages:build
+npm run pages:type-check
 ```
 
-### Run the Dev Server
-
-```bash
-cd raaghu-pages
-npm run dev
-```
-
-Opens at `http://localhost:5173` by default.
-
-### Build
-
-```bash
-npm run build
-```
-
-### Preview the Build
-
-```bash
-npm run preview
-```
-
-## Project Structure
+## Folder structure
 
 ```
 raaghu-pages/
-├── src/
-│   ├── App.tsx          # Root app component
-│   ├── main.tsx         # React entry point
-│   └── index.css        # Global styles
-├── index.html           # HTML shell
-├── package.json         # App-specific dependencies
-├── tsconfig.json        # TypeScript config
-└── vite.config.ts       # Vite config
+├── index.html
+├── public/                  static files served as-is
+└── src/
+    ├── main.tsx             entry: global styles, renders <App />
+    ├── App.tsx              theme provider and routes
+    ├── layouts/
+    │   ├── MainLayout.tsx   app shell: top bar, side navigation, <Outlet />
+    │   └── MainLayout.scss
+    ├── pages/
+    │   ├── DashboardPage.tsx
+    │   └── DashboardPage.scss
+    └── styles/
+        └── global.scss      app-wide styles
 ```
 
-## Using Raaghu Components
+Each page is one `<Name>Page.tsx` with its `<Name>Page.scss` beside it. A larger app can split pages into feature folders when it needs to; this sample stays flat.
 
-To import and use design system components in this app:
+## Adding a page
 
-```tsx
-// Import components
-import { RdsButton, RdsInput } from '../../index'; // root library export
+1. Create `src/pages/<Name>Page.tsx` and `<Name>Page.scss`.
+2. Add a `<Route>` for it in `src/App.tsx`, inside the `MainLayout` route.
+3. Add a side navigation entry to `NAV_ITEMS` in `src/layouts/MainLayout.tsx`.
 
-// Import the theme provider
-import { RaaghuThemeProvider } from '../../raaghu-react-themes/src/provider/RaaghuThemeProvider';
+## Conventions
 
-// Wrap your app in the provider
-function App() {
-  return (
-    <RaaghuThemeProvider>
-      <RdsButton label="Hello" colorVariant="primary" />
-    </RaaghuThemeProvider>
-  );
-}
-```
-
-## Notes
-
-- This app uses Vite directly, not the Storybook build pipeline
-- It intentionally has minimal dependencies to stay close to a real client integration scenario
-- Treat it as a "does it actually work outside Storybook?" check
-
-## Related
-
-- `README.md` (repo root) — full library overview and setup
-- `docs/THEME_INTEGRATION_GUIDE.md` — how to integrate raaghu-react-themes
-- `docs/ARCHITECTURE_OVERVIEW.md` — package structure explanation
+- Import components from `@waiin/raaghu-react`, never from `@mui/material`. Icons come from `@mui/icons-material`, the icon set Raaghu uses.
+- Import app code with the `@/` alias (`@/pages/DashboardPage`), not long relative paths.
+- Style with BEM classes in the page's `.scss` file (`.dashboard__kpi`), using `var(--rds-*)` tokens (see `docs/TOKENS.md`). No hex colors, no raw px, no `!important`.
+- Keep sample data as constants at the top of the page, so swapping in an API call is a local change.

@@ -1,0 +1,68 @@
+@use '@waiin/raaghu-react/raaghu-react-themes/tokens/breakpoints' as bp;
+
+.main-layout {
+  &__appbar-logo {
+    height: var(--rds-size-28);
+    object-fit: contain;
+  }
+
+  // Doubled class: MUI IconButton styles load after this file.
+  & &__action {
+    color: var(--rds-text-secondary);
+    background-color: var(--rds-action-hover);
+    border-radius: var(--rds-border-radius-md);
+
+    &:hover {
+      background-color: var(--rds-action-selected);
+    }
+  }
+
+  & &__badge .MuiBadge-badge {
+    min-width: var(--rds-size-md);
+    height: var(--rds-size-md);
+    font-size: var(--rds-dashboard-badge-font-size);
+  }
+
+  &__user .MuiAvatar-root {
+    background: linear-gradient(135deg, var(--rds-primary-main) 0%, var(--rds-secondary-main) 100%);
+    color: var(--rds-color-white);
+    font-weight: var(--rds-font-weight-bold);
+  }
+
+  // Show only the avatar on small screens.
+  &__user .rds-avatar__info {
+    @include bp.down(md) {
+      display: none;
+    }
+  }
+
+  &__sidebar {
+    height: 100%;
+  }
+
+  &__sidebar-header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    height: var(--rds-size-3xl);
+    padding: 0 var(--rds-spacing-5);
+    background-color: var(--rds-background-paper);
+    border-bottom: var(--rds-border-width-thin) solid var(--rds-divider);
+  }
+
+  &__sidebar-logo {
+    height: var(--rds-dashboard-sidebar-logo-height);
+    object-fit: contain;
+  }
+
+  // Top padding clears the fixed app bar.
+  &__content {
+    min-height: 100vh;
+    padding: calc(var(--rds-size-3xl) + var(--rds-spacing-lg)) var(--rds-spacing-lg) var(--rds-spacing-lg);
+    background-color: var(--rds-background-default);
+
+    @include bp.down(md) {
+      padding: calc(var(--rds-size-3xl) + var(--rds-spacing-md)) var(--rds-spacing-md) var(--rds-spacing-md);
+    }
+  }
+}

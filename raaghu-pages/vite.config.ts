@@ -1,21 +1,20 @@
-import path from 'path';
+import path from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-
 const repoRoot = path.resolve(__dirname, '..');
 
+// `@waiin/raaghu-react` points at the library source in this repo, so the app imports
+// exactly what a consumer of the npm package imports.
 export default defineConfig({
   root: __dirname,
-plugins: [react()],
+  plugins: [react()],
   resolve: {
-    alias: {
-      '@': path.join(__dirname, 'src'),
-      '@raaghu/elements': path.join(repoRoot, 'raaghu-elements'),
-      '@raaghu/components': path.join(repoRoot, 'raaghu-components'),
-      '@raaghu/layouts': path.join(repoRoot, 'raaghu-layouts'),
-      '@raaghu/themes': path.join(repoRoot, 'raaghu-react-themes'),
-    },
+    alias: [
+      { find: '@', replacement: path.join(__dirname, 'src') },
+      { find: /^@waiin\/raaghu-react$/, replacement: path.join(repoRoot, 'raaghu-components/index.ts') },
+      { find: /^@waiin\/raaghu-react\/(.*)$/, replacement: path.join(repoRoot, '$1') },
+    ],
   },
   server: {
     port: 5174,
