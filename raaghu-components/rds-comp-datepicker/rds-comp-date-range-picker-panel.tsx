@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import dayjs, { type Dayjs } from "dayjs";
-import clsx from "clsx";
 import RdsButton from "../../raaghu-elements/rds-button/rds-button";
 import { DATE_RANGE_FORMATS, DATE_RANGE_LABELS, DAY_KEY_STEPS } from "./rds-comp-date-range-picker.constants";
 import { MonthCalendar } from "./rds-comp-date-range-picker-calendar";
@@ -32,14 +31,16 @@ interface RangeListProps {
 const RangeList = ({ presets, activeKey, cfg, onPreset, onCustom }: RangeListProps) => {
   const item = (key: string, label: string, onClick: () => void) => (
     <li key={key}>
-      <button
-        type="button"
-        className={clsx(`${BLOCK}__range`, activeKey === key && `${BLOCK}__range--active`)}
+      <RdsButton
+        variant="transparent"
+        layout="text-only"
+        textCase="unset"
         aria-pressed={activeKey === key}
+        className={`${BLOCK}__range${activeKey === key ? ` ${BLOCK}__range--active` : ""}`}
         onClick={onClick}
       >
         {label}
-      </button>
+      </RdsButton>
     </li>
   );
 

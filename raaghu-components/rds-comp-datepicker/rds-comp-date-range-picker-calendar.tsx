@@ -4,6 +4,9 @@ import clsx from "clsx";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
+import RdsButton from "../../raaghu-elements/rds-button/rds-button";
+import RdsIconButton from "../../raaghu-elements/rds-icon-button/rds-icon-button";
+import RdsSelect from "../../raaghu-elements/rds-select/rds-select";
 import { DATE_RANGE_GRID, DATE_RANGE_LABELS, DATE_RANGE_TIME } from "./rds-comp-date-range-picker.constants";
 import {
   buildMonthGrid,
@@ -27,8 +30,8 @@ interface NavButtonProps {
 }
 
 const NavButton = ({ direction, label, disabled, hidden, onClick }: NavButtonProps) => (
-  <button
-    type="button"
+  <RdsIconButton
+    size="small"
     className={clsx(`${BLOCK}__nav`, hidden && `${BLOCK}__nav--hidden`)}
     aria-label={label}
     aria-hidden={hidden}
@@ -37,7 +40,7 @@ const NavButton = ({ direction, label, disabled, hidden, onClick }: NavButtonPro
     onClick={onClick}
   >
     {direction === "prev" ? <ChevronLeftIcon fontSize="small" /> : <ChevronRightIcon fontSize="small" />}
-  </button>
+  </RdsIconButton>
 );
 
 interface TitleButtonProps {
@@ -48,10 +51,17 @@ interface TitleButtonProps {
 }
 
 const TitleButton = ({ label, chip, onClick, children }: TitleButtonProps) => (
-  <button type="button" className={clsx(`${BLOCK}__title`, chip && `${BLOCK}__title--chip`)} aria-label={label} onClick={onClick}>
+  <RdsButton
+    variant={chip ? "outlined" : "transparent"}
+    layout="text-only"
+    textCase="unset"
+    className={clsx(`${BLOCK}__title`, chip && `${BLOCK}__title--chip`)}
+    aria-label={label}
+    onClick={onClick}
+  >
     {children}
     <ArrowDropDownIcon fontSize="small" />
-  </button>
+  </RdsButton>
 );
 
 interface UnitSelectProps {
@@ -63,13 +73,15 @@ interface UnitSelectProps {
 }
 
 const UnitSelect = ({ label, value, options, disabled, onChange }: UnitSelectProps) => (
-  <select className={`${BLOCK}__select`} aria-label={label} disabled={disabled} value={value} onChange={(event) => onChange(event.target.value)}>
-    {options.map((option) => (
-      <option key={option} value={option}>
-        {typeof option === "number" ? pad(option) : option}
-      </option>
-    ))}
-  </select>
+  <RdsSelect
+    className={`${BLOCK}__select`}
+    size="small"
+    disabled={disabled}
+    value={value}
+    options={options.map((option) => ({ value: option, label: typeof option === "number" ? pad(option) : option }))}
+    onChange={(event) => onChange(String(event.target.value))}
+    SelectDisplayProps={{ "aria-label": label }}
+  />
 );
 
 interface TimeSelectProps {
@@ -142,16 +154,17 @@ interface PickerButtonProps {
 }
 
 const PickerButton = ({ label, current, disabled, onClick, children }: PickerButtonProps) => (
-  <button
-    type="button"
-    className={clsx(`${BLOCK}__month`, current && `${BLOCK}__month--current`)}
-    aria-pressed={current}
+  <RdsButton
+    variant={current ? "filled" : "transparent"}
+    layout="text-only"
+    textCase="unset"
+    className={`${BLOCK}__month`}
     aria-label={label}
     disabled={disabled}
     onClick={onClick}
   >
     {children}
-  </button>
+  </RdsButton>
 );
 
 interface YearViewProps {

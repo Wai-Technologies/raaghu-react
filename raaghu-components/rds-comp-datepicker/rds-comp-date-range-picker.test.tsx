@@ -123,8 +123,12 @@ describe('RdsCompDateRangePicker', () => {
     const onChange = jest.fn();
     setup({ ranges: [], timePicker: true, defaultValue: { start: base, end: new Date(2026, 5, 20, 10, 0) }, onChange });
     await open();
-    await userEvent.selectOptions(screen.getByLabelText('Start time hour'), '08');
-    await userEvent.selectOptions(screen.getByLabelText('End time minute'), '30');
+    const choose = async (label: string, option: string) => {
+      await userEvent.click(screen.getByRole('combobox', { name: label }));
+      await userEvent.click(within(screen.getByRole('listbox')).getByRole('option', { name: option }));
+    };
+    await choose('Start time hour', '08');
+    await choose('End time minute', '30');
     await userEvent.click(screen.getByRole('button', { name: 'Apply' }));
     const { start, end } = onChange.mock.calls[0][0];
     expect(start.getHours()).toBe(8);
