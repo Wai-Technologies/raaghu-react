@@ -7,7 +7,7 @@ import {
 import { RaaghuThemeProvider } from '../raaghu-react-themes/src/provider/RaaghuThemeProvider';
 import '../raaghu-react-themes/src/styles/index.scss';
 import './custom-theme.css';
-import { RaaghuDocsContainer, RaaghuDocsRenderer } from './storybook-docs-theme';
+import { RaaghuDocsContainer } from './storybook-docs-theme';
 import './storybook-theme-sync';
 import {
   reactNodeArgTypesEnhancer,
@@ -82,8 +82,6 @@ const preview: Preview = {
     },
     docs: {
       container: RaaghuDocsContainer,
-      // Keeps the docs page mounted on a theme change (Storybook's renderer reloads the page).
-      renderer: async () => new RaaghuDocsRenderer(),
     },
   },
   decorators: [
