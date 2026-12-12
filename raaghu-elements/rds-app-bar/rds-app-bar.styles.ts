@@ -281,65 +281,43 @@ export const rdsAppBarSx: AppBarSx[] = [
         width: 'var(--rds-spacing-30)',
         height: 'var(--rds-spacing-30)',
       },
-      '.rds-header__toolbar': {
-        position: 'relative',
-        paddingRight: 'var(--rds-spacing-96-px)',
-      },
-      '.rds-header__search-wrapper': {
-        marginRight: 'var(--rds-spacing-12-px)',
-        flex: '0 1 auto',
-        maxWidth: 'calc(100% - var(--rds-appbar-search-width-lg))',
-        position: 'relative',
-        transform: 'none',
-      },
-      '.rds-withmenubutton-settings': {
-        display: 'inline-flex',
-        alignItems: 'center',
-        position: 'absolute',
-        right: 'var(--rds-appbar-settings-offset)',
-        top: '50%',
-        transform: 'translateY(-50%)',
-        zIndex: 'calc(var(--rds-z-index-base) + 4)',
-        marginLeft: 0,
-        paddingLeft: 'var(--rds-spacing-compact)',
-        paddingRight: 'var(--rds-spacing-compact)',
-      },
-      '.rds-profile-menu__button': {
-        display: 'inline-flex',
-        alignItems: 'center',
-        position: 'absolute',
-        right: 'var(--rds-spacing-12-px)',
-        top: '50%',
-        transform: 'translateY(-50%)',
-        zIndex: 'calc(var(--rds-z-index-base) + 5)',
-        marginLeft: 0,
-        paddingLeft: 'var(--rds-spacing-compact)',
-        paddingRight: 'var(--rds-spacing-compact)',
-      },
-    },
-
-    '&.rds-header--withmenubutton-compact.rds-header--withmenubutton-narrow': {
-      '.rds-header__toolbar': {
-        paddingLeft: 'var(--rds-spacing-sm)',
-        paddingRight: 'var(--rds-spacing-110)',
-        overflow: 'visible',
-      },
+      // Logo, search, settings and avatar sit in one flex row (no absolute positioning, so nothing overlaps).
       '.rds-header__title': {
         flex: '0 0 auto',
         maxWidth: 'none',
       },
       '.rds-header__search-wrapper': {
-        order: 2,
-        flex: '1 1 auto',
+        flex: '0 1 var(--rds-appbar-search-width-lg)',
         minWidth: 0,
         maxWidth: 'var(--rds-appbar-search-width-lg)',
+        marginLeft: 'auto',
+        marginRight: 0,
+      },
+      '.rds-header__right-actions': {
+        marginLeft: 0,
+        marginRight: 0,
+      },
+      '.rds-appbar-actions-group': {
+        gap: 'var(--rds-spacing-xs)',
       },
       '.rds-withmenubutton-settings': {
-        right: 'var(--rds-spacing-60)',
-        padding: 'var(--rds-spacing-compact)',
+        display: 'inline-flex',
+        alignItems: 'center',
+        marginLeft: 0,
+        padding: 'var(--rds-spacing-xs)',
       },
       '.rds-profile-menu__button': {
-        right: 'var(--rds-spacing-12-px)',
+        display: 'inline-flex',
+        alignItems: 'center',
+        marginLeft: 0,
+        paddingLeft: 'var(--rds-spacing-xs)',
+        paddingRight: 'var(--rds-spacing-xs)',
+      },
+    },
+
+    '&.rds-header--withmenubutton-compact.rds-header--withmenubutton-narrow': {
+      '.rds-appbar-logo-label': {
+        fontSize: 'var(--rds-font-size-md)',
       },
       '.rds-profile-menu__avatar, .rds-profile-menu__button .MuiAvatar-root': {
         width: 'var(--rds-size-28)',
@@ -349,23 +327,10 @@ export const rdsAppBarSx: AppBarSx[] = [
         color: 'var(--rds-color-on-primary)',
       },
       [theme.breakpoints.down(bp('mobile-sm'))]: {
-        '.rds-appbar-logo-group, .rds-header__logo': { left: 'var(--rds-spacing-sm-px)' },
-        '.rds-header__toolbar': {
-          paddingLeft: 'var(--rds-spacing-2xl-px)',
-          paddingRight: 90,
-        },
-        '.rds-withmenubutton-settings': {
-          right: 'var(--rds-spacing-52)',
-          padding: 'var(--rds-spacing-xs)',
-        },
-        '.rds-profile-menu__button': { right: 'var(--rds-spacing-sm-px)' },
+        '.rds-appbar-logo-label': { fontSize: 'var(--rds-font-size-sm)' },
         '.rds-profile-menu__avatar, .rds-profile-menu__button .MuiAvatar-root': {
           width: 'var(--rds-size-lg)',
           height: 'var(--rds-size-lg)',
-        },
-        '.rds-header__search-wrapper': {
-          maxWidth: 'calc(100% - var(--rds-spacing-100))',
-          minWidth: 'var(--rds-spacing-60)',
         },
       },
     },
@@ -384,45 +349,18 @@ export const rdsAppBarSx: AppBarSx[] = [
     '&.rds-header--logosearchtabs-compact': {
       '.rds-logo-search-tabs__left-actions': { display: 'none' },
       '.rds-header__search-wrapper': {
-        order: 2,
-        flex: 1,
-        minWidth: 0,
-        maxWidth: 'calc(100% - var(--rds-appbar-search-width-lg))',
-        position: 'relative',
-        transform: 'none',
         marginRight: 0,
       },
-      '.rds-profile-menu__button, .rds-profile-menu': {
-        order: 99,
+      '.rds-profile-menu__button': {
         marginLeft: 0,
         marginRight: 0,
         display: 'inline-flex',
         alignItems: 'center',
-        position: 'absolute',
-        right: 'var(--rds-spacing-12-px)',
-        top: '50%',
-        transform: 'translateY(-50%)',
-        zIndex: 'calc(var(--rds-z-index-base) + 5)',
-      },
-      '.rds-header__toolbar': {
-        position: 'relative',
-        paddingRight: 'var(--rds-spacing-80-px)',
       },
       '.rds-appbar-overflow-content .rds-logo-search-tabs__left-actions': {
         display: 'flex',
         gap: 'calc(var(--rds-spacing-md) - var(--rds-spacing-xs))',
         alignItems: 'center',
-      },
-    },
-    '&.rds-header--logosearchtabs-narrow': {
-      '.rds-header__search-wrapper': {
-        maxWidth: 'calc(100% - var(--rds-appbar-search-width-md))',
-      },
-      '.rds-profile-menu__button': {
-        right: 'var(--rds-spacing-sm-px)',
-      },
-      '.rds-header__toolbar': {
-        paddingRight: 'var(--rds-spacing-68)',
       },
     },
 
@@ -444,36 +382,10 @@ export const rdsAppBarSx: AppBarSx[] = [
     '&.rds-header--logotabsactions-compact': {
       '.rds-story-nav-actions': { display: 'contents' },
       '.rds-story-nav-action': { display: 'none' },
-      '.rds-header__toolbar': {
-        position: 'relative',
-        paddingRight: 'var(--rds-spacing-56-px)',
-        overflow: 'visible',
-      },
-      '.rds-header__search-wrapper': {
-        order: 2,
-        flex: '0 1 auto',
-        minWidth: 0,
-        position: 'relative',
-        transform: 'none',
-        maxWidth: 'calc(100% - var(--rds-appbar-search-width-md))',
-        marginRight: 'var(--rds-spacing-xs)',
-      },
       '.rds-profile-menu__button': {
         display: 'inline-flex',
-        order: 4,
-        position: 'absolute',
-        right: 0,
-        top: '50%',
-        transform: 'translateY(-50%)',
-        zIndex: 'calc(var(--rds-z-index-base) + 5)',
-      },
-    },
-    '&.rds-header--logotabsactions-narrow': {
-      '.rds-header__search-wrapper': {
-        maxWidth: 'var(--rds-spacing-80-px)',
-      },
-      '.rds-profile-menu__button': {
-        right: 'var(--rds-spacing-11-px)',
+        alignItems: 'center',
+        marginLeft: 0,
       },
     },
 
@@ -485,23 +397,16 @@ export const rdsAppBarSx: AppBarSx[] = [
         lineHeight: 'var(--rds-appbar-line-height-tight)',
         fontWeight: 'var(--rds-font-weight-medium)',
       },
-      '.rds-header__toolbar': {
-        position: 'relative',
-        paddingLeft: 'var(--rds-spacing-sm)',
-        paddingRight: 'var(--rds-spacing-56-px)',
-        gap: 'var(--rds-spacing-sm)',
+      '.rds-header__right-actions': {
+        marginLeft: 'auto',
+        marginRight: 0,
       },
       '.rds-admin-profile__button': {
         display: 'inline-flex',
         alignItems: 'center',
-        gap: 'var(--rds-spacing-sm)',
-        position: 'absolute',
-        right: 'var(--rds-spacing-12-px)',
-        top: '50%',
-        transform: 'translateY(-50%)',
+        minWidth: 'auto',
         marginLeft: 0,
-        paddingLeft: 'var(--rds-spacing-compact)',
-        paddingRight: 'var(--rds-spacing-compact)',
+        padding: 'var(--rds-spacing-xs)',
       },
       '.rds-admin-profile__button .MuiBox-root, .rds-admin-profile__button .MuiTypography-root, .rds-admin-profile__button .rds-admin-profile__chevron':
         {
@@ -531,14 +436,15 @@ export const rdsAppBarSx: AppBarSx[] = [
         },
       },
       '.rds-header__title': {
-        maxWidth: '48%',
-        flexShrink: 2,
+        flex: '0 1 auto',
+        minWidth: 0,
+        maxWidth: 'none',
         overflow: 'hidden',
         textOverflow: 'ellipsis',
       },
-      '.rds-language-button': {
-        transform: 'translateX(var(--rds-spacing-neg-6))',
-        marginLeft: 0,
+      '.rds-dashboard-title': {
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
       },
     },
     '&.rds-header--dashboardwithlang-narrow': {
@@ -547,10 +453,6 @@ export const rdsAppBarSx: AppBarSx[] = [
         lineHeight: 'var(--rds-line-height-none)',
         fontWeight: 'var(--rds-font-weight-medium)',
         marginLeft: 'var(--rds-spacing-sm)',
-      },
-      '.rds-header__toolbar': {
-        paddingRight: 'var(--rds-spacing-44)',
-        gap: 'var(--rds-spacing-compact)',
       },
       '.rds-admin-profile__button > .MuiAvatar-root': {
         width: 'var(--rds-size-lg)',
@@ -589,11 +491,7 @@ export const rdsAppBarSx: AppBarSx[] = [
         height: 'var(--rds-size-md)',
       },
       '.rds-header__title': {
-        maxWidth: '42%',
         fontSize: 'var(--rds-font-size-sm)',
-      },
-      '.rds-language-button': {
-        transform: 'translateX(calc(-1 * var(--rds-spacing-cozy)))',
       },
       '.rds-appbar-separator': { display: 'none' },
     },
@@ -707,10 +605,30 @@ export const rdsAppBarSx: AppBarSx[] = [
         fontSize: 'var(--rds-font-size-md)',
         margin: '0 var(--rds-spacing-xs)',
       },
-      '.rds-header__search-wrapper, .rds-header__search': {
+      // A smaller logo (instead of a fixed minimum width) leaves room for the search box and actions.
+      '.rds-header__logo': {
+        minWidth: 0,
+      },
+      '.rds-header__logo img': {
+        height: 'var(--rds-size-28)',
+        width: 'auto',
+        maxWidth: '100%',
+        objectFit: 'contain',
+      },
+      // The search box takes the free space and shrinks first; the field stays inside its wrapper.
+      '.rds-header__search-wrapper': {
+        flex: '1 1 var(--rds-appbar-search-width-md)',
+        minWidth: 'var(--rds-size-3xl)',
         maxWidth: 'var(--rds-appbar-search-width-md)',
-        minWidth: 'var(--rds-spacing-80-px)',
-        flex: '0 1 var(--rds-appbar-search-width-md)',
+        marginLeft: 'auto',
+      },
+      '.rds-header__search': {
+        width: '100%',
+        minWidth: 0,
+        maxWidth: 'none',
+      },
+      '.rds-header__right-actions': {
+        marginRight: 0,
       },
       '.rds-header__actions': {
         gap: 'var(--rds-spacing-xs)',
@@ -756,8 +674,10 @@ export const rdsAppBarSx: AppBarSx[] = [
         fontSize: 'var(--rds-font-size-sm)',
       },
       '.rds-header__sub-tabs .MuiButton-root': {
+        width: 'auto',
         minWidth: 'var(--rds-size-xl)',
-        padding: 4,
+        // A bare number here is MUI spacing (4 × 8px = 32px); use the 4px token.
+        padding: 'var(--rds-spacing-xs) var(--rds-spacing-sm)',
         gap: 'var(--rds-spacing-xs)',
       },
       '.rds-header__search input::placeholder, .rds-header__search-wrapper input::placeholder': {
@@ -771,6 +691,15 @@ export const rdsAppBarSx: AppBarSx[] = [
         {
           display: 'none',
         },
+    },
+
+    // Small screens: the profile button shows only the avatar, so keep it centred (equal padding).
+    [theme.breakpoints.down(bp('tablet-md'))]: {
+      '.rds-profile-menu__button:not(:has(.rds-profile-menu__name))': {
+        padding: 'var(--rds-spacing-xs)',
+        marginLeft: 0,
+        gap: 0,
+      },
     },
 
     '.rds-header__search-clear': {
@@ -787,13 +716,16 @@ export const rdsAppBarSx: AppBarSx[] = [
     },
 
     [theme.breakpoints.down(bp('420'))]: {
+      // One row of sub-header tabs that scrolls sideways, instead of wrapping onto a second line.
       '.rds-header__sub-tabs': {
         display: 'flex',
-        flexWrap: 'wrap',
+        flexWrap: 'nowrap',
         justifyContent: 'flex-start',
         gap: 'calc(var(--rds-spacing-sm) - var(--rds-spacing-xs))',
         marginLeft: 0,
         width: '100%',
+        overflowX: 'auto',
+        scrollbarWidth: 'none',
       },
       '.rds-header__sub-tabs .MuiButton-root': {
         flex: '0 0 auto',
@@ -878,6 +810,18 @@ export const rdsAppBarSx: AppBarSx[] = [
         fontSize: 'var(--rds-font-size-xs)',
       },
     },
+    // 320px and below: no room for the search box next to the logo, settings and avatar.
+    '&.rds-header--withmenubutton-narrow.rds-header--mobile-toolbar-xs': {
+      '.rds-header__search-wrapper': { display: 'none' },
+      '.rds-header__right-actions': { marginLeft: 'auto' },
+    },
+    // Small screens: keep a small gap between the search box and the icons next to it.
+    '&.rds-header--has-menu-button.rds-header--mobile-toolbar, &.rds-header--has-menu-button.rds-header--withmenubutton-compact':
+      {
+        '.rds-header__toolbar': {
+          gap: 'var(--rds-spacing-xs)',
+        },
+      },
     '&.rds-header--has-menu-button.rds-header--mobile-toolbar-xs:not(.rds-header--withmenubutton-compact)': {
       '.rds-header__title:not(:empty)': {
         maxWidth: 'calc(100% - var(--rds-appbar-title-reserved-width))',

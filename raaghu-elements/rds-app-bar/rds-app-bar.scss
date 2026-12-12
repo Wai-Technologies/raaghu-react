@@ -1352,3 +1352,36 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
   body:has(.rds-header--bottom-nav-active) { padding-bottom: var(--rds-spacing-52); }
 }
 
+
+// Profile menu dropdown opened from the app bar (rendered in a portal, so not under `.rds-header`).
+// Two-class selectors so these win over the shared profile menu styles.
+.rds-profile-menu__dropdown {
+  max-width: calc(100vw - var(--rds-spacing-xl));
+
+  .rds-profile-menu__header {
+    gap: var(--rds-spacing-sm);
+    padding: var(--rds-spacing-md);
+    border-bottom: var(--rds-border-width-thin) solid var(--rds-color-border);
+
+    // Name and email stay on one line each and are cut with an ellipsis.
+    > :last-child {
+      min-width: 0;
+    }
+  }
+
+  // Same size and colours as the avatar on the trigger button.
+  .rds-profile-menu__avatar-lg {
+    flex: none;
+    width: var(--rds-size-40);
+    height: var(--rds-size-40);
+    margin-right: 0;
+    background-color: var(--rds-color-primary);
+    color: var(--rds-text-primary);
+    font-size: var(--rds-font-size-md);
+  }
+
+  .rds-profile-menu__item {
+    padding-left: var(--rds-spacing-md);
+    padding-right: var(--rds-spacing-md);
+  }
+}
