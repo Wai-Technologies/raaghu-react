@@ -1,0 +1,267 @@
+@use '../../raaghu-react-themes/tokens/breakpoints' as bp;
+
+.rds-comp-pick-list {
+  // `.rds-box` (the root element) sets display: block; keep the flex layout.
+  &.rds-box {
+    display: flex;
+  }
+
+  display: flex;
+  align-items: stretch;
+  gap: var(--rds-spacing-sm);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  font-family: var(--rds-font-family-base);
+  color: var(--rds-color-text-primary);
+
+  &__panel {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    gap: var(--rds-spacing-sm);
+  }
+
+  // Target list: reorder buttons on the outer (right) side.
+  &__panel--target &__controls--reorder {
+    order: 1;
+  }
+
+  &__controls {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--rds-spacing-xs);
+  }
+
+  &__list-container {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background-color: var(--rds-background-paper);
+    border: var(--rds-border-width-thin) solid var(--rds-border-default);
+    border-radius: var(--rds-border-radius-md);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rds-spacing-sm);
+    padding: var(--rds-spacing-sm) var(--rds-spacing-md);
+    border-bottom: var(--rds-border-width-thin) solid var(--rds-divider);
+  }
+
+  &__header-title.rds-typography {
+    min-width: 0;
+    font-size: var(--rds-font-size-sm);
+    font-weight: var(--rds-font-weight-semibold);
+    line-height: var(--rds-line-height-normal);
+    color: var(--rds-color-text-primary);
+  }
+
+  &__count {
+    flex: none;
+    font-size: var(--rds-font-size-xs);
+    color: var(--rds-color-text-secondary);
+  }
+
+  &__filter {
+    padding: var(--rds-spacing-sm);
+    border-bottom: var(--rds-border-width-thin) solid var(--rds-divider);
+  }
+
+  &__body {
+    position: relative;
+  }
+
+  &__list {
+    height: var(--rds-spacing-250);
+    margin: 0;
+    padding: var(--rds-spacing-xs) 0;
+    overflow-y: auto;
+    list-style: none;
+    outline: none;
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 var(--rds-focus-ring-width) var(--rds-color-primary);
+    }
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: var(--rds-spacing-sm);
+    padding: var(--rds-spacing-sm) var(--rds-spacing-md);
+    font-size: var(--rds-font-size-sm);
+    line-height: var(--rds-line-height-normal);
+    color: var(--rds-color-text-primary);
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--rds-transition-fast) var(--rds-transition-timing);
+
+    &:hover {
+      background-color: var(--rds-action-hover);
+    }
+
+    &--selected,
+    &--selected:hover {
+      background-color: var(--rds-color-primary-overlay);
+    }
+  }
+
+  // Drag and drop (only when `dragDrop` is on; otherwise items keep the pointer cursor)
+  &__item[draggable='true'] {
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  &__item--dragging {
+    opacity: var(--rds-opacity-disabled);
+  }
+
+  &__list--drop-target {
+    background-color: var(--rds-color-primary-overlay-soft);
+  }
+
+  // Drop indicator: a line above the item the drop lands before, or below the last item.
+  &__item--drop-before {
+    box-shadow: inset 0 var(--rds-border-width-medium) 0 var(--rds-color-primary);
+  }
+
+  &__list--drop-end &__item:last-child {
+    box-shadow: inset 0 calc(-1 * var(--rds-border-width-medium)) 0 var(--rds-color-primary);
+  }
+
+  // Keyboard cursor: only shown while the list has keyboard focus.
+  &__list:focus-visible &__item--active {
+    box-shadow: inset 0 0 0 var(--rds-focus-ring-width) var(--rds-color-primary);
+  }
+
+  &__icon {
+    width: var(--rds-size-md);
+    height: var(--rds-size-md);
+  }
+
+  &--large &__icon {
+    width: var(--rds-size-lg);
+    height: var(--rds-size-lg);
+  }
+
+  // Drawn checkbox (decorative; the option's aria-selected carries the state).
+  &__check {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--rds-size-18);
+    height: var(--rds-size-18);
+    color: var(--rds-color-on-primary);
+    border: var(--rds-border-width-medium) solid var(--rds-color-text-secondary);
+    border-radius: var(--rds-border-radius-xs);
+    box-sizing: border-box;
+    pointer-events: none;
+
+    &--checked {
+      background-color: var(--rds-color-primary);
+      border-color: var(--rds-color-primary);
+    }
+
+    .rds-comp-pick-list__icon {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  &__item-content {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--rds-spacing-md);
+    font-size: var(--rds-font-size-sm);
+    color: var(--rds-color-text-secondary);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  // Sizes
+  &--small {
+    .rds-comp-pick-list__list {
+      height: var(--rds-spacing-200);
+    }
+
+    .rds-comp-pick-list__item {
+      padding: var(--rds-spacing-xs) var(--rds-spacing-sm);
+      font-size: var(--rds-font-size-xs);
+    }
+  }
+
+  &--large {
+    .rds-comp-pick-list__list {
+      height: calc(var(--rds-spacing-250) + var(--rds-spacing-3xl));
+    }
+
+    .rds-comp-pick-list__item {
+      padding: var(--rds-spacing-sm) var(--rds-spacing-md);
+      font-size: var(--rds-font-size-md);
+    }
+  }
+
+  &--disabled {
+    .rds-comp-pick-list__list-container {
+      opacity: var(--rds-opacity-disabled);
+    }
+
+    .rds-comp-pick-list__item {
+      cursor: default;
+
+      &:hover {
+        background-color: transparent;
+      }
+    }
+
+    .rds-comp-pick-list__item--selected:hover {
+      background-color: var(--rds-color-primary-overlay);
+    }
+  }
+}
+
+// Narrow screens: stack the lists; the transfer arrows point down / up.
+@include bp.down(sm) {
+  .rds-comp-pick-list {
+    flex-direction: column;
+
+    // Both lists keep their reorder buttons on the left so the stacked lists line up.
+    &__panel--target &__controls--reorder {
+      order: 0;
+    }
+
+    &__controls--transfer {
+      flex-direction: row;
+
+      .rds-comp-pick-list__icon {
+        transform: rotate(90deg);
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rds-comp-pick-list__item {
+    transition: none;
+  }
+}
