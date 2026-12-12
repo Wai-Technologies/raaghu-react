@@ -2,7 +2,6 @@ import { useId, useMemo, type Ref } from "react";
 import clsx from "clsx";
 import { Chart, type ChartData, type ChartOptions, type Plugin } from "chart.js";
 import RdsBox, { type RdsBoxProps } from "../../raaghu-elements/rds-box/rds-box";
-import { componentTokens } from "../../raaghu-react-themes/tokens/design-tokens";
 import { registerBarChart, registerChartSubTitle } from "../chart-js-register";
 import { getCSSVar, resolveChartData, resolveChartLabel } from "../chart-utils";
 import {
@@ -19,33 +18,28 @@ import "./rds-comp-chart-cylinder-3d.scss";
 export type { Cylinder3dViewOptions };
 
 registerBarChart();
+
+const TOOLTIP_CARET_PADDING = 12;
+const TOOLTIP_PADDING_Y = 5;
+const TOOLTIP_PADDING_X = 8;
+const TOOLTIP_FONT_SIZE = 11;
+const TOOLTIP_TITLE_MARGIN_BOTTOM = 3;
+const TOOLTIP_BOX_SIZE = 8;
+const TOOLTIP_BOX_PADDING = 4;
+const TOOLTIP_CORNER_RADIUS = 5;
 registerChartSubTitle();
 
-/** Props for {@link RdsCompCylinder3dChart}. */
 export interface RdsCompCylinder3dChartProps
   extends Omit<RdsBoxProps, "id" | "children"> {
-  /** Chart.js data (labels and datasets). */
   data?: ChartData<"bar">;
-  /** Chart.js options (never mutated). `responsive` and `maintainAspectRatio` default to `true` / `false`. */
   options: ChartOptions<"bar">;
-  /** Extra Chart.js plugins merged after the built-in cylinder renderer. */
   plugins?: Plugin<"bar">[];
-  /** Id of the canvas element. */
   id: string;
-  /** Plot height (number = px). Defaults to the cylinder token height. */
   height?: string | number;
-  /** Plot width (number = px). */
   width?: string | number;
-  /** Accessible label of the chart. */
   ariaLabel?: string;
-  /** Optional visible summary; chart data is also exposed in a screen-reader table. */
   description?: string;
-  /**
-   * 3D view (`alpha` / `beta` / `depth` / `viewDistance`).
-   * @default { enabled: true, alpha: 15, beta: 15, depth: 50, viewDistance: 25 }
-   */
   options3d?: Cylinder3dViewOptions;
-  /** Ref forwarded to the root {@link RdsBox}. */
   ref?: Ref<HTMLDivElement>;
 }
 
@@ -68,10 +62,6 @@ const applyCylinderCanvasSizing = (
   chart.canvas.style.maxWidth = "100%";
 };
 
-/**
- * Vertical column chart rendered as shaded 3D cylinders on top of Chart.js
- * scales, tooltips, and accessibility helpers.
- */
 const RdsCompCylinder3dChart = ({
   data,
   options,
@@ -132,20 +122,20 @@ const RdsCompCylinder3dChart = ({
             tooltip: {
               xAlign: "center",
               yAlign: "bottom",
-              caretPadding: Number(componentTokens.chart.cylinder3d.tooltipCaretPadding),
+              caretPadding: TOOLTIP_CARET_PADDING,
               padding: {
-                top: Number(componentTokens.chart.cylinder3d.tooltipPaddingY),
-                right: Number(componentTokens.chart.cylinder3d.tooltipPaddingX),
-                bottom: Number(componentTokens.chart.cylinder3d.tooltipPaddingY),
-                left: Number(componentTokens.chart.cylinder3d.tooltipPaddingX),
+                top: TOOLTIP_PADDING_Y,
+                right: TOOLTIP_PADDING_X,
+                bottom: TOOLTIP_PADDING_Y,
+                left: TOOLTIP_PADDING_X,
               },
-              titleFont: { size: Number(componentTokens.chart.cylinder3d.tooltipFontSize), weight: "bold" },
-              bodyFont: { size: Number(componentTokens.chart.cylinder3d.tooltipFontSize) },
-              titleMarginBottom: Number(componentTokens.chart.cylinder3d.tooltipTitleMarginBottom),
-              boxWidth: Number(componentTokens.chart.cylinder3d.tooltipBoxSize),
-              boxHeight: Number(componentTokens.chart.cylinder3d.tooltipBoxSize),
-              boxPadding: Number(componentTokens.chart.cylinder3d.tooltipBoxPadding),
-              cornerRadius: Number(componentTokens.chart.cylinder3d.tooltipCornerRadius),
+              titleFont: { size: TOOLTIP_FONT_SIZE, weight: "bold" },
+              bodyFont: { size: TOOLTIP_FONT_SIZE },
+              titleMarginBottom: TOOLTIP_TITLE_MARGIN_BOTTOM,
+              boxWidth: TOOLTIP_BOX_SIZE,
+              boxHeight: TOOLTIP_BOX_SIZE,
+              boxPadding: TOOLTIP_BOX_PADDING,
+              cornerRadius: TOOLTIP_CORNER_RADIUS,
               ...themed.plugins?.tooltip,
               backgroundColor: getCSSVar("--rds-tooltip-bg"),
               titleColor: tooltipColor,

@@ -18,7 +18,6 @@ const AGE_GROUPS = [
   "90+",
 ] as const;
 
-/** Approximate reported cases per age group, read from the reference chart. */
 const REPORTED_CASES_BY_AGE = [
   93000, 164000, 112000, 124000, 91000, 37000, 22000, 12000, 7000, 3000,
 ] as const;
@@ -180,7 +179,6 @@ export const Default: Story = {
   args: {
     id: "cylinder-3d-default",
     ariaLabel: "Reported cases by age group",
-    // 400px default plot height plus the 52px extra top padding that fits the title and subtitle.
     height: 452,
     options: {
       responsive: true,

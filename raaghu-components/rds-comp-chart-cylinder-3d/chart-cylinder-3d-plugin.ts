@@ -1,26 +1,17 @@
 import type { Chart, Plugin } from "chart.js";
 import { BarElement } from "chart.js";
-import { componentTokens, extendedBreakpointTokens } from "../../raaghu-react-themes/tokens/design-tokens";
+import { extendedBreakpointTokens } from "../../raaghu-react-themes/tokens/design-tokens";
 import {
   CHART_SERIES_VARS,
   chartMutedColor,
   getCSSVar,
 } from "../chart-utils";
 
-/** 3D view options for the cylinder plugin. */
 export interface Cylinder3dViewOptions {
-  /** When false, cylinders are not drawn (default bars show). @default true */
   enabled?: boolean;
-  /** Vertical tilt in degrees. @default 15 */
   alpha?: number;
-  /** Horizontal rotation in degrees. @default 15 */
   beta?: number;
-  /** Scene depth for the 3D box / cylinder thickness. @default 50 */
   depth?: number;
-  /**
-   * Perspective distance — larger values flatten the 3D skew.
-   * @default 25
-   */
   viewDistance?: number;
 }
 
@@ -72,8 +63,6 @@ function applyCylinderMobileLayout(chart: CylinderChart): boolean {
   const yScale = chart.options.scales?.y;
   if (yScale && typeof yScale === "object") {
     if (!yScale.ticks) yScale.ticks = {};
-    // Hide flat 2D tick text while keeping tick calculation & left margin;
-    // drawScene renders the tick labels aligned with the 3D front-left edge.
     yScale.ticks.color = "transparent";
     if (mobile || wasMobile) {
       yScale.ticks.maxTicksLimit = mobile ? 5 : undefined;
@@ -82,8 +71,6 @@ function applyCylinderMobileLayout(chart: CylinderChart): boolean {
 
   const xScale = chart.options.scales?.x as { title?: { display?: boolean; color?: string } } | undefined;
   if (xScale?.title?.display) {
-    // Hide flat 2D x-axis title while keeping bottom margin;
-    // drawScene renders it centered under the 3D floor's front edge.
     xScale.title.color = "transparent";
   }
 
@@ -92,12 +79,15 @@ function applyCylinderMobileLayout(chart: CylinderChart): boolean {
       chart.$rdsCylinderDesktopPadding = chart.options.layout?.padding ?? null;
     }
     if (!chart.options.layout) chart.options.layout = {};
-    const c3d = componentTokens.chart.cylinder3d;
+    const mobileTop = 16;
+    const mobileRight = 8;
+    const mobileBottom = 20;
+    const mobileLeft = 4;
     chart.options.layout.padding = {
-      top: Number(c3d.mobilePaddingTop),
-      right: Number(c3d.mobilePaddingRight),
-      bottom: Number(c3d.mobilePaddingBottom),
-      left: Number(c3d.mobilePaddingLeft),
+      top: mobileTop,
+      right: mobileRight,
+      bottom: mobileBottom,
+      left: mobileLeft,
     };
   } else if (wasMobile && chart.$rdsCylinderDesktopPadding !== undefined) {
     if (!chart.options.layout) chart.options.layout = {};
@@ -458,7 +448,6 @@ function drawScene(
 
       const visualTop = value === 0 ? floorY - 1 : Math.min(colTop, floorY - 1);
 
-      // Anchor Chart.js's tooltip caret to the 3D cylinder top instead of the flat 2D bar position.
       element.tooltipPosition = () => ({ x: cx, y: visualTop });
 
       hits.push({

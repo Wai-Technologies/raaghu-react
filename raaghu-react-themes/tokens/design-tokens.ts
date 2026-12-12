@@ -589,18 +589,6 @@ const _componentTokensBase = {
     cylinder3d: {
       height: '400px',
       heightMobile: '340px',
-      mobilePaddingTop: '16',
-      mobilePaddingRight: '8',
-      mobilePaddingBottom: '20',
-      mobilePaddingLeft: '4',
-      tooltipCaretPadding: '12',
-      tooltipPaddingY: '5',
-      tooltipPaddingX: '8',
-      tooltipFontSize: '11',
-      tooltipTitleMarginBottom: '3',
-      tooltipBoxSize: '8',
-      tooltipBoxPadding: '4',
-      tooltipCornerRadius: '5',
     },
     doughnut3d: {
       heightSm: '240px',
