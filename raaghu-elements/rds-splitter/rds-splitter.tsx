@@ -367,6 +367,5 @@ const RdsSplitter = ({
     </RdsBox>
   );
 };
-
 RdsSplitter.displayName = 'RdsSplitter';
 export default RdsSplitter;
