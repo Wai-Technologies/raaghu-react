@@ -57,6 +57,7 @@ export { default as RdsSearch } from './rds-search/rds-search';
 export { default as RdsCounter } from './rds-counter/rds-counter';
 export { default as RdsBanner } from './rds-banner/rds-banner';
 export { default as RdsFileUploader } from './rds-file-uploader/rds-file-uploader';
+export { default as RdsWatermark } from './rds-watermark/rds-watermark';
 export {default as RdsButtonDropdown} from './rds-button-dropdown/rds-button-dropdown';
 export {default as RdsMultiLevelMenu} from './rds-multi-level-menu/rds-multi-level-menu';
 export {default as RdsTextArea} from './rds-text-area/rds-text-area';
@@ -136,6 +137,7 @@ export type { RdsSearchProps } from './rds-search/rds-search';
 export type { RdsCounterProps } from './rds-counter/rds-counter';
 export type { RdsBannerProps } from './rds-banner/rds-banner';
 export type { RdsFileUploaderProps } from './rds-file-uploader/rds-file-uploader';
+export type { RdsWatermarkProps, RdsWatermarkFont, RdsWatermarkColor } from './rds-watermark/rds-watermark';
 export {
   RAAGHU_LOGO_LIGHT_URL,
   RAAGHU_LOGO_DARK_URL,
