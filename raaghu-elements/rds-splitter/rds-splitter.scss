@@ -1,0 +1,113 @@
+.rds-splitter {
+  --rds-splitter-bar-size: var(--rds-spacing-xxs);
+  --rds-splitter-panel-padding: var(--rds-spacing-md);
+  --rds-splitter-control-gap: var(--rds-spacing-xxs);
+  --rds-splitter-control-z-index: var(--rds-z-index-base, 1);
+  --rds-splitter-disabled-opacity: var(--rds-opacity-disabled, 0.6);
+
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: var(--rds-border-width-thin) solid var(--rds-border-default);
+  border-radius: var(--rds-border-radius-md);
+  background: var(--rds-background-paper);
+  color: var(--rds-text-primary);
+
+  &--vertical {
+    flex-direction: column;
+  }
+
+  &--disabled {
+    opacity: var(--rds-splitter-disabled-opacity);
+    pointer-events: none;
+  }
+
+  &--dragging {
+    user-select: none;
+  }
+
+  &__slot {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-grow: 0;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  &--vertical &__slot {
+    flex-direction: column;
+  }
+
+  &__panel {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--rds-splitter-panel-padding);
+  }
+
+  &__bar-wrap {
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__bar {
+    flex: 1;
+    background: var(--rds-border-default);
+    outline: none;
+
+    &:hover,
+    &--active,
+    &:focus-visible {
+      background: var(--rds-primary-main);
+    }
+  }
+
+  &--horizontal &__bar-wrap {
+    width: var(--rds-splitter-bar-size);
+    flex-direction: column;
+  }
+
+  &--horizontal &__bar {
+    width: 100%;
+    cursor: col-resize;
+  }
+
+  &--vertical &__bar-wrap {
+    height: var(--rds-splitter-bar-size);
+    flex-direction: row;
+  }
+
+  &--vertical &__bar {
+    height: 100%;
+    cursor: row-resize;
+  }
+
+  &__controls {
+    position: absolute;
+    display: flex;
+    gap: var(--rds-splitter-control-gap);
+    z-index: var(--rds-splitter-control-z-index);
+  }
+
+  &--horizontal &__controls {
+    flex-direction: column;
+  }
+
+  &__collapse-btn.rds-icon-button {
+    background-color: var(--rds-background-paper);
+    color: var(--rds-text-primary);
+    border-color: var(--rds-border-default);
+
+    &:hover {
+      background-color: var(--rds-background-default);
+      color: var(--rds-primary-main);
+      border-color: var(--rds-primary-main);
+    }
+  }
+}
