@@ -45,7 +45,7 @@
       transition: border-color var(--rds-transition-fast);
 
       &.Mui-disabled {
-        background-color: var(--rds-otp-input-box-bg-disabled);
+        background-color: var(--rds-border-default);
       }
     }
 
@@ -53,6 +53,11 @@
     .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
       border-color: var(--rds-border-default);
       border-width: var(--rds-border-width-thin);
+    }
+
+    .MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline,
+    .MuiOutlinedInput-root.Mui-disabled:hover .MuiOutlinedInput-notchedOutline {
+      border-color: var(--rds-border-default);
     }
 
     // Single focus indicator: a thicker blue border, no extra MUI shadow ring.
