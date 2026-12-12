@@ -219,7 +219,10 @@
       background-color: var(--rds-background-neutral-50);
     }
 
-    &--selected {
+    &.rds-emoji-generator__category-chip--selected {
+      background-color: color-mix(in srgb, var(--rds-primary-main) 16%, transparent);
+      color: var(--rds-primary-main);
+      border: var(--rds-border-width-thin) solid var(--rds-primary-main);
       box-shadow: 0 2px 8px var(--rds-color-primary-30, var(--rds-emoji-generator-hover-shadow-color));
     }
 
