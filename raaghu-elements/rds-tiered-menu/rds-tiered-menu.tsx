@@ -500,7 +500,7 @@ const RdsTieredMenu = ({
               aria-haspopup="menu"
               aria-expanded={isOpen}
             >
-              {triggerLabel}
+              {triggerLabel?.trim() || 'Open Menu'}
             </RdsButton>
           )}
         </RdsBox>
