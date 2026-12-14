@@ -13,10 +13,6 @@ const actionSlots = ['.rds-header__actions', '.rds-header__right-actions', '.rds
 const inActionSlots = (...targets: string[]) =>
   actionSlots.flatMap((slot) => targets.map((target) => `${slot} ${target}`)).join(', ');
 
-/**
- * Theme-aware AppBar styles (G1-041). Prefer this + CSS vars over SCSS `!important`
- * and `[data-theme="dark"]` remaps. Dark-only rules use `theme.applyStyles('dark', …)`.
- */
 export const rdsAppBarSx: AppBarSx[] = [
   (theme) => ({
     '&.rds-header': {
@@ -281,7 +277,6 @@ export const rdsAppBarSx: AppBarSx[] = [
         width: 'var(--rds-spacing-30)',
         height: 'var(--rds-spacing-30)',
       },
-      // Logo, search, settings and avatar sit in one flex row (no absolute positioning, so nothing overlaps).
       '.rds-header__title': {
         flex: '0 0 auto',
         maxWidth: 'none',
@@ -605,7 +600,6 @@ export const rdsAppBarSx: AppBarSx[] = [
         fontSize: 'var(--rds-font-size-md)',
         margin: '0 var(--rds-spacing-xs)',
       },
-      // A smaller logo (instead of a fixed minimum width) leaves room for the search box and actions.
       '.rds-header__logo': {
         minWidth: 0,
       },
@@ -615,7 +609,6 @@ export const rdsAppBarSx: AppBarSx[] = [
         maxWidth: '100%',
         objectFit: 'contain',
       },
-      // The search box takes the free space and shrinks first; the field stays inside its wrapper.
       '.rds-header__search-wrapper': {
         flex: '1 1 var(--rds-appbar-search-width-md)',
         minWidth: 'var(--rds-size-3xl)',
@@ -676,7 +669,6 @@ export const rdsAppBarSx: AppBarSx[] = [
       '.rds-header__sub-tabs .MuiButton-root': {
         width: 'auto',
         minWidth: 'var(--rds-size-xl)',
-        // A bare number here is MUI spacing (4 × 8px = 32px); use the 4px token.
         padding: 'var(--rds-spacing-xs) var(--rds-spacing-sm)',
         gap: 'var(--rds-spacing-xs)',
       },
@@ -693,7 +685,6 @@ export const rdsAppBarSx: AppBarSx[] = [
         },
     },
 
-    // Small screens: the profile button shows only the avatar, so keep it centred (equal padding).
     [theme.breakpoints.down(bp('tablet-md'))]: {
       '.rds-profile-menu__button:not(:has(.rds-profile-menu__name))': {
         padding: 'var(--rds-spacing-xs)',
@@ -716,7 +707,6 @@ export const rdsAppBarSx: AppBarSx[] = [
     },
 
     [theme.breakpoints.down(bp('420'))]: {
-      // One row of sub-header tabs that scrolls sideways, instead of wrapping onto a second line.
       '.rds-header__sub-tabs': {
         display: 'flex',
         flexWrap: 'nowrap',
@@ -810,12 +800,10 @@ export const rdsAppBarSx: AppBarSx[] = [
         fontSize: 'var(--rds-font-size-xs)',
       },
     },
-    // 320px and below: no room for the search box next to the logo, settings and avatar.
     '&.rds-header--withmenubutton-narrow.rds-header--mobile-toolbar-xs': {
       '.rds-header__search-wrapper': { display: 'none' },
       '.rds-header__right-actions': { marginLeft: 'auto' },
     },
-    // Small screens: keep a small gap between the search box and the icons next to it.
     '&.rds-header--has-menu-button.rds-header--mobile-toolbar, &.rds-header--has-menu-button.rds-header--withmenubutton-compact':
       {
         '.rds-header__toolbar': {

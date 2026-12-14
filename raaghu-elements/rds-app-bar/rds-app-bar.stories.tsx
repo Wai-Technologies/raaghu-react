@@ -803,7 +803,6 @@ const DynamicTemplate = (args: any) => {
         endSlot: (
           <div className="rds-appbar-tabs-container" style={{ display: 'flex', alignItems: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              {/* Layout comes from `.rds-dashboard-top-icons` (hidden on small screens, where the bottom bar shows these icons). */}
               <div className="rds-dashboard-top-icons">
                 <ThemeMenuIcon showDropdown={false} />
                 <div className="rds-appbar-separator" />
