@@ -15,7 +15,7 @@ $rds-bottom-navigation-mobile-breakpoint: 568px;
     width: 100%;
     max-width: 100%;
     height: auto;
-    min-height: var(--rds-bottom-navigation-min-height);
+    min-height: var(--rds-spacing-3xl);
     overflow: visible;
     box-sizing: border-box;
     border-top: var(--rds-border-width-thin) solid
@@ -27,7 +27,7 @@ $rds-bottom-navigation-mobile-breakpoint: 568px;
     min-width: 0;
     max-width: none;
     height: auto;
-    min-height: var(--rds-bottom-navigation-min-height);
+    min-height: var(--rds-spacing-3xl);
     display: inline-flex;
     flex-direction: column;
     align-items: center;
@@ -35,7 +35,7 @@ $rds-bottom-navigation-mobile-breakpoint: 568px;
     text-align: center;
     box-sizing: border-box;
     padding-top: var(--rds-bottom-navigation-action-padding-y);
-    padding-bottom: var(--rds-bottom-navigation-action-padding-bottom);
+    padding-bottom: var(--rds-spacing-md);
     padding-inline: var(--rds-bottom-navigation-action-padding-x);
 
     .MuiBottomNavigationAction-label {
@@ -75,7 +75,7 @@ $rds-bottom-navigation-mobile-breakpoint: 568px;
   @media (max-width: $rds-bottom-navigation-mobile-breakpoint) {
     .MuiBottomNavigationAction-root {
       padding-top: var(--rds-bottom-navigation-action-padding-y);
-      padding-bottom: var(--rds-bottom-navigation-action-padding-bottom);
+      padding-bottom: var(--rds-spacing-md);
       padding-inline: var(--rds-spacing-xs);
 
       .MuiBottomNavigationAction-label {
