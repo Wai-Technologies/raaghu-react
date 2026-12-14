@@ -154,6 +154,11 @@
 		bottom: var(--rds-spacing-0);
 		left: var(--rds-spacing-0);
 		pointer-events: none;
+		visibility: hidden;
+
+		&[data-positioned='true'] {
+			visibility: visible;
+		}
 	}
 
 	&__slice {
