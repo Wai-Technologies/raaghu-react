@@ -1,22 +1,12 @@
 .rds-comp-org-chart {
   width: 100%;
-  max-width: 100%;
   overflow-x: auto;
-  overflow-y: hidden;
-  box-sizing: border-box;
 
   &__tree {
     display: inline-flex;
     justify-content: center;
     min-width: 100%;
-    margin-inline: auto;
     padding: var(--rds-spacing-md) var(--rds-spacing-sm);
-    box-sizing: border-box;
-  }
-
-  &__empty {
-    padding: var(--rds-spacing-md);
-    color: var(--rds-color-text-secondary);
   }
 
   &__branch {
@@ -25,9 +15,8 @@
     align-items: center;
     position: relative;
     padding-inline: var(--rds-spacing-sm);
-    box-sizing: border-box;
 
-    &:not(.rds-comp-org-chart__branch--root) {
+    &--c {
       &::before,
       &::after {
         content: '';
@@ -55,20 +44,17 @@
     }
   }
 
-  &__line-down,
-  &__line-to-children {
+  &__line {
     width: var(--rds-border-width-thin);
     height: var(--rds-spacing-md);
     margin-inline: auto;
     background: var(--rds-color-border);
-    flex-shrink: 0;
   }
 
   &__node {
     display: inline-flex;
     flex-direction: column;
     align-items: center;
-    border-radius: var(--rds-radius-md);
 
     &--selectable {
       cursor: pointer;
@@ -77,7 +63,6 @@
     &--selected,
     &:focus-visible {
       outline: var(--rds-focus-ring);
-      outline-offset: var(--rds-focus-ring-offset);
     }
   }
 
@@ -89,26 +74,6 @@
     background: var(--rds-color-surface);
     border: var(--rds-border-width-thin) solid var(--rds-color-border);
     border-radius: var(--rds-radius-md);
-    min-width: var(--rds-spacing-3xl);
-    box-sizing: border-box;
-  }
-
-  &__card-text {
-    display: flex;
-    flex-direction: column;
-    gap: var(--rds-spacing-xs);
-    min-width: 0;
-  }
-
-  &__name {
-    color: var(--rds-color-text-primary);
-    font-weight: var(--rds-font-weight-semibold);
-    line-height: var(--rds-line-height-tight);
-  }
-
-  &__title {
-    color: var(--rds-color-text-secondary);
-    line-height: var(--rds-line-height-tight);
   }
 
   &__toggle {
@@ -121,17 +86,10 @@
     background: var(--rds-color-surface);
     color: var(--rds-color-text-secondary);
     font-size: var(--rds-font-size-2xs);
-    line-height: var(--rds-line-height-none);
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
   }
 
   &__children {
     display: flex;
-    justify-content: center;
-    width: max-content;
-    margin-inline: auto;
   }
 }

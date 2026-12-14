@@ -146,12 +146,12 @@ const peopleNodeTemplate = (node: RdsCompOrgChartNode) => {
       <RdsAvatar src={image} alt={name} size="small">
         {!image ? initials : null}
       </RdsAvatar>
-      <Box className="rds-comp-org-chart__card-text">
-        <RdsTypography variant="subtitle2" component="span" className="rds-comp-org-chart__name">
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 'var(--rds-spacing-xs)' }}>
+        <RdsTypography variant="subtitle2" component="span">
           {name}
         </RdsTypography>
         {title ? (
-          <RdsTypography variant="caption" component="span" className="rds-comp-org-chart__title">
+          <RdsTypography variant="caption" component="span" color="text.secondary">
             {title}
           </RdsTypography>
         ) : null}

@@ -108,12 +108,12 @@ const DefaultNodeContent = ({ node }: { node: RdsCompOrgChartNode }) => {
       <RdsAvatar src={image} alt={name} size="small">
         {!image ? initialsFrom(name) : null}
       </RdsAvatar>
-      <Box className="rds-comp-org-chart__card-text">
-        <RdsTypography variant="subtitle2" component="span" className="rds-comp-org-chart__name">
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 'var(--rds-spacing-xs)' }}>
+        <RdsTypography variant="subtitle2" component="span">
           {name}
         </RdsTypography>
         {title ? (
-          <RdsTypography variant="caption" component="span" className="rds-comp-org-chart__title">
+          <RdsTypography variant="caption" component="span" color="text.secondary">
             {title}
           </RdsTypography>
         ) : null}
@@ -160,10 +160,10 @@ const OrgBranch = ({
     <Box
       className={clsx(
         'rds-comp-org-chart__branch',
-        isRoot && 'rds-comp-org-chart__branch--root',
+        !isRoot && 'rds-comp-org-chart__branch--c',
       )}
     >
-      {!isRoot && <Box className="rds-comp-org-chart__line-down" aria-hidden />}
+      {!isRoot && <Box className="rds-comp-org-chart__line" aria-hidden />}
 
       <Box
         className={clsx(
@@ -206,7 +206,7 @@ const OrgBranch = ({
 
       {showChildren && (
         <>
-          <Box className="rds-comp-org-chart__line-to-children" aria-hidden />
+          <Box className="rds-comp-org-chart__line" aria-hidden />
           <Box className="rds-comp-org-chart__children">
             {children.map((child, index) => (
               <OrgBranch
@@ -302,7 +302,7 @@ const RdsCompOrgChart = ({
         ))}
       </Box>
       {roots.length === 0 && (
-        <RdsTypography variant="body2" className="rds-comp-org-chart__empty">
+        <RdsTypography variant="body2" color="text.secondary" sx={{ p: 'var(--rds-spacing-md)' }}>
           No organization data
         </RdsTypography>
       )}
