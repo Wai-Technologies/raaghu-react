@@ -58,7 +58,7 @@ const DEFAULT_IMAGE_WIDTH = 120;
 const DEFAULT_IMAGE_HEIGHT = 64;
 const FONT_GAP = 3;
 /** Solid ink for mask tiles — visible color comes from overlay CSS. */
-const MASK_INK = "#000";
+const MASK_INK = "black";
 
 const COLOR_TOKEN_MAP: Record<string, string> = {
   default: "--rds-text-primary",
