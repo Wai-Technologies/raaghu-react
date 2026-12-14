@@ -14,6 +14,9 @@ $rds-bottom-navigation-mobile-breakpoint: 568px;
   .MuiBottomNavigation-root {
     width: 100%;
     max-width: 100%;
+    height: auto;
+    min-height: var(--rds-bottom-navigation-min-height);
+    overflow: visible;
     box-sizing: border-box;
     border-top: var(--rds-border-width-thin) solid
       var(--rds-bottom-navigation-border-color, var(--rds-color-border, var(--rds-border-default)));
@@ -23,10 +26,12 @@ $rds-bottom-navigation-mobile-breakpoint: 568px;
     flex: 1 1 0;
     min-width: 0;
     max-width: none;
+    height: auto;
+    min-height: var(--rds-bottom-navigation-min-height);
     display: inline-flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: center;
     text-align: center;
     box-sizing: border-box;
     padding-top: var(--rds-bottom-navigation-action-padding-y);
