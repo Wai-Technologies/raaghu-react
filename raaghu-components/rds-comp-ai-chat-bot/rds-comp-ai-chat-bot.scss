@@ -46,7 +46,6 @@
 @media (max-width: 900px) {
     .rds-ai-chat-bot {
         height: 100vh;
-        // Visible height on phones (excludes the browser's address bar), so the bottom row stays on screen.
         height: 100dvh;
         max-height: 100dvh;
         min-height: var(--rds-ai-chat-bot-dim-1);

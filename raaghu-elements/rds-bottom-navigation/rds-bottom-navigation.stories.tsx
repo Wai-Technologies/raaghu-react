@@ -13,7 +13,6 @@ const meta: Meta<typeof RdsBottomNavigation> = {
     status: { type: 'stable' },
     layout: 'fullscreen',
     docs: {
-      // The bar is `position: fixed` to the bottom of its frame; give each Docs preview room to show it.
       story: {
         inline: true,
         height: '120px',
