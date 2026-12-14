@@ -7,13 +7,10 @@
 
   &__tree {
     display: inline-flex;
-    flex-direction: row;
-    align-items: flex-start;
     justify-content: center;
     min-width: 100%;
     margin-inline: auto;
-    padding-block: var(--rds-spacing-md);
-    padding-inline: var(--rds-spacing-sm);
+    padding: var(--rds-spacing-md) var(--rds-spacing-sm);
     box-sizing: border-box;
   }
 
@@ -35,26 +32,26 @@
       &::after {
         content: '';
         position: absolute;
-        top: var(--rds-spacing-none);
+        top: 0;
         width: 50%;
         height: var(--rds-border-width-thin);
-        background-color: var(--rds-color-border);
+        background: var(--rds-color-border);
       }
 
       &::before {
-        left: var(--rds-spacing-none);
+        left: 0;
       }
 
       &::after {
-        right: var(--rds-spacing-none);
+        right: 0;
       }
-    }
 
-    &--first:not(.rds-comp-org-chart__branch--only)::before,
-    &--only::before,
-    &--last:not(.rds-comp-org-chart__branch--only)::after,
-    &--only::after {
-      display: none;
+      &:first-child:not(:only-child)::before,
+      &:last-child:not(:only-child)::after,
+      &:only-child::before,
+      &:only-child::after {
+        display: none;
+      }
     }
   }
 
@@ -63,18 +60,15 @@
     width: var(--rds-border-width-thin);
     height: var(--rds-spacing-md);
     margin-inline: auto;
-    background-color: var(--rds-color-border);
+    background: var(--rds-color-border);
     flex-shrink: 0;
   }
 
   &__node {
-    position: relative;
     display: inline-flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     border-radius: var(--rds-radius-md);
-    cursor: default;
 
     &--selectable {
       cursor: pointer;
@@ -91,9 +85,8 @@
     display: inline-flex;
     align-items: center;
     gap: var(--rds-spacing-sm);
-    padding-inline: var(--rds-spacing-md);
-    padding-block: var(--rds-spacing-sm);
-    background-color: var(--rds-color-surface);
+    padding: var(--rds-spacing-sm) var(--rds-spacing-md);
+    background: var(--rds-color-surface);
     border: var(--rds-border-width-thin) solid var(--rds-color-border);
     border-radius: var(--rds-radius-md);
     min-width: var(--rds-spacing-3xl);
@@ -103,9 +96,8 @@
   &__card-text {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
     gap: var(--rds-spacing-xs);
-    min-width: var(--rds-spacing-none);
+    min-width: 0;
   }
 
   &__name {
@@ -123,10 +115,10 @@
     margin-top: var(--rds-spacing-xs);
     width: var(--rds-spacing-md);
     height: var(--rds-spacing-md);
-    padding: var(--rds-spacing-none);
+    padding: 0;
     border: var(--rds-border-width-thin) solid var(--rds-color-border);
     border-radius: var(--rds-radius-base);
-    background-color: var(--rds-color-surface);
+    background: var(--rds-color-surface);
     color: var(--rds-color-text-secondary);
     font-size: var(--rds-font-size-2xs);
     line-height: var(--rds-line-height-none);
@@ -138,8 +130,6 @@
 
   &__children {
     display: flex;
-    flex-direction: row;
-    align-items: flex-start;
     justify-content: center;
     width: max-content;
     margin-inline: auto;

@@ -126,8 +126,6 @@ interface OrgBranchProps {
   node: RdsCompOrgChartNode;
   path: string;
   isRoot?: boolean;
-  siblingIndex: number;
-  siblingCount: number;
   selectionMode?: RdsCompOrgChartSelectionMode;
   selection?: RdsCompOrgChartNode | RdsCompOrgChartNode[] | null;
   onSelect: (event: SyntheticEvent, node: RdsCompOrgChartNode) => void;
@@ -141,8 +139,6 @@ const OrgBranch = ({
   node,
   path,
   isRoot = false,
-  siblingIndex,
-  siblingCount,
   selectionMode,
   selection,
   onSelect,
@@ -158,10 +154,6 @@ const OrgBranch = ({
   const showChildren = hasChildren && !collapsed;
   const selectable = node.selectable !== false && selectionMode != null;
   const selected = selectable && isSelectedNode(selection, node);
-  const isOnlyChild = siblingCount === 1;
-  const isFirst = siblingIndex === 0;
-  const isLast = siblingIndex === siblingCount - 1;
-
   const content = nodeTemplate ? nodeTemplate(node) : <DefaultNodeContent node={node} />;
 
   return (
@@ -169,9 +161,6 @@ const OrgBranch = ({
       className={clsx(
         'rds-comp-org-chart__branch',
         isRoot && 'rds-comp-org-chart__branch--root',
-        isFirst && 'rds-comp-org-chart__branch--first',
-        isLast && 'rds-comp-org-chart__branch--last',
-        isOnlyChild && 'rds-comp-org-chart__branch--only',
       )}
     >
       {!isRoot && <Box className="rds-comp-org-chart__line-down" aria-hidden />}
@@ -224,8 +213,6 @@ const OrgBranch = ({
                 key={nodeKey(child, `${path}-${index}`)}
                 node={child}
                 path={`${path}-${index}`}
-                siblingIndex={index}
-                siblingCount={children.length}
                 selectionMode={selectionMode}
                 selection={selection}
                 onSelect={onSelect}
@@ -304,8 +291,6 @@ const RdsCompOrgChart = ({
             node={root}
             path={String(index)}
             isRoot
-            siblingIndex={index}
-            siblingCount={roots.length}
             selectionMode={selectionMode}
             selection={selection}
             onSelect={handleSelect}
