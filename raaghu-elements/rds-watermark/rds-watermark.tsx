@@ -8,7 +8,6 @@ import {
   type Ref,
 } from "react";
 import type { BoxProps } from "@mui/material";
-import { useColorScheme } from "@mui/material/styles";
 import clsx from "clsx";
 import RdsBox from "../rds-box/rds-box";
 import "./rds-watermark.scss";
@@ -58,7 +57,8 @@ const DEFAULT_OPACITY = 0.15;
 const DEFAULT_IMAGE_WIDTH = 120;
 const DEFAULT_IMAGE_HEIGHT = 64;
 const FONT_GAP = 3;
-const FALLBACK_COLOR = "rgb(100, 100, 100)";
+/** Solid ink for mask tiles — visible color comes from overlay CSS. */
+const MASK_INK = "#000";
 
 const COLOR_TOKEN_MAP: Record<string, string> = {
   default: "--rds-text-primary",
@@ -87,6 +87,8 @@ interface WatermarkTile {
   dataUrl: string;
   tileWidth: number;
   tileHeight: number;
+  /** When true, overlay uses CSS mask + background-color (theme-live). */
+  usesMask?: boolean;
   imageTiles?: WatermarkImageTiles;
 }
 
@@ -131,54 +133,21 @@ function readCssVar(el: HTMLElement | null, varName: string): string {
     .trim();
 }
 
-function resolveCssColorToRgb(
-  el: HTMLElement | null,
-  cssColor: string,
-): string {
-  if (
-    typeof window === "undefined" ||
-    typeof document === "undefined" ||
-    !cssColor
-  ) {
-    return cssColor;
-  }
-  const parent = el ?? document.body ?? document.documentElement;
-  if (!parent) return cssColor;
-  const probe = document.createElement("span");
-  probe.style.cssText = `color:${cssColor};position:absolute;visibility:hidden;pointer-events:none`;
-  parent.appendChild(probe);
-  const resolved = window.getComputedStyle(probe).color;
-  parent.removeChild(probe);
-  return resolved || cssColor;
-}
-
-function resolveWatermarkColor(
-  el: HTMLElement | null,
-  color?: RdsWatermarkColor,
-): string {
+/**
+ * CSS color for the overlay fill. Theme tokens stay as `var(--rds-*)` so
+ * light/dark switches recolor instantly without rebuilding the canvas tile.
+ */
+function resolveWatermarkColorCss(color?: RdsWatermarkColor): string {
   const key = color ?? "default";
   const mappedToken = COLOR_TOKEN_MAP[key];
-  if (mappedToken) {
-    const resolved = readCssVar(el, mappedToken);
-    return resolveCssColorToRgb(el, resolved || `var(${mappedToken})`);
-  }
+  if (mappedToken) return `var(${mappedToken})`;
 
   const varMatch = /^var\(\s*(--[^,\s)]+)/.exec(key);
-  if (varMatch) {
-    const resolved = readCssVar(el, varMatch[1]);
-    return resolveCssColorToRgb(el, resolved || key);
-  }
+  if (varMatch) return `var(${varMatch[1]})`;
 
-  if (key.startsWith("--")) {
-    const resolved = readCssVar(el, key);
-    return resolveCssColorToRgb(el, resolved || `var(${key})`);
-  }
+  if (key.startsWith("--")) return `var(${key})`;
 
-  if (key !== "default") {
-    return resolveCssColorToRgb(el, key);
-  }
-
-  return FALLBACK_COLOR;
+  return key;
 }
 
 function resolveWatermarkFontFamily(
@@ -327,24 +296,27 @@ function buildSvgTextTile(
       : "middle";
   const style = fontStyle === "none" ? "normal" : fontStyle;
 
-  return toSvgTile(
-    tileWidth,
-    tileHeight,
-    staggerSvgGroups(cutWidth, cutHeight, gapX, gapY, (cx, cy) => {
-      const startY = -((lines.length - 1) * lineHeight) / 2;
-      const textElements = lines
-        .map((line, index) => {
-          const y = startY + index * lineHeight;
-          return `<text x="0" y="${y}" text-anchor="${anchor}" dominant-baseline="central" fill="${escapeXml(
-            color,
-          )}" font-size="${fontSize}" font-weight="${fontWeight}" font-style="${style}" font-family="${escapeXml(
-            fontFamily,
-          )}">${escapeXml(line)}</text>`;
-        })
-        .join("");
-      return `<g transform="translate(${cx}, ${cy}) rotate(${rotate})">${textElements}</g>`;
-    }),
-  );
+  return {
+    ...toSvgTile(
+      tileWidth,
+      tileHeight,
+      staggerSvgGroups(cutWidth, cutHeight, gapX, gapY, (cx, cy) => {
+        const startY = -((lines.length - 1) * lineHeight) / 2;
+        const textElements = lines
+          .map((line, index) => {
+            const y = startY + index * lineHeight;
+            return `<text x="0" y="${y}" text-anchor="${anchor}" dominant-baseline="central" fill="${escapeXml(
+              color,
+            )}" font-size="${fontSize}" font-weight="${fontWeight}" font-style="${style}" font-family="${escapeXml(
+              fontFamily,
+            )}">${escapeXml(line)}</text>`;
+          })
+          .join("");
+        return `<g transform="translate(${cx}, ${cy}) rotate(${rotate})">${textElements}</g>`;
+      }),
+    ),
+    usesMask: true,
+  };
 }
 
 function buildSvgImageTile(options: {
@@ -539,7 +511,7 @@ function buildCanvasTextTile(options: TextTileOptions): WatermarkTile {
     content.ctx.fillText(line, textX, index * lineHeight);
   });
 
-  return (
+  const tile =
     buildClipsFromContentCanvas(
       content.canvas,
       markWidth,
@@ -548,8 +520,8 @@ function buildCanvasTextTile(options: TextTileOptions): WatermarkTile {
       gapX,
       gapY,
       ratio,
-    ) ?? toSvg(markWidth, markHeight)
-  );
+    ) ?? toSvg(markWidth, markHeight);
+  return { ...tile, usesMask: true };
 }
 
 function resolveImageMarkSize(
@@ -758,47 +730,10 @@ const RdsWatermark = ({
   const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
   const [imageTile, setImageTile] = useState<WatermarkTile | null>(null);
   const [textTile, setTextTile] = useState<WatermarkTile | null>(null);
-  /** Bumps when light/dark theme vars change so canvas tiles repaint. */
-  const [themeEpoch, setThemeEpoch] = useState(0);
-  const { mode: colorSchemeMode, systemMode } = useColorScheme();
-  const activeColorScheme =
-    colorSchemeMode === "system" ? systemMode : colorSchemeMode;
 
   useEffect(() => {
     onRemoveRef.current = onRemove;
   }, [onRemove]);
-
-  useEffect(() => {
-    if (typeof document === "undefined" || typeof MutationObserver === "undefined") {
-      return undefined;
-    }
-
-    let lastTheme = document.documentElement.getAttribute("data-theme");
-    const bumpTheme = () => {
-      const nextTheme = document.documentElement.getAttribute("data-theme");
-      if (nextTheme === lastTheme) return;
-      lastTheme = nextTheme;
-      setThemeEpoch((value) => value + 1);
-    };
-
-    const observer = new MutationObserver(bumpTheme);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
-
-    const media =
-      typeof window !== "undefined" && typeof window.matchMedia === "function"
-        ? window.matchMedia("(prefers-color-scheme: dark)")
-        : null;
-    const onMedia = () => bumpTheme();
-    media?.addEventListener?.("change", onMedia);
-
-    return () => {
-      observer.disconnect();
-      media?.removeEventListener?.("change", onMedia);
-    };
-  }, []);
 
   const gapX = gap?.[0] ?? DEFAULT_GAP;
   const gapY = gap?.[1] ?? DEFAULT_GAP;
@@ -809,6 +744,7 @@ const RdsWatermark = ({
 
   const resolvedFontSize = fontSize ?? font?.fontSize ?? DEFAULT_FONT_SIZE;
   const resolvedColorProp = color ?? font?.color ?? "default";
+  const resolvedColorCss = resolveWatermarkColorCss(resolvedColorProp);
   const resolvedFontWeight = font?.fontWeight ?? DEFAULT_FONT_WEIGHT;
   const resolvedFontFamilyProp = font?.fontFamily;
   const resolvedFontStyle = font?.fontStyle ?? "normal";
@@ -835,7 +771,8 @@ const RdsWatermark = ({
       rotate,
       gapX,
       gapY,
-      color: resolveWatermarkColor(host, resolvedColorProp),
+      // Shape only — overlay `background-color` + mask tint the mark live.
+      color: MASK_INK,
       fontSize: resolvedFontSize,
       fontWeight: resolvedFontWeight,
       fontFamily: resolveWatermarkFontFamily(host, resolvedFontFamilyProp),
@@ -849,7 +786,6 @@ const RdsWatermark = ({
       rotate,
       gapX,
       gapY,
-      resolvedColorProp,
       resolvedFontSize,
       resolvedFontWeight,
       resolvedFontFamilyProp,
@@ -858,8 +794,7 @@ const RdsWatermark = ({
     ],
   );
 
-  // Canvas bakes the resolved color — paint immediately, then once more on
-  // the next frame after theme CSS vars settle (no artificial delay).
+  // Text tile is a black alpha mask; theme color is CSS on the overlay.
   useEffect(() => {
     if (disabled || image || lines.length === 0) {
       setTextTile(null);
@@ -868,46 +803,28 @@ const RdsWatermark = ({
     if (!containerEl) return undefined;
 
     let cancelled = false;
-    let rafId = 0;
 
     const paint = () => {
       if (cancelled) return;
       setTextTile(buildCanvasTextTile(buildTextTileOptions(containerEl)));
     };
 
-    const paintNowAndNextFrame = () => {
-      paint();
-      if (typeof requestAnimationFrame === "function") {
-        rafId = requestAnimationFrame(paint);
-      }
-    };
-
-    if (themeEpoch === 0 && typeof document !== "undefined" && document.fonts?.ready) {
-      void document.fonts.ready.then(() => {
-        if (!cancelled) paintNowAndNextFrame();
-      });
-    } else {
-      paintNowAndNextFrame();
-    }
+    paint();
 
     const fonts = typeof document !== "undefined" ? document.fonts : undefined;
-    const onFontsDone = () => paintNowAndNextFrame();
+    if (fonts?.ready) {
+      void fonts.ready.then(() => {
+        if (!cancelled) paint();
+      });
+    }
+    const onFontsDone = () => paint();
     fonts?.addEventListener?.("loadingdone", onFontsDone);
 
     return () => {
       cancelled = true;
-      if (rafId) cancelAnimationFrame(rafId);
       fonts?.removeEventListener?.("loadingdone", onFontsDone);
     };
-  }, [
-    disabled,
-    image,
-    lines.length,
-    containerEl,
-    buildTextTileOptions,
-    themeEpoch,
-    activeColorScheme,
-  ]);
+  }, [disabled, image, lines.length, containerEl, buildTextTileOptions]);
 
   useEffect(() => {
     if (disabled || !image) {
@@ -1025,7 +942,26 @@ const RdsWatermark = ({
 
       if (activeTile.imageTiles) {
         overlay.style.backgroundImage = "none";
+      } else if (activeTile.usesMask) {
+        // Text: CSS color + mask so theme tokens update without a repaint.
+        const size = `${Math.floor(activeTile.tileWidth)}px ${Math.floor(activeTile.tileHeight)}px`;
+        const position = `${positionLeft}px ${positionTop}px`;
+        const maskUrl = `url("${activeTile.dataUrl}")`;
+        // Prefer a custom property so theme `var(--rds-*)` values survive jsdom
+        // and stay live when light/dark tokens change.
+        overlay.style.setProperty("--rds-watermark-ink", resolvedColorCss);
+        overlay.style.backgroundImage = "none";
+        overlay.style.setProperty("-webkit-mask-image", maskUrl);
+        overlay.style.setProperty("mask-image", maskUrl);
+        overlay.style.setProperty("-webkit-mask-repeat", "repeat");
+        overlay.style.setProperty("mask-repeat", "repeat");
+        overlay.style.setProperty("-webkit-mask-size", size);
+        overlay.style.setProperty("mask-size", size);
+        overlay.style.setProperty("-webkit-mask-position", position);
+        overlay.style.setProperty("mask-position", position);
+        overlay.classList.add("rds-watermark__overlay--masked");
       } else {
+        // Image (or SVG image) tiles keep their own pixels.
         overlay.style.backgroundRepeat = "repeat";
         overlay.style.backgroundImage = `url("${activeTile.dataUrl}")`;
         overlay.style.backgroundSize = `${Math.floor(activeTile.tileWidth)}px ${Math.floor(activeTile.tileHeight)}px`;
@@ -1087,6 +1023,7 @@ const RdsWatermark = ({
     containerEl,
     positionLeft,
     positionTop,
+    resolvedColorCss,
     resolvedOpacity,
     zIndex,
   ]);

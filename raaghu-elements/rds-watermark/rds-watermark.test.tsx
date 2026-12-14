@@ -149,7 +149,14 @@ describe("RdsWatermark", () => {
         ".rds-watermark__overlay",
       ) as HTMLElement;
       expect(overlay).toBeTruthy();
-      expect(overlay.style.backgroundImage).toContain("url(");
+      const mask =
+        overlay.style.getPropertyValue("mask-image") ||
+        overlay.style.getPropertyValue("-webkit-mask-image");
+      expect(mask).toContain("url(");
+      expect(overlay).toHaveClass("rds-watermark__overlay--masked");
+      expect(
+        overlay.style.getPropertyValue("--rds-watermark-ink"),
+      ).toContain("var(");
       expect(overlay.style.pointerEvents).toBe("none");
     });
   });
