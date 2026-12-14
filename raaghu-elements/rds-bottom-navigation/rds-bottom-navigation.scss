@@ -23,21 +23,34 @@ $rds-bottom-navigation-mobile-breakpoint: 568px;
     flex: 1 1 0;
     min-width: 0;
     max-width: none;
-    padding: var(--rds-bottom-navigation-action-padding-y)
-      var(--rds-bottom-navigation-action-padding-x);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: center;
+    box-sizing: border-box;
+    padding-top: var(--rds-bottom-navigation-action-padding-y);
+    padding-bottom: var(--rds-bottom-navigation-action-padding-bottom);
+    padding-inline: var(--rds-bottom-navigation-action-padding-x);
 
     .MuiBottomNavigationAction-label {
+      display: block;
       font-size: var(--rds-bottom-navigation-label-font-size);
       margin-top: var(--rds-bottom-navigation-label-margin-top);
+      margin-bottom: 0;
       line-height: var(--rds-bottom-navigation-label-line-height, 1.2);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 100%;
-      width: 100%;
+      text-align: center;
+      transform: none;
+      opacity: 1;
     }
 
     .MuiSvgIcon-root {
+      display: block;
+      margin-inline: auto;
       font-size: var(--rds-bottom-navigation-icon-size);
     }
   }
@@ -56,7 +69,9 @@ $rds-bottom-navigation-mobile-breakpoint: 568px;
 
   @media (max-width: $rds-bottom-navigation-mobile-breakpoint) {
     .MuiBottomNavigationAction-root {
-      padding: var(--rds-bottom-navigation-action-padding-y) var(--rds-spacing-xs);
+      padding-top: var(--rds-bottom-navigation-action-padding-y);
+      padding-bottom: var(--rds-bottom-navigation-action-padding-bottom);
+      padding-inline: var(--rds-spacing-xs);
 
       .MuiBottomNavigationAction-label {
         font-size: var(--rds-bottom-navigation-label-font-size-sm);
