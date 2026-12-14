@@ -176,7 +176,6 @@ export function shiftDate(view: EventCalendarView, date: Date, direction: 1 | -1
   return addMonths(date, direction);
 }
 
-/** Positions the timed events of one day in a grid that spans `startHour`..`endHour`; top and height are percentages. */
 export function layoutDay(events: CalendarEvent[], day: Date, startHour: number, endHour: number): PositionedEvent[] {
   const dayStart = startOfDay(day).getTime();
   const rangeStart = dayStart + startHour * TIMING.hourMs;
