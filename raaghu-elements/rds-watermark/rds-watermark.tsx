@@ -8,6 +8,7 @@ import {
   type Ref,
 } from "react";
 import type { BoxProps } from "@mui/material";
+import { useColorScheme } from "@mui/material/styles";
 import clsx from "clsx";
 import RdsBox from "../rds-box/rds-box";
 import "./rds-watermark.scss";
@@ -756,10 +757,48 @@ const RdsWatermark = ({
   const onRemoveRef = useRef(onRemove);
   const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
   const [imageTile, setImageTile] = useState<WatermarkTile | null>(null);
+  const [textTile, setTextTile] = useState<WatermarkTile | null>(null);
+  /** Bumps when light/dark theme vars change so canvas tiles repaint. */
+  const [themeEpoch, setThemeEpoch] = useState(0);
+  const { mode: colorSchemeMode, systemMode } = useColorScheme();
+  const activeColorScheme =
+    colorSchemeMode === "system" ? systemMode : colorSchemeMode;
 
   useEffect(() => {
     onRemoveRef.current = onRemove;
   }, [onRemove]);
+
+  useEffect(() => {
+    if (typeof document === "undefined" || typeof MutationObserver === "undefined") {
+      return undefined;
+    }
+
+    let lastTheme = document.documentElement.getAttribute("data-theme");
+    const bumpTheme = () => {
+      const nextTheme = document.documentElement.getAttribute("data-theme");
+      if (nextTheme === lastTheme) return;
+      lastTheme = nextTheme;
+      setThemeEpoch((value) => value + 1);
+    };
+
+    const observer = new MutationObserver(bumpTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+
+    const media =
+      typeof window !== "undefined" && typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-color-scheme: dark)")
+        : null;
+    const onMedia = () => bumpTheme();
+    media?.addEventListener?.("change", onMedia);
+
+    return () => {
+      observer.disconnect();
+      media?.removeEventListener?.("change", onMedia);
+    };
+  }, []);
 
   const gapX = gap?.[0] ?? DEFAULT_GAP;
   const gapY = gap?.[1] ?? DEFAULT_GAP;
@@ -777,41 +816,6 @@ const RdsWatermark = ({
   const resolvedOpacity = clampOpacity(opacity);
   const lines = useMemo(() => normalizeLines(content), [content]);
 
-  const textTileOptions = useMemo(
-    () => ({
-      lines,
-      width,
-      height,
-      rotate,
-      gapX,
-      gapY,
-      color: resolveWatermarkColor(containerEl, resolvedColorProp),
-      fontSize: resolvedFontSize,
-      fontWeight: resolvedFontWeight,
-      fontFamily: resolveWatermarkFontFamily(
-        containerEl,
-        resolvedFontFamilyProp,
-      ),
-      fontStyle: resolvedFontStyle,
-      textAlign: resolvedTextAlign,
-    }),
-    [
-      lines,
-      width,
-      height,
-      rotate,
-      gapX,
-      gapY,
-      containerEl,
-      resolvedColorProp,
-      resolvedFontSize,
-      resolvedFontWeight,
-      resolvedFontFamilyProp,
-      resolvedFontStyle,
-      resolvedTextAlign,
-    ],
-  );
-
   const setHostRef = useCallback((node: HTMLDivElement | null) => {
     setContainerEl(node);
   }, []);
@@ -823,10 +827,87 @@ const RdsWatermark = ({
     [ref],
   );
 
-  const textTile = useMemo(() => {
-    if (disabled || image || lines.length === 0) return null;
-    return buildCanvasTextTile(textTileOptions);
-  }, [disabled, image, lines.length, textTileOptions]);
+  const buildTextTileOptions = useCallback(
+    (host: HTMLElement | null): TextTileOptions => ({
+      lines,
+      width,
+      height,
+      rotate,
+      gapX,
+      gapY,
+      color: resolveWatermarkColor(host, resolvedColorProp),
+      fontSize: resolvedFontSize,
+      fontWeight: resolvedFontWeight,
+      fontFamily: resolveWatermarkFontFamily(host, resolvedFontFamilyProp),
+      fontStyle: resolvedFontStyle,
+      textAlign: resolvedTextAlign,
+    }),
+    [
+      lines,
+      width,
+      height,
+      rotate,
+      gapX,
+      gapY,
+      resolvedColorProp,
+      resolvedFontSize,
+      resolvedFontWeight,
+      resolvedFontFamilyProp,
+      resolvedFontStyle,
+      resolvedTextAlign,
+    ],
+  );
+
+  // Canvas bakes the resolved color — paint immediately, then once more on
+  // the next frame after theme CSS vars settle (no artificial delay).
+  useEffect(() => {
+    if (disabled || image || lines.length === 0) {
+      setTextTile(null);
+      return undefined;
+    }
+    if (!containerEl) return undefined;
+
+    let cancelled = false;
+    let rafId = 0;
+
+    const paint = () => {
+      if (cancelled) return;
+      setTextTile(buildCanvasTextTile(buildTextTileOptions(containerEl)));
+    };
+
+    const paintNowAndNextFrame = () => {
+      paint();
+      if (typeof requestAnimationFrame === "function") {
+        rafId = requestAnimationFrame(paint);
+      }
+    };
+
+    if (themeEpoch === 0 && typeof document !== "undefined" && document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        if (!cancelled) paintNowAndNextFrame();
+      });
+    } else {
+      paintNowAndNextFrame();
+    }
+
+    const fonts = typeof document !== "undefined" ? document.fonts : undefined;
+    const onFontsDone = () => paintNowAndNextFrame();
+    fonts?.addEventListener?.("loadingdone", onFontsDone);
+
+    return () => {
+      cancelled = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      fonts?.removeEventListener?.("loadingdone", onFontsDone);
+    };
+  }, [
+    disabled,
+    image,
+    lines.length,
+    containerEl,
+    buildTextTileOptions,
+    themeEpoch,
+    activeColorScheme,
+  ]);
 
   useEffect(() => {
     if (disabled || !image) {
@@ -850,7 +931,7 @@ const RdsWatermark = ({
         setImageTile(null);
         return;
       }
-      setImageTile(buildCanvasTextTile(textTileOptions));
+      setImageTile(buildCanvasTextTile(buildTextTileOptions(containerEl)));
     };
 
     const hasCanvas =
@@ -901,7 +982,8 @@ const RdsWatermark = ({
     rotate,
     gapX,
     gapY,
-    textTileOptions,
+    containerEl,
+    buildTextTileOptions,
   ]);
 
   const activeTile = disabled ? null : image ? imageTile : textTile;
@@ -946,7 +1028,7 @@ const RdsWatermark = ({
       } else {
         overlay.style.backgroundRepeat = "repeat";
         overlay.style.backgroundImage = `url("${activeTile.dataUrl}")`;
-        overlay.style.backgroundSize = `${Math.floor(activeTile.tileWidth)}px`;
+        overlay.style.backgroundSize = `${Math.floor(activeTile.tileWidth)}px ${Math.floor(activeTile.tileHeight)}px`;
         overlay.style.backgroundPosition = `${positionLeft}px ${positionTop}px`;
       }
       return overlay;
