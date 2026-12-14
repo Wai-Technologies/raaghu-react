@@ -451,6 +451,18 @@
 
       min-width: 0;
 
+      // The buttons fill their half (or the full row on narrow screens) so both are the
+      // same width and the icon + text sit centred in each.
+      .rds-button,
+
+      .MuiButton-root {
+
+        width: 100%;
+
+        justify-content: center;
+
+      }
+
     }
 
 
@@ -462,6 +474,32 @@
       width: 100%;
 
       max-width: 100%;
+
+    }
+
+  }
+
+
+
+  // Phones: side by side, half the width is too narrow for "Import From Figma",
+  // so the buttons stack and each takes the full width.
+  @media (max-width: 480px) {
+
+    &__project-actions {
+
+      flex-direction: column;
+
+      align-items: stretch;
+
+    }
+
+
+
+    &__action-button {
+
+      flex: 1 1 100%;
+
+      width: 100%;
 
     }
 

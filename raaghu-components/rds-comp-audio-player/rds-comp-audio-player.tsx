@@ -544,9 +544,11 @@ const RdsCompAudioPlayer = ({
           <span className="rds-comp-audio-player__icon-circle rds-comp-audio-player__icon-circle--purple">
             <MusicNote />
           </span>
-          <span className="rds-comp-audio-player__icon-settings">
-            <SettingsSuggestSharpIcon />
-          </span>
+          {showSettings && (
+            <span className="rds-comp-audio-player__icon-settings">
+              <SettingsSuggestSharpIcon />
+            </span>
+          )}
           {audioNode}
         </Box>
       )}
