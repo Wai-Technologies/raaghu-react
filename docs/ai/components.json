@@ -10288,288 +10288,240 @@
           "name": "alwaysShowCalendars",
           "type": "boolean",
           "required": false,
-          "default": "true",
-          "description": "Keeps the calendars visible next to the quick-select ranges. When false they appear only after \"Custom Range\" is chosen."
+          "default": "true"
         },
         {
           "name": "applyLabel",
           "type": "string",
-          "required": false,
-          "default": "'Apply'",
-          "description": "Text of the Apply button."
+          "required": false
         },
         {
           "name": "autoApply",
           "type": "boolean",
           "required": false,
-          "default": "false",
-          "description": "Applies as soon as a range is picked, without Apply. Ignored when `timePicker` is on."
+          "default": "false"
         },
         {
           "name": "cancelLabel",
           "type": "string",
-          "required": false,
-          "default": "'Cancel'",
-          "description": "Text of the Cancel button."
+          "required": false
         },
         {
           "name": "clearable",
           "type": "boolean",
           "required": false,
-          "default": "false",
-          "description": "Shows the clear button inside the field when a value is set."
+          "default": "false"
         },
         {
           "name": "clearLabel",
           "type": "string",
-          "required": false,
-          "default": "'Clear'",
-          "description": "Text of the Clear button."
+          "required": false
         },
         {
           "name": "customRangeLabel",
           "type": "string",
-          "required": false,
-          "default": "'Custom Range'",
-          "description": "Text of the \"Custom Range\" entry."
+          "required": false
         },
         {
           "name": "defaultValue",
           "type": "RdsDateRangeValue",
-          "required": false,
-          "description": "Initial range for uncontrolled use."
+          "required": false
         },
         {
           "name": "disabled",
           "type": "boolean",
-          "required": false,
-          "description": "Disables the picker."
+          "required": false
         },
         {
           "name": "drops",
           "type": "\"up\" | \"down\"",
           "required": false,
-          "default": "down",
-          "description": "Whether the panel opens below or above the field."
+          "default": "down"
         },
         {
           "name": "firstDay",
           "type": "number",
           "required": false,
-          "default": "0",
-          "description": "First day of the week, 0 (Sunday) to 6 (Saturday)."
+          "default": "0"
         },
         {
           "name": "format",
           "type": "string",
-          "required": false,
-          "description": "dayjs format of the field and the selection summary. Defaults to `MM/DD/YYYY`, plus the time when `timePicker` is on."
+          "required": false
         },
         {
           "name": "inline",
           "type": "boolean",
           "required": false,
-          "default": "false",
-          "description": "Renders the panel in place, with no field or popup."
+          "default": "false"
         },
         {
           "name": "isInvalidDate",
           "type": "((date: Date) => boolean)",
-          "required": false,
-          "description": "Marks a day as unselectable."
+          "required": false
         },
         {
           "name": "label",
           "type": "string",
-          "required": false,
-          "description": "Label above the field."
+          "required": false
         },
         {
           "name": "labels",
           "type": "RdsDateRangeLabels",
-          "required": false,
-          "description": "Overrides for the built-in texts, such as month and year labels, time labels and screen reader text."
+          "required": false
         },
         {
           "name": "linkedCalendars",
           "type": "boolean",
           "required": false,
-          "default": "true",
-          "description": "Moves both calendars together; the right one always shows the month after the left."
+          "default": "true"
         },
         {
           "name": "locale",
           "type": "string",
-          "required": false,
-          "description": "Locale for month and weekday names, e.g. `de`. Defaults to the browser locale."
+          "required": false
         },
         {
           "name": "maxDate",
           "type": "Date",
-          "required": false,
-          "description": "Latest selectable date."
+          "required": false
         },
         {
           "name": "maxSpan",
           "type": "number",
-          "required": false,
-          "description": "Most days a range may cover, counting both ends. Days past the limit are disabled once the start is picked. Ignored in single-date mode."
+          "required": false
         },
         {
           "name": "minDate",
           "type": "Date",
-          "required": false,
-          "description": "Earliest selectable date."
+          "required": false
         },
         {
           "name": "minSpan",
           "type": "number",
-          "required": false,
-          "description": "Fewest days a range may cover, counting both ends. Ignored in single-date mode."
+          "required": false
         },
         {
           "name": "onCancel",
           "type": "(() => void)",
-          "required": false,
-          "description": "Fires when the user cancels or dismisses the picker without applying."
+          "required": false
         },
         {
           "name": "onChange",
           "type": "((value: RdsDateRangeValue) => void)",
-          "required": false,
-          "description": "Fires when a range is committed (Apply, auto-apply, typed input or clear)."
+          "required": false
         },
         {
           "name": "onOpenChange",
           "type": "((open: boolean) => void)",
-          "required": false,
-          "description": "Fires when the calendar opens or closes."
+          "required": false
         },
         {
           "name": "openPickerIcon",
           "type": "ReactNode",
-          "required": false,
-          "description": "Icon of the open-calendar button."
+          "required": false
         },
         {
           "name": "opens",
           "type": "\"left\" | \"right\" | \"center\"",
           "required": false,
-          "default": "right",
-          "description": "Where the panel opens relative to the field."
+          "default": "right"
         },
         {
           "name": "placeholder",
           "type": "string",
-          "required": false,
-          "description": "Placeholder of the field."
+          "required": false
         },
         {
           "name": "ranges",
           "type": "RdsDateRangePreset[]",
-          "required": false,
-          "description": "Quick-select ranges. Pass `[]` to hide the list. Defaults to `getDefaultDateRangePresets()`."
+          "required": false
         },
         {
           "name": "ref",
           "type": "Ref<HTMLDivElement>",
-          "required": false,
-          "description": "Ref forwarded to the root element."
+          "required": false
         },
         {
           "name": "required",
           "type": "boolean",
-          "required": false,
-          "description": "Marks the field as required."
+          "required": false
         },
         {
           "name": "separator",
           "type": "string",
           "required": false,
-          "default": "-",
-          "description": "Text between start and end in the field."
+          "default": "-"
         },
         {
           "name": "showCancel",
           "type": "boolean",
           "required": false,
-          "default": "false",
-          "description": "Shows the Cancel button."
+          "default": "false"
         },
         {
           "name": "showClearButton",
           "type": "boolean",
           "required": false,
-          "default": "false",
-          "description": "Shows the Clear button."
+          "default": "false"
         },
         {
           "name": "showCustomRangeLabel",
           "type": "boolean",
           "required": false,
-          "default": "true",
-          "description": "Shows the \"Custom Range\" entry after the quick-select ranges."
+          "default": "true"
         },
         {
           "name": "showDropdowns",
           "type": "boolean",
           "required": false,
-          "default": "false",
-          "description": "Replaces the month title with month and year dropdowns."
+          "default": "false"
         },
         {
           "name": "showWeekNumbers",
           "type": "boolean",
           "required": false,
-          "default": "false",
-          "description": "Shows ISO week numbers."
+          "default": "false"
         },
         {
           "name": "singleDatePicker",
           "type": "boolean",
           "required": false,
-          "default": "false",
-          "description": "Selects a single date instead of a range."
+          "default": "false"
         },
         {
           "name": "sx",
           "type": "SxProps<Theme>",
-          "required": false,
-          "description": "MUI system styles applied to the root element."
+          "required": false
         },
         {
           "name": "timePicker",
           "type": "boolean",
           "required": false,
-          "default": "false",
-          "description": "Adds hour and minute selectors to the start and end date."
+          "default": "false"
         },
         {
           "name": "timePicker24Hour",
           "type": "boolean",
           "required": false,
-          "default": "true",
-          "description": "Uses a 24 hour clock for the time selectors."
+          "default": "true"
         },
         {
           "name": "timePickerIncrement",
           "type": "number",
           "required": false,
-          "default": "1",
-          "description": "Minute step of the time selector."
+          "default": "1"
         },
         {
           "name": "timePickerSeconds",
           "type": "boolean",
           "required": false,
-          "default": "false",
-          "description": "Adds a seconds selector."
+          "default": "false"
         },
         {
           "name": "value",
           "type": "RdsDateRangeValue",
-          "required": false,
-          "description": "Selected range; the picker re-syncs whenever it changes."
+          "required": false
         }
       ],
       "deprecatedProps": []
