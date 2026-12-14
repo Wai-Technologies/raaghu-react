@@ -651,7 +651,7 @@ export default function RdsCompEventCalendar({
 
       <RdsPopover
         open={Boolean(selected)}
-        anchorEl={selected?.anchor}
+        anchorEl={selected?.anchor ?? null}
         onClose={closeDetails}
         placement="bottom-left"
         arrow={false}

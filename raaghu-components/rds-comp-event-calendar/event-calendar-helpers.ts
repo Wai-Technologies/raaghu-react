@@ -316,7 +316,9 @@ export function eventToFormValues(e: CalendarEvent): EventFormValues {
   };
 }
 
-export function formValuesToEvent(v: EventFormValues): Omit<RdsCompEventCalendarEvent, 'id'> {
+type FormEvent = Omit<RdsCompEventCalendarEvent, 'id' | 'start' | 'end'> & { start: Date; end: Date };
+
+export function formValuesToEvent(v: EventFormValues): FormEvent {
   const start = combine(v.startDate, v.allDay ? '00:00' : v.startTime);
   const end = combine(v.endDate, v.allDay ? '00:00' : v.endTime);
   return {
