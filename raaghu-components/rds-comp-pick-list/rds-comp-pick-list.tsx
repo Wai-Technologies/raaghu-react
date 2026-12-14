@@ -18,8 +18,6 @@ import RdsSearch from '../../raaghu-elements/rds-search/rds-search';
 import RdsTypography from '../../raaghu-elements/rds-typography/rds-typography';
 import './rds-comp-pick-list.scss';
 
-/* ------------------------------------------------------------------ types */
-
 /** Which of the two lists. */
 export type RdsCompPickListList = 'source' | 'target';
 
@@ -91,8 +89,6 @@ export interface RdsCompPickListProps<T = unknown>
 type Key = string | number;
 type Direction = 'up' | 'down' | 'top' | 'bottom';
 
-/* ---------------------------------------------------------------- helpers */
-
 const readField = (item: unknown, fields: string[]): string | number | undefined => {
   if (item === null || typeof item !== 'object') return undefined;
   const record = item as Record<string, unknown>;
@@ -114,7 +110,6 @@ const matches = (item: unknown, query: string) => {
   return q === '' || getLabel(item).toLowerCase().includes(q);
 };
 
-/** Moves the selected items one step, or to the top / bottom, keeping their order. */
 function reorder<T>(items: readonly T[], keys: ReadonlySet<Key>, direction: Direction): T[] {
   const isSel = (item: T) => keys.has(getKey(item));
   if (direction === 'top' || direction === 'bottom') {
@@ -135,7 +130,6 @@ function reorder<T>(items: readonly T[], keys: ReadonlySet<Key>, direction: Dire
   return next;
 }
 
-/** True when a reorder in that direction would change anything. */
 function canReorder(items: readonly unknown[], keys: ReadonlySet<Key>, direction: Direction): boolean {
   const flags = items.map((item) => keys.has(getKey(item)));
   if (direction === 'up' || direction === 'top') {
@@ -146,9 +140,6 @@ function canReorder(items: readonly unknown[], keys: ReadonlySet<Key>, direction
   return lastFree !== -1 && flags.slice(0, lastFree).includes(true);
 }
 
-/* ------------------------------------------------------------------ icons */
-
-// Small inline icons (24×24 viewBox, currentColor) so the component needs no icon library.
 const ICON_PATHS: Record<string, string> = {
   right: 'M9 6l6 6-6 6',
   left: 'M15 6l-6 6 6 6',
@@ -192,8 +183,6 @@ const ActionButton = ({
   size: 'small' | 'medium' | 'large';
   controls?: string;
 }) => (
-  // No tooltip: it stayed open after a click (the button often becomes disabled right
-  // after moving), so the name is given by `aria-label` only.
   <RdsIconButton
     className="rds-comp-pick-list__action"
     aria-label={label}
@@ -205,8 +194,6 @@ const ActionButton = ({
     icon={<Icon name={icon} />}
   />
 );
-
-/* ------------------------------------------------------------------ panel */
 
 interface PanelProps<T> {
   list: RdsCompPickListList;
@@ -229,12 +216,9 @@ interface PanelProps<T> {
   showReorderControls: boolean;
   size: 'small' | 'medium' | 'large';
   dragDrop: boolean;
-  /** Keys being dragged out of this list (to dim them), if any. */
   draggingKeys: ReadonlySet<Key> | null;
-  /** Visible index where a drop would land in this list, or null. */
   dropIndex: number | null;
   onItemDragStart: (keys: Set<Key>) => void;
-  /** Returns false when this list does not accept the current drag. */
   onDragOverIndex: (index: number) => boolean;
   onDropHere: () => void;
   onDragLeaveList: () => void;
@@ -287,7 +271,6 @@ function Panel<T>({
   const keys = visibleItems.map(getKey);
   const activeIndex = activeKey === null ? -1 : keys.indexOf(activeKey);
 
-  // Keep the keyboard cursor in view.
   useEffect(() => {
     if (activeIndex < 0) return;
     listboxRef.current?.querySelector<HTMLElement>(`[data-index="${activeIndex}"]`)?.scrollIntoView?.({ block: 'nearest' });
@@ -364,14 +347,12 @@ function Panel<T>({
     toggle(keys[index]);
   };
 
-  /* Drag and drop (native HTML5; keyboard users have the buttons / Enter / Alt+Arrow). */
   const handleDragStart = (event: DragEvent<HTMLLIElement>, index: number) => {
     if (disabled || !dragDrop) return event.preventDefault();
     const key = keys[index];
-    // Dragging a selected item drags the whole selection.
     const dragged = multiple && selection.has(key) ? new Set(selection) : new Set([key]);
     event.dataTransfer.effectAllowed = 'move';
-    event.dataTransfer.setData('text/plain', getLabel(visibleItems[index])); // required by Firefox
+    event.dataTransfer.setData('text/plain', getLabel(visibleItems[index]));
     onItemDragStart(dragged);
   };
 
@@ -385,7 +366,6 @@ function Panel<T>({
     }
   };
 
-  // Empty area below the items: drop at the end.
   const handleListDragOver = (event: DragEvent<HTMLUListElement>) => {
     if (onDragOverIndex(visibleItems.length)) {
       event.preventDefault();
@@ -497,8 +477,6 @@ function Panel<T>({
                   onDoubleClick={() => !disabled && onTransfer(new Set([keys[index]]))}
                 >
                   {multiple && (
-                    // Decorative: `aria-selected` carries the state (a real checkbox
-                    // inside an option is a nested interactive control).
                     <span
                       className={clsx('rds-comp-pick-list__check', selected && 'rds-comp-pick-list__check--checked')}
                       aria-hidden="true"
@@ -524,15 +502,8 @@ function Panel<T>({
   );
 }
 
-/* -------------------------------------------------------------- component */
-
 const EMPTY = { source: [], target: [] };
 
-/**
- * Two lists side by side: move items between them with the centre buttons,
- * drag and drop, double-click or Enter, and reorder each list with the
- * up / down / top / bottom buttons or by dragging.
- */
 function RdsCompPickList<T = unknown>({
   value: valueProp,
   defaultValue,
@@ -575,7 +546,6 @@ function RdsCompPickList<T = unknown>({
     [filter, value, query],
   );
 
-  // Only visible items that are still in the list count as selected.
   const selected = useMemo(() => {
     const prune = (list: RdsCompPickListList) => {
       const present = new Set(visible[list].map(getKey));
@@ -616,7 +586,6 @@ function RdsCompPickList<T = unknown>({
     commit({ ...value, [list]: reorder(value[list], keys, direction) }, { action: 'reorder', items: moved, list });
   };
 
-  /* Drag and drop between and within the lists. */
   const [drag, setDrag] = useState<{ from: RdsCompPickListList; keys: Set<Key> } | null>(null);
   const [dropAt, setDropAt] = useState<{ list: RdsCompPickListList; index: number } | null>(null);
 
@@ -625,7 +594,6 @@ function RdsCompPickList<T = unknown>({
     setDropAt(null);
   };
 
-  // Reordering by drag follows `showReorderControls`; moving between lists is always allowed.
   const accepts = (list: RdsCompPickListList) =>
     dragDrop && drag !== null && !disabled && (drag.from !== list || showReorderControls);
 
@@ -639,7 +607,6 @@ function RdsCompPickList<T = unknown>({
     if (!drag || !dropAt || dropAt.list !== list || !accepts(list)) return endDrag();
     const { from, keys } = drag;
     const moved = value[from].filter((item) => keys.has(getKey(item)));
-    // Insert before the first visible item at/after the drop point that is not being moved.
     const anchor = visible[list].slice(dropAt.index).find((item) => !keys.has(getKey(item)));
     const base = value[list].filter((item) => !keys.has(getKey(item)));
     const at = anchor === undefined ? base.length : base.indexOf(anchor);

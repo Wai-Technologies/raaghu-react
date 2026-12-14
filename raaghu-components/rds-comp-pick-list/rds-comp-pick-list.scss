@@ -1,7 +1,6 @@
 @use '../../raaghu-react-themes/tokens/breakpoints' as bp;
 
 .rds-comp-pick-list {
-  // `.rds-box` (the root element) sets display: block; keep the flex layout.
   &.rds-box {
     display: flex;
   }
@@ -22,7 +21,6 @@
     gap: var(--rds-spacing-sm);
   }
 
-  // Target list: reorder buttons on the outer (right) side.
   &__panel--target &__controls--reorder {
     order: 1;
   }
@@ -113,7 +111,6 @@
     }
   }
 
-  // Drag and drop (only when `dragDrop` is on; otherwise items keep the pointer cursor)
   &__item[draggable='true'] {
     cursor: grab;
 
@@ -130,7 +127,6 @@
     background-color: var(--rds-color-primary-overlay-soft);
   }
 
-  // Drop indicator: a line above the item the drop lands before, or below the last item.
   &__item--drop-before {
     box-shadow: inset 0 var(--rds-border-width-medium) 0 var(--rds-color-primary);
   }
@@ -139,7 +135,6 @@
     box-shadow: inset 0 calc(-1 * var(--rds-border-width-medium)) 0 var(--rds-color-primary);
   }
 
-  // Keyboard cursor: only shown while the list has keyboard focus.
   &__list:focus-visible &__item--active {
     box-shadow: inset 0 0 0 var(--rds-focus-ring-width) var(--rds-color-primary);
   }
@@ -154,7 +149,6 @@
     height: var(--rds-size-lg);
   }
 
-  // Drawn checkbox (decorative; the option's aria-selected carries the state).
   &__check {
     display: inline-flex;
     flex: none;
@@ -198,7 +192,6 @@
     pointer-events: none;
   }
 
-  // Sizes
   &--small {
     .rds-comp-pick-list__list {
       height: var(--rds-spacing-200);
@@ -240,12 +233,10 @@
   }
 }
 
-// Narrow screens: stack the lists; the transfer arrows point down / up.
 @include bp.down(sm) {
   .rds-comp-pick-list {
     flex-direction: column;
 
-    // Both lists keep their reorder buttons on the left so the stacked lists line up.
     &__panel--target &__controls--reorder {
       order: 0;
     }

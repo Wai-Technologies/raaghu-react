@@ -231,7 +231,6 @@ describe('RdsCompPickList', () => {
     const dataTransfer = () => ({ setData: jest.fn(), getData: jest.fn(), effectAllowed: '', dropEffect: '' });
     const option = (listbox: HTMLElement, name: string) => within(listbox).getByRole('option', { name });
 
-    // jsdom boxes have no size, so hovering an item always means "drop before it".
     const dragTo = (item: HTMLElement, over: HTMLElement, list: HTMLElement) => {
       const dt = dataTransfer();
       fireEvent.dragStart(item, { dataTransfer: dt });

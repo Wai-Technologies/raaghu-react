@@ -43,7 +43,6 @@ const meta = {
   parameters: {
     status: { type: 'stable' },
     layout: 'padded',
-    // Show only the pick list's own props (not every inherited HTML attribute).
     controls: {
       include: [
         'value',
@@ -144,8 +143,6 @@ export const WithFilter: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    // In the browser, user-event typing does not reach React 19's controlled input here,
-    // so set the value directly (typing is covered by the jest tests).
     await fireEvent.input(canvas.getByRole('textbox', { name: 'Filter available items' }), { target: { value: 'an' } });
     const source = canvas.getByRole('listbox', { name: 'Available countries' });
     await waitFor(() => expect(within(source).queryByRole('option', { name: 'India' })).not.toBeInTheDocument());
