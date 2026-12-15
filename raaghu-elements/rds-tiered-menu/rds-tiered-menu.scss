@@ -5,9 +5,23 @@
   display: inline-block;
   color: var(--rds-text-primary);
 
-  &--disabled { opacity: var(--rds-opacity-disabled, 0.6); pointer-events: none; }
-  &__panel, &__item-wrapper { position: relative; }
-  &__panel--popup { position: absolute; top: calc(100% + var(--rds-spacing-xs)); z-index: var(--rds-z-index-dropdown, 1000); }
+  &--disabled {
+    opacity: var(--rds-opacity-disabled, 0.6);
+    pointer-events: none;
+  }
+
+  &__item-wrapper {
+    position: relative;
+  }
+
+  &__panel--popup,
+  &__submenu {
+    z-index: var(--rds-z-index-dropdown, 1000);
+  }
+
+  &__panel--popup {
+    margin-top: var(--rds-spacing-xs);
+  }
 
   &__list {
     list-style: none;
@@ -28,11 +42,19 @@
     top: 0;
     left: calc(100% + var(--rds-spacing-xs));
     min-width: var(--rds-menu-list-min-width-small);
-    z-index: var(--rds-z-index-dropdown, 1000);
   }
 
-  &__group-label { padding: var(--rds-spacing-xs) var(--rds-spacing-sm); font-size: var(--rds-font-size-sm); font-weight: var(--rds-font-weight-semibold); color: var(--rds-text-secondary); }
-  &__separator { margin: var(--rds-spacing-xxs) 0; border-top: var(--rds-border-width-thin) solid var(--rds-color-border-light); }
+  &__group-label {
+    padding: var(--rds-spacing-xs) var(--rds-spacing-sm);
+    font-size: var(--rds-font-size-sm);
+    font-weight: var(--rds-font-weight-semibold);
+    color: var(--rds-text-secondary);
+  }
+
+  &__separator {
+    margin: var(--rds-spacing-xxs) 0;
+    border-top: var(--rds-border-width-thin) solid var(--rds-color-border-light);
+  }
 
   &__item {
     display: flex;
@@ -49,23 +71,80 @@
     text-align: left;
     cursor: pointer;
 
-    &:hover, &--active, &:focus-visible { background: var(--rds-action-hover); }
-    &--active { color: var(--rds-primary-main); }
-    &:disabled { color: var(--rds-text-disabled); background: none; cursor: not-allowed; }
+    &:hover,
+    &--active,
+    &:focus-visible {
+      background: var(--rds-action-hover);
+    }
+
+    &--active {
+      color: var(--rds-primary-main);
+    }
+
+    &:disabled {
+      color: var(--rds-text-disabled);
+      background: none;
+      cursor: not-allowed;
+    }
   }
 
-  &__icon, &__chevron { display: inline-flex; font-size: var(--rds-font-size-md); }
-  &__icon svg { font-size: inherit; }
-  &__chevron { margin-left: auto; }
-  &__label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  &--small &__item { padding: var(--rds-spacing-xxs) var(--rds-spacing-xs); font-size: var(--rds-font-size-sm); }
-  &--large &__item { padding: var(--rds-spacing-sm) var(--rds-spacing-md); font-size: var(--rds-font-size-md); }
+  &__icon,
+  &__chevron {
+    display: inline-flex;
+    font-size: var(--rds-font-size-md);
+  }
+
+  &__icon svg {
+    font-size: inherit;
+  }
+
+  &__chevron {
+    margin-left: auto;
+  }
+
+  &__label {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &--small &__item {
+    padding: var(--rds-spacing-xxs) var(--rds-spacing-xs);
+    font-size: var(--rds-font-size-sm);
+  }
+
+  &--large &__item {
+    padding: var(--rds-spacing-sm) var(--rds-spacing-md);
+    font-size: var(--rds-font-size-md);
+  }
 
   @include bp.down(sm) {
-    &__list { min-width: 0; max-width: 31vw; padding: var(--rds-spacing-xxs); }
-    &__submenu { left: calc(100% + var(--rds-spacing-xxs)); }
-    &__item { padding: var(--rds-spacing-xxs) var(--rds-spacing-xs); gap: var(--rds-spacing-xs); font-size: var(--rds-font-size-xs); }
-    &--small &__item { padding: var(--rds-spacing-xxs); font-size: var(--rds-font-size-2xs); }
-    &--large &__item { padding: var(--rds-spacing-xs); font-size: var(--rds-font-size-sm); }
+    &__list {
+      min-width: 0;
+      max-width: 31vw;
+      padding: var(--rds-spacing-xxs);
+    }
+
+    &__submenu {
+      left: calc(100% + var(--rds-spacing-xxs));
+    }
+
+    &__item {
+      padding: var(--rds-spacing-xxs) var(--rds-spacing-xs);
+      gap: var(--rds-spacing-xs);
+      font-size: var(--rds-font-size-xs);
+    }
+
+    &--small &__item {
+      padding: var(--rds-spacing-xxs);
+      font-size: var(--rds-font-size-2xs);
+    }
+
+    &--large &__item {
+      padding: var(--rds-spacing-xs);
+      font-size: var(--rds-font-size-sm);
+    }
   }
 }

@@ -10,12 +10,14 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
-import { type SxProps, type Theme } from '@mui/material';
+import { Popper, type SxProps, type Theme } from '@mui/material';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import clsx from 'clsx';
 import RdsBox from '../rds-box/rds-box';
 import RdsButton from '../rds-button/rds-button';
 import './rds-tiered-menu.scss';
+
+type ItemHandler = (item: RdsTieredMenuItem, event: MouseEvent | KeyboardEvent) => void;
 
 export interface RdsTieredMenuItem {
   id?: string | number;
@@ -24,8 +26,8 @@ export interface RdsTieredMenuItem {
   disabled?: boolean;
   separator?: boolean;
   groupLabel?: boolean;
-  command?: (item: RdsTieredMenuItem, event: MouseEvent | KeyboardEvent) => void;
-  onClick?: (item: RdsTieredMenuItem, event: MouseEvent | KeyboardEvent) => void;
+  command?: ItemHandler;
+  onClick?: ItemHandler;
   items?: RdsTieredMenuItem[];
 }
 
@@ -38,7 +40,7 @@ export interface RdsTieredMenuProps
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  onSelect?: (item: RdsTieredMenuItem, event: MouseEvent | KeyboardEvent) => void;
+  onSelect?: ItemHandler;
   size?: 'small' | 'medium' | 'large';
   disabled?: boolean;
   'aria-label'?: string;
@@ -47,165 +49,145 @@ export interface RdsTieredMenuProps
 }
 
 const B = 'rds-tiered-menu';
+const M = 8;
 const ok = (it: RdsTieredMenuItem) => !it.separator && !it.groupLabel && !it.disabled;
-const EMPTY = { i: null as number | null, p: false, f: false };
+const Z = { i: null as number | null, p: false, f: false };
 
 function Submenu({
   items,
-  level,
-  idPrefix,
-  ariaLabel,
-  onSelectItem,
-  onCloseSelf,
-  onCloseAll,
-  autoFocusFirst,
-  closeSignal,
+  lv,
+  id,
+  pfx,
+  al,
+  onSel,
+  onBack,
+  onAll,
+  onSub,
+  af,
+  sig,
 }: {
   items: RdsTieredMenuItem[];
-  level: number;
-  idPrefix: string;
-  ariaLabel?: string;
-  onSelectItem: (item: RdsTieredMenuItem, e: MouseEvent | KeyboardEvent) => void;
-  onCloseSelf?: () => void;
-  onCloseAll: () => void;
-  autoFocusFirst?: boolean;
-  closeSignal: number;
+  lv: number;
+  id?: string;
+  pfx: string;
+  al?: string;
+  onSel: (item: RdsTieredMenuItem, e: MouseEvent | KeyboardEvent) => void;
+  onBack?: () => void;
+  onAll: () => void;
+  onSub?: (open: boolean) => void;
+  af?: boolean;
+  sig: number;
 }) {
-  const [sub, setSub] = useState(EMPTY);
-  const [pos, setPos] = useState<{ top?: string; left?: string }>();
-  const listRef = useRef<HTMLUListElement>(null);
+  const [sub, setSub] = useState(Z);
+  const [pos, setPos] = useState<{ top?: string; bottom?: string; left?: string }>();
+  const ulRef = useRef<HTMLUListElement>(null);
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  useEffect(() => setSub(EMPTY), [closeSignal]);
+  const close = () => setSub(Z);
+  useEffect(close, [sig]);
+  useEffect(() => onSub?.(sub.i !== null), [sub.i, onSub]);
 
   useLayoutEffect(() => {
-    if (!level || !listRef.current) return;
+    if (!lv || !ulRef.current) return;
     const fn = () => {
-      const el = listRef.current;
+      const el = ulRef.current;
       const r = el?.parentElement?.getBoundingClientRect();
       if (!el || !r) return;
-      if (r.right + el.offsetWidth + 8 > window.innerWidth) {
-        setPos({ top: '100%', left: '0' });
+      const h = el.offsetHeight;
+      if (r.right + el.offsetWidth + M > window.innerWidth) {
+        setPos(r.bottom + h + M > window.innerHeight && r.top - h - M >= 0 ? { top: 'auto', bottom: '100%', left: '0' } : { top: '100%', left: '0' });
         return;
       }
-      const ov = r.top + el.offsetHeight + 8 - window.innerHeight;
-      setPos(ov > 0 ? { top: `${Math.max(-ov, 8 - r.top)}px` } : undefined);
+      const ov = r.top + h + M - window.innerHeight;
+      setPos(ov > 0 ? { top: `${Math.max(-ov, M - r.top)}px` } : undefined);
     };
     fn();
     window.addEventListener('resize', fn);
     return () => window.removeEventListener('resize', fn);
-  }, [level, items]);
+  }, [lv, items]);
 
   useEffect(() => {
-    if (autoFocusFirst) refs.current[items.findIndex(ok)]?.focus();
-  }, [autoFocusFirst, items]);
+    if (af) refs.current[items.findIndex(ok)]?.focus();
+  }, [af, items]);
 
   const onKey = (i: number, item: RdsTieredMenuItem) => (e: KeyboardEvent<HTMLButtonElement>) => {
-    const hasSub = Boolean(item.items?.length);
+    const hs = Boolean(item.items?.length);
     const k = e.key;
+    const stop = () => { e.preventDefault(); e.stopPropagation(); };
     if (k === 'ArrowDown' || k === 'ArrowUp') {
-      e.preventDefault();
-      e.stopPropagation();
+      stop();
       const d = k === 'ArrowDown' ? 1 : -1;
       for (let s = 1; s <= items.length; s++) {
         const n = (i + d * s + items.length) % items.length;
-        if (ok(items[n])) {
-          refs.current[n]?.focus();
-          break;
-        }
+        if (ok(items[n])) { refs.current[n]?.focus(); break; }
       }
-    } else if (k === 'ArrowRight' && hasSub && !item.disabled) {
-      e.preventDefault();
-      e.stopPropagation();
-      setSub({ i, p: false, f: true });
-    } else if (k === 'ArrowLeft' && level > 0 && onCloseSelf) {
-      e.preventDefault();
-      e.stopPropagation();
-      onCloseSelf();
+    } else if ((k === 'ArrowRight' || k === 'Enter' || k === ' ') && !item.disabled) {
+      if (k === 'ArrowRight' && !hs) return;
+      stop();
+      if (hs) setSub({ i, p: false, f: true });
+      else onSel(item, e);
+    } else if (k === 'ArrowLeft' && lv > 0 && onBack) {
+      stop();
+      onBack();
     } else if (k === 'Home' || k === 'End') {
-      e.preventDefault();
-      e.stopPropagation();
+      stop();
       refs.current[k === 'Home' ? items.findIndex(ok) : items.reduce((a, it, j) => (ok(it) ? j : a), -1)]?.focus();
-    } else if (k === 'Enter' || k === ' ') {
-      e.preventDefault();
-      e.stopPropagation();
-      if (item.disabled) return;
-      if (hasSub) setSub({ i, p: false, f: true });
-      else onSelectItem(item, e);
     } else if (k === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation();
-      if (sub.i !== null) {
-        setSub(EMPTY);
-        refs.current[i]?.focus();
-      } else if (level > 0 && onCloseSelf) onCloseSelf();
-      else onCloseAll();
+      stop();
+      if (sub.i !== null) { close(); refs.current[i]?.focus(); }
+      else if (lv > 0 && onBack) onBack();
+      else onAll();
     }
   };
 
   return (
-    <ul
-      ref={listRef}
-      role="menu"
-      aria-label={ariaLabel}
-      className={clsx(`${B}__list`, level > 0 && `${B}__submenu`)}
-      style={level > 0 ? pos : undefined}
-    >
+    <ul id={id} ref={ulRef} role="menu" aria-label={al} className={clsx(`${B}__list`, lv > 0 && `${B}__submenu`)} style={lv > 0 ? pos : undefined}>
       {items.map((item, i) => {
-        const key = item.id ?? `${idPrefix}-${level}-${i}`;
+        const key = item.id ?? `${pfx}-${lv}-${i}`;
         if (item.separator) return <li key={key} role="separator" className={`${B}__separator`} />;
         if (item.groupLabel) return <li key={key} role="presentation" className={`${B}__group-label`}>{item.label}</li>;
-
-        const hasSub = Boolean(item.items?.length);
+        const hs = Boolean(item.items?.length);
         const isOpen = sub.i === i;
-
         return (
           <li
             key={key}
             role="none"
             className={`${B}__item-wrapper`}
             onMouseEnter={() => {
-              if (!item.disabled && hasSub) setSub((s) => ({ i, p: s.p && s.i === i, f: false }));
-              else if (!hasSub && !sub.p) setSub(EMPTY);
+              if (!item.disabled && hs) setSub((s) => ({ i, p: s.p && s.i === i, f: false }));
+              else if (!hs && !sub.p) close();
             }}
-            onMouseLeave={() => {
-              if (isOpen && !sub.p) setSub(EMPTY);
-            }}
+            onMouseLeave={() => { if (isOpen && !sub.p) close(); }}
           >
             <button
               ref={(el) => { refs.current[i] = el; }}
               type="button"
               role="menuitem"
               disabled={item.disabled}
-              aria-haspopup={hasSub ? 'menu' : undefined}
-              aria-expanded={hasSub ? isOpen : undefined}
-              className={clsx(`${B}__item`, isOpen && `${B}__item--active`, item.disabled && `${B}__item--disabled`)}
+              aria-haspopup={hs ? 'menu' : undefined}
+              aria-expanded={hs ? isOpen : undefined}
+              className={clsx(`${B}__item`, isOpen && `${B}__item--active`)}
               onClick={(e) => {
-                if (item.disabled) return;
-                if (hasSub) setSub((s) => (s.p && s.i === i ? EMPTY : { i, p: true, f: false }));
-                else onSelectItem(item, e);
+                if (hs) setSub((s) => (s.p && s.i === i ? Z : { i, p: true, f: false }));
+                else onSel(item, e);
               }}
               onKeyDown={onKey(i, item)}
             >
-              {item.icon && <span className={`${B}__icon`} aria-hidden="true">{item.icon}</span>}
+              {item.icon && <span className={`${B}__icon`} aria-hidden>{item.icon}</span>}
               <span className={`${B}__label`}>{item.label}</span>
-              {hasSub && <span className={`${B}__chevron`} aria-hidden="true"><ChevronRightIcon fontSize="inherit" /></span>}
+              {hs && <span className={`${B}__chevron`} aria-hidden><ChevronRightIcon fontSize="inherit" /></span>}
             </button>
-
-            {hasSub && isOpen && item.items && (
+            {hs && isOpen && item.items && (
               <Submenu
                 items={item.items}
-                level={level + 1}
-                idPrefix={`${idPrefix}-${i}`}
-                ariaLabel={item.label}
-                onSelectItem={onSelectItem}
-                onCloseSelf={() => {
-                  setSub(EMPTY);
-                  refs.current[i]?.focus();
-                }}
-                onCloseAll={onCloseAll}
-                autoFocusFirst={sub.f}
-                closeSignal={closeSignal}
+                lv={lv + 1}
+                pfx={`${pfx}-${i}`}
+                al={item.label}
+                onSel={onSel}
+                onBack={() => { close(); refs.current[i]?.focus(); }}
+                onAll={onAll}
+                af={sub.f}
+                sig={sig}
               />
             )}
           </li>
@@ -220,94 +202,93 @@ const RdsTieredMenu = ({
   popup = false,
   triggerLabel = 'Open Menu',
   trigger,
-  open: controlledOpen,
+  open: ctrlOpen,
   defaultOpen = false,
   onOpenChange,
   onSelect,
   size = 'medium',
   disabled = false,
-  'aria-label': ariaLabel = 'Tiered menu',
+  'aria-label': al,
   className,
   sx,
   ref,
   ...rest
 }: RdsTieredMenuProps) => {
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
-  const [closeSignal, setCloseSignal] = useState(0);
-  const isOpen = controlledOpen ?? uncontrolledOpen;
+  const [uOpen, setUOpen] = useState(defaultOpen);
+  const [subOpen, setSubOpen] = useState(false);
+  const [sig, setSig] = useState(0);
+  const open = ctrlOpen ?? uOpen;
   const rootRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLDivElement>(null);
-  const idPrefix = useId();
+  const trigRef = useRef<HTMLDivElement>(null);
+  const popRef = useRef<HTMLDivElement>(null);
+  const pfx = useId();
+  const menuId = `${pfx}-m`;
 
-  const setOpen = (next: boolean) => {
-    if (controlledOpen === undefined) setUncontrolledOpen(next);
-    onOpenChange?.(next);
+  const setOpen = (v: boolean) => {
+    if (ctrlOpen === undefined) setUOpen(v);
+    onOpenChange?.(v);
   };
 
-  const closeAll = (focusTrigger = false) => {
-    setCloseSignal((n) => n + 1);
+  const closeAll = (focus?: boolean) => {
+    setSig((n) => n + 1);
     if (popup) {
       setOpen(false);
-      if (focusTrigger) triggerRef.current?.querySelector('button')?.focus();
+      if (focus) trigRef.current?.querySelector('button')?.focus();
     }
   };
 
   useEffect(() => {
-    if (popup && !isOpen) return;
+    if (!(popup ? open : subOpen)) return;
     const onOut = (e: globalThis.MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) closeAll();
+      const t = e.target as Node;
+      if (!rootRef.current?.contains(t) && !popRef.current?.contains(t)) closeAll();
     };
-    const onEsc = (e: globalThis.KeyboardEvent) => {
-      if (e.key === 'Escape') closeAll(true);
-    };
-    document.addEventListener('mousedown', onOut);
-    document.addEventListener('keydown', onEsc);
-    return () => {
-      document.removeEventListener('mousedown', onOut);
-      document.removeEventListener('keydown', onEsc);
-    };
+    const onEsc = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') closeAll(true); };
+    const d = document;
+    d.addEventListener('mousedown', onOut);
+    d.addEventListener('keydown', onEsc);
+    return () => { d.removeEventListener('mousedown', onOut); d.removeEventListener('keydown', onEsc); };
   });
 
-  const handleSelect = (item: RdsTieredMenuItem, e: MouseEvent | KeyboardEvent) => {
-    item.command?.(item, e);
-    item.onClick?.(item, e);
-    onSelect?.(item, e);
-    closeAll();
-  };
+  const toggle = () => !disabled && setOpen(!open);
+  const menuEl = (
+    <Submenu
+      id={menuId}
+      items={items}
+      lv={0}
+      pfx={pfx}
+      al={al}
+      onSel={(item, e) => { (item.command ?? item.onClick)?.(item, e); onSelect?.(item, e); closeAll(); }}
+      onAll={() => closeAll(true)}
+      onSub={setSubOpen}
+      af={popup && open}
+      sig={sig}
+    />
+  );
 
+  const baseCls = clsx(B, `${B}--${size}`);
   return (
     <RdsBox
       {...rest}
-      ref={(node: HTMLDivElement | null) => {
-        rootRef.current = node;
-        if (typeof ref === 'function') ref(node);
-        else if (ref && 'current' in ref) (ref as { current: HTMLDivElement | null }).current = node;
+      ref={(n: HTMLDivElement | null) => {
+        rootRef.current = n;
+        if (typeof ref === 'function') ref(n);
+        else if (ref) (ref as { current: HTMLDivElement | null }).current = n;
       }}
       sx={sx}
-      className={clsx(B, `${B}--${size}`, popup && `${B}--popup`, disabled && `${B}--disabled`, className)}
+      className={clsx(baseCls, popup && `${B}--popup`, disabled && `${B}--disabled`, className)}
     >
       {popup && (
-        <RdsBox ref={triggerRef} className={`${B}__trigger`} onClick={() => !disabled && setOpen(!isOpen)}>
-          {trigger ?? (
-            <RdsButton variant="outlined" disabled={disabled} aria-haspopup="menu" aria-expanded={isOpen}>
-              {triggerLabel?.trim() || 'Open Menu'}
-            </RdsButton>
-          )}
+        <RdsBox ref={trigRef} className={`${B}__trigger`} onClick={trigger ? toggle : undefined} onKeyDown={trigger ? (e: KeyboardEvent<HTMLDivElement>) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(); } } : undefined}>
+          {trigger ?? <RdsButton variant="outlined" disabled={disabled} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined} onClick={toggle}>{triggerLabel?.trim() || 'Open Menu'}</RdsButton>}
         </RdsBox>
       )}
-      {(!popup || isOpen) && (
-        <RdsBox className={clsx(`${B}__panel`, popup && `${B}__panel--popup`)}>
-          <Submenu
-            items={items}
-            level={0}
-            idPrefix={idPrefix}
-            ariaLabel={ariaLabel}
-            onSelectItem={handleSelect}
-            onCloseAll={() => closeAll(true)}
-            autoFocusFirst={popup && isOpen}
-            closeSignal={closeSignal}
-          />
-        </RdsBox>
+      {popup ? (
+        <Popper ref={popRef} open={open} anchorEl={trigRef.current} placement="bottom-start" className={clsx(baseCls, `${B}__panel--popup`)}>
+          {menuEl}
+        </Popper>
+      ) : (
+        menuEl
       )}
     </RdsBox>
   );
