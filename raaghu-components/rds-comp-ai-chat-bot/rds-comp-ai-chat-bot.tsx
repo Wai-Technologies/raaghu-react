@@ -59,7 +59,6 @@ export interface Message {
 
 const isAssistant = (message: Message) => (message.role ? message.role === "assistant" : !!message.sender);
 
-/** AI chat: header, message list and the typing section. */
 const RdsCompAiChatBot = ({
   assistantAvatar,
   aiLogoUrl,
