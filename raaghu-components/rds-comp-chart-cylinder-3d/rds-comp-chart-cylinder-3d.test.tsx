@@ -159,8 +159,10 @@ describe("RdsCompCylinder3dChart", () => {
   });
 
   describe("Mobile layout", () => {
-    const makeChart = (width: number, padding: unknown) => {
-      const chart = {
+    type LayoutChart = Parameters<typeof applyCylinderMobileLayout>[0];
+
+    const makeChart = (width: number, padding: unknown): LayoutChart =>
+      ({
         canvas: { clientWidth: width },
         width,
         options: {
@@ -173,9 +175,7 @@ describe("RdsCompCylinder3dChart", () => {
             },
           },
         },
-      };
-      return chart as never;
-    };
+      }) as unknown as LayoutChart;
 
     it("applies mobile padding and restores desktop padding on resize", () => {
       const desktopPadding = { top: 72, right: 44, bottom: 44, left: 44 };

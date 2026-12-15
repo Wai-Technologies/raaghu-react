@@ -23,12 +23,6 @@ const CYLINDER_MOBILE_MAX_WIDTH = Number.parseInt(
 );
 
 const MOBILE_LAYOUT_PADDING_TRBL = [16, 8, 20, 4] as const;
-const MOBILE_LAYOUT_PADDING = {
-  top: MOBILE_LAYOUT_PADDING_TRBL[0],
-  right: MOBILE_LAYOUT_PADDING_TRBL[1],
-  bottom: MOBILE_LAYOUT_PADDING_TRBL[2],
-  left: MOBILE_LAYOUT_PADDING_TRBL[3],
-} as const;
 const PROJECTOR_PAD_LEFT = 8;
 const PROJECTOR_PAD_RIGHT = 12;
 const PROJECTOR_PAD_TOP = 10;
@@ -76,8 +70,7 @@ const CAP_HIGHLIGHT_RY_SCALE = 0.35;
 const CAP_HIGHLIGHT_OFFSET_X = 0.2;
 const CAP_HIGHLIGHT_OFFSET_Y = 0.12;
 const CAP_HIGHLIGHT_ROTATION = -0.25;
-const CYLINDER_CAP_LINE_WIDTH = 1;
-const SCENE_LINE_WIDTH = 1;
+const LINE_WIDTH = 1;
 const ZERO_BAR_VISUAL_OFFSET = 1;
 const MIN_CYLINDER_DRAW_HEIGHT = 1;
 const MIN_ELLIPSE_RY = 2.5;
@@ -102,15 +95,8 @@ type CylinderChart = Chart<"bar"> & {
   $rdsCylinderDesktopPadding?: unknown;
 };
 
-function chartCssWidth(chart: Chart): number {
-  const el = chart.canvas;
-  const client = el?.clientWidth ?? 0;
-  if (client > 0) return client;
-  return chart.width > 0 ? chart.width : 0;
-}
-
 function isCylinderMobile(chart: Chart): boolean {
-  const w = chartCssWidth(chart);
+  const w = chart.canvas?.clientWidth || chart.width || 0;
   return w > 0 && w < CYLINDER_MOBILE_MAX_WIDTH;
 }
 
@@ -139,11 +125,15 @@ export function applyCylinderMobileLayout(chart: CylinderChart): boolean {
       chart.$rdsCylinderDesktopPadding = chart.options.layout?.padding ?? null;
     }
     if (!chart.options.layout) chart.options.layout = {};
-    chart.options.layout.padding = { ...MOBILE_LAYOUT_PADDING };
+    chart.options.layout.padding = {
+      top: MOBILE_LAYOUT_PADDING_TRBL[0],
+      right: MOBILE_LAYOUT_PADDING_TRBL[1],
+      bottom: MOBILE_LAYOUT_PADDING_TRBL[2],
+      left: MOBILE_LAYOUT_PADDING_TRBL[3],
+    };
   } else if (wasMobile && chart.$rdsCylinderDesktopPadding !== undefined) {
     if (!chart.options.layout) chart.options.layout = {};
-    chart.options.layout.padding = (chart.$rdsCylinderDesktopPadding ??
-      undefined) as never;
+    chart.options.layout.padding = chart.$rdsCylinderDesktopPadding as never;
   }
 
   return needsUpdate;
@@ -377,7 +367,7 @@ function drawCylinder(
   ctx.ellipse(cx, drawTop, radius, ry, 0, 0, Math.PI * 2);
   ctx.fillStyle = rgba(cap);
   ctx.fill();
-  ctx.lineWidth = CYLINDER_CAP_LINE_WIDTH;
+  ctx.lineWidth = LINE_WIDTH;
   ctx.strokeStyle = rgba(capEdge, 0.75);
   ctx.stroke();
 
@@ -429,7 +419,7 @@ function drawScene(
   const textMuted = chartMutedColor();
 
   ctx.save();
-  ctx.lineWidth = SCENE_LINE_WIDTH;
+  ctx.lineWidth = LINE_WIDTH;
   ctx.strokeStyle = gridStroke;
 
   strokePath(ctx, [bbl, bbr, tbr, tbl]);
@@ -542,7 +532,7 @@ function drawScene(
   (chart as CylinderChart).$rdsCylinderHits = hits;
 
   ctx.strokeStyle = gridStroke;
-  ctx.lineWidth = SCENE_LINE_WIDTH;
+  ctx.lineWidth = LINE_WIDTH;
   strokePath(ctx, [bfl, bfr], false);
 
   ctx.fillStyle = textMuted;
