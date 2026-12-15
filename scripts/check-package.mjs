@@ -10,10 +10,10 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-/** Raised for the tree grid (`@waiin/raaghu-react/treegrid`): about +320 kB tarball, +1.05 MB unpacked, +316 files, +17 kB CSS; then +52 kB unpacked and +16 kB components.json for RdsCompDoughnutChart3D; then +18 kB unpacked, +8 files, +1.4 kB CSS for RdsCompCylinder3dChart; then +23 kB tarball, +58 kB unpacked, +19 files, +2 kB CSS, +4 kB components.json for RdsComp3DPyramidChart; then +12 kB tarball, +101 kB unpacked, +20 files, +10 kB CSS for RdsCompDateRangePicker; then RdsWatermark (+ merge from development): CI measured ~2.02 MB tarball, ~8.41 MB unpacked, 1626 files, ~929 kB CSS. */
+/** Raised for the tree grid (`@waiin/raaghu-react/treegrid`): about +320 kB tarball, +1.05 MB unpacked, +316 files, +17 kB CSS; then +52 kB unpacked and +16 kB components.json for RdsCompDoughnutChart3D; then +18 kB unpacked, +8 files, +1.4 kB CSS for RdsCompCylinder3dChart; then +23 kB tarball, +58 kB unpacked, +19 files, +2 kB CSS, +4 kB components.json for RdsComp3DPyramidChart; then +12 kB tarball, +101 kB unpacked, +20 files, +10 kB CSS for RdsCompDateRangePicker; then RdsWatermark (+ merge from development): CI measured ~2.02 MB tarball, ~8.41 MB unpacked, 1626 files, ~929 kB CSS; then RdsSplitter: CI measured ~2.033 MB tarball, ~8.445 MB unpacked. */
 const BUDGETS = {
-  tarballBytes: 2_030_000,
-  unpackedBytes: 8_420_000,
+  tarballBytes: 2_040_000,
+  unpackedBytes: 8_470_000,
   // 1_170 -> 1_182 for the charts-3d subpath, then +338 for the tree grid.
   fileCount: 1_630,
   cssBytes: 930_000,

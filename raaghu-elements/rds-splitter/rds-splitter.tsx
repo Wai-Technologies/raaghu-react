@@ -14,9 +14,6 @@ import {
 } from 'react';
 import { type SxProps, type Theme } from '@mui/material';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import clsx from 'clsx';
 import RdsBox from '../rds-box/rds-box';
 import RdsIconButton from '../rds-icon-button/rds-icon-button';
@@ -35,31 +32,22 @@ export interface RdsSplitterPanelProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export const RdsSplitterPanel = ({
-  defaultSize: _defaultSize,
-  size: _size,
+  defaultSize: _d,
+  size: _s,
   min: _min,
   max: _max,
-  collapsible: _collapsible,
-  resizable: _resizable,
+  collapsible: _c,
+  resizable: _r,
   children,
   className,
   sx,
   ref,
   ...rest
-}: RdsSplitterPanelProps) => {
-  void _defaultSize;
-  void _size;
-  void _min;
-  void _max;
-  void _collapsible;
-  void _resizable;
-  return (
-    <RdsBox {...rest} ref={ref} sx={sx} className={clsx('rds-splitter__panel', className)}>
-      {children}
-    </RdsBox>
-  );
-};
-RdsSplitterPanel.displayName = 'RdsSplitterPanel';
+}: RdsSplitterPanelProps) => (
+  <RdsBox {...rest} ref={ref} sx={sx} className={clsx('rds-splitter__panel', className)}>
+    {children}
+  </RdsBox>
+);
 
 export interface RdsSplitterProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onResize'> {
   orientation?: 'horizontal' | 'vertical';
@@ -71,23 +59,27 @@ export interface RdsSplitterProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   ref?: Ref<HTMLDivElement>;
 }
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
-}
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 function computeInitialSizes(panels: ReactElement<RdsSplitterPanelProps>[]): number[] {
-  const count = panels.length;
-  if (count === 0) return [];
+  if (!panels.length) return [];
   const specified = panels.map((p) => p.props.size ?? p.props.defaultSize);
-  const specifiedSum = specified.reduce<number>((acc, v) => acc + (v ?? 0), 0);
-  const unspecifiedCount = specified.filter((v) => v === undefined).length;
-  const fallback = unspecifiedCount > 0 ? Math.max(0, (100 - specifiedSum) / unspecifiedCount) : 0;
-  return specified.map((v, i) => {
-    const min = panels[i].props.min ?? 0;
-    const max = panels[i].props.max ?? 100;
-    return clamp(v ?? fallback, min, max);
-  });
+  const sum = specified.reduce<number>((acc, v) => acc + (v ?? 0), 0);
+  const unset = specified.filter((v) => v === undefined).length;
+  const fallback = unset > 0 ? Math.max(0, (100 - sum) / unset) : 0;
+  return specified.map((v, i) => clamp(v ?? fallback, panels[i].props.min ?? 0, panels[i].props.max ?? 100));
 }
+
+const CollapseIcon = ({ expand, vertical }: { expand: boolean; vertical: boolean }) => (
+  <ChevronLeftIcon
+    fontSize="inherit"
+    className={clsx(
+      'rds-splitter__collapse-icon',
+      expand && 'rds-splitter__collapse-icon--expand',
+      vertical && 'rds-splitter__collapse-icon--vertical',
+    )}
+  />
+);
 
 const RdsSplitter = ({
   orientation = 'horizontal',
@@ -106,16 +98,16 @@ const RdsSplitter = ({
   const panelsRef = useRef(panels);
   panelsRef.current = panels;
 
-  const [sizes, setSizes] = useState<number[]>(() => computeInitialSizes(panels));
+  const [sizes, setSizes] = useState(() => computeInitialSizes(panels));
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
   const prevSizesBeforeCollapse = useRef<Record<number, number>>({});
   const containerRef = useRef<HTMLDivElement | null>(null);
-
   const controlledSignature = panels.map((p) => p.props.size ?? '').join(',');
+  const vertical = orientation === 'vertical';
+
   useEffect(() => {
-    const currentPanels = panelsRef.current;
-    if (currentPanels.some((p) => p.props.size !== undefined)) {
-      setSizes(computeInitialSizes(currentPanels));
+    if (panelsRef.current.some((p) => p.props.size !== undefined)) {
+      setSizes(computeInitialSizes(panelsRef.current));
     }
   }, [controlledSignature, panels.length]);
 
@@ -131,16 +123,14 @@ const RdsSplitter = ({
   const resizePair = useCallback(
     (index: number, deltaPercent: number, current: number[]): number[] => {
       const next = [...current];
-      const leftProps = panels[index]?.props;
-      const rightProps = panels[index + 1]?.props;
-      if (!leftProps || !rightProps) return next;
-      if (leftProps.resizable === false || rightProps.resizable === false) return next;
+      const left = panels[index]?.props;
+      const right = panels[index + 1]?.props;
+      if (!left || !right || left.resizable === false || right.resizable === false) return next;
 
-      const leftMin = leftProps.min ?? 0;
-      const leftMax = leftProps.max ?? 100;
-      const rightMin = rightProps.min ?? 0;
-      const rightMax = rightProps.max ?? 100;
-
+      const leftMin = left.min ?? 0;
+      const leftMax = left.max ?? 100;
+      const rightMin = right.min ?? 0;
+      const rightMax = right.max ?? 100;
       const total = next[index] + next[index + 1];
       let newLeft = clamp(next[index] + deltaPercent, leftMin, leftMax);
       let newRight = total - newLeft;
@@ -151,7 +141,6 @@ const RdsSplitter = ({
         newRight = rightMax;
         newLeft = clamp(total - newRight, leftMin, leftMax);
       }
-
       next[index] = Number(newLeft.toFixed(2));
       next[index + 1] = Number((total - newLeft).toFixed(2));
       return next;
@@ -160,37 +149,31 @@ const RdsSplitter = ({
   );
 
   const handlePointerDown = (index: number) => (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (disabled) return;
-    if ((event.target as HTMLElement).closest('button')) return;
-
+    if (disabled || (event.target as HTMLElement).closest('button')) return;
     event.preventDefault();
     const container = containerRef.current;
     if (!container) return;
-
     const rect = container.getBoundingClientRect();
-    const containerSize = orientation === 'horizontal' ? rect.width : rect.height;
+    const containerSize = vertical ? rect.height : rect.width;
     if (containerSize <= 0) return;
 
-    const startPos = orientation === 'horizontal' ? event.clientX : event.clientY;
+    const startPos = vertical ? event.clientY : event.clientX;
     const startSizes = [...sizes];
     let latestSizes = startSizes;
     setDraggingIndex(index);
 
     const handleMove = (moveEvent: PointerEvent) => {
-      const currentPos = orientation === 'horizontal' ? moveEvent.clientX : moveEvent.clientY;
-      const deltaPercent = ((currentPos - startPos) / containerSize) * 100;
-      latestSizes = resizePair(index, deltaPercent, startSizes);
+      const currentPos = vertical ? moveEvent.clientY : moveEvent.clientX;
+      latestSizes = resizePair(index, ((currentPos - startPos) / containerSize) * 100, startSizes);
       setSizes(latestSizes);
       onResize?.(latestSizes);
     };
-
     const handleUp = () => {
       setDraggingIndex(null);
       onResizeEnd?.(latestSizes);
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleUp);
     };
-
     window.addEventListener('pointermove', handleMove);
     window.addEventListener('pointerup', handleUp);
   };
@@ -199,19 +182,14 @@ const RdsSplitter = ({
     if (disabled) return;
     const step = event.shiftKey ? 10 : 5;
     let delta = 0;
-
-    if (orientation === 'horizontal') {
-      if (event.key === 'ArrowLeft') delta = -step;
-      else if (event.key === 'ArrowRight') delta = step;
-    } else {
+    if (vertical) {
       if (event.key === 'ArrowUp') delta = -step;
       else if (event.key === 'ArrowDown') delta = step;
-    }
-
+    } else if (event.key === 'ArrowLeft') delta = -step;
+    else if (event.key === 'ArrowRight') delta = step;
     if (event.key === 'Home') delta = -100;
     else if (event.key === 'End') delta = 100;
-
-    if (delta === 0) return;
+    if (!delta) return;
     event.preventDefault();
     const updated = resizePair(index, delta, sizes);
     setSizes(updated);
@@ -222,9 +200,7 @@ const RdsSplitter = ({
   const toggleCollapse = (panelIndex: number, siblingIndex: number) => {
     if (disabled) return;
     const next = [...sizes];
-    const isCollapsed = next[panelIndex] <= 0.1;
-
-    if (isCollapsed) {
+    if (next[panelIndex] <= 0.1) {
       const restored = prevSizesBeforeCollapse.current[panelIndex] ?? 30;
       const available = next[siblingIndex];
       const target = Math.min(restored, available);
@@ -235,7 +211,6 @@ const RdsSplitter = ({
       next[siblingIndex] = Number((next[siblingIndex] + next[panelIndex]).toFixed(2));
       next[panelIndex] = 0;
     }
-
     setSizes(next);
     onResize?.(next);
     onResizeEnd?.(next);
@@ -263,27 +238,20 @@ const RdsSplitter = ({
         const isRightCollapsed = (sizes[index + 1] ?? 0) <= 0.1;
 
         return (
-          <RdsBox
-            key={panel.key ?? index}
-            className="rds-splitter__slot"
-            style={{ flexBasis: `${currentSize}%` }}
-          >
+          <RdsBox key={panel.key ?? index} className="rds-splitter__slot" style={{ flexBasis: `${currentSize}%` }}>
             {panel}
             {index < panels.length - 1 && (
               <RdsBox className="rds-splitter__bar-wrap">
                 <RdsBox
                   role="separator"
                   tabIndex={disabled ? -1 : 0}
-                  aria-orientation={orientation === 'horizontal' ? 'vertical' : 'horizontal'}
+                  aria-orientation={vertical ? 'horizontal' : 'vertical'}
                   aria-valuenow={Math.round(currentSize)}
                   aria-valuemin={panel.props.min ?? 0}
                   aria-valuemax={panel.props.max ?? 100}
                   aria-label={`Resize panel ${index + 1}`}
                   aria-disabled={disabled || undefined}
-                  className={clsx(
-                    'rds-splitter__bar',
-                    draggingIndex === index && 'rds-splitter__bar--active',
-                  )}
+                  className={clsx('rds-splitter__bar', draggingIndex === index && 'rds-splitter__bar--active')}
                   onPointerDown={handlePointerDown(index)}
                   onKeyDown={handleKeyDown(index)}
                 />
@@ -297,11 +265,7 @@ const RdsSplitter = ({
                         aria-label={isLeftCollapsed ? `Expand panel ${index + 1}` : `Collapse panel ${index + 1}`}
                         onClick={() => toggleCollapse(index, index + 1)}
                       >
-                        {orientation === 'horizontal' ? (
-                          isLeftCollapsed ? <ChevronRightIcon fontSize="inherit" /> : <ChevronLeftIcon fontSize="inherit" />
-                        ) : (
-                          isLeftCollapsed ? <KeyboardArrowDownIcon fontSize="inherit" /> : <KeyboardArrowUpIcon fontSize="inherit" />
-                        )}
+                        <CollapseIcon expand={isLeftCollapsed} vertical={vertical} />
                       </RdsIconButton>
                     )}
                     {canCollapseRight && (
@@ -312,11 +276,7 @@ const RdsSplitter = ({
                         aria-label={isRightCollapsed ? `Expand panel ${index + 2}` : `Collapse panel ${index + 2}`}
                         onClick={() => toggleCollapse(index + 1, index)}
                       >
-                        {orientation === 'horizontal' ? (
-                          isRightCollapsed ? <ChevronLeftIcon fontSize="inherit" /> : <ChevronRightIcon fontSize="inherit" />
-                        ) : (
-                          isRightCollapsed ? <KeyboardArrowUpIcon fontSize="inherit" /> : <KeyboardArrowDownIcon fontSize="inherit" />
-                        )}
+                        <CollapseIcon expand={!isRightCollapsed} vertical={vertical} />
                       </RdsIconButton>
                     )}
                   </RdsBox>
@@ -329,5 +289,5 @@ const RdsSplitter = ({
     </RdsBox>
   );
 };
-RdsSplitter.displayName = 'RdsSplitter';
+
 export default RdsSplitter;
