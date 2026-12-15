@@ -12,6 +12,12 @@ const meta: Meta<typeof RdsBottomNavigation> = {
   parameters: {
     status: { type: 'stable' },
     layout: 'fullscreen',
+    docs: {
+      story: {
+        inline: true,
+        height: '120px',
+      },
+    },
   },
   tags: ['autodocs', 'stable'],
   argTypes: {

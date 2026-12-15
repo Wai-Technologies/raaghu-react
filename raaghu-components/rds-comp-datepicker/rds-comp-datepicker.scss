@@ -250,6 +250,11 @@
   }
 
   &__calendar {
+    --rds-datepicker-multi-pane-width: 17.5rem;
+    --rds-datepicker-picker-padding: var(--rds-spacing-sm);
+    --rds-datepicker-picker-button-width: 3.5rem;
+    --rds-datepicker-picker-button-height: 2rem;
+
     background-color: var(--rds-color-background);
     color: var(--rds-color-text);
     border: var(--rds-border-width-thin) solid var(--rds-color-border);
@@ -263,6 +268,31 @@
     display: flex;
     flex-wrap: nowrap;
     align-items: flex-start;
+  }
+
+  &__calendar &__calendar-panes--multi .MuiDateCalendar-root {
+    width: var(--rds-datepicker-multi-pane-width);
+    overflow: hidden;
+    padding: var(--rds-spacing-sm) var(--rds-spacing-xs);
+    box-sizing: content-box;
+
+    & + .MuiDateCalendar-root {
+      border-left: var(--rds-border-width-thin) solid var(--rds-color-border);
+    }
+  }
+
+  &__calendar .MuiMonthCalendar-root,
+  &__calendar .MuiYearCalendar-root {
+    box-sizing: border-box;
+    width: 100%;
+    padding: var(--rds-datepicker-picker-padding);
+  }
+
+  &__calendar .MuiMonthCalendar-button,
+  &__calendar .MuiYearCalendar-button {
+    width: var(--rds-datepicker-picker-button-width);
+    height: var(--rds-datepicker-picker-button-height);
+    font-size: var(--rds-font-size-sm);
   }
 
   &__calendar .MuiPickersDay-root,
@@ -322,6 +352,9 @@
   }
 
   &__header-select {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--rds-spacing-hairline);
     height: var(--rds-datepicker-header-control-size);
     padding: 0 var(--rds-spacing-sm);
     border: var(--rds-border-width-thin) solid var(--rds-color-border);
@@ -332,7 +365,8 @@
     line-height: var(--rds-line-height-none);
     cursor: pointer;
 
-    &:focus {
+    &:focus,
+    &[aria-expanded='true'] {
       outline: none;
       border-color: var(--rds-color-primary);
       box-shadow: 0 0 0 var(--rds-border-width-thin) var(--rds-color-primary);

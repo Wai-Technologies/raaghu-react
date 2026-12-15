@@ -1,5 +1,6 @@
 @use '../shared/styles/rds-profile-menu';
 @use '../shared/styles/rds-profile-menu-app-bar-overrides';
+@use '../shared/styles/rds-header-logo';
 
 $rds-app-bar-breakpoint-md: 834px;
 $rds-app-bar-breakpoint-sm: 420px;
@@ -141,6 +142,9 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
 
 .rds-header__logo-img {
   height: var(--rds-spacing-xl);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
   display: block;
 }
 
@@ -596,6 +600,10 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
     font-weight: var(--rds-font-weight-bold, 700);
     letter-spacing: var(--rds-letter-spacing-normal);
     flex-shrink: 0;
+
+    + .rds-header__tabs-inline {
+      margin-left: var(--rds-spacing-md);
+    }
     
     @media (max-width: 834px) {
       min-width: var(--rds-header-logo-min-width);
@@ -1352,3 +1360,31 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
   body:has(.rds-header--bottom-nav-active) { padding-bottom: var(--rds-spacing-52); }
 }
 
+.rds-profile-menu__dropdown {
+  max-width: calc(100vw - var(--rds-spacing-xl));
+
+  .rds-profile-menu__header {
+    gap: var(--rds-spacing-sm);
+    padding: var(--rds-spacing-md);
+    border-bottom: var(--rds-border-width-thin) solid var(--rds-color-border);
+
+    > :last-child {
+      min-width: 0;
+    }
+  }
+
+  .rds-profile-menu__avatar-lg {
+    flex: none;
+    width: var(--rds-size-40);
+    height: var(--rds-size-40);
+    margin-right: 0;
+    background-color: var(--rds-color-primary);
+    color: var(--rds-text-primary);
+    font-size: var(--rds-font-size-md);
+  }
+
+  .rds-profile-menu__item {
+    padding-left: var(--rds-spacing-md);
+    padding-right: var(--rds-spacing-md);
+  }
+}
