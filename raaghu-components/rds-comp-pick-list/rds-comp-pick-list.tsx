@@ -18,71 +18,39 @@ import RdsSearch from '../../raaghu-elements/rds-search/rds-search';
 import RdsTypography from '../../raaghu-elements/rds-typography/rds-typography';
 import './rds-comp-pick-list.scss';
 
-/** Which of the two lists. */
 export type RdsCompPickListList = 'source' | 'target';
 
-/** Both lists of a pick list. */
 export interface RdsCompPickListValue<T> {
-  /** Items in the left ("available") list. */
   source: T[];
-  /** Items in the right ("selected") list. */
   target: T[];
 }
 
-/** Second argument of `onChange`: what changed. */
 export interface RdsCompPickListChangeDetails<T> {
-  /** The action that changed the lists. */
   action: 'moveToTarget' | 'moveAllToTarget' | 'moveToSource' | 'moveAllToSource' | 'reorder';
-  /** The items that were moved or reordered. */
   items: T[];
-  /** The list the items came from (for `reorder`, the list that was reordered). */
   list: RdsCompPickListList;
 }
 
-/** State passed to `itemTemplate`. */
 export interface RdsCompPickListItemState {
-  /** The item is selected. */
   selected: boolean;
-  /** The list the item is in. */
   list: RdsCompPickListList;
 }
 
 export interface RdsCompPickListProps<T = unknown>
   extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue' | 'children'> {
-  /**
-   * Source and target lists (controlled). Use with `onChange`.
-   * Each item needs a unique `id` (or `key` / `value`) and a `label` (or `name` / `title`);
-   * plain strings and numbers also work.
-   */
   value?: RdsCompPickListValue<T>;
-  /** Initial source and target lists when uncontrolled. @default { source: [], target: [] } */
   defaultValue?: RdsCompPickListValue<T>;
-  /** Called with both lists after items are moved or reordered. */
   onChange?: (value: RdsCompPickListValue<T>, details: RdsCompPickListChangeDetails<T>) => void;
-  /** Custom rendering of an item. Defaults to its label. */
   itemTemplate?: (item: T, state: RdsCompPickListItemState) => ReactNode;
-  /** Header of the source list. @default 'Available' */
   sourceHeader?: ReactNode;
-  /** Header of the target list. @default 'Selected' */
   targetHeader?: ReactNode;
-  /** Shows a search box above each list. "Move all" then moves only the matching items. @default false */
   filter?: boolean;
-  /** One item at a time, or several items with checkboxes. @default 'multiple' */
   selectionMode?: 'single' | 'multiple';
-  /** Shows the move up / down / top / bottom buttons next to each list and allows reordering by drag. @default true */
   showReorderControls?: boolean;
-  /**
-   * Lets users drag items between the lists (and within a list when `showReorderControls`
-   * is on). Items then show a grab cursor instead of the pointer. @default false
-   */
   dragDrop?: boolean;
-  /** Disables selecting, moving, reordering and searching. @default false */
   disabled?: boolean;
-  /** Size of the buttons, items and list height. @default 'medium' */
   size?: 'small' | 'medium' | 'large';
-  /** System styles applied to the root element. */
   sx?: RdsBoxProps['sx'];
-  /** Ref forwarded to the root element. */
   ref?: Ref<HTMLDivElement>;
 }
 

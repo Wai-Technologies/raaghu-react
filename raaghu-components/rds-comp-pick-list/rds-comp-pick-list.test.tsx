@@ -3,6 +3,8 @@ import { act, render, screen, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import RdsCompPickList, { type RdsCompPickListValue } from './rds-comp-pick-list';
 
 interface Item {
@@ -442,8 +444,7 @@ describe('RdsCompPickList', () => {
   });
 
   it('does not import MUI or icon libraries directly', () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const source = require('fs').readFileSync(require('path').join(__dirname, 'rds-comp-pick-list.tsx'), 'utf8');
+    const source = readFileSync(join(__dirname, 'rds-comp-pick-list.tsx'), 'utf8');
     expect(source).not.toMatch(/from ['"]@mui\//);
   });
 
