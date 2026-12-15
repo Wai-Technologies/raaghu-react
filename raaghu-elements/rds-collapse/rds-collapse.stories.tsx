@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { ArgTypes, Description, Primary, Stories, Subtitle, Title } from '@storybook/addon-docs/blocks';
 import { expect, userEvent } from 'storybook/test';
 import { Box } from '@mui/material';
 import RdsCollapse from './rds-collapse';
@@ -10,7 +11,21 @@ const meta: Meta<typeof RdsCollapse> = {
   parameters: {
         status: { type: 'stable' },
     layout: 'centered',
-    controls: { exclude: ['timeout'] },
+    // All stories: hide from Controls panel only.
+    controls: { exclude: ['timeout', 'onToggle', 'data-testid'] },
+    // Docs uses ArgTypes so onToggle still appears in Docs (no table.disable).
+    docs: {
+      page: () => (
+        <>
+          <Title />
+          <Subtitle />
+          <Description />
+          <Primary />
+          <ArgTypes />
+          <Stories />
+        </>
+      ),
+    },
   },
   tags: ['autodocs', 'stable'],
   argTypes: {
@@ -20,8 +35,14 @@ const meta: Meta<typeof RdsCollapse> = {
     hideToggle: {
       control: 'boolean',
     },
+    // Leave title as on development (follow-up separately); do not change in this PR.
     title: { control: { disable: true }, table: { disable: true } },
-    onToggle: { control: false, table: { disable: true } },
+    // Docs Show (ArgTypes); Controls Hide (exclude above).
+    onToggle: {
+      control: false,
+      description: 'Called when the collapse open state changes.',
+    },
+    // Not a declared public prop — hide from Docs + Controls.
     'data-testid': { control: false, table: { disable: true } },
     slots: { control: { disable: true }, table: { disable: true } },
     slotProps: { control: { disable: true }, table: { disable: true } },
