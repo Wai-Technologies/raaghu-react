@@ -175,8 +175,27 @@ const RdsButton = ({
       )}
       sx={[
         {
-          '& .MuiButton-startIcon': { margin: 0 },
-          '& .MuiButton-endIcon': { margin: 0 },
+          gap: 'var(--rds-spacing-xs)',
+          '& .MuiButton-startIcon': { margin: 0, marginInline: 0 },
+          '& .MuiButton-endIcon': { margin: 0, marginInline: 0 },
+          ...(isBusy
+            ? {
+                '& .MuiButton-loadingIndicator': {
+                  position: 'relative',
+                  left: 'auto',
+                  right: 'auto',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                },
+                '& .MuiButton-startIcon': {
+                  margin: 0,
+                  marginInline: 0,
+                  width: 0,
+                  overflow: 'hidden',
+                  opacity: 0,
+                },
+              }
+            : {}),
           ...(hasIcons
             ? {
                 padding: 'var(--rds-spacing-compact)',

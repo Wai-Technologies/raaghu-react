@@ -175,6 +175,11 @@ const RdsCard = ({
   const hasCustomIcon = icon !== undefined && !iconHiddenByProp;
   const iconName = changeIcon;
   const mappedIcon = iconName ? ICON_MAP[iconName] : undefined;
+  const iconElement = !showIcon || (!hasCustomIcon && !mappedIcon) ? null : (
+    <Avatar className={clsx('rds-card__icon', !hasCustomIcon && iconName && `rds-card__icon--${iconName}`)}>
+      {hasCustomIcon ? icon : mappedIcon}
+    </Avatar>
+  );
 
   const cardClassName = clsx(
     'rds-card',
@@ -186,18 +191,12 @@ const RdsCard = ({
     !showTitle && 'rds-card--hide-title',
     !showSubtext && 'rds-card--hide-subtext',
     !showDescription && 'rds-card--hide-description',
-    !showIcon && 'rds-card--hide-icon',
+    !iconElement && 'rds-card--hide-icon',
     showIcon && !hasCustomIcon && iconName && `rds-card--icon-${iconName}`,
     className,
   );
 
   const cardInlineStyle = padding ? { padding } : undefined;
-
-  const iconElement = !showIcon || (!hasCustomIcon && !mappedIcon) ? null : (
-    <Avatar className={clsx('rds-card__icon', !hasCustomIcon && iconName && `rds-card__icon--${iconName}`)}>
-      {hasCustomIcon ? icon : mappedIcon}
-    </Avatar>
-  );
 
   const headerTextElement = (
     <div className="rds-card__content">
@@ -261,11 +260,11 @@ const RdsCard = ({
       {layout === 'horizontal' ? (
         <>
           <div className="rds-card__header-row">
-            {showIcon && (
+            {iconElement ? (
               <div className="rds-card__icon-container">
                 {iconElement}
               </div>
-            )}
+            ) : null}
             <div className="rds-card__header-text">
               {headerTextElement}
             </div>
@@ -274,11 +273,11 @@ const RdsCard = ({
         </>
       ) : (
         <div className="rds-card__content-wrapper">
-          {showIcon && (
+          {iconElement ? (
             <div className="rds-card__icon-container rds-card__icon-container--vertical">
               {iconElement}
             </div>
-          )}
+          ) : null}
           {headerTextElement}
           {descriptionAndChildrenElement}
         </div>
