@@ -97,6 +97,21 @@ describe('RdsTieredMenu', () => {
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'cloud' }), expect.anything());
   });
 
+  it('keeps clicked submenu open after mouse leave and closes on outside click', () => {
+    renderWithTheme(<RdsTieredMenu items={sampleItems} />);
+    const importBtn = screen.getByRole('menuitem', { name: 'Import' });
+    const wrapper = importBtn.parentElement!;
+
+    fireEvent.click(importBtn);
+    expect(screen.getByRole('menuitem', { name: 'From file' })).toBeInTheDocument();
+
+    fireEvent.mouseLeave(wrapper);
+    expect(screen.getByRole('menuitem', { name: 'From file' })).toBeInTheDocument();
+
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole('menuitem', { name: 'From file' })).not.toBeInTheDocument();
+  });
+
   it('has no axe accessibility violations', async () => {
     const { container } = renderWithTheme(<RdsTieredMenu items={sampleItems} />);
     const results = await axe(container);

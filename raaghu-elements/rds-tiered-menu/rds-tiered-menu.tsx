@@ -94,6 +94,7 @@ interface SubmenuPanelProps {
   onRequestCloseSelf?: () => void;
   onCloseAll: () => void;
   autoFocusFirst?: boolean;
+  closeSignal: number;
 }
 
 function isActionableItem(item: RdsTieredMenuItem): boolean {
@@ -109,15 +110,20 @@ function SubmenuPanel({
   onRequestCloseSelf,
   onCloseAll,
   autoFocusFirst = false,
+  closeSignal,
 }: SubmenuPanelProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [pinnedIndex, setPinnedIndex] = useState<number | null>(null);
   const [focusSubmenuFirst, setFocusSubmenuFirst] = useState(false);
-  const [placement, setPlacement] = useState<'right' | 'left' | 'stacked'>('right');
-  const [horizontalOffset, setHorizontalOffset] = useState(0);
   const [verticalOffset, setVerticalOffset] = useState(0);
 
   const listRef = useRef<HTMLUListElement>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  useEffect(() => {
+    setOpenIndex(null);
+    setPinnedIndex(null);
+  }, [closeSignal]);
 
   useLayoutEffect(() => {
     if (level === 0 || !listRef.current) return;
@@ -128,24 +134,9 @@ function SubmenuPanel({
       if (!listEl || !parentEl) return;
 
       const parentRect = parentEl.getBoundingClientRect();
-      const submenuWidth = listEl.offsetWidth;
       const submenuHeight = listEl.offsetHeight;
-      const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
       const margin = 8;
-
-      if (parentRect.right + submenuWidth + margin <= viewportWidth) {
-        setPlacement('right');
-        setHorizontalOffset(0);
-      } else if (parentRect.left - submenuWidth - margin >= 0) {
-        setPlacement('left');
-        setHorizontalOffset(0);
-      } else {
-        setPlacement('right');
-        const desiredLeft = parentRect.right;
-        const maxLeft = Math.max(margin, viewportWidth - submenuWidth - margin);
-        setHorizontalOffset(Math.min(0, maxLeft - desiredLeft));
-      }
 
       if (parentRect.top + submenuHeight + margin > viewportHeight) {
         const overflow = parentRect.top + submenuHeight + margin - viewportHeight;
@@ -266,17 +257,10 @@ function SubmenuPanel({
       className={clsx(
         'rds-tiered-menu__list',
         level > 0 && 'rds-tiered-menu__submenu',
-        level > 0 && placement === 'left' && 'rds-tiered-menu__submenu--left',
-        level > 0 && placement === 'stacked' && 'rds-tiered-menu__submenu--stacked',
       )}
       style={
-        level > 0 && placement !== 'stacked' && (horizontalOffset !== 0 || verticalOffset !== 0)
-          ? {
-              ...(horizontalOffset !== 0
-                ? { left: `calc(100% + var(--rds-spacing-xxs) + ${horizontalOffset}px)` }
-                : {}),
-              ...(verticalOffset !== 0 ? { top: `${verticalOffset}px` } : {}),
-            }
+        level > 0 && verticalOffset !== 0
+          ? { top: `${verticalOffset}px` }
           : undefined
       }
     >
@@ -307,12 +291,12 @@ function SubmenuPanel({
               if (!item.disabled && hasSubmenu) {
                 setOpenIndex(index);
                 setFocusSubmenuFirst(false);
-              } else if (!hasSubmenu) {
+              } else if (!hasSubmenu && pinnedIndex === null) {
                 setOpenIndex(null);
               }
             }}
             onMouseLeave={() => {
-              if (isSubmenuOpen) {
+              if (isSubmenuOpen && pinnedIndex !== index) {
                 setOpenIndex(null);
               }
             }}
@@ -335,7 +319,13 @@ function SubmenuPanel({
               onClick={(event) => {
                 if (item.disabled) return;
                 if (hasSubmenu) {
-                  setOpenIndex((prev) => (prev === index ? null : index));
+                  if (pinnedIndex === index) {
+                    setPinnedIndex(null);
+                    setOpenIndex(null);
+                  } else {
+                    setPinnedIndex(index);
+                    setOpenIndex(index);
+                  }
                   setFocusSubmenuFirst(false);
                 } else {
                   onSelectItem(item, event);
@@ -365,10 +355,12 @@ function SubmenuPanel({
                 onSelectItem={onSelectItem}
                 onRequestCloseSelf={() => {
                   setOpenIndex(null);
+                  setPinnedIndex(null);
                   itemRefs.current[index]?.focus();
                 }}
                 onCloseAll={onCloseAll}
                 autoFocusFirst={focusSubmenuFirst}
+                closeSignal={closeSignal}
               />
             )}
           </li>
@@ -378,10 +370,6 @@ function SubmenuPanel({
   );
 }
 
-/**
- * Multi-level navigation menu with nested submenus that open as tiers,
- * supporting both inline and popup modes with full keyboard navigation.
- */
 const RdsTieredMenu = ({
   items = [],
   popup = false,
@@ -400,6 +388,7 @@ const RdsTieredMenu = ({
   ...rest
 }: RdsTieredMenuProps) => {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+  const [closeSignal, setCloseSignal] = useState(0);
   const isOpen = controlledOpen !== undefined ? controlledOpen : uncontrolledOpen;
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerWrapperRef = useRef<HTMLDivElement>(null);
@@ -416,19 +405,25 @@ const RdsTieredMenu = ({
   );
 
   useEffect(() => {
-    if (!popup || !isOpen) return;
+    if (popup && !isOpen) return;
 
     const handleOutsideClick = (event: globalThis.MouseEvent) => {
       if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
-        setPopupOpen(false);
+        setCloseSignal((prev) => prev + 1);
+        if (popup) {
+          setPopupOpen(false);
+        }
       }
     };
 
     const handleEscape = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setPopupOpen(false);
-        const triggerBtn = triggerWrapperRef.current?.querySelector('button');
-        triggerBtn?.focus();
+        setCloseSignal((prev) => prev + 1);
+        if (popup) {
+          setPopupOpen(false);
+          const triggerBtn = triggerWrapperRef.current?.querySelector('button');
+          triggerBtn?.focus();
+        }
       }
     };
 
@@ -445,6 +440,7 @@ const RdsTieredMenu = ({
       item.command?.(item, event);
       item.onClick?.(item, event);
       onSelect?.(item, event);
+      setCloseSignal((prev) => prev + 1);
       if (popup) {
         setPopupOpen(false);
       }
@@ -453,6 +449,7 @@ const RdsTieredMenu = ({
   );
 
   const handleCloseAll = useCallback(() => {
+    setCloseSignal((prev) => prev + 1);
     if (popup) {
       setPopupOpen(false);
       const triggerBtn = triggerWrapperRef.current?.querySelector('button');
@@ -516,6 +513,7 @@ const RdsTieredMenu = ({
             onSelectItem={handleSelectItem}
             onCloseAll={handleCloseAll}
             autoFocusFirst={popup && isOpen}
+            closeSignal={closeSignal}
           />
         </RdsBox>
       )}

@@ -78,8 +78,11 @@ const meta: Meta<typeof RdsTieredMenu> = {
       options: ['small', 'medium', 'large'],
     },
     popup: { control: 'boolean' },
-    open: { control: false },
     disabled: { control: 'boolean' },
+    trigger: { table: { disable: true } },
+    open: { table: { disable: true } },
+    onOpenChange: { table: { disable: true } },
+    onSelect: { table: { disable: true } },
   },
 };
 
