@@ -1,5 +1,6 @@
 @use '../shared/styles/rds-profile-menu';
 @use '../shared/styles/rds-profile-menu-app-bar-overrides';
+@use '../shared/styles/rds-header-logo';
 
 $rds-app-bar-breakpoint-md: 834px;
 $rds-app-bar-breakpoint-sm: 420px;
@@ -141,6 +142,9 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
 
 .rds-header__logo-img {
   height: var(--rds-spacing-xl);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
   display: block;
 }
 
@@ -596,6 +600,10 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
     font-weight: var(--rds-font-weight-bold, 700);
     letter-spacing: var(--rds-letter-spacing-normal);
     flex-shrink: 0;
+
+    + .rds-header__tabs-inline {
+      margin-left: var(--rds-spacing-md);
+    }
     
     @media (max-width: 834px) {
       min-width: var(--rds-header-logo-min-width);
