@@ -1,17 +1,13 @@
 /** Tile builders for {@link RdsWatermark} (SVG, canvas, DOM image marks). */
 
-import { watermarkTokens } from "../../raaghu-react-themes/tokens/watermark-tokens";
-
-const tokenNum = (value: string): number => Number.parseFloat(value);
-
-export const DEFAULT_ROTATE = tokenNum(watermarkTokens.rotate);
-export const DEFAULT_GAP = tokenNum(watermarkTokens.gap);
-export const DEFAULT_FONT_SIZE = tokenNum(watermarkTokens.fontSize);
-export const DEFAULT_FONT_WEIGHT = tokenNum(watermarkTokens.fontWeight);
-export const DEFAULT_OPACITY = tokenNum(watermarkTokens.opacity);
-export const DEFAULT_IMAGE_WIDTH = tokenNum(watermarkTokens.imageWidth);
-export const DEFAULT_IMAGE_HEIGHT = tokenNum(watermarkTokens.imageHeight);
-const FONT_GAP = tokenNum(watermarkTokens.fontGap);
+export const DEFAULT_ROTATE = -22;
+export const DEFAULT_GAP = 100;
+export const DEFAULT_FONT_SIZE = 16;
+export const DEFAULT_FONT_WEIGHT = 400;
+export const DEFAULT_OPACITY = 0.15;
+export const DEFAULT_IMAGE_WIDTH = 120;
+export const DEFAULT_IMAGE_HEIGHT = 64;
+const FONT_GAP = 3;
 /**
  * Opaque mask ink for text tiles. Not a theme color — the overlay tints via
  * `background-color` + CSS mask (`--rds-watermark-ink`). Named `black` (not hex)

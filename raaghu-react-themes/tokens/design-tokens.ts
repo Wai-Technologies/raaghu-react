@@ -1,8 +1,7 @@
 import { pie3dTokens } from './pie3d-tokens';
 import { pyramid3dTokens } from './pyramid3d-tokens';
-import { watermarkTokens } from './watermark-tokens';
 
-export { pie3dTokens, pyramid3dTokens, watermarkTokens };
+export { pie3dTokens, pyramid3dTokens };
 
 /**
  * Design Tokens for Raaghu Design System
@@ -597,7 +596,6 @@ const _componentTokensBase = {
       heightLg: '360px',
     },
   },
-  watermark: watermarkTokens,
   accordion: {
     summary: {
       height: {

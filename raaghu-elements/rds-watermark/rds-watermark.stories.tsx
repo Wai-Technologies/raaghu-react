@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
-import { watermarkTokens } from "../../raaghu-react-themes/tokens/watermark-tokens";
 import RdsWatermark from "./rds-watermark";
 import RdsBox from "../rds-box/rds-box";
 import RdsCard from "../rds-card/rds-card";
@@ -11,11 +10,10 @@ import { useRaaghuLogoSrc } from "../shared/hooks/useRaaghuLogoSrc";
 
 const DEFAULT_CONTENT = "Raaghu Design System";
 const MULTI_LINE_CONTENT = `${DEFAULT_CONTENT}\nInternal Only`;
-const tokenNum = (value: string): number => Number.parseFloat(value);
-const DEFAULT_ROTATE = tokenNum(watermarkTokens.rotate);
-const DEFAULT_FONT_SIZE = tokenNum(watermarkTokens.fontSize);
-const DEFAULT_OPACITY = tokenNum(watermarkTokens.opacity);
-const DEFAULT_GAP = tokenNum(watermarkTokens.gap);
+const DEFAULT_ROTATE = -22;
+const DEFAULT_FONT_SIZE = 16;
+const DEFAULT_OPACITY = 0.15;
+const DEFAULT_GAP = 100;
 
 const SampleSurface = () => (
   <RdsBox
