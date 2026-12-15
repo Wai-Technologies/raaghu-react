@@ -200,6 +200,13 @@ describe('RdsCompAudioPlayer', () => {
       const { container } = setup({ type: 'Collapsed' });
       expect(q(container, 'main-controls')).not.toBeInTheDocument();
     });
+
+    it('shows the settings icon only when showSettings is true', () => {
+      const { container, rerender } = render(<RdsCompAudioPlayer src="a.mp3" type="Collapsed" showSettings />);
+      expect(q(container, 'icon-settings')).toBeInTheDocument();
+      rerender(<RdsCompAudioPlayer src="a.mp3" type="Collapsed" showSettings={false} />);
+      expect(q(container, 'icon-settings')).not.toBeInTheDocument();
+    });
   });
 
   describe('Audio Edition Type', () => {

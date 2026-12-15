@@ -46,6 +46,8 @@
 @media (max-width: 900px) {
     .rds-ai-chat-bot {
         height: 100vh;
+        height: 100dvh;
+        max-height: 100dvh;
         min-height: var(--rds-ai-chat-bot-dim-1);
 
         &__input-wrapper {
