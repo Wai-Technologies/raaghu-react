@@ -7,7 +7,8 @@
   --rds-menu-mega-search-width: 13rem;
   --rds-menu-mega-col-min-width: 10.5rem;
 
-  &__bar {
+  &__bar,
+  &__bar.MuiPaper-root {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -30,6 +31,8 @@
     padding: var(--rds-spacing-xs);
   }
 
+  // Compound with .MuiPaper-root so bar fills beat MUI Paper's background
+  // (otherwise primary/info bars stay white while label color goes white → invisible UI).
   &__bar--primary,
   &__bar--primary.MuiPaper-root {
     background-color: var(--rds-primary-main);
@@ -178,9 +181,12 @@
     &--vertical.rds-button {
       width: 100%;
       justify-content: flex-start;
+      align-items: center;
+      gap: var(--rds-spacing-sm);
 
-      .MuiButton-endIcon.MuiButton-icon {
-        margin-left: auto;
+      // Start icon + label stay grouped; chevron sits on the trailing edge.
+      .MuiButton-endIcon {
+        margin-inline-start: auto;
       }
     }
   }
@@ -196,12 +202,14 @@
       max-width: none;
       padding: var(--rds-spacing-md);
     }
-    .MuiPaper-root {
-      width: max-content;
-      max-width: 90vw;
-      max-height: none;
-      overflow: visible;
-    }
+  }
+
+  // Applied via Menu slotProps.paper so portalled paper is scoped without bare .MuiPaper-root.
+  &__panel {
+    width: max-content;
+    max-width: 90vw;
+    max-height: none;
+    overflow: visible;
   }
 
   &__columns,
@@ -323,12 +331,10 @@
   }
 
   @include bp.between(tablet-sm, 991) {
-    &__panel-menu {
-      .MuiPaper-root {
-        width: auto;
-        max-width: calc(100vw - var(--rds-spacing-xl));
-        overflow-x: hidden;
-      }
+    &__panel {
+      width: auto;
+      max-width: calc(100vw - var(--rds-spacing-xl));
+      overflow-x: hidden;
     }
 
     &__columns,
@@ -358,15 +364,13 @@
       min-width: 0;
     }
 
-    &__panel-menu {
-      .MuiPaper-root {
-        width: calc(100vw - var(--rds-spacing-xl));
-        max-width: calc(100vw - var(--rds-spacing-xl));
-        max-height: 75vh;
-        overflow-y: auto;
-        overflow-x: hidden;
-        box-sizing: border-box;
-      }
+    &__panel {
+      width: calc(100vw - var(--rds-spacing-xl));
+      max-width: calc(100vw - var(--rds-spacing-xl));
+      max-height: 75vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      box-sizing: border-box;
     }
 
     &__columns,
@@ -394,23 +398,24 @@
 }
 
 .rds-menu-nested {
-  &__paper,
-  &__paper.MuiPaper-root {
+  &__paper {
     border: var(--rds-border-width-thin) solid var(--rds-border-default);
     border-radius: var(--rds-border-radius-sm);
     box-shadow: var(--rds-elevation-2);
     overflow: hidden;
   }
 
-  .rds-menu__list,
-  .rds-menu__list.MuiList-root {
+  &__paper--offset {
+    margin-left: calc(var(--rds-border-width-thin) * -1);
+  }
+
+  .rds-menu__list {
     padding: 0;
     box-shadow: none;
     border-radius: 0;
   }
 
-  .rds-menu__item,
-  .rds-menu__item.MuiMenuItem-root {
+  .rds-menu__item {
     margin: 0;
     border-radius: 0;
     min-height: 0;
