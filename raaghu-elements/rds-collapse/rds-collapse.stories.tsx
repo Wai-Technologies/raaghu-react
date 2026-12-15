@@ -21,6 +21,8 @@ const meta: Meta<typeof RdsCollapse> = {
       control: 'boolean',
     },
     title: { control: { disable: true }, table: { disable: true } },
+    onToggle: { control: false, table: { disable: true } },
+    'data-testid': { control: false, table: { disable: true } },
     slots: { control: { disable: true }, table: { disable: true } },
     slotProps: { control: { disable: true }, table: { disable: true } },
     ref: { control: { disable: true }, table: { disable: true } },

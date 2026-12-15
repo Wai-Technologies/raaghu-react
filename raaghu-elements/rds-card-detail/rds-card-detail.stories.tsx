@@ -21,8 +21,9 @@ const meta: Meta<typeof RdsCardDetail> = {
       control: 'select',
       options: ['elevation', 'outlined'],
     },
-    actions: { control: false },
-    children: { control: false },
+    sx: { control: false, table: { disable: true } },
+    actions: { control: false, table: { disable: true } },
+    children: { control: false, table: { disable: true } },
   },
 };
 
