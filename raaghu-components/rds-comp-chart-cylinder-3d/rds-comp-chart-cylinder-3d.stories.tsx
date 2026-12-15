@@ -18,22 +18,25 @@ const AGE_GROUPS = [
   "90+",
 ] as const;
 
-const ENROLLMENT_BY_AGE = [
-  42000, 88000, 112000, 96000, 74000, 51000, 28000, 16000, 7500, 2100,
+const REPORTED_CASES_BY_AGE = [
+  93000, 164000, 112000, 124000, 91000, 37000, 22000, 12000, 7000, 3000,
 ] as const;
 
-const enrollmentCylinderOptions: ChartOptions<"bar"> = {
+const STORY_CHART_HEIGHT = 452;
+const STORY_LAYOUT_PADDING = { top: 72, right: 44, bottom: 44, left: 44 } as const;
+
+const reportedCylinderOptions: ChartOptions<"bar"> = {
   responsive: true,
   maintainAspectRatio: false,
   layout: {
-    padding: { top: 20, right: 44, bottom: 44, left: 44 },
+    padding: { ...STORY_LAYOUT_PADDING },
   },
   plugins: {
     legend: { display: false },
     title: {
       display: true,
       align: "center",
-      text: "Program enrollment by age group",
+      text: "Reported cases by age group",
       color: "var(--rds-text-primary)",
       font: {
         size: 18,
@@ -65,7 +68,7 @@ const enrollmentCylinderOptions: ChartOptions<"bar"> = {
         label: (item) => {
           const value = item.parsed.y;
           if (value == null) return "";
-          return `Enrolled: ${value.toLocaleString()}`;
+          return `Reported: ${value.toLocaleString()}`;
         },
       },
     },
@@ -89,15 +92,15 @@ const enrollmentCylinderOptions: ChartOptions<"bar"> = {
     },
     y: {
       beginAtZero: true,
-      max: 120000,
+      max: 200000,
       title: {
         display: true,
-        text: "Enrolled members",
+        text: "Reported cases",
         color: "var(--rds-text-secondary)",
       },
       ticks: {
         color: "var(--rds-text-secondary)",
-        stepSize: 30000,
+        stepSize: 50000,
         callback: (value) => {
           const n = typeof value === "string" ? Number(value) : value;
           if (!Number.isFinite(n)) return value;
@@ -139,18 +142,12 @@ const meta = {
       control: "object",
       description: "3D view (alpha, beta, depth, viewDistance).",
     },
-    height: {
-      control: "text",
-      description: "Plot height (CSS length or number of px).",
-    },
-    ariaLabel: {
-      control: "text",
-      description: "Accessible label for the chart.",
-    },
     description: {
       control: "text",
       description: "Optional visible summary below the chart.",
     },
+    height: { control: false, table: { disable: true } },
+    ariaLabel: { control: false, table: { disable: true } },
     width: { control: false, table: { disable: true } },
     className: { control: false, table: { disable: true } },
     sx: { control: false, table: { disable: true } },
@@ -173,12 +170,13 @@ export const Default: Story = {
       justifyContent="center"
       minWidth={0}
     >
-      <RdsCompCylinder3dChart {...args} options={enrollmentCylinderOptions} />
+      <RdsCompCylinder3dChart {...args} options={reportedCylinderOptions} />
     </RdsBox>
   ),
   args: {
     id: "cylinder-3d-default",
-    ariaLabel: "Program enrollment by age group",
+    ariaLabel: "Reported cases by age group",
+    height: STORY_CHART_HEIGHT,
     options: {
       responsive: true,
       maintainAspectRatio: false,
@@ -194,8 +192,8 @@ export const Default: Story = {
       labels: [...AGE_GROUPS],
       datasets: [
         {
-          label: "Enrolled",
-          data: [...ENROLLMENT_BY_AGE],
+          label: "Reported cases",
+          data: [...REPORTED_CASES_BY_AGE],
           backgroundColor: [...CHART_SERIES_VARS.slice(0, AGE_GROUPS.length)],
           borderWidth: 0,
           barPercentage: 0.38,
