@@ -32,6 +32,7 @@ import {
   Weekend,
 } from '@mui/icons-material';
 import RdsMenu from './rds-menu';
+import './rds-menu.stories.scss';
 import RdsButton from '../rds-button/rds-button';
 import RdsTooltip from '../rds-tooltip/rds-tooltip';
 import RdsIconButton from '../rds-icon-button/rds-icon-button';
