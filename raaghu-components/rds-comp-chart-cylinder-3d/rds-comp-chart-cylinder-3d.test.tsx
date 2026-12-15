@@ -190,13 +190,12 @@ describe("RdsCompCylinder3dChart", () => {
       });
       expect(chart.options.scales?.y?.ticks?.maxTicksLimit).toBe(5);
       expect(chart.options.scales?.x?.title?.color).toBe("transparent");
-      expect(chart.options.scales?.y?.title?.color).toBe("transparent");
 
       (chart.canvas as { clientWidth: number }).clientWidth = 800;
       (chart as { width: number }).width = 800;
       expect(applyCylinderMobileLayout(chart)).toBe(true);
       expect(chart.options.layout?.padding).toEqual(desktopPadding);
-      expect(chart.options.scales?.y?.ticks?.maxTicksLimit).toBe(8);
+      expect(chart.options.scales?.y?.ticks?.maxTicksLimit).toBeUndefined();
     });
   });
 });

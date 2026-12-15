@@ -142,18 +142,12 @@ const meta = {
       control: "object",
       description: "3D view (alpha, beta, depth, viewDistance).",
     },
-    height: {
-      control: "text",
-      description: "Plot height (CSS length or number of px).",
-    },
-    ariaLabel: {
-      control: "text",
-      description: "Accessible label for the chart.",
-    },
     description: {
       control: "text",
       description: "Optional visible summary below the chart.",
     },
+    height: { control: false, table: { disable: true } },
+    ariaLabel: { control: false, table: { disable: true } },
     width: { control: false, table: { disable: true } },
     className: { control: false, table: { disable: true } },
     sx: { control: false, table: { disable: true } },

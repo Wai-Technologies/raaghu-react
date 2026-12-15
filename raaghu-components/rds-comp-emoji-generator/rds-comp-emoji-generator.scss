@@ -1,7 +1,6 @@
+@use '../../raaghu-react-themes/tokens/breakpoints' as bp;
 
 .rds-emoji-generator {
-  --rds-emoji-generator-dim-1: 294px;
-
   display: flex;
   flex-direction: column;
   background-color: var(--rds-background-paper);
@@ -10,7 +9,7 @@
   width: var(--rds-emoji-generator-width);
   height: var(--rds-emoji-generator-height);
   box-shadow: var(--rds-elevation-2);
-  gap: 0;
+  gap: var(--rds-spacing-none);
 
   &--quick {
     flex-direction: row;
@@ -54,7 +53,7 @@
         }
 
         &.Mui-focused {
-          box-shadow: 0 0 0 2px var(--rds-color-primary-20, var(--rds-emoji-generator-focus-ring-color));
+          box-shadow: var(--rds-elevation-focus);
           background-color: var(--rds-background-paper);
         }
       }
@@ -66,7 +65,7 @@
 
         &::placeholder {
           color: var(--rds-text-secondary);
-          opacity: 0.8;
+          opacity: var(--rds-opacity-disabled);
         }
       }
 
@@ -88,7 +87,7 @@
     border-radius: var(--rds-border-radius-sm);
     border: var(--rds-border-width-thin) solid var(--rds-border-light);
     min-width: var(--rds-emoji-skin-tone-size);
-    padding: 0;
+    padding: var(--rds-spacing-none);
     margin-left: var(--rds-spacing-sm);
     
     &:hover {
@@ -141,7 +140,7 @@
       width: var(--rds-emoji-skin-tone-size);
       height: var(--rds-emoji-skin-tone-size);
       min-width: var(--rds-emoji-skin-tone-size);
-      padding: 0;
+      padding: var(--rds-spacing-none);
 
       &:hover {
         transform: scale(1.08);
@@ -153,19 +152,19 @@
   &__skin-tone-option.MuiIconButton-root {
     width: var(--rds-emoji-skin-tone-size);
     height: var(--rds-emoji-skin-tone-size);
-    border-radius: 0;
+    border-radius: var(--rds-border-radius-none);
     min-width: var(--rds-emoji-skin-tone-size);
-    padding: 0;
+    padding: var(--rds-spacing-none);
     margin: var(--rds-spacing-xs) 0;
     display: block;
     border: var(--rds-border-width-thin) solid var(--rds-border-default);
-    box-shadow: none;
+    box-shadow: var(--rds-elevation-0);
     box-sizing: border-box;
 
     &--selected,
     &[aria-pressed='true'] {
       border: var(--rds-border-width-medium) solid var(--rds-primary-main);
-      box-shadow: 0 0 0 1px var(--rds-primary-light);
+      box-shadow: var(--rds-elevation-focus);
     }
   }
 
@@ -190,33 +189,33 @@
     }
   }
 
-  &__category-chip.MuiChip-root {
+  &__category-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
     transition: all var(--rds-transition-base);
     cursor: pointer;
     min-width: var(--rds-size-xl);
     width: var(--rds-size-xl);
     height: var(--rds-size-xl);
-    padding: 0;
+    padding: var(--rds-spacing-none);
+    border: var(--rds-border-width-thin) solid transparent;
     border-radius: var(--rds-border-radius-xl);
     background-color: transparent;
     color: var(--rds-text-secondary);
+    appearance: none;
+    font: inherit;
 
-    .MuiChip-icon,
     .rds-emoji-generator__category-icon {
-      font-size: var(--rds-font-size-lg);
+      font-size: var(--rds-font-size-sm);
       color: inherit;
-      margin-left: 0;
-      margin-right: 0;
-      line-height: 1;
-    }
-
-    .MuiChip-label {
-      display: none;
+      margin: var(--rds-spacing-none);
+      line-height: var(--rds-line-height-none);
     }
 
     &:hover {
-      transform: translateY(-1px);
+      transform: translateY(calc(var(--rds-spacing-hairline) * -1));
       box-shadow: var(--rds-elevation-2);
       background-color: var(--rds-background-neutral-50);
     }
@@ -225,13 +224,7 @@
       background-color: color-mix(in srgb, var(--rds-primary-main) 16%, transparent);
       color: var(--rds-primary-main);
       border: var(--rds-border-width-thin) solid var(--rds-primary-main);
-      box-shadow: 0 2px 8px var(--rds-color-primary-30, var(--rds-emoji-generator-hover-shadow-color));
-    }
-
-    .MuiChip-icon,
-    .rds-emoji-generator__category-icon {
-      margin: 0;
-      font-size: var(--rds-font-size-sm);
+      box-shadow: var(--rds-elevation-2);
     }
   }
 
@@ -241,7 +234,7 @@
     justify-content: center;
     color: var(--rds-text-secondary);
     font-size: var(--rds-font-size-lg);
-    line-height: 1;
+    line-height: var(--rds-line-height-none);
     pointer-events: none;
   }
 
@@ -266,14 +259,14 @@
 
   &__category-title {
     margin-bottom: var(--rds-spacing-md);
-    padding: 0 var(--rds-spacing-xs);
+    padding: var(--rds-spacing-none) var(--rds-spacing-xs);
     flex-shrink: 0;
 
     &-text.MuiTypography-root {
       font-size: var(--rds-font-size-md);
-      font-weight: var(--rds-font-weight-semibold, 600);
+      font-weight: var(--rds-font-weight-semibold);
       color: var(--rds-text-primary);
-      margin: 0;
+      margin: var(--rds-spacing-none);
       line-height: var(--rds-line-height-compact);
     }
   }
@@ -349,7 +342,7 @@
     &--quick {
       width: var(--rds-size-md);
       height: var(--rds-size-md);
-      border-radius: 0;
+      border-radius: var(--rds-border-radius-none);
       font-size: var(--rds-font-size-xl);
       background-color: transparent;
       border: none;
@@ -371,12 +364,12 @@
   &__plus.MuiIconButton-root {
     width: var(--rds-size-md);
     height: var(--rds-size-md);
-    border-radius: 0;
+    border-radius: var(--rds-border-radius-none);
     cursor: pointer;
     transition: all var(--rds-motion-duration-quick) ease;
     border: none;
     background-color: transparent;
-    padding: 0;
+    padding: var(--rds-spacing-none);
 
     &:active {
       transform: scale(0.95);
@@ -387,7 +380,7 @@
     .rds-emoji-generator__plus-icon {
       color: var(--rds-text-secondary);
       font-size: var(--rds-font-size-lg);
-      line-height: 1;
+      line-height: var(--rds-line-height-none);
     }
   }
 
@@ -410,7 +403,7 @@
     &-input.MuiInputBase-root {
       color: var(--rds-text-primary);
       font-size: var(--rds-font-size-sm);
-      font-weight: var(--rds-font-weight-normal, 400);
+      font-weight: var(--rds-font-weight-normal);
       line-height: var(--rds-line-height-comfortable);
       flex: 1;
 
@@ -439,9 +432,9 @@
   }
 }
 
-@media (max-width: 600px) {
+@include bp.down(600) {
   .rds-emoji-generator {
-    width: min(var(--rds-emoji-generator-dim-1), 100%);
+    width: min(var(--rds-emoji-generator-width), 100%);
 
     &__grid-container {
       grid-template-columns: repeat(auto-fit, minmax(var(--rds-size-lg), 1fr));
@@ -451,10 +444,8 @@
       font-size: var(--rds-font-size-lg);
     }
 
-    &__categories-container {
-      .MuiChip-root {
-        font-size: var(--rds-font-size-xs);
-      }
+    &__category-chip {
+      font-size: var(--rds-font-size-xs);
     }
   }
 }

@@ -2,7 +2,6 @@ import { emojiSkinToneColors } from '../../raaghu-react-themes/tokens/design-tok
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type KeyboardEvent, type MouseEvent, type Ref, type SyntheticEvent } from "react";
 import clsx from 'clsx';
 import RdsBox, { type RdsBoxProps } from '../../raaghu-elements/rds-box/rds-box';
-import RdsChip from '../../raaghu-elements/rds-chip/rds-chip';
 import RdsIconButton from '../../raaghu-elements/rds-icon-button/rds-icon-button';
 import RdsPopover from '../../raaghu-elements/rds-popover/rds-popover';
 import RdsTextField from '../../raaghu-elements/rds-text-field/rds-text-field';
@@ -358,27 +357,28 @@ const RdsCompEmojiGenerator = ({
 
             <RdsBox className="rds-emoji-generator__categories">
                 <RdsBox className="rds-emoji-generator__categories-container">
-                    {CATEGORY_TABS.map(t => (
-                        <RdsChip
-                            key={t.id}
-                            icon={
+                    {CATEGORY_TABS.map((t) => {
+                        const selected = currentCategory === t.id;
+                        const tabProps = {
+                            component: 'button' as const,
+                            type: 'button' as const,
+                            onClick: () => handleCategoryChange(t.id),
+                            'aria-label': t.title,
+                            'aria-pressed': selected,
+                            title: t.title,
+                            className: clsx(
+                                'rds-emoji-generator__category-chip',
+                                selected && 'rds-emoji-generator__category-chip--selected',
+                            ),
+                        };
+                        return (
+                            <RdsBox key={t.id} {...(tabProps as RdsBoxProps)}>
                                 <span className="rds-emoji-generator__category-icon" aria-hidden>
                                     {t.icon}
                                 </span>
-                            }
-                            size="small"
-                            variant={currentCategory === t.id ? 'filled' : 'outlined'}
-                            color={currentCategory === t.id ? 'primary' : 'default'}
-                            onClick={() => handleCategoryChange(t.id)}
-                            aria-label={t.title}
-                            aria-pressed={currentCategory === t.id}
-                            title={t.title}
-                            className={clsx(
-                              "rds-emoji-generator__category-chip",
-                              currentCategory === t.id && "rds-emoji-generator__category-chip--selected"
-                            )}
-                        />
-                    ))}
+                            </RdsBox>
+                        );
+                    })}
                 </RdsBox>
             </RdsBox>
 

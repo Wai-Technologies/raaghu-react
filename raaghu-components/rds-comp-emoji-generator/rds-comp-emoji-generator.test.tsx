@@ -9,10 +9,10 @@ jest.mock('../../raaghu-elements/shared/utils/deprecation', () => ({ warnDepreca
 jest.mock('./rds-comp-emoji-generator.scss', () => ({}));
 
 jest.mock('@mui/material', () => ({
-  Box: React.forwardRef(({ children, className, onClick, onKeyDown, role, tabIndex, ...props }: any, ref: any) => (
-    role === 'button' ? (
+  Box: React.forwardRef(({ children, className, onClick, onKeyDown, role, tabIndex, component, type, ...props }: any, ref: any) => (
+    role === 'button' || component === 'button' ? (
       <button
-        type="button"
+        type={type ?? 'button'}
         ref={ref}
         className={className}
         onClick={onClick}
@@ -168,7 +168,8 @@ describe('RdsEmojiGenerator', () => {
   const has = (container: HTMLElement, sel: string) => expect(container.querySelector(sel)).toBeInTheDocument();
   const hasNot = (container: HTMLElement, sel: string) => expect(container.querySelector(sel)).not.toBeInTheDocument();
   const search = () => screen.getByPlaceholderText('Search') as HTMLInputElement;
-  const chips = (container: HTMLElement) => container.querySelectorAll('button[data-variant]');
+  const chips = (container: HTMLElement) =>
+    container.querySelectorAll('.rds-emoji-generator__category-chip');
 
   describe('Basic Rendering', () => {
     it('should render component without crashing', () => {
@@ -415,7 +416,10 @@ describe('RdsEmojiGenerator', () => {
 
   describe('Category Selection State', () => {
     it('should highlight selected category', () => {
-      has(setup({ category: EmojiCategory.FoodAndDrink }).container, 'button[data-color="primary"]');
+      has(
+        setup({ category: EmojiCategory.FoodAndDrink }).container,
+        '.rds-emoji-generator__category-chip--selected',
+      );
     });
 
     it('should update category title when category changes', () => {

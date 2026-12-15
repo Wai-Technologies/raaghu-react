@@ -28,6 +28,7 @@ const TOOLTIP_TITLE_MARGIN_BOTTOM = 3;
 const TOOLTIP_BOX_SIZE = 8;
 const TOOLTIP_BOX_PADDING = 4;
 const TOOLTIP_CORNER_RADIUS = 5;
+const TOOLTIP_BORDER_WIDTH = 1;
 
 export interface RdsCompCylinder3dChartProps
   extends Omit<RdsBoxProps, "id" | "children"> {
@@ -142,7 +143,7 @@ const RdsCompCylinder3dChart = ({
               bodyColor: tooltipColor,
               footerColor: tooltipColor,
               borderColor: getCSSVar("--rds-tooltip-border"),
-              borderWidth: 1,
+              borderWidth: TOOLTIP_BORDER_WIDTH,
             },
           },
         };
