@@ -10,18 +10,20 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
+/** Raised for the tree grid (`@waiin/raaghu-react/treegrid`): about +320 kB tarball, +1.05 MB unpacked, +316 files, +17 kB CSS; then +52 kB unpacked and +16 kB components.json for RdsCompDoughnutChart3D; then +18 kB unpacked, +8 files, +1.4 kB CSS for RdsCompCylinder3dChart; then +23 kB tarball, +58 kB unpacked, +19 files, +2 kB CSS, +4 kB components.json for RdsComp3DPyramidChart; then +12 kB tarball, +101 kB unpacked, +20 files, +10 kB CSS for RdsCompDateRangePicker; then RdsWatermark; then RdsOtpInput (CI measured ~2.031 MB tarball, ~8.437 MB unpacked). */
 const BUDGETS = {
-  tarballBytes: 1_500_000,
-  unpackedBytes: 6_600_000,
-  fileCount: 1_170,
-  cssBytes: 860_000,
+  tarballBytes: 2_050_000,
+  unpackedBytes: 8_460_000,
+  // 1_170 -> 1_182 for the charts-3d subpath, then +338 for the tree grid.
+  fileCount: 1_630,
+  cssBytes: 930_000,
   largestFileBytes: 200_000,
 };
 
 /** Published files allowed to exceed `largestFileBytes`, each with its own limit. */
 const LARGE_FILE_LIMITS = {
   'dist/raaghu-react.css': BUDGETS.cssBytes,
-  'docs/ai/components.json': 380_000,
+  'docs/ai/components.json': 400_000,
   'dist/vendor/emojibase-data/en/data.json.mjs': 240_000,
   'dist/vendor/emojibase-data/en/data.json.cjs': 240_000,
 };
@@ -78,6 +80,27 @@ for (const f of files.filter((x) => x.path.startsWith('dist/') && /\.(mjs|cjs)$/
   for (const m of code.matchAll(bare)) {
     const name = packageName(m[1]);
     if (!name.startsWith('node:') && !declared.has(name)) fail(`${f.path} imports undeclared package "${name}"`);
+  }
+}
+
+// Node ESM cannot resolve an extensionless deep import ("dayjs/plugin/x") into a package that has
+// no "exports" map, so SSR and Vitest break even though bundlers accept it. Write the ".js".
+const hasExportsMap = new Map();
+const exportsMapOf = (name) => {
+  if (!hasExportsMap.has(name)) {
+    const manifest = path.join(root, 'node_modules', name, 'package.json');
+    hasExportsMap.set(name, fs.existsSync(manifest) ? Boolean(JSON.parse(fs.readFileSync(manifest, 'utf8')).exports) : true);
+  }
+  return hasExportsMap.get(name);
+};
+for (const f of files.filter((x) => x.path.startsWith('dist/') && x.path.endsWith('.mjs'))) {
+  const code = fs.readFileSync(path.join(root, f.path), 'utf8');
+  for (const m of code.matchAll(bare)) {
+    const name = packageName(m[1]);
+    const subpath = m[1].slice(name.length);
+    if (subpath && !/\.[cm]?js$|\.json$/.test(subpath) && !exportsMapOf(name)) {
+      fail(`${f.path} imports "${m[1]}" without a file extension; Node ESM cannot resolve it (use "${m[1]}.js")`);
+    }
   }
 }
 
