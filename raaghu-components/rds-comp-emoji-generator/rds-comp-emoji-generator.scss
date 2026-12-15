@@ -1,6 +1,7 @@
-@use '../../raaghu-react-themes/tokens/breakpoints' as bp;
 
 .rds-emoji-generator {
+  --rds-emoji-generator-dim-1: 294px;
+
   display: flex;
   flex-direction: column;
   background-color: var(--rds-background-paper);
@@ -9,7 +10,7 @@
   width: var(--rds-emoji-generator-width);
   height: var(--rds-emoji-generator-height);
   box-shadow: var(--rds-elevation-2);
-  gap: var(--rds-spacing-none);
+  gap: 0;
 
   &--quick {
     flex-direction: row;
@@ -53,7 +54,7 @@
         }
 
         &.Mui-focused {
-          box-shadow: var(--rds-elevation-focus);
+          box-shadow: 0 0 0 2px var(--rds-color-primary-20, var(--rds-emoji-generator-focus-ring-color));
           background-color: var(--rds-background-paper);
         }
       }
@@ -65,7 +66,7 @@
 
         &::placeholder {
           color: var(--rds-text-secondary);
-          opacity: var(--rds-opacity-disabled);
+          opacity: 0.8;
         }
       }
 
@@ -87,7 +88,7 @@
     border-radius: var(--rds-border-radius-sm);
     border: var(--rds-border-width-thin) solid var(--rds-border-light);
     min-width: var(--rds-emoji-skin-tone-size);
-    padding: var(--rds-spacing-none);
+    padding: 0;
     margin-left: var(--rds-spacing-sm);
     
     &:hover {
@@ -140,7 +141,7 @@
       width: var(--rds-emoji-skin-tone-size);
       height: var(--rds-emoji-skin-tone-size);
       min-width: var(--rds-emoji-skin-tone-size);
-      padding: var(--rds-spacing-none);
+      padding: 0;
 
       &:hover {
         transform: scale(1.08);
@@ -152,19 +153,19 @@
   &__skin-tone-option.MuiIconButton-root {
     width: var(--rds-emoji-skin-tone-size);
     height: var(--rds-emoji-skin-tone-size);
-    border-radius: var(--rds-border-radius-none);
+    border-radius: 0;
     min-width: var(--rds-emoji-skin-tone-size);
-    padding: var(--rds-spacing-none);
+    padding: 0;
     margin: var(--rds-spacing-xs) 0;
     display: block;
     border: var(--rds-border-width-thin) solid var(--rds-border-default);
-    box-shadow: var(--rds-elevation-0);
+    box-shadow: none;
     box-sizing: border-box;
 
     &--selected,
     &[aria-pressed='true'] {
       border: var(--rds-border-width-medium) solid var(--rds-primary-main);
-      box-shadow: var(--rds-elevation-focus);
+      box-shadow: 0 0 0 1px var(--rds-primary-light);
     }
   }
 
@@ -189,10 +190,7 @@
     }
   }
 
-  &__category-chip {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+  &__category-chip.MuiChip-root {
     flex-shrink: 0;
     transition: all var(--rds-transition-base);
     cursor: pointer;
@@ -200,42 +198,36 @@
     width: var(--rds-size-xl);
     height: var(--rds-size-xl);
     padding: var(--rds-spacing-none);
-    border: var(--rds-border-width-thin) solid transparent;
-    border-radius: var(--rds-border-radius-xl);
+    border-radius: var(--rds-border-radius-full);
+    border: var(--rds-border-width-thin) solid var(--rds-border-light);
     background-color: transparent;
     color: var(--rds-text-secondary);
-    appearance: none;
-    font: inherit;
 
-    .rds-emoji-generator__category-icon {
+    .MuiChip-icon {
+      margin: var(--rds-spacing-none);
       font-size: var(--rds-font-size-sm);
       color: inherit;
-      margin: var(--rds-spacing-none);
-      line-height: var(--rds-line-height-none);
+    }
+
+    .MuiChip-label {
+      display: none;
     }
 
     &:hover {
-      transform: translateY(calc(var(--rds-spacing-hairline) * -1));
-      box-shadow: var(--rds-elevation-2);
       background-color: var(--rds-background-neutral-50);
     }
 
-    &.rds-emoji-generator__category-chip--selected {
+    &.rds-emoji-generator__category-chip--selected,
+    &.MuiChip-colorPrimary {
       background-color: color-mix(in srgb, var(--rds-primary-main) 16%, transparent);
       color: var(--rds-primary-main);
       border: var(--rds-border-width-thin) solid var(--rds-primary-main);
-      box-shadow: var(--rds-elevation-2);
-    }
-  }
+      box-shadow: none;
 
-  &__search-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--rds-text-secondary);
-    font-size: var(--rds-font-size-lg);
-    line-height: var(--rds-line-height-none);
-    pointer-events: none;
+      .MuiChip-icon {
+        color: var(--rds-primary-main);
+      }
+    }
   }
 
   &__grid {
@@ -259,14 +251,14 @@
 
   &__category-title {
     margin-bottom: var(--rds-spacing-md);
-    padding: var(--rds-spacing-none) var(--rds-spacing-xs);
+    padding: 0 var(--rds-spacing-xs);
     flex-shrink: 0;
 
     &-text.MuiTypography-root {
       font-size: var(--rds-font-size-md);
-      font-weight: var(--rds-font-weight-semibold);
+      font-weight: var(--rds-font-weight-semibold, 600);
       color: var(--rds-text-primary);
-      margin: var(--rds-spacing-none);
+      margin: 0;
       line-height: var(--rds-line-height-compact);
     }
   }
@@ -342,7 +334,7 @@
     &--quick {
       width: var(--rds-size-md);
       height: var(--rds-size-md);
-      border-radius: var(--rds-border-radius-none);
+      border-radius: 0;
       font-size: var(--rds-font-size-xl);
       background-color: transparent;
       border: none;
@@ -364,23 +356,21 @@
   &__plus.MuiIconButton-root {
     width: var(--rds-size-md);
     height: var(--rds-size-md);
-    border-radius: var(--rds-border-radius-none);
+    border-radius: 0;
     cursor: pointer;
     transition: all var(--rds-motion-duration-quick) ease;
     border: none;
     background-color: transparent;
-    padding: var(--rds-spacing-none);
+    padding: 0;
 
     &:active {
       transform: scale(0.95);
       background-color: transparent;
     }
 
-    .MuiSvgIcon-root,
-    .rds-emoji-generator__plus-icon {
+    .MuiSvgIcon-root {
       color: var(--rds-text-secondary);
       font-size: var(--rds-font-size-lg);
-      line-height: var(--rds-line-height-none);
     }
   }
 
@@ -403,7 +393,7 @@
     &-input.MuiInputBase-root {
       color: var(--rds-text-primary);
       font-size: var(--rds-font-size-sm);
-      font-weight: var(--rds-font-weight-normal);
+      font-weight: var(--rds-font-weight-normal, 400);
       line-height: var(--rds-line-height-comfortable);
       flex: 1;
 
@@ -432,9 +422,9 @@
   }
 }
 
-@include bp.down(600) {
+@media (max-width: 600px) {
   .rds-emoji-generator {
-    width: min(var(--rds-emoji-generator-width), 100%);
+    width: min(var(--rds-emoji-generator-dim-1), 100%);
 
     &__grid-container {
       grid-template-columns: repeat(auto-fit, minmax(var(--rds-size-lg), 1fr));
@@ -444,8 +434,10 @@
       font-size: var(--rds-font-size-lg);
     }
 
-    &__category-chip {
-      font-size: var(--rds-font-size-xs);
+    &__categories-container {
+      .MuiChip-root {
+        font-size: var(--rds-font-size-xs);
+      }
     }
   }
 }

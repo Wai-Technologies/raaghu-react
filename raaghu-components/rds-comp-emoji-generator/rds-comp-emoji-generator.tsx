@@ -1,11 +1,28 @@
 import { emojiSkinToneColors } from '../../raaghu-react-themes/tokens/design-tokens';
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type KeyboardEvent, type MouseEvent, type Ref, type SyntheticEvent } from "react";
 import clsx from 'clsx';
-import RdsBox, { type RdsBoxProps } from '../../raaghu-elements/rds-box/rds-box';
-import RdsIconButton from '../../raaghu-elements/rds-icon-button/rds-icon-button';
-import RdsPopover from '../../raaghu-elements/rds-popover/rds-popover';
-import RdsTextField from '../../raaghu-elements/rds-text-field/rds-text-field';
-import RdsTypography from '../../raaghu-elements/rds-typography/rds-typography';
+import {
+    Box,
+    TextField,
+    InputAdornment,
+    Chip,
+    Typography,
+    Popover,
+    InputBase,
+    IconButton,
+    type SxProps,
+    type Theme,
+} from "@mui/material";
+import SearchIcon from "@mui/icons-material/Search";
+import AddIcon from "@mui/icons-material/Add";
+import EmojiEmotionsIcon from "@mui/icons-material/EmojiEmotions";
+import PetsIcon from "@mui/icons-material/Pets";
+import RestaurantIcon from "@mui/icons-material/Restaurant";
+import FlightIcon from "@mui/icons-material/Flight";
+import SportsFootballIcon from "@mui/icons-material/SportsFootball";
+import LightbulbIcon from "@mui/icons-material/Lightbulb";
+import FavoriteIcon from "@mui/icons-material/Favorite";
+import FlagIcon from "@mui/icons-material/Flag";
 
 import "./rds-comp-emoji-generator.scss";
 import { ensureEmojiData, getEmojiLabel, getEmojisByCategory, isEmojiDataReady, searchEmojis } from './rds-comp-emoji-data';
@@ -22,18 +39,19 @@ const SKIN_TONE_OPTIONS = [
 ];
 
 const CATEGORY_TABS = [
-    { id: EmojiCategory.SmileysAndPeople, icon: "😊", title: "Smileys & People" },
-    { id: EmojiCategory.AnimalsAndNature, icon: "🐶", title: "Animals & Nature" },
-    { id: EmojiCategory.FoodAndDrink, icon: "🍕", title: "Food & Drink" },
-    { id: EmojiCategory.TravelAndPlaces, icon: "✈️", title: "Travel & Places" },
-    { id: EmojiCategory.Activities, icon: "⚽", title: "Activities" },
-    { id: EmojiCategory.Objects, icon: "💡", title: "Objects" },
-    { id: EmojiCategory.Symbols, icon: "❤️", title: "Symbols" },
-    { id: EmojiCategory.Flags, icon: "🏳️", title: "Flags" },
+    { id: EmojiCategory.SmileysAndPeople, icon: EmojiEmotionsIcon, title: "Smileys & People" },
+    { id: EmojiCategory.AnimalsAndNature, icon: PetsIcon, title: "Animals & Nature" },
+    { id: EmojiCategory.FoodAndDrink, icon: RestaurantIcon, title: "Food & Drink" },
+    { id: EmojiCategory.TravelAndPlaces, icon: FlightIcon, title: "Travel & Places" },
+    { id: EmojiCategory.Activities, icon: SportsFootballIcon, title: "Activities" },
+    { id: EmojiCategory.Objects, icon: LightbulbIcon, title: "Objects" },
+    { id: EmojiCategory.Symbols, icon: FavoriteIcon, title: "Symbols" },
+    { id: EmojiCategory.Flags, icon: FlagIcon, title: "Flags" },
 ];
 
 const QUICK_EMOJIS = ["👍", "😊", "😞", "💯", "😎"];
 
+/** Default CDN folder (pinned) used to load flag images. */
 const DEFAULT_FLAG_BASE_URL = 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/';
 
 const handleActivationKey = (e: KeyboardEvent<HTMLElement>, activate: () => void) => {
@@ -63,7 +81,7 @@ const SkinTonePicker = ({
         {skinToneOptions.map((o) => {
             const selected = selectedSkinTone === o.value;
             return (
-            <RdsIconButton
+            <IconButton
                 aria-label={`Skin tone: ${o.label}`}
                 aria-pressed={selected}
                 key={o.value}
@@ -84,30 +102,50 @@ const SkinTonePicker = ({
 SkinTonePicker.displayName = 'SkinTonePicker';
 
 export interface RdsCompEmojiGeneratorProps {
+    /** Type of emoji generator. Defaults to `EmojiGeneratorType.Default`. */
     type?: EmojiGeneratorType;
+    /** Shows the skin tone picker. @default true */
     showSkinTone?: boolean;
+    /** Shows the footer (default type only). @default true */
     showFooter?: boolean;
+    /** Keeps the skin tone picker open inline. */
     skinTonePickerOpen?: boolean;
+    /** Alias of `type`; `type` wins when both are passed. */
     variant?: EmojiGeneratorType;
+    /** Category of emojis to display. */
     category?: EmojiCategory;
+    /** Called with the event and the emoji when one is picked. */
     onChange?: (event: SyntheticEvent, emoji: string) => void;
     /** @deprecated Use `onChange` instead. */
     onEmojiSelect?: (emoji: string) => void;
+    /** Maximum number of emojis rendered in the grid. @default 80 */
     maxEmojis?: number;
+    /** Called when the user picks a category tab. */
     onCategoryChange?: (category: EmojiCategory) => void;
+    /** Called with the event and the text as the user types in the footer mood input, which filters emojis across all categories. */
     onMoodChange?: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, mood: string) => void;
+    /** Quick reactions mode: called when the "+" button is clicked. When omitted, `onEmojiSelect('+')` is called. */
     onMoreClick?: () => void;
+    /** Emojis shown in quick reactions mode. Defaults to the built-in set. */
     quickReactions?: string[];
+    /** Base URL (folder, with 72x72 PNGs named by codepoints) for flag images. Defaults to a pinned Twemoji 14.0.2 CDN URL. */
     flagBaseUrl?: string;
+    /** Overridable UI strings. */
     localeText?: {
         searchPlaceholder?: string;
         moodPrompt?: string;
     };
-    sx?: RdsBoxProps['sx'];
+    /** MUI system styles for the root element. */
+    sx?: SxProps<Theme>;
+    /** Extra class name(s) merged onto the root element. */
     className?: string;
+    /** Ref forwarded to the root element. */
     ref?: Ref<HTMLDivElement>;
+    /** Id of the root element. */
     id?: string;
+    /** Accessible label of the root element. */
     'aria-label'?: string;
+    /** Inline styles applied to the root element. */
     style?: CSSProperties;
 }
 
@@ -262,9 +300,9 @@ const RdsCompEmojiGenerator = ({
 
     if (resolvedType === EmojiGeneratorType.QuickReactions) {
         return (
-            <RdsBox ref={setRootRef} className={clsx("rds-emoji-generator rds-emoji-generator--quick", className)} sx={sx} {...props}>
+            <Box ref={setRootRef} className={clsx("rds-emoji-generator rds-emoji-generator--quick", className)} sx={sx} {...props}>
                 {(Array.isArray(quickReactions) ? quickReactions : QUICK_EMOJIS).map((e) => (
-                    <RdsBox
+                    <Box
                         key={e}
                         className="rds-emoji-generator__emoji rds-emoji-generator__emoji--quick"
                         role="button"
@@ -274,27 +312,26 @@ const RdsCompEmojiGenerator = ({
                         onKeyDown={(ev: KeyboardEvent<HTMLElement>) => handleActivationKey(ev, () => handleEmojiClick(e, ev))}
                     >
                         {e}
-                    </RdsBox>
+                    </Box>
                 ))}
-                <RdsIconButton
+                <IconButton
                   aria-label="More emojis"
                     className="rds-emoji-generator__plus"
                     onClick={(ev) => (onMoreClick ? onMoreClick() : handleEmojiClick('+', ev))}
                     size="small"
-                    data-testid="AddIcon"
                 >
-                    <span className="rds-emoji-generator__plus-icon" aria-hidden>+</span>
-                </RdsIconButton>
-            </RdsBox>
+                    <AddIcon />
+                </IconButton>
+            </Box>
         );
     }
 
     return (
-    <RdsBox ref={setRootRef} className={clsx("rds-emoji-generator", className)} sx={sx} {...props}>
+    <Box ref={setRootRef} className={clsx("rds-emoji-generator", className)} sx={sx} {...props}>
             {resolvedType === EmojiGeneratorType.Default && (
-                <RdsBox className="rds-emoji-generator__search">
-                    <RdsBox className="rds-emoji-generator__search-container">
-                        <RdsTextField
+                <Box className="rds-emoji-generator__search">
+                    <Box className="rds-emoji-generator__search-container">
+                        <TextField
                             fullWidth
                             size="small"
                             placeholder={searchPlaceholder}
@@ -304,16 +341,16 @@ const RdsCompEmojiGenerator = ({
                                 input: {
                                     'aria-label': searchPlaceholder,
                                     endAdornment: (
-                                        <span className="rds-emoji-generator__search-icon" aria-hidden>
-                                            ⌕
-                                        </span>
+                                        <InputAdornment position="end">
+                                            <SearchIcon />
+                                        </InputAdornment>
                                     ),
                                 },
                             }}
                         />
                         {showSkinTone && (
-                            <RdsBox sx={{ position: 'relative' }}>
-                                <RdsIconButton
+                            <Box sx={{ position: 'relative' }}>
+                                <IconButton
                                   aria-label={`Skin tone: ${SKIN_TONE_OPTIONS[selectedSkinTone].label}`}
                                     className="rds-emoji-generator__skin-tone-button"
                                     onClick={handleSkinToneClick}
@@ -321,81 +358,79 @@ const RdsCompEmojiGenerator = ({
                                 />
 
                                 {skinToneExpanded && (
-                                    <RdsBox className="rds-emoji-generator__skin-tone-inline">
+                                    <Box className="rds-emoji-generator__skin-tone-inline">
                                         <SkinTonePicker
                                             skinToneOptions={SKIN_TONE_OPTIONS}
                                             selectedSkinTone={selectedSkinTone}
                                             onSelect={handleSkinToneSelect}
                                             size="small"
                                         />
-                                    </RdsBox>
+                                    </Box>
                                 )}
-                            </RdsBox>
+                            </Box>
                         )}
-                    </RdsBox>
+                    </Box>
                     {!skinToneExpanded && (
-                        <RdsPopover
+                        <Popover
                             open={skinTonePopoverOpen}
                             anchorEl={skinToneAnchorEl}
                             onClose={handleSkinToneClose}
-                            placement="bottom-center"
-                            arrow={false}
+                            anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+                            transformOrigin={{ vertical: 'top', horizontal: 'center' }}
                             container={() => rootRef.current || document.body}
                             slotProps={{ paper: { className: 'rds-emoji-generator__skin-tone-popover' } }}
                         >
-                            <RdsBox className="rds-emoji-generator__skin-tone-dropdown">
+                            <Box className="rds-emoji-generator__skin-tone-dropdown">
                                 <SkinTonePicker
                                     skinToneOptions={SKIN_TONE_OPTIONS}
                                     selectedSkinTone={selectedSkinTone}
                                     onSelect={handleSkinToneSelect}
                                 />
-                            </RdsBox>
-                        </RdsPopover>
+                            </Box>
+                        </Popover>
                     )}
-                </RdsBox>
+                </Box>
             )}
 
-            <RdsBox className="rds-emoji-generator__categories">
-                <RdsBox className="rds-emoji-generator__categories-container">
-                    {CATEGORY_TABS.map((t) => {
-                        const selected = currentCategory === t.id;
-                        const tabProps = {
-                            component: 'button' as const,
-                            type: 'button' as const,
-                            onClick: () => handleCategoryChange(t.id),
-                            'aria-label': t.title,
-                            'aria-pressed': selected,
-                            title: t.title,
-                            className: clsx(
-                                'rds-emoji-generator__category-chip',
-                                selected && 'rds-emoji-generator__category-chip--selected',
-                            ),
-                        };
+            <Box className="rds-emoji-generator__categories">
+                <Box className="rds-emoji-generator__categories-container">
+                    {CATEGORY_TABS.map(t => {
+                        const I = t.icon;
                         return (
-                            <RdsBox key={t.id} {...(tabProps as RdsBoxProps)}>
-                                <span className="rds-emoji-generator__category-icon" aria-hidden>
-                                    {t.icon}
-                                </span>
-                            </RdsBox>
+                            <Chip
+                                key={t.id}
+                                icon={<I />}
+                                size="small"
+                                variant={currentCategory === t.id ? 'filled' : 'outlined'}
+                                color={currentCategory === t.id ? 'primary' : 'default'}
+                                onClick={() => handleCategoryChange(t.id)}
+                                aria-label={t.title}
+                                aria-pressed={currentCategory === t.id}
+                                title={t.title}
+                                className={clsx(
+                                  "rds-emoji-generator__category-chip",
+                                                                    currentCategory === t.id && "rds-emoji-generator__category-chip--selected"
+                                )}
+                            />
                         );
                     })}
-                </RdsBox>
-            </RdsBox>
+                </Box>
+            </Box>
 
-            <RdsBox className="rds-emoji-generator__grid">
-                <RdsBox className="rds-emoji-generator__category-title">
-                    <RdsTypography variant="h6" className="rds-emoji-generator__category-title-text">
+            <Box className="rds-emoji-generator__grid">
+                <Box className="rds-emoji-generator__category-title">
+                    <Typography variant="h6" className="rds-emoji-generator__category-title-text">
                         {mood.trim() ? "Search Results" : CATEGORY_TABS.find(t => t.id === currentCategory)?.title || "Emojis"}
-                    </RdsTypography>
-                </RdsBox>
-                <RdsBox
+                    </Typography>
+                </Box>
+                <Box
                     ref={gridContainerRef}
                     className="rds-emoji-generator__grid-container"
                     role="listbox"
                     aria-label={mood.trim() ? 'Search results' : CATEGORY_TABS.find(t => t.id === currentCategory)?.title ?? 'Emojis'}
                 >
                     {displayEmojis.map((e, index) => (
-                        <RdsBox
+                        <Box
                             key={`${e}-${currentCategory}`}
                             ref={(node: HTMLDivElement | null) => { emojiCellRefs.current[index] = node; }}
                             className="rds-emoji-generator__emoji"
@@ -417,15 +452,15 @@ const RdsCompEmojiGenerator = ({
                             ) : (
                                 e
                             )}
-                        </RdsBox>
+                        </Box>
                     ))}
-                </RdsBox>
-            </RdsBox>
+                </Box>
+            </Box>
 
             {showFooter && resolvedType === EmojiGeneratorType.Default && (
-                <RdsBox className="rds-emoji-generator__footer">
-                    <RdsTypography className="rds-emoji-generator__footer-emoji">🙂</RdsTypography>
-                    <RdsTextField
+                <Box className="rds-emoji-generator__footer">
+                    <Typography className="rds-emoji-generator__footer-emoji">🙂</Typography>
+                    <InputBase
                         className="rds-emoji-generator__footer-input"
                         placeholder={moodPrompt}
                         value={mood}
@@ -434,17 +469,11 @@ const RdsCompEmojiGenerator = ({
                             onMoodChange?.(e, e.target.value);
                         }}
                         fullWidth
-                        variant="standard"
-                        slotProps={{
-                            input: {
-                                'aria-label': moodPrompt,
-                                disableUnderline: true,
-                            },
-                        }}
+                        slotProps={{ input: { 'aria-label': moodPrompt } }}
                     />
-                </RdsBox>
+                </Box>
             )}
-        </RdsBox>
+        </Box>
     );
 };
 RdsCompEmojiGenerator.displayName = 'RdsCompEmojiGenerator';

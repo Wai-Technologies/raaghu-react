@@ -9,10 +9,10 @@ jest.mock('../../raaghu-elements/shared/utils/deprecation', () => ({ warnDepreca
 jest.mock('./rds-comp-emoji-generator.scss', () => ({}));
 
 jest.mock('@mui/material', () => ({
-  Box: React.forwardRef(({ children, className, onClick, onKeyDown, role, tabIndex, component, type, ...props }: any, ref: any) => (
-    role === 'button' || component === 'button' ? (
+  Box: React.forwardRef(({ children, className, onClick, onKeyDown, role, tabIndex, ...props }: any, ref: any) => (
+    role === 'button' ? (
       <button
-        type={type ?? 'button'}
+        type="button"
         ref={ref}
         className={className}
         onClick={onClick}
@@ -42,44 +42,28 @@ jest.mock('@mui/material', () => ({
       </div>
     )
   )),
-  TextField: ({
-    value,
-    onChange,
-    placeholder,
-    InputProps,
-    slotProps,
-    fullWidth,
-    className,
-    error: _error,
-    helperText: _helperText,
-    variant: _variant,
-    hiddenLabel: _hiddenLabel,
-    ...props
-  }: any) => {
+  TextField: ({ value, onChange, placeholder, InputProps, slotProps, fullWidth, ...props }: any) => {
     const handleChange = (e: any) => {
       if (onChange) {
         onChange(e);
       }
     };
-    const {
-      endAdornment: _end,
-      startAdornment: _start,
-      disableUnderline: _du,
-      ...inputSlotProps
-    } = slotProps?.input ?? {};
+    const { endAdornment: _end, startAdornment: _start, ...inputSlotProps } = slotProps?.input ?? {};
     return (
       <input
         type="text"
         value={value || ''}
         onChange={handleChange}
         placeholder={placeholder}
-        className={className}
         {...inputSlotProps}
         {...props}
       />
     );
   },
   InputAdornment: ({ children }: any) => <div data-testid="input-adornment">{children}</div>,
+  InputBase: ({ value, onChange, placeholder, className, slotProps }: any) => (
+    <input type="text" value={value} onChange={onChange} placeholder={placeholder} className={className} {...slotProps?.input} />
+  ),
   Chip: ({ icon, label, onClick, variant, color, className, ...props }: any) => (
     <button
       onClick={onClick}
@@ -117,10 +101,20 @@ jest.mock('@mui/material', () => ({
       {children}
     </button>
   ),
-  useMediaQuery: () => false,
 }));
 
-jest.mock('@mui/icons-material/Close', () => () => <span data-testid="close-icon">Close</span>);
+jest.mock('@mui/icons-material', () => ({
+  Search: () => <span data-testid="search-icon">Search</span>,
+  Add: () => <span data-testid="add-icon">Add</span>,
+  EmojiEmotions: () => <span data-testid="emoji-emotions-icon">Emotions</span>,
+  Pets: () => <span data-testid="pets-icon">Pets</span>,
+  Restaurant: () => <span data-testid="restaurant-icon">Restaurant</span>,
+  Flight: () => <span data-testid="flight-icon">Flight</span>,
+  SportsFootball: () => <span data-testid="sports-football-icon">Football</span>,
+  Lightbulb: () => <span data-testid="lightbulb-icon">Lightbulb</span>,
+  Favorite: () => <span data-testid="favorite-icon">Favorite</span>,
+  Flag: () => <span data-testid="flag-icon">Flag</span>,
+}));
 
 jest.mock('./rds-comp-emoji-data', () => ({
   EmojiGeneratorType: {
@@ -168,8 +162,7 @@ describe('RdsEmojiGenerator', () => {
   const has = (container: HTMLElement, sel: string) => expect(container.querySelector(sel)).toBeInTheDocument();
   const hasNot = (container: HTMLElement, sel: string) => expect(container.querySelector(sel)).not.toBeInTheDocument();
   const search = () => screen.getByPlaceholderText('Search') as HTMLInputElement;
-  const chips = (container: HTMLElement) =>
-    container.querySelectorAll('.rds-emoji-generator__category-chip');
+  const chips = (container: HTMLElement) => container.querySelectorAll('button[data-variant]');
 
   describe('Basic Rendering', () => {
     it('should render component without crashing', () => {
@@ -416,10 +409,7 @@ describe('RdsEmojiGenerator', () => {
 
   describe('Category Selection State', () => {
     it('should highlight selected category', () => {
-      has(
-        setup({ category: EmojiCategory.FoodAndDrink }).container,
-        '.rds-emoji-generator__category-chip--selected',
-      );
+      has(setup({ category: EmojiCategory.FoodAndDrink }).container, 'button[data-color="primary"]');
     });
 
     it('should update category title when category changes', () => {
