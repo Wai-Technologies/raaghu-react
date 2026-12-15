@@ -101,27 +101,9 @@
     flex: 1 1 calc(var(--rds-spacing-xl) * 7);
     max-width: calc(var(--rds-spacing-xl) * 10);
     min-width: 0;
-    padding: var(--rds-spacing-sm) var(--rds-spacing-3);
-    font-family: inherit;
-    font-size: var(--rds-font-size-sm);
-    color: var(--rds-text-primary);
-    background: var(--rds-background-paper);
-    border: var(--rds-border-width-thin) solid var(--rds-color-border);
-    border-radius: var(--rds-border-radius-md);
-    outline: none;
-    transition: border-color var(--rds-transition-base);
 
-    &::placeholder {
-      color: var(--rds-text-secondary);
-    }
-
-    &:hover {
-      border-color: var(--rds-border-hover);
-    }
-
-    &:focus-visible {
-      border-color: var(--rds-primary-main);
-      outline: var(--rds-border-width-thin) solid var(--rds-primary-main);
+    .rds-input {
+      width: 100%;
     }
   }
 
@@ -169,7 +151,7 @@
     min-width: 0;
   }
 
-  &__gallery-tile {
+  &__gallery-item &__gallery-tile {
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -180,11 +162,12 @@
     min-height: calc(var(--rds-spacing-xl) * 3);
     padding: var(--rds-spacing-md) var(--rds-spacing-sm);
     font-family: inherit;
+    font-weight: var(--rds-font-weight-regular);
+    white-space: normal;
     color: var(--rds-text-primary);
     background: var(--rds-background-paper);
     border: var(--rds-border-width-thin) solid var(--rds-color-border);
     border-radius: var(--rds-border-radius-md);
-    cursor: pointer;
     transition:
       background-color var(--rds-transition-base),
       border-color var(--rds-transition-base);
@@ -203,12 +186,6 @@
       outline: var(--rds-border-width-medium) solid var(--rds-primary-main);
       outline-offset: 2px;
     }
-
-    &--selected,
-    &--selected:hover {
-      background: var(--rds-primary-alpha-10);
-      border-color: var(--rds-primary-main);
-    }
   }
 
   &__gallery-label {
@@ -217,6 +194,7 @@
     line-height: var(--rds-line-height-tight);
     color: var(--rds-text-secondary);
     text-align: center;
+    white-space: normal;
     overflow-wrap: anywhere;
   }
 
@@ -238,7 +216,7 @@
       grid-template-columns: repeat(auto-fill, minmax(calc(var(--rds-spacing-xl) * 3), 1fr));
     }
 
-    &__gallery-tile {
+    &__gallery-item &__gallery-tile {
       min-height: calc(var(--rds-spacing-xl) * 2.75);
       padding: var(--rds-spacing-3) var(--rds-spacing-xs);
     }

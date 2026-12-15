@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import RdsCompAiIcon, { registerMaterialIcons, type RdsCompAiIconProps } from "./rds-comp-ai-icon";
+import RdsInput from "../../raaghu-elements/rds-input/rds-input";
+import RdsButton from "../../raaghu-elements/rds-button/rds-button";
 import { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
 import {
@@ -340,14 +342,16 @@ const AdvancedIconGallery = ({ width, height, color }: RdsCompAiIconProps) => {
     return (
         <div className="rds-comp-ai-icon__gallery">
             <div className="rds-comp-ai-icon__gallery-toolbar">
-                <input
-                    type="search"
-                    className="rds-comp-ai-icon__gallery-search"
-                    placeholder="Search icons"
-                    aria-label="Search icons"
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                />
+                <div className="rds-comp-ai-icon__gallery-search">
+                    <RdsInput
+                        size="small"
+                        placeholder="Search icons"
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        startIcon={<Search fontSize="small" />}
+                        slotProps={{ htmlInput: { "aria-label": "Search icons", type: "search" } }}
+                    />
+                </div>
                 <span className="rds-comp-ai-icon__gallery-count" aria-live="polite">
                     {filteredNames.length} of {advancedIconNames.length} icons
                 </span>
@@ -368,16 +372,19 @@ const AdvancedIconGallery = ({ width, height, color }: RdsCompAiIconProps) => {
                         const isSelected = selected === iconName;
                         return (
                             <li key={iconName} className="rds-comp-ai-icon__gallery-item">
-                                <button
-                                    type="button"
-                                    className={`rds-comp-ai-icon__gallery-tile${isSelected ? " rds-comp-ai-icon__gallery-tile--selected" : ""}`}
+                                <RdsButton
+                                    variant="outlined"
+                                    layout="text-only"
+                                    textCase="unset"
+                                    selected={isSelected}
+                                    className="rds-comp-ai-icon__gallery-tile"
                                     aria-pressed={isSelected}
                                     title={iconName}
                                     onClick={() => setSelected(iconName)}
                                 >
                                     <RdsCompAiIcon name={iconName} width={width} height={height} color={color} fill stroke={false} position="top-left" aria-hidden="true" />
                                     <span className="rds-comp-ai-icon__gallery-label">{iconName}</span>
-                                </button>
+                                </RdsButton>
                             </li>
                         );
                     })}
