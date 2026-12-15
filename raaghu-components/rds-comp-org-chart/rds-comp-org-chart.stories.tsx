@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { Box } from '@mui/material';
+import { useCallback, useEffect, useState } from 'react';
 import { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import RdsAvatar from '../../raaghu-elements/rds-avatar/rds-avatar';
@@ -7,6 +6,7 @@ import RdsTypography from '../../raaghu-elements/rds-typography/rds-typography';
 import RdsCompOrgChart, {
   type RdsCompOrgChartNode,
   type RdsCompOrgChartProps,
+  type RdsCompOrgChartSelectionChangeEvent,
 } from './rds-comp-org-chart';
 
 const basicOrg: RdsCompOrgChartNode = {
@@ -106,11 +106,11 @@ const largeOrg: RdsCompOrgChartNode = {
   key: 'root',
   label: 'Executive Office',
   data: { name: 'Executive Office', title: 'HQ' },
-  children: Array.from({ length: 6 }, (_, deptIndex) => ({
+  children: Array.from({ length: 3 }, (_, deptIndex) => ({
     key: `dept-${deptIndex}`,
     label: `Department ${deptIndex + 1}`,
     data: { name: `Department ${deptIndex + 1}`, title: 'Director' },
-    children: Array.from({ length: 3 }, (_, teamIndex) => ({
+    children: Array.from({ length: 2 }, (_, teamIndex) => ({
       key: `dept-${deptIndex}-team-${teamIndex}`,
       label: `Team ${deptIndex + 1}.${teamIndex + 1}`,
       data: {
@@ -142,11 +142,11 @@ const peopleNodeTemplate = (node: RdsCompOrgChartNode) => {
     .toUpperCase();
 
   return (
-    <Box className="rds-comp-org-chart__card">
+    <div className="rds-comp-org-chart__card">
       <RdsAvatar src={image} alt={name} size="small">
         {!image ? initials : null}
       </RdsAvatar>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 'var(--rds-spacing-xs)' }}>
+      <div className="rds-comp-org-chart__meta">
         <RdsTypography variant="subtitle2" component="span">
           {name}
         </RdsTypography>
@@ -155,8 +155,8 @@ const peopleNodeTemplate = (node: RdsCompOrgChartNode) => {
             {title}
           </RdsTypography>
         ) : null}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
 };
 
@@ -172,16 +172,16 @@ const InteractiveOrgChart = ({
     setSelection(selectionMode === 'multiple' ? [] : null);
   }, [selectionMode]);
 
+  const onSelectionChange = useCallback((event: RdsCompOrgChartSelectionChangeEvent) => {
+    setSelection(event.value);
+  }, []);
+
   return (
     <RdsCompOrgChart
       {...args}
       selectionMode={selectionMode}
       selection={selectionMode ? selection : undefined}
-      onSelectionChange={
-        selectionMode
-          ? (event) => setSelection(event.value)
-          : undefined
-      }
+      onSelectionChange={selectionMode ? onSelectionChange : undefined}
     />
   );
 };
@@ -201,9 +201,9 @@ const meta: Meta = {
   },
   tags: ['autodocs', 'stable'],
   argTypes: {
-    className: { control: 'text', description: 'CSS class applied to the chart root.' },
-    sx: { control: 'object', description: 'MUI system styles applied to the chart root.' },
-    ref: { control: false, description: 'React ref to the chart root; assign it in code.' },
+    className: { control: 'text' },
+    sx: { control: 'object' },
+    ref: { control: false },
     selectionMode: {
       control: 'select',
       options: ['none', 'single', 'multiple'],
@@ -212,12 +212,8 @@ const meta: Meta = {
         single: 'single',
         multiple: 'multiple',
       },
-      description: 'Selection behavior. Choose none to disable selection.',
     },
-    collapsible: {
-      control: 'boolean',
-      description: 'Show expand/collapse when a node has children.',
-    },
+    collapsible: { control: 'boolean' },
     value: { control: false },
     selection: { control: false },
     onSelectionChange: { control: false },
@@ -230,7 +226,7 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj<typeof RdsCompOrgChart>;
 
-const controlInclude = ['collapsible', 'selectionMode', 'className', 'sx', 'ref'] as const;
+const controls = { include: ['collapsible', 'selectionMode', 'className', 'sx', 'ref'] };
 
 export const Default: Story = {
   args: {
@@ -242,8 +238,8 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('.rds-comp-org-chart')).toBeTruthy();
   },
+  parameters: { controls },
 };
-Default.parameters = { controls: { include: [...controlInclude] } };
 
 export const CustomNodeTemplate: Story = {
   name: 'Custom node template',
@@ -257,18 +253,18 @@ export const CustomNodeTemplate: Story = {
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('.rds-comp-org-chart__card')).toBeTruthy();
   },
+  parameters: { controls },
 };
-CustomNodeTemplate.parameters = { controls: { include: [...controlInclude] } };
 
 export const Collapsible: Story = {
   args: {
     value: peopleOrg,
-    collapsible: false,
+    collapsible: true,
     selectionMode: undefined,
   },
   render: (args) => <InteractiveOrgChart {...args} />,
+  parameters: { controls },
 };
-Collapsible.parameters = { controls: { include: [...controlInclude] } };
 
 export const Selection: Story = {
   args: {
@@ -277,8 +273,8 @@ export const Selection: Story = {
     selectionMode: 'single',
   },
   render: (args) => <InteractiveOrgChart {...args} />,
+  parameters: { controls },
 };
-Selection.parameters = { controls: { include: [...controlInclude] } };
 
 export const LargeChart: Story = {
   name: 'Large chart',
@@ -288,5 +284,5 @@ export const LargeChart: Story = {
     selectionMode: undefined,
   },
   render: (args) => <InteractiveOrgChart {...args} />,
+  parameters: { controls },
 };
-LargeChart.parameters = { controls: { include: [...controlInclude] } };

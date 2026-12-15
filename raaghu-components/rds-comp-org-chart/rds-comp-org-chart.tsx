@@ -1,37 +1,31 @@
 import {
+  memo,
   useCallback,
+  useMemo,
   useState,
   type HTMLAttributes,
   type ReactNode,
   type Ref,
   type SyntheticEvent,
 } from 'react';
-import { Box, type SxProps, type Theme } from '@mui/material';
 import clsx from 'clsx';
 import RdsAvatar from '../../raaghu-elements/rds-avatar/rds-avatar';
+import RdsBox, { type RdsBoxProps } from '../../raaghu-elements/rds-box/rds-box';
 import RdsTypography from '../../raaghu-elements/rds-typography/rds-typography';
 import './rds-comp-org-chart.scss';
 
 export interface RdsCompOrgChartNodeData {
-  /** Avatar image URL. */
   image?: string;
-  /** Display name (falls back to `label`). */
   name?: string;
-  /** Job title under the name. */
   title?: string;
   [key: string]: unknown;
 }
 
 export interface RdsCompOrgChartNode {
-  /** Stable id for selection and collapse. */
   key?: string;
-  /** Node label. */
   label: string;
-  /** Extra fields for the default or custom template. */
   data?: RdsCompOrgChartNodeData;
-  /** Child nodes. */
   children?: RdsCompOrgChartNode[];
-  /** When `false`, the node cannot be selected. @default true */
   selectable?: boolean;
 }
 
@@ -43,25 +37,15 @@ export interface RdsCompOrgChartSelectionChangeEvent {
 }
 
 export interface RdsCompOrgChartProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-  /** Hierarchical data (single root or list of roots). */
   value?: RdsCompOrgChartNode | RdsCompOrgChartNode[] | null;
-  /** Selection behavior. Omit to disable selection. */
   selectionMode?: RdsCompOrgChartSelectionMode;
-  /** Controlled selection. */
   selection?: RdsCompOrgChartNode | RdsCompOrgChartNode[] | null;
-  /** Fires when selection changes. */
   onSelectionChange?: (event: RdsCompOrgChartSelectionChangeEvent) => void;
-  /** Custom node renderer. Defaults to avatar + name + title. */
   nodeTemplate?: (node: RdsCompOrgChartNode) => ReactNode;
-  /** Show expand/collapse for nodes with children. @default false */
   collapsible?: boolean;
-  /** Controlled collapsed map (`key → true` means collapsed). */
   collapsedKeys?: Record<string, boolean>;
-  /** Fires when a node is expanded or collapsed. */
   onCollapsedChange?: (collapsedKeys: Record<string, boolean>) => void;
-  /** MUI system styles on the root. */
-  sx?: SxProps<Theme>;
-  /** Ref to the root element. */
+  sx?: RdsBoxProps['sx'];
   ref?: Ref<HTMLDivElement>;
 }
 
@@ -98,17 +82,17 @@ const initialsFrom = (name: string) =>
     .slice(0, 2)
     .toUpperCase();
 
-const DefaultNodeContent = ({ node }: { node: RdsCompOrgChartNode }) => {
+const DefaultNodeContent = memo(({ node }: { node: RdsCompOrgChartNode }) => {
   const name = node.data?.name ?? node.label;
   const title = typeof node.data?.title === 'string' ? node.data.title : undefined;
   const image = typeof node.data?.image === 'string' ? node.data.image : undefined;
 
   return (
-    <Box className="rds-comp-org-chart__card">
+    <div className="rds-comp-org-chart__card">
       <RdsAvatar src={image} alt={name} size="small">
         {!image ? initialsFrom(name) : null}
       </RdsAvatar>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 'var(--rds-spacing-xs)' }}>
+      <div className="rds-comp-org-chart__meta">
         <RdsTypography variant="subtitle2" component="span">
           {name}
         </RdsTypography>
@@ -117,10 +101,11 @@ const DefaultNodeContent = ({ node }: { node: RdsCompOrgChartNode }) => {
             {title}
           </RdsTypography>
         ) : null}
-      </Box>
-    </Box>
+      </div>
+    </div>
   );
-};
+});
+DefaultNodeContent.displayName = 'RdsCompOrgChartDefaultNodeContent';
 
 interface OrgBranchProps {
   node: RdsCompOrgChartNode;
@@ -135,7 +120,7 @@ interface OrgBranchProps {
   onToggleCollapse: (event: SyntheticEvent, key: string) => void;
 }
 
-const OrgBranch = ({
+const OrgBranch = memo(({
   node,
   path,
   isRoot = false,
@@ -157,15 +142,15 @@ const OrgBranch = ({
   const content = nodeTemplate ? nodeTemplate(node) : <DefaultNodeContent node={node} />;
 
   return (
-    <Box
+    <div
       className={clsx(
         'rds-comp-org-chart__branch',
         !isRoot && 'rds-comp-org-chart__branch--c',
       )}
     >
-      {!isRoot && <Box className="rds-comp-org-chart__line" aria-hidden />}
+      {!isRoot && <div className="rds-comp-org-chart__line" aria-hidden />}
 
-      <Box
+      <div
         className={clsx(
           'rds-comp-org-chart__node',
           selected && 'rds-comp-org-chart__node--selected',
@@ -188,8 +173,7 @@ const OrgBranch = ({
       >
         {content}
         {collapsible && hasChildren && (
-          <Box
-            component="button"
+          <button
             type="button"
             className="rds-comp-org-chart__toggle"
             aria-expanded={!collapsed}
@@ -200,14 +184,14 @@ const OrgBranch = ({
             }}
           >
             {collapsed ? '+' : '−'}
-          </Box>
+          </button>
         )}
-      </Box>
+      </div>
 
       {showChildren && (
         <>
-          <Box className="rds-comp-org-chart__line" aria-hidden />
-          <Box className="rds-comp-org-chart__children">
+          <div className="rds-comp-org-chart__line" aria-hidden />
+          <div className="rds-comp-org-chart__children">
             {children.map((child, index) => (
               <OrgBranch
                 key={nodeKey(child, `${path}-${index}`)}
@@ -222,12 +206,13 @@ const OrgBranch = ({
                 onToggleCollapse={onToggleCollapse}
               />
             ))}
-          </Box>
+          </div>
         </>
       )}
-    </Box>
+    </div>
   );
-};
+});
+OrgBranch.displayName = 'RdsCompOrgChartBranch';
 
 const RdsCompOrgChart = ({
   value,
@@ -243,7 +228,7 @@ const RdsCompOrgChart = ({
   ref,
   ...rest
 }: RdsCompOrgChartProps) => {
-  const roots = toRoots(value);
+  const roots = useMemo(() => toRoots(value), [value]);
   const [uncontrolledCollapsed, setUncontrolledCollapsed] = useState<Record<string, boolean>>({});
   const collapsedKeys = collapsedKeysProp ?? uncontrolledCollapsed;
 
@@ -276,15 +261,17 @@ const RdsCompOrgChart = ({
 
       const current = Array.isArray(selection) ? selection : selection ? [selection] : [];
       const exists = current.some((item) => sameNode(item, node));
-      const next = exists ? current.filter((item) => !sameNode(item, node)) : [...current, node];
+      const next = exists
+        ? current.filter((item) => !sameNode(item, node))
+        : [...current, node];
       onSelectionChange({ originalEvent: event, value: next });
     },
     [selectionMode, selection, onSelectionChange],
   );
 
   return (
-    <Box {...rest} ref={ref} className={clsx('rds-comp-org-chart', className)} sx={sx}>
-      <Box className="rds-comp-org-chart__tree">
+    <RdsBox {...rest} ref={ref} className={clsx('rds-comp-org-chart', className)} sx={sx}>
+      <div className="rds-comp-org-chart__tree">
         {roots.map((root, index) => (
           <OrgBranch
             key={nodeKey(root, String(index))}
@@ -300,13 +287,17 @@ const RdsCompOrgChart = ({
             onToggleCollapse={handleToggleCollapse}
           />
         ))}
-      </Box>
+      </div>
       {roots.length === 0 && (
-        <RdsTypography variant="body2" color="text.secondary" sx={{ p: 'var(--rds-spacing-md)' }}>
+        <RdsTypography
+          variant="body2"
+          color="text.secondary"
+          className="rds-comp-org-chart__empty"
+        >
           No organization data
         </RdsTypography>
       )}
-    </Box>
+    </RdsBox>
   );
 };
 
