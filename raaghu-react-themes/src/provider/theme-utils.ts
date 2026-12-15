@@ -5,6 +5,7 @@
  */
 
 import { injectTokens, type RdsBrandOverrides } from '../../tokens/build-rds-css-vars';
+import { isDarkMode } from './dark-mode';
 
 /**
  * Supported theme modes for the Raaghu Design System.
@@ -108,21 +109,7 @@ export function safeSetItem(key: string, value: string): void {
  * Returns true when the document is in dark mode.
  * Checks data-theme and legacy body/html class patterns.
  */
-export function isDarkMode(): boolean {
-  if (typeof document === 'undefined') return false;
-
-  const htmlTheme = document.documentElement.getAttribute('data-theme');
-  const bodyTheme = document.body.getAttribute('data-theme');
-
-  return (
-    htmlTheme === 'dark' ||
-    bodyTheme === 'dark' ||
-    document.documentElement.classList.contains('rds-theme--dark') ||
-    document.body.classList.contains('dark-theme') ||
-    document.body.classList.contains('theme-dark') ||
-    document.documentElement.classList.contains('theme-dark')
-  );
-}
+export { isDarkMode };
 
 /**
  * Applies theme to the DOM so runtime --rds-* tokens and MUI stay in sync.

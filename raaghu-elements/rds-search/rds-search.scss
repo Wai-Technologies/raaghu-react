@@ -79,6 +79,15 @@
     opacity: 1;
   }
 
+  .MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline,
+  .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+    box-shadow: none;
+  }
+
+  .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+    border-width: var(--rds-border-width-thin);
+  }
+
   
   &--row {
     .rds-search__input {

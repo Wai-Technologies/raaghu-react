@@ -28,7 +28,7 @@ export function App() {
 }
 ```
 
-- Import from the package root, except components that need a specialised library: they come from a subpath and need that library installed. `@waiin/raaghu-react/charts` (`chart.js`), `/date` (`RdsCompDatepicker`, `RdsCompContribution`; `@mui/x-date-pickers` + `dayjs`), `/editor` (`RdsCompTextEditor`; `lexical` + `@lexical/*`), `/kanban` (`@dnd-kit/*`), `/timeline` (`RdsTimeline`; `@mui/lab`), `/video` (`react-player`), `/map` (`react-svg-worldmap`), `/lottie` (`lottieAnimationRenderer` for `RdsCompEmptyState`; `lottie-react`). `docs/ai/components.json` gives each component's import line and `requires` list.
+- Import from the package root, except components that need a specialised library: they come from a subpath and need that library installed. `@waiin/raaghu-react/charts` (`chart.js` for 2D charts; `RdsCompDoughnutChart3D` is Canvas 2D and needs no extra peer), `/charts-3d` (`RdsComp3DPieChart`, `RdsComp3DPyramidChart`; `three` + `@react-three/fiber`), `/date` (`RdsCompDatepicker`, `RdsCompContribution`; `@mui/x-date-pickers` + `dayjs`), `/editor` (`RdsCompTextEditor`; `lexical` + `@lexical/*`), `/kanban` (`@dnd-kit/*`), `/timeline` (`RdsTimeline`; `@mui/lab`), `/video` (`react-player`), `/map` (`react-svg-worldmap`), `/lottie` (`lottieAnimationRenderer` for `RdsCompEmptyState`; `lottie-react`), `/treegrid` (`RdsTreeGrid`; `@dnd-kit/core`, plus `exceljs` / `jspdf` + `jspdf-autotable` only for Excel / PDF export). `docs/ai/components.json` gives each component's import line and `requires` list.
 - Wrap the app once in `RaaghuThemeProvider`; it injects the `--rds-*` variables and switches light/dark.
 - React 19 only: pass `ref` as a normal prop (no `forwardRef`).
 - Components forward `className`, `sx`, `ref` and other DOM props to their root.
@@ -88,7 +88,6 @@ Each folder holds `rds-x.tsx`, `rds-x.scss`, `rds-x.stories.tsx`, `rds-x.test.ts
 - Interface name: `Rds{Name}Props` (elements) / `RdsComp{Name}Props` (components), exported from the barrel with `export type`.
 - Names: `disabled`, `required`, `open`/`defaultOpen`, `value`/`defaultValue`, `variant`, `size: 'small' | 'medium' | 'large'`, `color` from the MUI palette, `orientation`, `placement`, `severity`, `children` for content.
 - Renames are additive: keep the old prop, mark it `/** @deprecated Use \`x\`. */` and call `warnDeprecatedProp` from `raaghu-elements/shared/utils/deprecation.ts`.
-- Document every public prop with a `/** */` comment, including `@default` when it has one.
 
 ### Checks
 

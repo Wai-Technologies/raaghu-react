@@ -75,14 +75,5 @@
         background-color: var(--rds-success-dark);
       }
     }
-
-    &.MuiFab-info {
-      background-color: var(--rds-info-main);
-      color: var(--rds-neutral-0);
-
-      &:hover {
-        background-color: var(--rds-info-dark);
-      }
-    }
   }
 }

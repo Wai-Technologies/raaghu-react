@@ -76,6 +76,7 @@ function sharedCssVars(): Record<string, string> {
     '--rds-breakpoint-400': extendedBreakpointTokens['400'],
     '--rds-breakpoint-420': extendedBreakpointTokens['420'],
     '--rds-breakpoint-430': extendedBreakpointTokens['430'],
+    '--rds-breakpoint-480': extendedBreakpointTokens['480'],
     '--rds-breakpoint-514': extendedBreakpointTokens['514'],
     '--rds-breakpoint-568': extendedBreakpointTokens['568'],
     '--rds-breakpoint-576': extendedBreakpointTokens['576'],
@@ -490,6 +491,34 @@ function sharedCssVars(): Record<string, string> {
     '--rds-comp-chart-bar-default-height': componentTokens.chart?.bar?.defaultHeight || '76vh',
     '--rds-comp-chart-bar-tablet-height': componentTokens.chart?.bar?.tabletHeight || '600px',
     '--rds-comp-chart-pie-height': componentTokens.chart?.bar?.pieHeight || '335px',
+    '--rds-comp-chart-bar-historic-height':
+      componentTokens.chart?.bar?.historicHeight || '400px',
+    '--rds-comp-chart-bar-historic-mobile-height':
+      componentTokens.chart?.bar?.historicMobileHeight || '460px',
+    '--rds-comp-chart-doughnut-3d-height-sm':
+      componentTokens.chart?.doughnut3d?.heightSm || '240px',
+    '--rds-comp-chart-doughnut-3d-height-md':
+      componentTokens.chart?.doughnut3d?.heightMd || '300px',
+    '--rds-comp-chart-doughnut-3d-height-lg':
+      componentTokens.chart?.doughnut3d?.heightLg || '360px',
+    '--rds-comp-chart-3d-pie-height': componentTokens.chart?.pie3d?.height,
+    '--rds-comp-chart-3d-pie-height-small': componentTokens.chart?.pie3d?.heightSmall,
+    '--rds-comp-chart-3d-pie-height-large': componentTokens.chart?.pie3d?.heightLarge,
+    '--rds-comp-chart-3d-pie-docs-frame-height': componentTokens.chart?.pie3d?.docsFrameHeight,
+    '--rds-comp-chart-3d-pie-mobile-small': componentTokens.chart?.pie3d?.mobileSmall,
+    '--rds-comp-chart-3d-pie-mobile-medium': componentTokens.chart?.pie3d?.mobileMedium,
+    '--rds-comp-chart-3d-pie-mobile-large-width': componentTokens.chart?.pie3d?.mobileLargeWidth,
+    '--rds-comp-chart-3d-pie-mobile-large-height': componentTokens.chart?.pie3d?.mobileLargeHeight,
+    '--rds-comp-chart-3d-pyramid-height': componentTokens.chart?.pyramid3d?.height,
+    '--rds-comp-chart-3d-pyramid-height-small': componentTokens.chart?.pyramid3d?.heightSmall,
+    '--rds-comp-chart-3d-pyramid-height-large': componentTokens.chart?.pyramid3d?.heightLarge,
+    '--rds-comp-chart-3d-pyramid-max-width': componentTokens.chart?.pyramid3d?.maxWidth,
+    '--rds-comp-chart-3d-pyramid-docs-frame-height': componentTokens.chart?.pyramid3d?.docsFrameHeight,
+    '--rds-comp-chart-3d-pyramid-mobile-small': componentTokens.chart?.pyramid3d?.mobileSmall,
+    '--rds-comp-chart-3d-pyramid-mobile-medium': componentTokens.chart?.pyramid3d?.mobileMedium,
+    '--rds-comp-chart-3d-pyramid-mobile-large-width': componentTokens.chart?.pyramid3d?.mobileLargeWidth,
+    '--rds-comp-chart-3d-pyramid-mobile-large-height': componentTokens.chart?.pyramid3d?.mobileLargeHeight,
+    '--rds-comp-chart-3d-pyramid-label-max-width': componentTokens.chart?.pyramid3d?.labelMaxWidth,
     '--rds-comp-chart-bar-ds1-bg': componentTokens.chart?.bar?.dataset?.ds1Bg,
     '--rds-comp-chart-bar-ds1-border': componentTokens.chart?.bar?.dataset?.ds1Border,
     '--rds-comp-chart-bar-ds2-bg': componentTokens.chart?.bar?.dataset?.ds2Bg,
@@ -497,6 +526,10 @@ function sharedCssVars(): Record<string, string> {
     '--rds-comp-chart-bar-dataset-bg': componentTokens.chart?.bar?.dataset?.datasetBg,
     '--rds-comp-chart-bar-dataset-border': componentTokens.chart?.bar?.dataset?.datasetBorder,
     '--rds-comp-chart-boolean-size': componentTokens.chart?.boolean?.size || '20vh',
+    '--rds-comp-chart-cylinder-3d-height':
+      componentTokens.chart?.cylinder3d?.height || '400px',
+    '--rds-comp-chart-cylinder-3d-height-mobile':
+      componentTokens.chart?.cylinder3d?.heightMobile || '340px',
     '--rds-table-sticky-max-height': componentTokens.table?.stickyMaxHeight || '440px',
     '--rds-table-actions-width': componentTokens.table?.actionsWidth || '120px',
     '--rds-table-checkbox-size': componentTokens.table?.checkbox?.size || '18px',

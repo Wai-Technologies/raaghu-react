@@ -89,7 +89,7 @@ check('Node ESM import + SSR', esm.status === 0, esm.status === 0 ? '' : esm.std
 const cjs = run(process.execPath, ['-e', ssrScript('cjs')], app);
 check('Node CJS require + SSR', cjs.status === 0, cjs.status === 0 ? '' : cjs.stderr.split('\n').find(Boolean));
 
-for (const [subpath, peer] of [['charts', 'chart.js'], ['editor', 'lexical'], ['kanban', '@dnd-kit/core'], ['timeline', '@mui/lab']]) {
+for (const [subpath, peer] of [['charts', 'chart.js'], ['editor', 'lexical'], ['kanban', '@dnd-kit/core'], ['timeline', '@mui/lab'], ['treegrid', '@dnd-kit/core']]) {
   const sub = run(process.execPath, ['--input-type=module', '-e', `await import('@waiin/raaghu-react/${subpath}')`], app);
   const message = `${sub.stderr}`;
   check(`/${subpath} fails fast without ${peer}`, sub.status !== 0 && message.includes(peer), message.split('\n').find((l) => l.includes('Cannot find')) ?? '');

@@ -1,0 +1,201 @@
+@use '../../raaghu-react-themes/tokens/breakpoints' as bp;
+
+.rds-comp-chart-3d-pie {
+	display: block;
+	position: relative;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+
+	&--small &__canvas {
+		height: var(--rds-comp-chart-3d-pie-size, var(--rds-comp-chart-3d-pie-height-small));
+	}
+
+	&--large &__canvas {
+		height: var(--rds-comp-chart-3d-pie-size, var(--rds-comp-chart-3d-pie-height-large));
+	}
+
+	&__canvas {
+		position: relative;
+		width: 100%;
+		max-width: 100%;
+		height: var(--rds-comp-chart-3d-pie-size, var(--rds-comp-chart-3d-pie-height));
+
+		@include bp.down(sm) {
+			width: 100%;
+			height: auto;
+			aspect-ratio: 1;
+			max-height: var(--rds-comp-chart-3d-pie-size, var(--rds-comp-chart-3d-pie-height));
+			overflow: hidden;
+		}
+
+		&--pointer {
+			cursor: pointer;
+		}
+	}
+
+	@include bp.down(sm) {
+		&--small &__canvas {
+			width: var(--rds-comp-chart-3d-pie-mobile-small);
+			height: var(--rds-comp-chart-3d-pie-mobile-small);
+			margin-inline: auto;
+		}
+
+		&--medium &__canvas {
+			width: var(--rds-comp-chart-3d-pie-mobile-medium);
+			height: var(--rds-comp-chart-3d-pie-mobile-medium);
+			margin-inline: auto;
+		}
+
+		&--large &__canvas {
+			width: var(--rds-comp-chart-3d-pie-mobile-large-width);
+			height: var(--rds-comp-chart-3d-pie-mobile-large-height);
+			margin-inline: auto;
+		}
+	}
+
+	&__tooltip {
+		position: absolute;
+		top: var(--rds-spacing-0);
+		left: var(--rds-spacing-0);
+		z-index: var(--rds-z-index-layer-1);
+		padding: var(--rds-spacing-xs) calc(3 * var(--rds-spacing-xs));
+		border-radius: var(--rds-border-radius-sm);
+		background: var(--rds-tooltip-bg);
+		box-shadow: var(--rds-elevation-2);
+		color: var(--rds-tooltip-color);
+		font-size: var(--rds-font-size-sm);
+		white-space: nowrap;
+		pointer-events: none;
+
+		&::before {
+			content: '';
+			position: absolute;
+			top: var(--rds-comp-chart-3d-pie-tooltip-arrow-y, 50%);
+			width: var(--rds-spacing-sm);
+			height: var(--rds-spacing-sm);
+			background: var(--rds-tooltip-bg);
+			transform: translateY(-50%) rotate(45deg);
+		}
+
+		&[data-side='right']::before {
+			left: calc(-0.5 * var(--rds-spacing-sm));
+		}
+
+		&[data-side='left']::before {
+			right: calc(-0.5 * var(--rds-spacing-sm));
+		}
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	&__title {
+		margin: var(--rds-spacing-0) var(--rds-spacing-0) var(--rds-spacing-lg);
+		color: var(--rds-text-primary);
+		font-size: var(--rds-font-size-sm);
+		font-weight: var(--rds-font-weight-bold);
+		text-align: center;
+
+		&--with-subtitle {
+			margin-bottom: var(--rds-spacing-xs);
+		}
+	}
+
+	&__subtitle {
+		margin: var(--rds-spacing-0) var(--rds-spacing-0) var(--rds-spacing-lg);
+		color: var(--rds-text-secondary);
+		font-size: var(--rds-font-size-xs);
+		text-align: center;
+
+		a {
+			color: var(--rds-primary-main);
+		}
+	}
+
+	&__legend {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		max-width: 100%;
+		gap: var(--rds-spacing-md);
+		margin: var(--rds-spacing-0) var(--rds-spacing-0) var(--rds-spacing-md);
+		padding: var(--rds-spacing-0);
+		list-style: none;
+	}
+
+	&__legend-item {
+		display: flex;
+		align-items: center;
+		gap: var(--rds-spacing-xs);
+		color: var(--rds-text-primary);
+		font-size: var(--rds-font-size-sm);
+	}
+
+	&__swatch {
+		flex-shrink: 0;
+		width: var(--rds-spacing-3);
+		height: var(--rds-spacing-3);
+		border-radius: var(--rds-border-radius-full);
+	}
+
+	&__slice-labels {
+		position: absolute;
+		top: var(--rds-spacing-0);
+		right: var(--rds-spacing-0);
+		bottom: var(--rds-spacing-0);
+		left: var(--rds-spacing-0);
+		pointer-events: none;
+	}
+
+	&__slice {
+		display: contents;
+	}
+
+	&__slice-leader {
+		position: absolute;
+		top: var(--rds-spacing-0);
+		left: var(--rds-spacing-0);
+		height: var(--rds-border-width-thin);
+		transform-origin: left center;
+	}
+
+	&__slice-stub {
+		position: absolute;
+		top: var(--rds-spacing-0);
+		left: var(--rds-spacing-0);
+		height: var(--rds-border-width-thin);
+	}
+
+	&__slice-label {
+		position: absolute;
+		top: var(--rds-spacing-0);
+		left: var(--rds-spacing-0);
+		color: var(--rds-text-primary);
+		font-size: var(--rds-font-size-sm);
+		font-weight: var(--rds-font-weight-semibold);
+		white-space: nowrap;
+
+		@include bp.down(sm) {
+			font-size: var(--rds-font-size-2xs);
+		}
+	}
+
+	&__tooltip-title {
+		font-weight: var(--rds-font-weight-semibold);
+	}
+
+	&__tooltip-body {
+		display: flex;
+		align-items: center;
+		gap: var(--rds-spacing-xs);
+	}
+
+	&__tooltip-swatch {
+		flex-shrink: 0;
+		width: var(--rds-spacing-compact);
+		height: var(--rds-spacing-compact);
+		border-radius: var(--rds-border-radius-xs);
+	}
+}

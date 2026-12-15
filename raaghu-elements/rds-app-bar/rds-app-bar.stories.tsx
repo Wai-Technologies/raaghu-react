@@ -803,7 +803,7 @@ const DynamicTemplate = (args: any) => {
         endSlot: (
           <div className="rds-appbar-tabs-container" style={{ display: 'flex', alignItems: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div className="rds-dashboard-top-icons" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div className="rds-dashboard-top-icons">
                 <ThemeMenuIcon showDropdown={false} />
                 <div className="rds-appbar-separator" />
                 <ChatBubbleIconSmall />

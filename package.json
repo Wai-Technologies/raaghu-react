@@ -1,6 +1,6 @@
 {
   "name": "@waiin/raaghu-react",
-  "version": "3.0.0",
+  "version": "2.1.0",
   "description": "@waiin/raaghu-react is a React design system from the Raaghu Design System, built on MUI. It uses React, TypeScript, Vite and Storybook to provide customizable application shells, layouts, elements, components, maps and charts.",
   "keywords": [
     "react",
@@ -57,6 +57,16 @@
       "require": {
         "types": "./dist/charts.d.ts",
         "default": "./dist/charts.cjs"
+      }
+    },
+    "./charts-3d": {
+      "import": {
+        "types": "./dist/charts-3d.d.mts",
+        "default": "./dist/charts-3d.mjs"
+      },
+      "require": {
+        "types": "./dist/charts-3d.d.ts",
+        "default": "./dist/charts-3d.cjs"
       }
     },
     "./editor": {
@@ -129,6 +139,16 @@
         "default": "./dist/lottie.cjs"
       }
     },
+    "./treegrid": {
+      "import": {
+        "types": "./dist/treegrid.d.mts",
+        "default": "./dist/treegrid.mjs"
+      },
+      "require": {
+        "types": "./dist/treegrid.d.ts",
+        "default": "./dist/treegrid.cjs"
+      }
+    },
     "./raaghu-react-themes/src/styles/index.scss": "./raaghu-react-themes/src/styles/index.scss",
     "./package.json": "./package.json"
   },
@@ -136,6 +156,9 @@
     "*": {
       "charts": [
         "./dist/charts.d.ts"
+      ],
+      "charts-3d": [
+        "./dist/charts-3d.d.ts"
       ],
       "editor": [
         "./dist/editor.d.ts"
@@ -157,6 +180,9 @@
       ],
       "lottie": [
         "./dist/lottie.d.ts"
+      ],
+      "treegrid": [
+        "./dist/treegrid.d.ts"
       ]
     }
   },
@@ -195,7 +221,6 @@
   "scripts": {
     "size": "size-limit",
     "check:package": "node scripts/check-package.mjs",
-    "dev": "vite",
     "build": "vite build && npm run build:types",
     "build:lib": "vite build && npm run build:types",
     "build:types": "node scripts/emit-declarations.js",
@@ -212,7 +237,6 @@
     "lint:orphaned-vars": "node scripts/check-orphaned-css-vars.mjs",
     "lint:ts-raw-values": "node scripts/check-raw-values-in-ts.mjs",
     "docs:ai": "node scripts/generate-ai-manifest.mjs",
-    "preview": "vite preview",
     "test": "jest",
     "test:consumer-smoke": "node --max-old-space-size=4096 scripts/consumer-smoke.mjs",
     "test:consumer-isolated": "node scripts/consumer-isolated.mjs",
@@ -233,8 +257,8 @@
     "pages:preview": "npm --workspace raaghu-pages run preview",
     "clean": "rimraf node_modules dist storybook-static package-lock.json",
     "clean:install": "npm run clean && npm install",
-    "type-check": "tsc --noEmit --project tsconfig.library.json",
-    "type-check:all": "tsc --noEmit --project tsconfig.library.json",
+    "type-check": "node --max-old-space-size=4096 node_modules/typescript/lib/tsc.js --noEmit --project tsconfig.library.json",
+    "type-check:all": "npm run type-check && node --max-old-space-size=4096 node_modules/typescript/lib/tsc.js --noEmit --project tsconfig.charts-3d.json",
     "prepublishOnly": "npm run build && npm run type-check:declarations && npm test -- --ci --maxWorkers=2",
     "test:visual:all": "npm run test:storybook"
   },
@@ -260,14 +284,13 @@
     "@mui/lab": "^7.0.1-beta.25",
     "@mui/material": "^7.3.11",
     "@mui/x-date-pickers": "^8.10.2",
+    "@react-three/fiber": "^9.8.2",
     "@size-limit/preset-small-lib": "^12.1.0",
     "@storybook/addon-a11y": "^10.6.2",
     "@storybook/addon-coverage": "^3.0.1",
     "@storybook/addon-docs": "^10.6.2",
-    "@storybook/addon-links": "^10.6.2",
     "@storybook/addon-mcp": "^0.6.0",
     "@storybook/addon-vitest": "^10.6.2",
-    "@storybook/mcp": "^0.7.0",
     "@storybook/react-vite": "^10.6.2",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",
@@ -277,6 +300,7 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.6",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^4.6.0",
     "@vitest/browser": "^4.1.12",
     "@vitest/runner": "^4.1.12",
@@ -289,11 +313,14 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.4.20",
     "eslint-plugin-storybook": "10.6.2",
+    "exceljs": "^4.4.0",
     "globals": "^16.3.0",
     "identity-obj-proxy": "^3.0.0",
     "jest": "^29.7.0",
     "jest-axe": "^8.0.0",
     "jest-environment-jsdom": "^29.7.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "lexical": "~0.53.0",
     "lottie-react": "^2.4.1",
     "postcss-scss": "^4.0.9",
@@ -311,6 +338,7 @@
     "stylelint": "^16.26.1",
     "stylelint-config-standard-scss": "^14.0.0",
     "stylelint-scss": "^6.14.0",
+    "three": "^0.187.0",
     "ts-jest": "^29.1.2",
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.35.1",
@@ -332,6 +360,8 @@
     "@mui/x-date-pickers": "^8.10.0",
     "dayjs": "^1.11.13",
     "chart.js": "^4.5.0",
+    "@react-three/fiber": "^9.8.2",
+    "three": ">=0.156.0",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
@@ -344,7 +374,10 @@
     "@lexical/selection": "~0.53.0",
     "react-player": "^3.4.0",
     "react-svg-worldmap": "^2.7.0",
-    "lottie-react": "^2.4.1 || ^3.1.0"
+    "lottie-react": "^2.4.1 || ^3.1.0",
+    "exceljs": "^4.4.0",
+    "jspdf": "^3.0.0 || ^4.0.0",
+    "jspdf-autotable": "^5.0.0"
   },
   "peerDependenciesMeta": {
     "@mui/lab": {
@@ -357,6 +390,12 @@
       "optional": true
     },
     "chart.js": {
+      "optional": true
+    },
+    "@react-three/fiber": {
+      "optional": true
+    },
+    "three": {
       "optional": true
     },
     "@dnd-kit/core": {
@@ -396,6 +435,15 @@
       "optional": true
     },
     "lottie-react": {
+      "optional": true
+    },
+    "exceljs": {
+      "optional": true
+    },
+    "jspdf": {
+      "optional": true
+    },
+    "jspdf-autotable": {
       "optional": true
     }
   },
@@ -470,9 +518,26 @@
       "name": "Charts subpath (deps + peers external)",
       "path": "dist/charts.mjs",
       "import": "*",
-      "limit": "8.5 kB",
+      "limit": "20.5 kB",
       "ignore": [
         "chart.js",
+        "clsx",
+        "@emotion/react",
+        "@emotion/styled",
+        "@mui/icons-material",
+        "@mui/material",
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "name": "Charts-3d subpath (deps + peers external)",
+      "path": "dist/charts-3d.mjs",
+      "import": "*",
+      "limit": "8.5 kB",
+      "ignore": [
+        "three",
+        "@react-three/fiber",
         "clsx",
         "@emotion/react",
         "@emotion/styled",

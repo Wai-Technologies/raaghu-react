@@ -15,13 +15,20 @@ const BARRELS = [
   ['component', 'raaghu-components/index.ts'],
   ['layout', 'raaghu-layouts/index.ts'],
   ['component', 'charts.ts', 'charts', ['chart.js']],
+  ['component', 'charts-3d.ts', 'charts-3d', ['three', '@react-three/fiber']],
   ['component', 'date.ts', 'date', ['@mui/x-date-pickers', 'dayjs']],
   ['component', 'editor.ts', 'editor', ['lexical', '@lexical/react', '@lexical/rich-text', '@lexical/list', '@lexical/link', '@lexical/html', '@lexical/selection']],
   ['component', 'kanban.ts', 'kanban', ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities']],
   ['element', 'timeline.ts', 'timeline', ['@mui/lab']],
   ['component', 'video.ts', 'video', ['react-player']],
   ['component', 'map.ts', 'map', ['react-svg-worldmap']],
+  ['component', 'treegrid.ts', 'treegrid', ['@dnd-kit/core', 'exceljs', 'jspdf', 'jspdf-autotable']],
 ];
+/** Per-export peer overrides when a charts barrel entry needs a different engine. */
+const PEER_OVERRIDES = {
+  // Canvas 2D — no extra peer (still listed under /charts).
+  RdsCompDoughnutChart3D: [],
+};
 const EXPORT_RE = /export\s*\{\s*default\s+as\s+(\w+)\s*(?:,[^}]*)?\}\s*from\s*['"](\.[^'"]+)['"]/g;
 
 function readExports() {
@@ -35,7 +42,15 @@ function readExports() {
       if (deprecated.has(name)) continue;
       const base = path.join(path.dirname(path.join(ROOT, barrel)), rel);
       const file = ['.tsx', '.ts', '/index.tsx', '/index.ts'].map((ext) => base + ext).find(fs.existsSync);
-      if (file) entries.push({ kind, name, file, subpath, peers });
+      if (file) {
+        entries.push({
+          kind,
+          name,
+          file,
+          subpath,
+          peers: PEER_OVERRIDES[name] ?? peers,
+        });
+      }
     }
   }
   return entries;
@@ -85,7 +100,7 @@ function generateComponents() {
       name,
       kind,
       import: `import { ${name} } from '${pkg.name}${subpath ? `/${subpath}` : ''}';`,
-      ...(peers ? { requires: peers } : {}),
+      ...(peers?.length ? { requires: peers } : {}),
       source: rel,
       ...(doc?.description ? { description: doc.description } : {}),
       ...(muiBase.length ? { inheritsFrom: muiBase } : {}),

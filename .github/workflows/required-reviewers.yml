@@ -21,8 +21,8 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const author = context.payload.pull_request.user.login;
-            const userA = "sharmaamanwai";
-            const userB = "Aditya2091";
+            const userA = "VenuKG";
+            const userB = "BhakareAbhishek";
             let requiredReviewers = [];
             if (author === userA) {
               requiredReviewers.push(userB);

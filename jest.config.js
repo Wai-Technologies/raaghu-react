@@ -56,7 +56,7 @@ export default {
       },
       useESM: true
     }],
-    '^.+[\\\\/](lexical|@lexical[\\\\/][^\\\\/]+)[\\\\/].+\\.js$': ['ts-jest', {
+    '^.+[\\\\/](lexical|@lexical[\\\\/][^\\\\/]+|three)[\\\\/].+\\.js$': ['ts-jest', {
       tsconfig: {
         allowJs: true,
         isolatedModules: true,
@@ -67,7 +67,7 @@ export default {
       },
     }]
   },
-  transformIgnorePatterns: ['[\\\\/]node_modules[\\\\/](?!(lexical|@lexical)[\\\\/])'],
+  transformIgnorePatterns: ['[\\\\/]node_modules[\\\\/](?!(lexical|@lexical|three)[\\\\/])'],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx'],
   extensionsToTreatAsEsm: ['.ts', '.tsx'],
   testEnvironmentOptions: {

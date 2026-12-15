@@ -21,6 +21,8 @@ export interface RdsFabProps extends Omit<FabProps, 'component'> {
   placement?: RdsFabPlacement;
   /** @deprecated Use `placement` instead. */
   position?: RdsFabPlacement;
+  /** FAB color. `'info'` is deprecated; use `'primary'`. */
+  color?: FabProps['color'];
 }
 
 const POSITION_STYLES: Record<RdsFabPlacement, CSSProperties> = {
@@ -44,11 +46,14 @@ const RdsFab = ({
   placement,
   position,
   sx,
+  color: colorProp,
   'aria-label': ariaLabel,
   ...props
 }: RdsFabProps) => {
   if (icon !== undefined) warnDeprecatedProp('RdsFab', 'icon', '`startIcon`');
   if (position !== undefined) warnDeprecatedProp('RdsFab', 'position', '`placement`');
+  if (colorProp === 'info') warnDeprecatedProp('RdsFab', 'color="info"', '`color: "primary"`');
+  const color = colorProp === 'info' ? 'primary' : colorProp;
   const resolvedPlacement = placement ?? position;
   const positionStyles = resolvedPlacement ? (POSITION_STYLES[resolvedPlacement] ?? {}) : {};
 
@@ -82,6 +87,7 @@ const RdsFab = ({
   return (
     <MuiFab
       {...props}
+      color={color}
       aria-label={accessibleName}
       sx={[positionStyles, ...(Array.isArray(sx) ? sx : [sx])]}
     >

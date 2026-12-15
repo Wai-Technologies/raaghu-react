@@ -1,3 +1,8 @@
+import { pie3dTokens } from './pie3d-tokens';
+import { pyramid3dTokens } from './pyramid3d-tokens';
+
+export { pie3dTokens, pyramid3dTokens };
+
 /**
  * Design Tokens for Raaghu Design System
  * These tokens define the foundation of the design system
@@ -464,6 +469,7 @@ export const breakpointTokens = {
   xl: '1536px',
 };
 
+
 const _componentTokensBase = {
   button: {
     height: {
@@ -558,12 +564,16 @@ const _componentTokensBase = {
     autocompleteMaxWidth: '260px',
   },
   chart: {
+    pie3d: pie3dTokens,
+    pyramid3d: pyramid3dTokens,
     bar: {
       barchart1Height: '65vh',
       histogramSize: '50px',
       defaultHeight: '76vh',
       tabletHeight: '600px',
       pieHeight: '335px',
+      historicHeight: '400px',
+      historicMobileHeight: '460px',
       dataset: {
         ds1Bg: '#4BC0C0',
         ds1Border: '#4BC0C0',
@@ -575,7 +585,16 @@ const _componentTokensBase = {
     },
     boolean: {
       size: '20vh'
-    }
+    },
+    cylinder3d: {
+      height: '400px',
+      heightMobile: '340px',
+    },
+    doughnut3d: {
+      heightSm: '240px',
+      heightMd: '300px',
+      heightLg: '360px',
+    },
   },
   accordion: {
     summary: {

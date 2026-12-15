@@ -80,13 +80,6 @@
     }
   }
 
-  &:disabled:not(.rds-button__loading) {
-    background-color: var(--rds-button-primary-bg-disabled);
-    color: var(--rds-button-primary-text-disabled);
-    cursor: not-allowed;
-    border-color: var(--rds-border-light);
-  }
-
   &__loading {
     pointer-events: none;
 
@@ -99,10 +92,13 @@
       }
 
       &.MuiButton-outlined {
+        background-color: var(--variant-outlinedBg);
         color: var(--variant-outlinedColor);
+        border-color: var(--variant-outlinedBorder);
       }
 
       &.MuiButton-text {
+        background-color: var(--variant-textBg);
         color: var(--variant-textColor);
       }
     }
@@ -177,6 +173,7 @@
     }
 
     &.MuiButton-contained:not(.MuiButton-colorPrimary) {
+      background-color: color-mix(in srgb, var(--variant-containedBg) 75%, black);
       box-shadow: var(--rds-elevation-1);
     }
 
@@ -195,6 +192,7 @@
 
     &.MuiButton-outlined:not(.rds-button__secondary) {
       background-color: transparent;
+      border-color: currentColor;
       box-shadow: none;
 
       &:hover {
@@ -223,7 +221,7 @@
     }
   }
 
-  &:disabled {
+  &:disabled:not(.rds-button__loading) {
     background-color: var(--rds-button-primary-bg-disabled);
     color: var(--rds-button-primary-text-disabled);
     cursor: not-allowed;

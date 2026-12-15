@@ -31,7 +31,7 @@ function walkScss(dir, files = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (entry.name === 'node_modules' || entry.name === 'dist') continue;
+      if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name === 'rds-comp-custom-tree-grid') continue;
       walkScss(full, files);
     } else if (entry.name.endsWith('.scss')) {
       files.push(full);

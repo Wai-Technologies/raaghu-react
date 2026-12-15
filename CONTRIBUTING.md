@@ -8,7 +8,7 @@ When contributing, please first discuss the change you wish to make via issue or
 
 ```bash
 npm install
-npm run dev       # start Vite dev server
+npm run pages     # start the raaghu-pages demo app
 npm run storybook # start Storybook on port 6006
 npm run test      # run Jest unit tests
 ```

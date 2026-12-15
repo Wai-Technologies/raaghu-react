@@ -45,6 +45,9 @@
   
   &__logo {
     height: auto;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
     
     &--collapse {
       max-width: var(--rds-sidebar-dim-2);
