@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
+import { watermarkTokens } from "../../raaghu-react-themes/tokens/watermark-tokens";
 import RdsWatermark from "./rds-watermark";
 import RdsBox from "../rds-box/rds-box";
 import RdsCard from "../rds-card/rds-card";
@@ -10,6 +11,11 @@ import { useRaaghuLogoSrc } from "../shared/hooks/useRaaghuLogoSrc";
 
 const DEFAULT_CONTENT = "Raaghu Design System";
 const MULTI_LINE_CONTENT = `${DEFAULT_CONTENT}\nInternal Only`;
+const tokenNum = (value: string): number => Number.parseFloat(value);
+const DEFAULT_ROTATE = tokenNum(watermarkTokens.rotate);
+const DEFAULT_FONT_SIZE = tokenNum(watermarkTokens.fontSize);
+const DEFAULT_OPACITY = tokenNum(watermarkTokens.opacity);
+const DEFAULT_GAP = tokenNum(watermarkTokens.gap);
 
 const SampleSurface = () => (
   <RdsBox
@@ -49,17 +55,43 @@ const meta: Meta<typeof RdsWatermark> = {
   },
   tags: ["autodocs", "stable"],
   args: {
-    gap: [100, 100],
-    offset: [50, 50],
+    gap: [DEFAULT_GAP, DEFAULT_GAP],
+    offset: [DEFAULT_GAP / 2, DEFAULT_GAP / 2],
   },
   argTypes: {
-    content: { control: "text" },
-    image: { control: "text" },
-    rotate: { control: { type: "number", min: -180, max: 180, step: 1 } },
-    gap: { control: "object" },
-    offset: { control: "object" },
-    fontSize: { control: { type: "number", min: 10, max: 48, step: 1 } },
-    opacity: { control: { type: "number", min: 0.05, max: 1, step: 0.05 } },
+    content: {
+      control: "text",
+      description: "Watermark text (string or multi-line).",
+    },
+    image: {
+      control: "text",
+      description: "Image URL for the watermark mark.",
+    },
+    rotate: {
+      control: { type: "number", min: -180, max: 180, step: 1 },
+      description: "Rotation in degrees.",
+    },
+    gap: {
+      control: "object",
+      description: "Horizontal and vertical gap `[x, y]` in px.",
+    },
+    offset: {
+      control: "object",
+      description: "Offset of the first mark `[x, y]` in px.",
+    },
+    fontSize: {
+      control: { type: "number", min: 10, max: 48, step: 1 },
+      description: "Text mark font size in px.",
+    },
+    opacity: {
+      control: { type: "number", min: 0.05, max: 1, step: 0.05 },
+      description: "Overlay opacity (0–1).",
+    },
+    className: { control: false, table: { disable: true } },
+    sx: { control: false, table: { disable: true } },
+    ref: { control: false, table: { disable: true } },
+    font: { control: false, table: { disable: true } },
+    onRemove: { control: false, table: { disable: true } },
   },
 };
 
@@ -69,9 +101,9 @@ type Story = StoryObj<typeof meta>;
 export const Text: Story = {
   args: {
     content: DEFAULT_CONTENT,
-    rotate: -22,
-    fontSize: 16,
-    opacity: 0.15,
+    rotate: DEFAULT_ROTATE,
+    fontSize: DEFAULT_FONT_SIZE,
+    opacity: DEFAULT_OPACITY,
     gap: [90, 50],
     offset: [50, 50],
   },
@@ -93,9 +125,9 @@ export const Text: Story = {
 export const MultiLineText: Story = {
   args: {
     content: MULTI_LINE_CONTENT,
-    rotate: -22,
-    fontSize: 16,
-    opacity: 0.15,
+    rotate: DEFAULT_ROTATE,
+    fontSize: DEFAULT_FONT_SIZE,
+    opacity: DEFAULT_OPACITY,
     gap: [100, 100],
     offset: [50, 50],
   },
@@ -114,7 +146,7 @@ export const Image: Story = {
   },
   args: {
     image: RAAGHU_LOGO_LIGHT_URL,
-    rotate: -22,
+    rotate: DEFAULT_ROTATE,
     gap: [200, 48],
     opacity: 0.4,
     offset: [100, 24],
@@ -167,10 +199,10 @@ export const OverCardOrTable: Story = {
   },
   args: {
     content: DEFAULT_CONTENT,
-    rotate: -22,
+    rotate: DEFAULT_ROTATE,
     gap: [100, 40],
     fontSize: 15,
-    opacity: 0.15,
+    opacity: DEFAULT_OPACITY,
     offset: [50, 20],
   },
   render: (args) => {

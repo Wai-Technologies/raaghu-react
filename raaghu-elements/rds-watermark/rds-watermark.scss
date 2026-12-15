@@ -25,7 +25,8 @@
     overflow: hidden;
     pointer-events: none;
     user-select: none;
-    z-index: var(--rds-z-index-raised);
+    opacity: var(--rds-watermark-opacity, 1);
+    z-index: var(--rds-watermark-z-index, var(--rds-z-index-raised));
 
     &--masked {
       background-color: var(--rds-watermark-ink);

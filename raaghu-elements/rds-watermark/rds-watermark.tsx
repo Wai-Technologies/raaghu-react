@@ -7,9 +7,31 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import type { BoxProps } from "@mui/material";
 import clsx from "clsx";
-import RdsBox from "../rds-box/rds-box";
+import RdsBox, { type RdsBoxProps } from "../rds-box/rds-box";
+import {
+  DEFAULT_FONT_SIZE,
+  DEFAULT_FONT_WEIGHT,
+  DEFAULT_GAP,
+  DEFAULT_IMAGE_HEIGHT,
+  DEFAULT_IMAGE_WIDTH,
+  DEFAULT_OPACITY,
+  DEFAULT_ROTATE,
+  MASK_INK,
+  applyOverlayPresentation,
+  buildCanvasImageTile,
+  buildCanvasTextTile,
+  buildDomImageTile,
+  clampOpacity,
+  createWatermarkImage,
+  fillImageTiles,
+  resolveWatermarkColorCss,
+  resolveWatermarkFontFamily,
+  svgImageFallback,
+  type ImageTileOptions,
+  type TextTileOptions,
+  type WatermarkTile,
+} from "./rds-watermark-tiles";
 import "./rds-watermark.scss";
 
 export type RdsWatermarkColor =
@@ -22,662 +44,66 @@ export type RdsWatermarkColor =
   | "success"
   | (string & {});
 
+/** Font overrides for text watermarks. */
 export interface RdsWatermarkFont {
+  /** Theme token name or CSS color. Falls back to the root `color` prop. */
   color?: RdsWatermarkColor;
+  /** Font size in px. Falls back to the root `fontSize` prop. */
   fontSize?: number;
+  /** CSS font-weight. @default 400 */
   fontWeight?: "normal" | "lighter" | "bold" | "bolder" | number;
+  /** CSS font-family. Defaults to `--rds-font-family-base`. */
   fontFamily?: string;
+  /** CSS font-style. @default 'normal' */
   fontStyle?: "none" | "normal" | "italic" | "oblique";
+  /** Canvas text alignment. @default 'center' */
   textAlign?: CanvasTextAlign;
 }
 
-export interface RdsWatermarkProps extends Omit<BoxProps, "content" | "color"> {
+/** Props for {@link RdsWatermark}. */
+export interface RdsWatermarkProps
+  extends Omit<RdsBoxProps, "content" | "color" | "ref"> {
+  /** Watermark text (string or lines). Used when there is no loaded `image` tile. */
   content?: string | string[];
+  /** Image URL for the watermark mark. Falls back to `content` if loading fails. */
   image?: string;
+  /** Mark width in px. */
   width?: number;
+  /** Mark height in px. */
   height?: number;
+  /**
+   * Rotation in degrees.
+   * @default -22
+   */
   rotate?: number;
+  /** Horizontal and vertical gap between marks `[x, y]` in px. @default [100, 100] */
   gap?: [number, number];
+  /** Offset of the first mark from the top-left `[x, y]` in px. */
   offset?: [number, number];
+  /** Text size in px when using `content`. @default 16 */
   fontSize?: number;
+  /** Theme token name or CSS color for text watermarks. @default 'default' */
   color?: RdsWatermarkColor;
+  /**
+   * Overlay opacity (0–1).
+   * @default 0.15
+   */
   opacity?: number;
+  /** Font overrides for text watermarks. */
   font?: RdsWatermarkFont;
+  /** Overlay stacking order. Defaults to `--rds-z-index-raised`. */
   zIndex?: number;
+  /**
+   * Hide the watermark without unmounting children.
+   * @default false
+   */
   disabled?: boolean;
+  /** Called when a removed overlay is re-applied (tamper detection). */
   onRemove?: () => void;
+  /** Content rendered under the watermark overlay. */
   children?: ReactNode;
-}
-
-const DEFAULT_ROTATE = -22;
-const DEFAULT_GAP = 100;
-const DEFAULT_FONT_SIZE = 16;
-const DEFAULT_FONT_WEIGHT = 400;
-const DEFAULT_OPACITY = 0.15;
-const DEFAULT_IMAGE_WIDTH = 120;
-const DEFAULT_IMAGE_HEIGHT = 64;
-const FONT_GAP = 3;
-/** Solid ink for mask tiles — visible color comes from overlay CSS. */
-const MASK_INK = "black";
-
-const COLOR_TOKEN_MAP: Record<string, string> = {
-  default: "--rds-text-primary",
-  primary: "--rds-primary-main",
-  secondary: "--rds-secondary-main",
-  error: "--rds-error-main",
-  warning: "--rds-warning-main",
-  info: "--rds-info-main",
-  success: "--rds-success-main",
-};
-
-interface WatermarkImageTiles {
-  src: string;
-  markWidth: number;
-  markHeight: number;
-  rotate: number;
-  unitWidth: number;
-  unitHeight: number;
-  cutWidth: number;
-  cutHeight: number;
-  gapX: number;
-  gapY: number;
-}
-
-interface WatermarkTile {
-  dataUrl: string;
-  tileWidth: number;
-  tileHeight: number;
-  /** When true, overlay uses CSS mask + background-color (theme-live). */
-  usesMask?: boolean;
-  imageTiles?: WatermarkImageTiles;
-}
-
-interface TextTileOptions {
-  lines: string[];
-  width?: number;
-  height?: number;
-  rotate: number;
-  gapX: number;
-  gapY: number;
-  color: string;
-  fontSize: number;
-  fontWeight: string | number;
-  fontFamily: string;
-  fontStyle: string;
-  textAlign: CanvasTextAlign;
-}
-
-interface ImageTileOptions {
-  image: string;
-  width?: number;
-  height?: number;
-  rotate: number;
-  gapX: number;
-  gapY: number;
-}
-
-function clampOpacity(value: number): number {
-  if (Number.isNaN(value)) return DEFAULT_OPACITY;
-  return Math.min(1, Math.max(0, value));
-}
-
-function devicePixelRatio(): number {
-  return typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
-}
-
-function readCssVar(el: HTMLElement | null, varName: string): string {
-  if (typeof window === "undefined") return "";
-  return window
-    .getComputedStyle(el ?? document.documentElement)
-    .getPropertyValue(varName)
-    .trim();
-}
-
-/**
- * CSS color for the overlay fill. Theme tokens stay as `var(--rds-*)` so
- * light/dark switches recolor instantly without rebuilding the canvas tile.
- */
-function resolveWatermarkColorCss(color?: RdsWatermarkColor): string {
-  const key = color ?? "default";
-  const mappedToken = COLOR_TOKEN_MAP[key];
-  if (mappedToken) return `var(${mappedToken})`;
-
-  const varMatch = /^var\(\s*(--[^,\s)]+)/.exec(key);
-  if (varMatch) return `var(${varMatch[1]})`;
-
-  if (key.startsWith("--")) return `var(${key})`;
-
-  return key;
-}
-
-function resolveWatermarkFontFamily(
-  el: HTMLElement | null,
-  fontFamily?: string,
-): string {
-  if (fontFamily) return fontFamily;
-  return readCssVar(el, "--rds-font-family-base") || "sans-serif";
-}
-
-function escapeXml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function encodeSvgDataUrl(svg: string): string {
-  if (typeof btoa === "function") {
-    const binary = encodeURIComponent(svg).replace(
-      /%([0-9A-F]{2})/g,
-      (_, hex: string) => String.fromCharCode(parseInt(hex, 16)),
-    );
-    return `data:image/svg+xml;base64,${btoa(binary)}`;
-  }
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
-function rotatedBounds(width: number, height: number, rotate: number) {
-  const angle = (Math.PI / 180) * rotate;
-  const halfW = width / 2;
-  const halfH = height / 2;
-  let left = 0;
-  let right = 0;
-  let top = 0;
-  let bottom = 0;
-  [
-    [-halfW, -halfH],
-    [halfW, -halfH],
-    [halfW, halfH],
-    [-halfW, halfH],
-  ].forEach(([x, y]) => {
-    const rx = x * Math.cos(angle) - y * Math.sin(angle);
-    const ry = x * Math.sin(angle) + y * Math.cos(angle);
-    left = Math.min(left, rx);
-    right = Math.max(right, rx);
-    top = Math.min(top, ry);
-    bottom = Math.max(bottom, ry);
-  });
-  return {
-    cutWidth: Math.max(1, right - left),
-    cutHeight: Math.max(1, bottom - top),
-  };
-}
-
-function tileSizeFromCut(
-  cutWidth: number,
-  cutHeight: number,
-  gapX: number,
-  gapY: number,
-) {
-  const unitWidth = Math.max(1, Math.ceil(cutWidth + Math.max(0, gapX)));
-  const unitHeight = Math.max(1, Math.ceil(cutHeight + Math.max(0, gapY)));
-  return {
-    tileWidth: unitWidth * 2,
-    tileHeight: unitHeight,
-    unitWidth,
-    unitHeight,
-  };
-}
-
-function staggerOffsets(
-  cutWidth: number,
-  cutHeight: number,
-  gapX: number,
-  gapY: number,
-) {
-  const unitWidth = cutWidth + Math.max(0, gapX);
-  return [
-    [0, 0],
-    [unitWidth, -cutHeight / 2 - gapY / 2],
-    [unitWidth, cutHeight / 2 + gapY / 2],
-  ] as const;
-}
-
-function toSvgTile(
-  tileWidth: number,
-  tileHeight: number,
-  groups: string,
-): WatermarkTile {
-  return {
-    dataUrl: encodeSvgDataUrl(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${tileWidth}" height="${tileHeight}" viewBox="0 0 ${tileWidth} ${tileHeight}">${groups}</svg>`,
-    ),
-    tileWidth,
-    tileHeight,
-  };
-}
-
-function staggerSvgGroups(
-  cutWidth: number,
-  cutHeight: number,
-  gapX: number,
-  gapY: number,
-  renderGroup: (cx: number, cy: number) => string,
-): string {
-  const cx0 = cutWidth / 2;
-  const cy0 = cutHeight / 2;
-  return staggerOffsets(cutWidth, cutHeight, gapX, gapY)
-    .map(([dx, dy]) => renderGroup(cx0 + dx, cy0 + dy))
-    .join("");
-}
-
-function buildSvgTextTile(
-  options: TextTileOptions & { markWidth: number; markHeight: number },
-): WatermarkTile {
-  const {
-    lines,
-    markWidth,
-    markHeight,
-    rotate,
-    gapX,
-    gapY,
-    color,
-    fontSize,
-    fontWeight,
-    fontFamily,
-    fontStyle,
-    textAlign,
-  } = options;
-  const { cutWidth, cutHeight } = rotatedBounds(markWidth, markHeight, rotate);
-  const { tileWidth, tileHeight } = tileSizeFromCut(
-    cutWidth,
-    cutHeight,
-    gapX,
-    gapY,
-  );
-  const lineHeight = fontSize + FONT_GAP;
-  const anchor =
-    textAlign === "left" || textAlign === "start"
-      ? "start"
-      : textAlign === "right" || textAlign === "end"
-      ? "end"
-      : "middle";
-  const style = fontStyle === "none" ? "normal" : fontStyle;
-
-  return {
-    ...toSvgTile(
-      tileWidth,
-      tileHeight,
-      staggerSvgGroups(cutWidth, cutHeight, gapX, gapY, (cx, cy) => {
-        const startY = -((lines.length - 1) * lineHeight) / 2;
-        const textElements = lines
-          .map((line, index) => {
-            const y = startY + index * lineHeight;
-            return `<text x="0" y="${y}" text-anchor="${anchor}" dominant-baseline="central" fill="${escapeXml(
-              color,
-            )}" font-size="${fontSize}" font-weight="${fontWeight}" font-style="${style}" font-family="${escapeXml(
-              fontFamily,
-            )}">${escapeXml(line)}</text>`;
-          })
-          .join("");
-        return `<g transform="translate(${cx}, ${cy}) rotate(${rotate})">${textElements}</g>`;
-      }),
-    ),
-    usesMask: true,
-  };
-}
-
-function buildSvgImageTile(options: {
-  image: string;
-  markWidth: number;
-  markHeight: number;
-  rotate: number;
-  gapX: number;
-  gapY: number;
-}): WatermarkTile {
-  const { image, markWidth, markHeight, rotate, gapX, gapY } = options;
-  const { cutWidth, cutHeight } = rotatedBounds(markWidth, markHeight, rotate);
-  const { tileWidth, tileHeight } = tileSizeFromCut(
-    cutWidth,
-    cutHeight,
-    gapX,
-    gapY,
-  );
-
-  return toSvgTile(
-    tileWidth,
-    tileHeight,
-    staggerSvgGroups(
-      cutWidth,
-      cutHeight,
-      gapX,
-      gapY,
-      (cx, cy) =>
-        `<g transform="translate(${cx}, ${cy}) rotate(${rotate})"><image href="${escapeXml(
-          image,
-        )}" x="${-markWidth / 2}" y="${
-          -markHeight / 2
-        }" width="${markWidth}" height="${markHeight}" preserveAspectRatio="xMidYMid meet" /></g>`,
-    ),
-  );
-}
-
-function createPixelCanvas(width: number, height: number, ratio: number) {
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-  canvas.width = Math.max(1, Math.ceil(width * ratio));
-  canvas.height = Math.max(1, Math.ceil(height * ratio));
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  return { canvas, ctx };
-}
-
-function buildClipsFromContentCanvas(
-  contentCanvas: HTMLCanvasElement,
-  markWidth: number,
-  markHeight: number,
-  rotate: number,
-  gapX: number,
-  gapY: number,
-  ratio: number,
-): WatermarkTile | null {
-  const angle = (Math.PI / 180) * rotate;
-  const maxSize = Math.max(markWidth, markHeight);
-  const rotated = createPixelCanvas(maxSize, maxSize, ratio);
-  if (!rotated) return null;
-
-  rotated.ctx.translate(maxSize / 2, maxSize / 2);
-  rotated.ctx.rotate(angle);
-  rotated.ctx.drawImage(
-    contentCanvas,
-    -markWidth / 2,
-    -markHeight / 2,
-    markWidth,
-    markHeight,
-  );
-
-  const { cutWidth, cutHeight } = rotatedBounds(markWidth, markHeight, rotate);
-  const { tileWidth, tileHeight } = tileSizeFromCut(
-    cutWidth,
-    cutHeight,
-    gapX,
-    gapY,
-  );
-  const filled = createPixelCanvas(tileWidth, tileHeight, ratio);
-  if (!filled) return null;
-
-  const realMaxSize = maxSize * ratio;
-  const halfW = (markWidth * ratio) / 2;
-  const halfH = (markHeight * ratio) / 2;
-  let left = 0;
-  let right = 0;
-  let top = 0;
-  let bottom = 0;
-  [
-    [-halfW, -halfH],
-    [halfW, -halfH],
-    [halfW, halfH],
-    [-halfW, halfH],
-  ].forEach(([x, y]) => {
-    const rx = x * Math.cos(angle) - y * Math.sin(angle);
-    const ry = x * Math.sin(angle) + y * Math.cos(angle);
-    left = Math.min(left, rx);
-    right = Math.max(right, rx);
-    top = Math.min(top, ry);
-    bottom = Math.max(bottom, ry);
-  });
-  const srcLeft = left + realMaxSize / 2;
-  const srcTop = top + realMaxSize / 2;
-  const srcWidth = Math.max(1, right - left);
-  const srcHeight = Math.max(1, bottom - top);
-
-  const drawImg = (targetX = 0, targetY = 0) => {
-    filled.ctx.drawImage(
-      rotated.canvas,
-      srcLeft,
-      srcTop,
-      srcWidth,
-      srcHeight,
-      targetX,
-      targetY,
-      cutWidth,
-      cutHeight,
-    );
-  };
-
-  staggerOffsets(cutWidth, cutHeight, gapX, gapY).forEach(([dx, dy]) =>
-    drawImg(dx, dy),
-  );
-
-  try {
-    return {
-      dataUrl: filled.canvas.toDataURL("image/png"),
-      tileWidth,
-      tileHeight,
-    };
-  } catch {
-    return null;
-  }
-}
-
-function buildCanvasTextTile(options: TextTileOptions): WatermarkTile {
-  const {
-    lines,
-    width,
-    height,
-    rotate,
-    gapX,
-    gapY,
-    color,
-    fontSize,
-    fontWeight,
-    fontFamily,
-    fontStyle,
-    textAlign,
-  } = options;
-  const lineHeight = fontSize + FONT_GAP;
-  const approxMaxChars = Math.max(...lines.map((line) => line.length), 1);
-  const fallbackWidth = Math.ceil(approxMaxChars * fontSize * 0.65);
-  const fallbackHeight = Math.ceil(lines.length * lineHeight);
-  const toSvg = (markWidth: number, markHeight: number) =>
-    buildSvgTextTile({ ...options, markWidth, markHeight });
-
-  if (typeof document === "undefined") {
-    return toSvg(width ?? fallbackWidth, height ?? fallbackHeight);
-  }
-
-  const measure = document.createElement("canvas").getContext?.("2d");
-  if (!measure) {
-    return toSvg(width ?? fallbackWidth, height ?? fallbackHeight);
-  }
-
-  const resolvedStyle = fontStyle === "none" ? "normal" : fontStyle;
-  const fontDescriptor = `${resolvedStyle} normal ${fontWeight} ${fontSize}px ${fontFamily}`;
-  measure.font = fontDescriptor;
-
-  const markWidth =
-    width ??
-    Math.ceil(
-      Math.max(...lines.map((line) => measure.measureText(line).width), 1),
-    );
-  const markHeight = height ?? fallbackHeight;
-  const ratio = devicePixelRatio();
-  const content = createPixelCanvas(markWidth, markHeight, ratio);
-  if (!content) return toSvg(markWidth, markHeight);
-
-  content.ctx.textBaseline = "top";
-  content.ctx.font = fontDescriptor;
-  content.ctx.fillStyle = color;
-  content.ctx.textAlign = textAlign;
-  const textX =
-    textAlign === "left" || textAlign === "start"
-      ? 0
-      : textAlign === "right" || textAlign === "end"
-      ? markWidth
-      : markWidth / 2;
-  lines.forEach((line, index) => {
-    content.ctx.fillText(line, textX, index * lineHeight);
-  });
-
-  const tile =
-    buildClipsFromContentCanvas(
-      content.canvas,
-      markWidth,
-      markHeight,
-      rotate,
-      gapX,
-      gapY,
-      ratio,
-    ) ?? toSvg(markWidth, markHeight);
-  return { ...tile, usesMask: true };
-}
-
-function resolveImageMarkSize(
-  img: {
-    naturalWidth?: number;
-    naturalHeight?: number;
-    width?: number;
-    height?: number;
-  },
-  width?: number,
-  height?: number,
-) {
-  const naturalW = img.naturalWidth || img.width || DEFAULT_IMAGE_WIDTH;
-  const naturalH = img.naturalHeight || img.height || DEFAULT_IMAGE_HEIGHT;
-  let markWidth = width ?? DEFAULT_IMAGE_WIDTH;
-  let markHeight = height ?? DEFAULT_IMAGE_HEIGHT;
-  if (width && !height && naturalW > 0) {
-    markHeight = Math.round((width * naturalH) / naturalW);
-  } else if (!width && height && naturalH > 0) {
-    markWidth = Math.round((height * naturalW) / naturalH);
-  }
-  return { markWidth, markHeight };
-}
-
-function buildDomImageTile(
-  img: HTMLImageElement,
-  options: ImageTileOptions,
-): WatermarkTile {
-  const { image, width, height, rotate, gapX, gapY } = options;
-  const { markWidth, markHeight } = resolveImageMarkSize(img, width, height);
-  const { cutWidth, cutHeight } = rotatedBounds(markWidth, markHeight, rotate);
-  const { tileWidth, tileHeight, unitWidth, unitHeight } = tileSizeFromCut(
-    cutWidth,
-    cutHeight,
-    gapX,
-    gapY,
-  );
-  return {
-    dataUrl: "",
-    tileWidth,
-    tileHeight,
-    imageTiles: {
-      src: image,
-      markWidth,
-      markHeight,
-      rotate,
-      unitWidth,
-      unitHeight,
-      cutWidth,
-      cutHeight,
-      gapX,
-      gapY,
-    },
-  };
-}
-
-function fillImageTiles(
-  overlay: HTMLDivElement,
-  spec: WatermarkImageTiles,
-  positionLeft: number,
-  positionTop: number,
-) {
-  const hostWidth = overlay.clientWidth || DEFAULT_IMAGE_WIDTH * 4;
-  const hostHeight = overlay.clientHeight || DEFAULT_IMAGE_HEIGHT * 4;
-  const {
-    unitWidth,
-    unitHeight,
-    markWidth,
-    markHeight,
-    rotate,
-    cutWidth,
-    cutHeight,
-    gapX,
-    gapY,
-    src,
-  } = spec;
-  const tileWidth = unitWidth * 2;
-  const tileHeight = unitHeight;
-  const cols = Math.ceil(hostWidth / tileWidth) + 2;
-  const rows = Math.ceil(hostHeight / tileHeight) + 2;
-  const fragment = document.createDocumentFragment();
-
-  const appendMark = (boxLeft: number, boxTop: number) => {
-    const mark = document.createElement("img");
-    mark.className = "rds-watermark__mark";
-    mark.src = src;
-    mark.alt = "";
-    mark.draggable = false;
-    mark.setAttribute("aria-hidden", "true");
-    mark.style.left = `${boxLeft + (cutWidth - markWidth) / 2}px`;
-    mark.style.top = `${boxTop + (cutHeight - markHeight) / 2}px`;
-    mark.style.width = `${markWidth}px`;
-    mark.style.height = `${markHeight}px`;
-    mark.style.transform = `rotate(${rotate}deg)`;
-    mark.style.transformOrigin = "center center";
-    fragment.appendChild(mark);
-  };
-
-  for (let row = -1; row <= rows; row += 1) {
-    for (let col = -1; col <= cols; col += 1) {
-      const baseX = positionLeft + col * tileWidth;
-      const baseY = positionTop + row * tileHeight;
-      staggerOffsets(cutWidth, cutHeight, gapX, gapY).forEach(([dx, dy]) => {
-        appendMark(baseX + dx, baseY + dy);
-      });
-    }
-  }
-
-  overlay.replaceChildren(fragment);
-}
-
-function svgImageFallback(
-  image: string,
-  markWidth: number,
-  markHeight: number,
-  rotate: number,
-  gapX: number,
-  gapY: number,
-): WatermarkTile {
-  return buildSvgImageTile({
-    image,
-    markWidth,
-    markHeight,
-    rotate,
-    gapX,
-    gapY,
-  });
-}
-
-function buildCanvasImageTile(
-  img: HTMLImageElement,
-  options: ImageTileOptions,
-): WatermarkTile | null {
-  const { image, width, height, rotate, gapX, gapY } = options;
-  const { markWidth, markHeight } = resolveImageMarkSize(img, width, height);
-
-  if (typeof document === "undefined") {
-    return svgImageFallback(image, markWidth, markHeight, rotate, gapX, gapY);
-  }
-
-  const ratio = devicePixelRatio();
-  const content = createPixelCanvas(markWidth, markHeight, ratio);
-  if (!content) {
-    return svgImageFallback(image, markWidth, markHeight, rotate, gapX, gapY);
-  }
-
-  content.ctx.drawImage(img, 0, 0, markWidth, markHeight);
-  return buildClipsFromContentCanvas(
-    content.canvas,
-    markWidth,
-    markHeight,
-    rotate,
-    gapX,
-    gapY,
-    ratio,
-  );
+  /** Ref forwarded to the root {@link RdsBox}. */
+  ref?: Ref<HTMLDivElement>;
 }
 
 function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
@@ -697,13 +123,10 @@ function normalizeLines(content?: string | string[]): string[] {
   return content ? content.split("\n").filter((line) => line.length > 0) : [];
 }
 
-function createWatermarkImage(withCors: boolean): HTMLImageElement {
-  const img = new Image();
-  img.referrerPolicy = "no-referrer";
-  if (withCors) img.crossOrigin = "anonymous";
-  return img;
-}
-
+/**
+ * Page watermark with text or image tiling, Raaghu theming, and a
+ * tamper-resistant imperative overlay.
+ */
 const RdsWatermark = ({
   content,
   image,
@@ -758,7 +181,7 @@ const RdsWatermark = ({
 
   const setRootRef = useCallback(
     (node: HTMLDivElement | null) => {
-      assignRef(ref as Ref<HTMLDivElement> | undefined, node);
+      assignRef(ref, node);
     },
     [ref],
   );
@@ -794,9 +217,9 @@ const RdsWatermark = ({
     ],
   );
 
-  // Text tile is a black alpha mask; theme color is CSS on the overlay.
+  // Keep a text tile ready whenever content exists so a failed image can fall back.
   useEffect(() => {
-    if (disabled || image || lines.length === 0) {
+    if (disabled || lines.length === 0) {
       setTextTile(null);
       return undefined;
     }
@@ -824,7 +247,7 @@ const RdsWatermark = ({
       cancelled = true;
       fonts?.removeEventListener?.("loadingdone", onFontsDone);
     };
-  }, [disabled, image, lines.length, containerEl, buildTextTileOptions]);
+  }, [disabled, lines.length, containerEl, buildTextTileOptions]);
 
   useEffect(() => {
     if (disabled || !image) {
@@ -840,15 +263,6 @@ const RdsWatermark = ({
       rotate,
       gapX,
       gapY,
-    };
-
-    const fallbackToText = () => {
-      if (cancelled) return;
-      if (lines.length === 0) {
-        setImageTile(null);
-        return;
-      }
-      setImageTile(buildCanvasTextTile(buildTextTileOptions(containerEl)));
     };
 
     const hasCanvas =
@@ -882,7 +296,10 @@ const RdsWatermark = ({
         if (cancelled) return;
         setImageTile(buildDomImageTile(retry, imageOptions));
       };
-      retry.onerror = fallbackToText;
+      // Clear the image slot so `content` text (if any) can show via activeTile.
+      retry.onerror = () => {
+        if (!cancelled) setImageTile(null);
+      };
       retry.src = image;
     };
     img.src = image;
@@ -890,20 +307,10 @@ const RdsWatermark = ({
     return () => {
       cancelled = true;
     };
-  }, [
-    disabled,
-    image,
-    lines.length,
-    width,
-    height,
-    rotate,
-    gapX,
-    gapY,
-    containerEl,
-    buildTextTileOptions,
-  ]);
+  }, [disabled, image, width, height, rotate, gapX, gapY]);
 
-  const activeTile = disabled ? null : image ? imageTile : textTile;
+  // Prefer a loaded image tile; otherwise use text content.
+  const activeTile = disabled ? null : (imageTile ?? textTile);
 
   useEffect(() => {
     if (!containerEl) return undefined;
@@ -931,42 +338,14 @@ const RdsWatermark = ({
 
     const createOverlayElement = () => {
       const overlay = document.createElement("div");
-      overlay.className = "rds-watermark__overlay";
-      overlay.setAttribute("aria-hidden", "true");
-      overlay.setAttribute("data-rds-watermark", "true");
-      overlay.style.pointerEvents = "none";
-      overlay.style.userSelect = "none";
-      overlay.style.opacity = String(resolvedOpacity);
-      overlay.style.zIndex =
-        zIndex !== undefined ? String(zIndex) : "var(--rds-z-index-raised)";
-
-      if (activeTile.imageTiles) {
-        overlay.style.backgroundImage = "none";
-      } else if (activeTile.usesMask) {
-        // Text: CSS color + mask so theme tokens update without a repaint.
-        const size = `${Math.floor(activeTile.tileWidth)}px ${Math.floor(activeTile.tileHeight)}px`;
-        const position = `${positionLeft}px ${positionTop}px`;
-        const maskUrl = `url("${activeTile.dataUrl}")`;
-        // Prefer a custom property so theme `var(--rds-*)` values survive jsdom
-        // and stay live when light/dark tokens change.
-        overlay.style.setProperty("--rds-watermark-ink", resolvedColorCss);
-        overlay.style.backgroundImage = "none";
-        overlay.style.setProperty("-webkit-mask-image", maskUrl);
-        overlay.style.setProperty("mask-image", maskUrl);
-        overlay.style.setProperty("-webkit-mask-repeat", "repeat");
-        overlay.style.setProperty("mask-repeat", "repeat");
-        overlay.style.setProperty("-webkit-mask-size", size);
-        overlay.style.setProperty("mask-size", size);
-        overlay.style.setProperty("-webkit-mask-position", position);
-        overlay.style.setProperty("mask-position", position);
-        overlay.classList.add("rds-watermark__overlay--masked");
-      } else {
-        // Image (or SVG image) tiles keep their own pixels.
-        overlay.style.backgroundRepeat = "repeat";
-        overlay.style.backgroundImage = `url("${activeTile.dataUrl}")`;
-        overlay.style.backgroundSize = `${Math.floor(activeTile.tileWidth)}px ${Math.floor(activeTile.tileHeight)}px`;
-        overlay.style.backgroundPosition = `${positionLeft}px ${positionTop}px`;
-      }
+      applyOverlayPresentation(overlay, {
+        tile: activeTile,
+        positionLeft,
+        positionTop,
+        colorCss: resolvedColorCss,
+        opacity: resolvedOpacity,
+        zIndex,
+      });
       return overlay;
     };
 
@@ -1039,9 +418,9 @@ const RdsWatermark = ({
       )}
       sx={sx}
     >
-      <div ref={setHostRef} className="rds-watermark__host">
+      <RdsBox ref={setHostRef} className="rds-watermark__host">
         {children}
-      </div>
+      </RdsBox>
     </RdsBox>
   );
 };
