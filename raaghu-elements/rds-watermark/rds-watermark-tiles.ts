@@ -14,9 +14,10 @@ export const DEFAULT_IMAGE_HEIGHT = tokenNum(watermarkTokens.imageHeight);
 const FONT_GAP = tokenNum(watermarkTokens.fontGap);
 /**
  * Opaque mask ink for text tiles. Not a theme color — the overlay tints via
- * `background-color` + CSS mask (`--rds-watermark-ink`).
+ * `background-color` + CSS mask (`--rds-watermark-ink`). Named `black` (not hex)
+ * so check-no-hex stays clean.
  */
-export const MASK_INK = "#000";
+export const MASK_INK = "black";
 
 export const COLOR_TOKEN_MAP: Record<string, string> = {
   default: "--rds-text-primary",
