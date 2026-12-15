@@ -90,17 +90,17 @@
     gap: var(--rds-spacing-xs);
   }
 
-  &__toggle {
-    margin-top: var(--rds-spacing-xs);
-    width: var(--rds-size-md);
-    height: var(--rds-size-md);
+  &__toggle.rds-button {
+    margin: var(--rds-spacing-xs) var(--rds-spacing-0) var(--rds-spacing-0);
+    min-width: var(--rds-size-12);
+    width: var(--rds-size-12);
+    height: var(--rds-size-12);
+    min-height: var(--rds-size-12);
     padding: var(--rds-spacing-0);
-    border: var(--rds-border-width-thin) solid var(--rds-color-border);
+    border-width: var(--rds-border-width-none);
     border-radius: var(--rds-radius-base);
-    background: var(--rds-color-surface);
-    color: var(--rds-color-text-secondary);
     font-size: var(--rds-font-size-2xs);
-    cursor: pointer;
+    line-height: var(--rds-line-height-none);
   }
 
   &__children {

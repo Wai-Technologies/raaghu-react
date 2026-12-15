@@ -11,6 +11,7 @@ import {
 import clsx from 'clsx';
 import RdsAvatar from '../../raaghu-elements/rds-avatar/rds-avatar';
 import RdsBox, { type RdsBoxProps } from '../../raaghu-elements/rds-box/rds-box';
+import RdsButton from '../../raaghu-elements/rds-button/rds-button';
 import RdsTypography from '../../raaghu-elements/rds-typography/rds-typography';
 import './rds-comp-org-chart.scss';
 
@@ -88,11 +89,11 @@ const DefaultNodeContent = memo(({ node }: { node: RdsCompOrgChartNode }) => {
   const image = typeof node.data?.image === 'string' ? node.data.image : undefined;
 
   return (
-    <div className="rds-comp-org-chart__card">
+    <RdsBox className="rds-comp-org-chart__card">
       <RdsAvatar src={image} alt={name} size="small">
         {!image ? initialsFrom(name) : null}
       </RdsAvatar>
-      <div className="rds-comp-org-chart__meta">
+      <RdsBox className="rds-comp-org-chart__meta">
         <RdsTypography variant="subtitle2" component="span">
           {name}
         </RdsTypography>
@@ -101,8 +102,8 @@ const DefaultNodeContent = memo(({ node }: { node: RdsCompOrgChartNode }) => {
             {title}
           </RdsTypography>
         ) : null}
-      </div>
-    </div>
+      </RdsBox>
+    </RdsBox>
   );
 });
 DefaultNodeContent.displayName = 'RdsCompOrgChartDefaultNodeContent';
@@ -142,15 +143,15 @@ const OrgBranch = memo(({
   const content = nodeTemplate ? nodeTemplate(node) : <DefaultNodeContent node={node} />;
 
   return (
-    <div
+    <RdsBox
       className={clsx(
         'rds-comp-org-chart__branch',
         !isRoot && 'rds-comp-org-chart__branch--c',
       )}
     >
-      {!isRoot && <div className="rds-comp-org-chart__line" aria-hidden />}
+      {!isRoot && <RdsBox className="rds-comp-org-chart__line" aria-hidden />}
 
-      <div
+      <RdsBox
         className={clsx(
           'rds-comp-org-chart__node',
           selected && 'rds-comp-org-chart__node--selected',
@@ -173,8 +174,11 @@ const OrgBranch = memo(({
       >
         {content}
         {collapsible && hasChildren && (
-          <button
+          <RdsButton
             type="button"
+            variant="transparent"
+            size="small"
+            textCase="unset"
             className="rds-comp-org-chart__toggle"
             aria-expanded={!collapsed}
             aria-label={collapsed ? `Expand ${node.label}` : `Collapse ${node.label}`}
@@ -184,14 +188,14 @@ const OrgBranch = memo(({
             }}
           >
             {collapsed ? '+' : '−'}
-          </button>
+          </RdsButton>
         )}
-      </div>
+      </RdsBox>
 
       {showChildren && (
         <>
-          <div className="rds-comp-org-chart__line" aria-hidden />
-          <div className="rds-comp-org-chart__children">
+          <RdsBox className="rds-comp-org-chart__line" aria-hidden />
+          <RdsBox className="rds-comp-org-chart__children">
             {children.map((child, index) => (
               <OrgBranch
                 key={nodeKey(child, `${path}-${index}`)}
@@ -206,10 +210,10 @@ const OrgBranch = memo(({
                 onToggleCollapse={onToggleCollapse}
               />
             ))}
-          </div>
+          </RdsBox>
         </>
       )}
-    </div>
+    </RdsBox>
   );
 });
 OrgBranch.displayName = 'RdsCompOrgChartBranch';
@@ -271,7 +275,7 @@ const RdsCompOrgChart = ({
 
   return (
     <RdsBox {...rest} ref={ref} className={clsx('rds-comp-org-chart', className)} sx={sx}>
-      <div className="rds-comp-org-chart__tree">
+      <RdsBox className="rds-comp-org-chart__tree">
         {roots.map((root, index) => (
           <OrgBranch
             key={nodeKey(root, String(index))}
@@ -287,7 +291,7 @@ const RdsCompOrgChart = ({
             onToggleCollapse={handleToggleCollapse}
           />
         ))}
-      </div>
+      </RdsBox>
       {roots.length === 0 && (
         <RdsTypography
           variant="body2"

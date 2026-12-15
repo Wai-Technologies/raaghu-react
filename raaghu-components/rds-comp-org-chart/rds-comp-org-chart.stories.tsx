@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import RdsAvatar from '../../raaghu-elements/rds-avatar/rds-avatar';
+import RdsBox from '../../raaghu-elements/rds-box/rds-box';
 import RdsTypography from '../../raaghu-elements/rds-typography/rds-typography';
 import RdsCompOrgChart, {
   type RdsCompOrgChartNode,
@@ -142,11 +143,11 @@ const peopleNodeTemplate = (node: RdsCompOrgChartNode) => {
     .toUpperCase();
 
   return (
-    <div className="rds-comp-org-chart__card">
+    <RdsBox className="rds-comp-org-chart__card">
       <RdsAvatar src={image} alt={name} size="small">
         {!image ? initials : null}
       </RdsAvatar>
-      <div className="rds-comp-org-chart__meta">
+      <RdsBox className="rds-comp-org-chart__meta">
         <RdsTypography variant="subtitle2" component="span">
           {name}
         </RdsTypography>
@@ -155,8 +156,8 @@ const peopleNodeTemplate = (node: RdsCompOrgChartNode) => {
             {title}
           </RdsTypography>
         ) : null}
-      </div>
-    </div>
+      </RdsBox>
+    </RdsBox>
   );
 };
 
