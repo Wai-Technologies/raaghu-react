@@ -317,6 +317,7 @@ export const HistoryFavoritesTabs = ({
           <div className="rds-comp-details-pane__footer-fixed">
             {style === "Favourites - New Folder" ? (
               <RdsButton
+                variant="filled"
                 color="primary"
                 size="medium"
                 fullWidth
@@ -324,6 +325,7 @@ export const HistoryFavoritesTabs = ({
               />
             ) : (
               <RdsButton
+                variant="filled"
                 color="primary"
                 size="medium"
                 fullWidth
