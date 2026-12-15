@@ -1,11 +1,67 @@
+import type { ComponentProps, ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import RdsBadge from './rds-badge';
 import { Avatar, IconButton } from '@mui/material';
 import { expect } from 'storybook/test';
 import Mail from '@mui/icons-material/Mail';
 import Notifications from '@mui/icons-material/Notifications';
+import Check from '@mui/icons-material/Check';
+import Star from '@mui/icons-material/Star';
+import Info from '@mui/icons-material/Info';
 
-const meta: Meta<typeof RdsBadge> = {
+const iconMap = {
+  None: undefined,
+  Notifications: <Notifications fontSize="small" />,
+  Check: <Check fontSize="small" />,
+  Star: <Star fontSize="small" />,
+  Info: <Info fontSize="small" />,
+};
+
+const iconOptions = Object.keys(iconMap);
+
+type BadgeStoryArgs = Omit<
+  ComponentProps<typeof RdsBadge>,
+  'icon' | 'startIcon' | 'endIcon'
+> & {
+  icon?: string;
+  startIcon?: boolean;
+  endIcon?: boolean;
+};
+
+function resolveStoryIcon(value: unknown): ReactNode | undefined {
+  if (value == null || value === 'None') return undefined;
+  if (typeof value === 'string') {
+    return iconMap[value as keyof typeof iconMap];
+  }
+  return value as ReactNode;
+}
+
+function bellIcon() {
+  return <Notifications fontSize="small" />;
+}
+
+function renderBadge({ startIcon, endIcon, icon, children, ...args }: BadgeStoryArgs) {
+  const resolvedIcon = resolveStoryIcon(icon);
+
+  // Overlay stories: icon picker can replace the child; start/end are unused here.
+  if (children != null) {
+    return <RdsBadge {...args} children={resolvedIcon ?? children} />;
+  }
+
+  // With Text (standalone): start/end toggles + icon layout picker.
+  return (
+    <RdsBadge
+      {...args}
+      icon={resolvedIcon}
+      startIcon={startIcon ? bellIcon() : null}
+      endIcon={endIcon ? bellIcon() : null}
+    />
+  );
+}
+
+const hideStartEnd = ['startIcon', 'endIcon'] as const;
+
+const meta: Meta<BadgeStoryArgs> = {
   title: 'Elements/Badge',
   component: RdsBadge,
   parameters: {
@@ -16,6 +72,7 @@ const meta: Meta<typeof RdsBadge> = {
     },
   },
   tags: ['autodocs', 'stable'],
+  render: (args) => renderBadge(args),
   argTypes: {
     size: {
       control: { type: 'select' },
@@ -51,46 +108,70 @@ const meta: Meta<typeof RdsBadge> = {
       description: 'Badge palette color (`danger` maps to `error`)',
       defaultValue: 'primary',
     },
+    icon: {
+      control: 'select',
+      options: iconOptions,
+      description: 'Icon for icon / icon-text / text-icon layouts',
+      table: { type: { summary: 'ReactNode' } },
+    },
+    startIcon: {
+      control: 'boolean',
+      description: 'Icon before the content (standalone badge)',
+      table: { type: { summary: 'boolean (story only; component takes ReactNode)' } },
+    },
+    endIcon: {
+      control: 'boolean',
+      description: 'Icon after the content (standalone badge)',
+      table: { type: { summary: 'boolean (story only; component takes ReactNode)' } },
+    },
   ['component' as string]: { control: { disable: true }, table: { disable: true } },
   slots: { control: { disable: true }, table: { disable: true } },
   slotProps: { control: { disable: true }, table: { disable: true } },
   },
+  args: {
+    icon: 'None',
+    startIcon: false,
+    endIcon: false,
+  },
 };
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<BadgeStoryArgs>;
 
 export const Default: Story = {
   args: {
     badgeContent: 4,
     children: <Mail />,
+    icon: 'None',
   },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.firstChild).toBeTruthy();
   },
 };
 Default.parameters = {
-  controls: { exclude: ['shape', 'layout'] },
+  controls: { exclude: ['shape', 'layout', 'children', ...hideStartEnd] },
 };
 
 export const Dot: Story = {
   args: {
     variant: 'dot',
     children: <Mail />,
+    icon: 'None',
   },
 };
 Dot.parameters = {
-  controls: { exclude: ['shape', 'layout'] },
+  controls: { exclude: ['shape', 'layout', 'children', ...hideStartEnd] },
 };
 
 export const WithAvatar: Story = {
   args: {
     badgeContent: 2,
     children: <Avatar>U</Avatar>,
+    icon: 'None',
   },
 };
 WithAvatar.parameters = {
-  controls: { exclude: ['shape', 'layout', 'badgeContent'] },
+  controls: { exclude: ['shape', 'layout', 'badgeContent', 'children', ...hideStartEnd] },
 };
 
 export const WithIcon: Story = {
@@ -101,10 +182,11 @@ export const WithIcon: Story = {
         <Notifications />
       </IconButton>
     ),
+    icon: 'None',
   },
 };
 WithIcon.parameters = {
-  controls: { exclude: ['shape', 'layout'] },
+  controls: { exclude: ['shape', 'layout', 'children', ...hideStartEnd] },
 };
 
 export const WithText: Story = {
@@ -112,6 +194,10 @@ export const WithText: Story = {
     badgeContent: 'Badge',
     color: 'secondary',
     size: 'medium',
+    layout: 'text',
+    icon: 'None',
+    startIcon: false,
+    endIcon: false,
   },
 };
 
@@ -120,10 +206,11 @@ export const ShowZeroTrue: Story = {
     badgeContent: 0,
     showZero: true,
     children: <Mail />,
+    icon: 'None',
   },
 };
 ShowZeroTrue.parameters = {
-  controls: { exclude: ['shape', 'layout'] },
+  controls: { exclude: ['shape', 'layout', 'children', ...hideStartEnd] },
 };
 
 export const ShowZeroFalse: Story = {
@@ -131,10 +218,9 @@ export const ShowZeroFalse: Story = {
     badgeContent: 0,
     showZero: false,
     children: <Mail />,
+    icon: 'None',
   },
 };
 ShowZeroFalse.parameters = {
-  controls: { exclude: ['shape', 'layout'] },
+  controls: { exclude: ['shape', 'layout', 'children', ...hideStartEnd] },
 };
-
-
