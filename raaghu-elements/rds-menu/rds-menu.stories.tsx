@@ -583,7 +583,7 @@ export const HorizontalMenu: Story = {
               return (
                 <li key={section.id} role="none">
                   <RdsButton
-                    variant="text"
+                    variant="transparent"
                     size={args.size || 'medium'}
                     startIcon={section.icon}
                     endIcon={<KeyboardArrowDown fontSize="small" />}
@@ -656,7 +656,7 @@ export const VerticalMenu: Story = {
               return (
                 <li key={category.id} role="none">
                   <RdsButton
-                    variant="text"
+                    variant="transparent"
                     size={args.size || 'medium'}
                     startIcon={category.icon}
                     endIcon={<ChevronRight fontSize="small" />}
@@ -748,7 +748,7 @@ export const MegaMenuMultipleColumns: Story = {
               return (
                 <li key={category.id} role="none">
                   <RdsButton
-                    variant="text"
+                    variant="transparent"
                     size={args.size || 'medium'}
                     startIcon={category.icon}
                     endIcon={<KeyboardArrowDown fontSize="small" />}
@@ -859,7 +859,7 @@ export const WithIconsAndLabels: Story = {
               return (
                 <li key={section.id} role="none">
                   <RdsButton
-                    variant="text"
+                    variant="transparent"
                     size={args.size || 'medium'}
                     startIcon={section.icon}
                     endIcon={<KeyboardArrowDown fontSize="small" />}
@@ -1067,7 +1067,7 @@ export const WithDisabledItems: Story = {
           <RdsBox component="ul" className="rds-menu-mega__nav">
             <li role="none">
               <RdsButton
-                variant="text"
+                variant="transparent"
                 size={args.size || 'medium'}
                 startIcon={<Apps fontSize="small" />}
                 endIcon={<KeyboardArrowDown fontSize="small" />}
@@ -1082,7 +1082,7 @@ export const WithDisabledItems: Story = {
             </li>
             <li role="none">
               <RdsButton
-                variant="text"
+                variant="transparent"
                 size={args.size || 'medium'}
                 startIcon={<Security fontSize="small" />}
                 endIcon={<KeyboardArrowDown fontSize="small" />}
@@ -1094,7 +1094,7 @@ export const WithDisabledItems: Story = {
             </li>
             <li role="none">
               <RdsButton
-                variant="text"
+                variant="transparent"
                 size={args.size || 'medium'}
                 startIcon={<Settings fontSize="small" />}
                 endIcon={<KeyboardArrowDown fontSize="small" />}
@@ -1208,7 +1208,7 @@ export const CustomTemplates: Story = {
               return (
                 <li key={category.id} role="none">
                   <RdsButton
-                    variant="text"
+                    variant="transparent"
                     size={args.size || 'medium'}
                     startIcon={category.icon}
                     endIcon={<KeyboardArrowDown fontSize="small" />}
@@ -1293,7 +1293,7 @@ export const CustomTemplates: Story = {
                 </RdsTypography>
               </RdsStack>
               <RdsButton
-                variant="contained"
+                variant="filled"
                 color="primary"
                 size="small"
                 onClick={() => {
