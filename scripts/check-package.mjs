@@ -13,10 +13,10 @@ import path from 'node:path';
 /** Raised for the tree grid (`@waiin/raaghu-react/treegrid`): about +320 kB tarball, +1.05 MB unpacked, +316 files, +17 kB CSS; then +52 kB unpacked and +16 kB components.json for RdsCompDoughnutChart3D; then +18 kB unpacked, +8 files, +1.4 kB CSS for RdsCompCylinder3dChart; then +23 kB tarball, +58 kB unpacked, +19 files, +2 kB CSS, +4 kB components.json for RdsComp3DPyramidChart. */
 const BUDGETS = {
   tarballBytes: 1_950_000,
-  unpackedBytes: 8_100_000,
+  unpackedBytes: 8_150_000,
   // 1_170 -> 1_182 for the charts-3d subpath, then +338 for the tree grid.
-  fileCount: 1_570,
-  cssBytes: 900_000,
+  fileCount: 1_585,
+  cssBytes: 910_000,
   largestFileBytes: 200_000,
 };
 
