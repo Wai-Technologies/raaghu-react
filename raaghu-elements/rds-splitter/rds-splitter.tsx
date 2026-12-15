@@ -22,41 +22,18 @@ import RdsBox from '../rds-box/rds-box';
 import RdsIconButton from '../rds-icon-button/rds-icon-button';
 import './rds-splitter.scss';
 
-/** Props for an individual panel inside {@link RdsSplitter}. */
 export interface RdsSplitterPanelProps extends HTMLAttributes<HTMLDivElement> {
-  /** Initial percentage size of the panel (0–100) when uncontrolled. */
   defaultSize?: number;
-  /** Controlled percentage size of the panel (0–100). */
   size?: number;
-  /**
-   * Minimum percentage size of the panel (0–100).
-   * @default 0
-   */
   min?: number;
-  /**
-   * Maximum percentage size of the panel (0–100).
-   * @default 100
-   */
   max?: number;
-  /**
-   * Whether the panel can be collapsed via a control button on the divider.
-   * @default false
-   */
   collapsible?: boolean;
-  /**
-   * Whether this panel can be resized.
-   * @default true
-   */
   resizable?: boolean;
-  /** Content rendered inside the panel. */
   children?: ReactNode;
-  /** MUI system styles applied to the panel element. */
   sx?: SxProps<Theme>;
-  /** Ref forwarded to the panel element. */
   ref?: Ref<HTMLDivElement>;
 }
 
-/** A resizable panel child of {@link RdsSplitter}. */
 export const RdsSplitterPanel = ({
   defaultSize: _defaultSize,
   size: _size,
@@ -85,25 +62,12 @@ export const RdsSplitterPanel = ({
 RdsSplitterPanel.displayName = 'RdsSplitterPanel';
 
 export interface RdsSplitterProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onResize'> {
-  /**
-   * Layout direction of the panels.
-   * @default 'horizontal'
-   */
   orientation?: 'horizontal' | 'vertical';
-  /**
-   * Disables all divider dragging and keyboard resizing.
-   * @default false
-   */
   disabled?: boolean;
-  /** Called continuously while panels are being resized with the new percentage sizes. */
   onResize?: (sizes: number[]) => void;
-  /** Called when a drag or keyboard resize interaction finishes with the final percentage sizes. */
   onResizeEnd?: (sizes: number[]) => void;
-  /** Two or more `RdsSplitterPanel` elements. */
   children?: ReactNode;
-  /** MUI system styles applied to the root element. */
   sx?: SxProps<Theme>;
-  /** Ref forwarded to the root element. */
   ref?: Ref<HTMLDivElement>;
 }
 
@@ -125,10 +89,6 @@ function computeInitialSizes(panels: ReactElement<RdsSplitterPanelProps>[]): num
   });
 }
 
-/**
- * Divides a container into resizable panels separated by draggable,
- * keyboard-accessible dividers.
- */
 const RdsSplitter = ({
   orientation = 'horizontal',
   disabled = false,
@@ -143,6 +103,8 @@ const RdsSplitter = ({
   const panels = Children.toArray(children).filter((child): child is ReactElement<RdsSplitterPanelProps> =>
     isValidElement(child),
   );
+  const panelsRef = useRef(panels);
+  panelsRef.current = panels;
 
   const [sizes, setSizes] = useState<number[]>(() => computeInitialSizes(panels));
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
@@ -151,10 +113,10 @@ const RdsSplitter = ({
 
   const controlledSignature = panels.map((p) => p.props.size ?? '').join(',');
   useEffect(() => {
-    if (panels.some((p) => p.props.size !== undefined)) {
-      setSizes(computeInitialSizes(panels));
+    const currentPanels = panelsRef.current;
+    if (currentPanels.some((p) => p.props.size !== undefined)) {
+      setSizes(computeInitialSizes(currentPanels));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controlledSignature, panels.length]);
 
   const setMergedRef = useCallback(
