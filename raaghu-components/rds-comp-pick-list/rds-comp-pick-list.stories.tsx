@@ -83,7 +83,7 @@ const meta = {
     targetHeader: { control: 'text', description: 'Header of the target list.' },
     filter: { control: 'boolean', description: 'Shows a filter box above each list.', table: { defaultValue: { summary: 'false' } } },
     selectionMode: {
-      control: 'inline-radio',
+      control: 'select',
       options: ['single', 'multiple'],
       description: 'Single or multiple selection.',
       table: { defaultValue: { summary: 'multiple' } },
@@ -100,7 +100,7 @@ const meta = {
     },
     disabled: { control: 'boolean', description: 'Disables the pick list.', table: { defaultValue: { summary: 'false' } } },
     size: {
-      control: 'inline-radio',
+      control: 'select',
       options: ['small', 'medium', 'large'],
       description: 'Size of the buttons and the list height.',
       table: { defaultValue: { summary: 'medium' } },
