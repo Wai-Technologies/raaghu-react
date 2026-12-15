@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
 import { PickersDay, type PickersDayProps } from "@mui/x-date-pickers/PickersDay";
 import type { PickersCalendarHeaderProps } from "@mui/x-date-pickers/PickersCalendarHeader";
+import RdsButton from "../../raaghu-elements/rds-button/rds-button";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import { DatePickerLayout, DatePickerStyleType } from "./rds-comp-datepicker.types";
 
@@ -67,8 +68,10 @@ const DatepickerHeader = ({
   return (
     <div className="rds-datepicker__custom-header">
       <div className="rds-datepicker__custom-header-controls">
-        <button
-          type="button"
+        <RdsButton
+          variant="outlined"
+          layout="text-only"
+          textCase="unset"
           className="rds-datepicker__header-select rds-datepicker__header-select--month"
           aria-label="Month"
           aria-expanded={view === "month"}
@@ -77,9 +80,11 @@ const DatepickerHeader = ({
         >
           {getShortMonths(locale)[month.month()]}
           <ArrowDropDownIcon fontSize="small" />
-        </button>
-        <button
-          type="button"
+        </RdsButton>
+        <RdsButton
+          variant="outlined"
+          layout="text-only"
+          textCase="unset"
           className="rds-datepicker__header-select rds-datepicker__header-select--year"
           aria-label="Year"
           aria-expanded={view === "year"}
@@ -88,7 +93,7 @@ const DatepickerHeader = ({
         >
           {month.year()}
           <ArrowDropDownIcon fontSize="small" />
-        </button>
+        </RdsButton>
       </div>
     </div>
   );
