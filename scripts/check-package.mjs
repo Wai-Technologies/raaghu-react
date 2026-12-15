@@ -10,20 +10,20 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-/** Raised for the tree grid (`@waiin/raaghu-react/treegrid`): about +320 kB tarball, +1.05 MB unpacked, +316 files, +17 kB CSS; then +52 kB unpacked and +16 kB components.json for RdsCompDoughnutChart3D; then +18 kB unpacked, +8 files, +1.4 kB CSS for RdsCompCylinder3dChart; then +23 kB tarball, +58 kB unpacked, +19 files, +2 kB CSS, +4 kB components.json for RdsComp3DPyramidChart; then +12 kB tarball, +101 kB unpacked, +20 files, +10 kB CSS for RdsCompDateRangePicker; then RdsWatermark; then RdsOtpInput; then RdsSplitter (measured ~2.039 MB tarball, ~8.487 MB unpacked, 1632 files, ~930.4 kB CSS). */
+/** Raised for the tree grid (`@waiin/raaghu-react/treegrid`): about +320 kB tarball, +1.05 MB unpacked, +316 files, +17 kB CSS; then +52 kB unpacked and +16 kB components.json for RdsCompDoughnutChart3D; then +18 kB unpacked, +8 files, +1.4 kB CSS for RdsCompCylinder3dChart; then +23 kB tarball, +58 kB unpacked, +19 files, +2 kB CSS, +4 kB components.json for RdsComp3DPyramidChart; then +12 kB tarball, +101 kB unpacked, +20 files, +10 kB CSS for RdsCompDateRangePicker; then RdsWatermark; then RdsOtpInput; then RdsCompEventCalendar (CI measured 2.08 MB tarball, 8.63 MB unpacked, 1658 files, 944 kB CSS); then RdsSplitter (measured ~2.039 MB tarball, ~8.487 MB unpacked, 1632 files, ~930.4 kB CSS). Budgets below cover OTP, event calendar, and splitter. */
 const BUDGETS = {
-  tarballBytes: 2_060_000,
-  unpackedBytes: 8_500_000,
-  // 1_170 -> 1_182 for the charts-3d subpath, then +338 for the tree grid.
-  fileCount: 1_640,
-  cssBytes: 935_000,
+  tarballBytes: 2_120_000,
+  unpackedBytes: 8_750_000,
+  // 1_170 -> 1_182 for the charts-3d subpath, then +338 for the tree grid, then +32 for the event calendar.
+  fileCount: 1_670,
+  cssBytes: 960_000,
   largestFileBytes: 200_000,
 };
 
 /** Published files allowed to exceed `largestFileBytes`, each with its own limit. */
 const LARGE_FILE_LIMITS = {
   'dist/raaghu-react.css': BUDGETS.cssBytes,
-  'docs/ai/components.json': 400_000,
+  'docs/ai/components.json': 420_000,
   'dist/vendor/emojibase-data/en/data.json.mjs': 240_000,
   'dist/vendor/emojibase-data/en/data.json.cjs': 240_000,
 };
