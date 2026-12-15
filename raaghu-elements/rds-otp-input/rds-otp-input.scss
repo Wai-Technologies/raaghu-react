@@ -30,7 +30,6 @@
     gap: var(--rds-spacing-sm);
   }
 
-  // Each box is an RdsTextField (MUI outlined field) with a single-character input inside.
   &__box {
     flex: 0 1 var(--rds-otp-input-box-width);
     min-width: var(--rds-spacing-0);
@@ -60,7 +59,6 @@
       border-color: var(--rds-border-default);
     }
 
-    // Single focus indicator: a thicker blue border, no extra MUI shadow ring.
     .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
       border-color: var(--rds-border-focus);
       border-width: var(--rds-focus-ring-width);

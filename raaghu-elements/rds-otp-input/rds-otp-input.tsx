@@ -17,46 +17,28 @@ import RdsTextField from '../rds-text-field/rds-text-field';
 import RdsTypography from '../rds-typography/rds-typography';
 import './rds-otp-input.scss';
 
-/** Characters accepted by the input. */
 export type RdsOtpInputType = 'numeric' | 'alphanumeric';
 
-/** Root props are forwarded to the outer `Box` (`id`, `aria-*`, `data-*`, event handlers…). */
 export interface RdsOtpInputProps
   extends Omit<
     BoxProps,
     'children' | 'component' | 'onChange' | 'defaultValue' | 'className' | 'sx' | 'ref' | 'autoFocus'
   > {
-  /** Extra class name applied to the root element. */
   className?: string;
-  /** MUI system styles applied to the root element. */
   sx?: BoxProps['sx'];
-  /** Ref forwarded to the root element. */
   ref?: Ref<HTMLDivElement>;
-  /** Number of boxes. @default 6 */
   length?: number;
-  /** Controlled value. When set (even without `onChange`) the input is controlled. */
   value?: string;
-  /** Starting value when uncontrolled. @default '' */
   defaultValue?: string;
-  /** Called on every change with the full code so far. */
   onChange?: (value: string) => void;
-  /** Called once when all boxes are filled. Fires again only if the code changes and becomes complete again. */
   onComplete?: (value: string) => void;
-  /** Which characters are allowed. @default 'numeric' */
   type?: RdsOtpInputType;
-  /** Shows dots instead of the characters, like a password. @default false */
   mask?: boolean;
-  /** Disables every box. @default false */
   disabled?: boolean;
-  /** Shows red borders and marks every box `aria-invalid`. @default false */
   error?: boolean;
-  /** Message below the boxes; shown in red when `error` is set. */
   helperText?: ReactNode;
-  /** Text above the boxes; also gives the group its accessible name. */
   label?: string;
-  /** Focuses the first box on mount. @default false */
   autoFocus?: boolean;
-  /** Box size. @default 'medium' */
   size?: 'small' | 'medium' | 'large';
 }
 
@@ -65,7 +47,6 @@ const stripDisallowed = (text: string, type: RdsOtpInputType) =>
 
 const hasContent = (node: ReactNode) => node !== undefined && node !== null && node !== false && node !== '';
 
-/** One-time code / PIN input: a row of single-character boxes with typing, paste and keyboard navigation. */
 const RdsOtpInput = ({
   length: lengthProp = 6,
   value,
@@ -94,7 +75,6 @@ const RdsOtpInput = ({
 
   const normalize = (text: string) => stripDisallowed(text, type).slice(0, length);
 
-  /** Only a string `value` is controlled (Storybook may pass `{}` for unset object controls). */
   const isControlled = typeof value === 'string';
   const [internalValue, setInternalValue] = useState(() => normalize(defaultValue));
   const current = isControlled ? normalize(value) : internalValue;
@@ -106,7 +86,6 @@ const RdsOtpInput = ({
     if (autoFocus) inputRefs.current[0]?.focus();
   }, [autoFocus]);
 
-  // Forget the last completed code once the value becomes incomplete (e.g. the parent resets it).
   useEffect(() => {
     if (current.length < length) lastCompleteRef.current = null;
   }, [current, length]);
@@ -131,7 +110,6 @@ const RdsOtpInput = ({
 
   const removeAt = (index: number) => commit(current.slice(0, index) + current.slice(index + 1));
 
-  /** Writes `text` starting at `index` (clamped to the first empty box) and focuses the next empty box. */
   const fillFrom = (index: number, text: string) => {
     const at = Math.min(index, current.length);
     const next = normalize(current.slice(0, at) + text + current.slice(at + text.length));
@@ -147,11 +125,9 @@ const RdsOtpInput = ({
     }
     let typed = raw;
     const previous = current[index];
-    // Typing into a filled box without a selection yields the old and new character together.
     if (previous && raw.length === 2 && raw.includes(previous)) typed = raw.replace(previous, '');
     const clean = stripDisallowed(typed, type);
     if (clean === '') return;
-    // Several characters at once: mobile one-time-code autofill.
     if (clean.length > 1) {
       fillFrom(index, clean);
       return;
