@@ -254,16 +254,16 @@ nav#sidebar.bd-links.text-capitalize.sidebar.overflow-x-hidden.overflow-y-auto.p
   
   :is(.rds-comp-app-shell--top-nav, .TopNav) {
     .rds-story-sub-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-gap: var(--rds-spacing-sm);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--rds-spacing-sm);
       padding: var(--rds-spacing-sm) var(--rds-spacing-md);
       justify-content: start;
       width: 100%;
       
       .MuiButton-root,
       .rds-story-sub-tab-button {
-        width: 100%;
+        flex: 0 0 auto;
         justify-content: flex-start;
         text-align: left;
         padding: var(--rds-spacing-sm) calc(var(--rds-spacing-md) - var(--rds-spacing-xs));
@@ -277,11 +277,6 @@ nav#sidebar.bd-links.text-capitalize.sidebar.overflow-x-hidden.overflow-y-auto.p
           font-size: var(--rds-font-size-lg);
         }
       }
-    }
-    
-    .rds-story-sub-tabs .rds-story-sub-tab-button:nth-child(5) {
-      grid-column: 1 / -1;
-      max-width: 50%;
     }
     
     .rds-story-topnav-content {
