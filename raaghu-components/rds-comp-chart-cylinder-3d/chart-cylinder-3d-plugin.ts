@@ -22,6 +22,59 @@ const CYLINDER_MOBILE_MAX_WIDTH = Number.parseInt(
   10,
 );
 
+const MOBILE_LAYOUT_PADDING = { top: 16, right: 8, bottom: 20, left: 4 } as const;
+
+const PROJECTOR_PAD_DESKTOP = { left: 8, right: 12, top: 10, bottom: 20 } as const;
+const PROJECTOR_PAD_MOBILE = { left: 4, right: 6, top: 6, bottom: 14 } as const;
+
+const DEPTH_SCALE_DESKTOP = 1.6;
+const DEPTH_SCALE_MOBILE = 1.1;
+const VIEW_DISTANCE_SCALE = 0.08;
+const MOBILE_HEIGHT_CAP_RATIO = 0.95;
+const ELLIPSE_RATIO_MAX = 0.72;
+const ELLIPSE_RATIO_BASE = 0.32;
+const ELLIPSE_RATIO_SIN_SCALE = 0.65;
+const PROJECTOR_Z_FLOOR = 0.25;
+
+const TICK_FONT_PX_DESKTOP = 11;
+const TICK_FONT_PX_MOBILE = 9;
+const LABEL_FONT_PX_DESKTOP = 11;
+const LABEL_FONT_PX_MOBILE = 8;
+const AXIS_TITLE_FONT_PX_DESKTOP = 12;
+const AXIS_TITLE_FONT_PX_MOBILE = 11;
+const X_TITLE_OFFSET_DESKTOP = 32;
+const X_TITLE_OFFSET_MOBILE = 28;
+/** Gap between the left edge of y-tick labels and the rotated y-axis title. */
+const Y_TITLE_GAP = 10;
+const TICK_LABEL_GAP_DESKTOP = 10;
+const TICK_LABEL_GAP_MOBILE = 6;
+const CATEGORY_LABEL_GAP_DESKTOP = 10;
+const CATEGORY_LABEL_GAP_MOBILE = 6;
+const CATEGORY_LABEL_ANGLE_MOBILE_DEG = -35;
+const MOBILE_Y_MAX_TICKS = 5;
+
+const CYLINDER_HIT_PAD = 6;
+const CYLINDER_RADIUS_MIN_DESKTOP = 5;
+const CYLINDER_RADIUS_MIN_MOBILE = 3;
+const CYLINDER_RADIUS_MAX_DESKTOP = 12;
+const CYLINDER_RADIUS_MAX_MOBILE = 8;
+const CYLINDER_RADIUS_SLOT_DIV_DESKTOP = 3.6;
+const CYLINDER_RADIUS_SLOT_DIV_MOBILE = 4.2;
+
+const FOOT_ELLIPSE_RX_SCALE = 1.05;
+const FOOT_ELLIPSE_RY_SCALE = 0.45;
+const FOOT_ELLIPSE_RY_MIN = 1.5;
+const CAP_HIGHLIGHT_RX_SCALE = 0.4;
+const CAP_HIGHLIGHT_RY_SCALE = 0.35;
+const CAP_HIGHLIGHT_OFFSET_X = 0.2;
+const CAP_HIGHLIGHT_OFFSET_Y = 0.12;
+const CAP_HIGHLIGHT_ROTATION = -0.25;
+const CYLINDER_CAP_LINE_WIDTH = 1;
+const SCENE_LINE_WIDTH = 1;
+const ZERO_BAR_VISUAL_OFFSET = 1;
+const MIN_CYLINDER_DRAW_HEIGHT = 1;
+const MIN_ELLIPSE_RY = 2.5;
+
 type Rgba = { r: number; g: number; b: number; a: number };
 type Pt = { x: number; y: number };
 
@@ -40,6 +93,7 @@ type CylinderChart = Chart<"bar"> & {
   $rdsCylinderHits?: CylinderHit[];
   $rdsCylinderMobile?: boolean;
   $rdsCylinderDesktopPadding?: unknown;
+  $rdsCylinderDesktopYMaxTicks?: number | undefined;
 };
 
 function chartCssWidth(chart: Chart): number {
@@ -54,7 +108,7 @@ function isCylinderMobile(chart: Chart): boolean {
   return w > 0 && w < CYLINDER_MOBILE_MAX_WIDTH;
 }
 
-function applyCylinderMobileLayout(chart: CylinderChart): boolean {
+export function applyCylinderMobileLayout(chart: CylinderChart): boolean {
   const mobile = isCylinderMobile(chart);
   const wasMobile = chart.$rdsCylinderMobile === true;
   const needsUpdate = chart.$rdsCylinderMobile !== mobile;
@@ -64,12 +118,22 @@ function applyCylinderMobileLayout(chart: CylinderChart): boolean {
   if (yScale && typeof yScale === "object") {
     if (!yScale.ticks) yScale.ticks = {};
     yScale.ticks.color = "transparent";
-    if (mobile || wasMobile) {
-      yScale.ticks.maxTicksLimit = mobile ? 5 : undefined;
+    if (mobile) {
+      if (chart.$rdsCylinderDesktopYMaxTicks === undefined) {
+        chart.$rdsCylinderDesktopYMaxTicks = yScale.ticks.maxTicksLimit;
+      }
+      yScale.ticks.maxTicksLimit = MOBILE_Y_MAX_TICKS;
+    } else if (wasMobile) {
+      yScale.ticks.maxTicksLimit = chart.$rdsCylinderDesktopYMaxTicks;
+    }
+    if (yScale.title?.display) {
+      yScale.title.color = "transparent";
     }
   }
 
-  const xScale = chart.options.scales?.x as { title?: { display?: boolean; color?: string } } | undefined;
+  const xScale = chart.options.scales?.x as
+    | { title?: { display?: boolean; color?: string } }
+    | undefined;
   if (xScale?.title?.display) {
     xScale.title.color = "transparent";
   }
@@ -79,19 +143,11 @@ function applyCylinderMobileLayout(chart: CylinderChart): boolean {
       chart.$rdsCylinderDesktopPadding = chart.options.layout?.padding ?? null;
     }
     if (!chart.options.layout) chart.options.layout = {};
-    const mobileTop = 16;
-    const mobileRight = 8;
-    const mobileBottom = 20;
-    const mobileLeft = 4;
-    chart.options.layout.padding = {
-      top: mobileTop,
-      right: mobileRight,
-      bottom: mobileBottom,
-      left: mobileLeft,
-    };
+    chart.options.layout.padding = { ...MOBILE_LAYOUT_PADDING };
   } else if (wasMobile && chart.$rdsCylinderDesktopPadding !== undefined) {
     if (!chart.options.layout) chart.options.layout = {};
-    chart.options.layout.padding = (chart.$rdsCylinderDesktopPadding ?? undefined) as never;
+    chart.options.layout.padding = (chart.$rdsCylinderDesktopPadding ??
+      undefined) as never;
   }
 
   return needsUpdate;
@@ -177,7 +233,7 @@ function resolveBarColor(chart: Chart<"bar">, datasetIndex: number, index: numbe
   return resolvePaintColor(seriesFallback);
 }
 
-function createProjector(
+export function createProjector(
   alphaDeg: number,
   betaDeg: number,
   depth: number,
@@ -194,9 +250,11 @@ function createProjector(
 
   const W = Math.max(chartArea.width, 1);
   const rawH = Math.max(chartArea.height, 1);
-  const H = mobile ? Math.min(rawH, W * 0.95) : rawH;
-  const D = Math.max(depth, 1) * (mobile ? 1.1 : 1.6);
-  const vd = Math.max(viewDistance, 1) * Math.max(W, H) * 0.08;
+  const H = mobile ? Math.min(rawH, W * MOBILE_HEIGHT_CAP_RATIO) : rawH;
+  const D =
+    Math.max(depth, 1) * (mobile ? DEPTH_SCALE_MOBILE : DEPTH_SCALE_DESKTOP);
+  const vd =
+    Math.max(viewDistance, 1) * Math.max(W, H) * VIEW_DISTANCE_SCALE;
 
   const rawProject = (u: number, v: number, w: number): Pt => {
     const x = (u - 0.5) * W;
@@ -209,7 +267,7 @@ function createProjector(
     const y2 = y * cosA - z1 * sinA;
     const z2 = y * sinA + z1 * cosA;
 
-    const scale = vd / Math.max(vd + z2, vd * 0.25);
+    const scale = vd / Math.max(vd + z2, vd * PROJECTOR_Z_FLOOR);
     return { x: x1 * scale, y: y2 * scale };
   };
 
@@ -227,10 +285,11 @@ function createProjector(
   const minY = Math.min(...corners.map((p) => p.y));
   const maxY = Math.max(...corners.map((p) => p.y));
 
-  const padLeft = mobile ? 4 : 8;
-  const padRight = mobile ? 6 : 12;
-  const padTop = mobile ? 6 : 10;
-  const padBottom = mobile ? 14 : 20;
+  const pad = mobile ? PROJECTOR_PAD_MOBILE : PROJECTOR_PAD_DESKTOP;
+  const padLeft = pad.left;
+  const padRight = pad.right;
+  const padTop = pad.top;
+  const padBottom = pad.bottom;
 
   const availW = Math.max(chartArea.width - padLeft - padRight, 1);
   const availH = Math.max(chartArea.height - padTop - padBottom, 1);
@@ -249,7 +308,10 @@ function createProjector(
 
   return {
     project,
-    ellipseRatio: Math.min(0.72, 0.32 + Math.abs(sinA) * 0.65),
+    ellipseRatio: Math.min(
+      ELLIPSE_RATIO_MAX,
+      ELLIPSE_RATIO_BASE + Math.abs(sinA) * ELLIPSE_RATIO_SIN_SCALE,
+    ),
   };
 }
 
@@ -273,9 +335,12 @@ function drawCylinder(
 ): void {
   if (radius <= 0) return;
 
-  const ry = Math.max(2.5, radius * ellipseRatio);
+  const ry = Math.max(MIN_ELLIPSE_RY, radius * ellipseRatio);
   const topY = Math.min(top, bottom);
-  const drawTop = bottom - topY < 1 ? bottom - 1 : topY;
+  const drawTop =
+    bottom - topY < MIN_CYLINDER_DRAW_HEIGHT
+      ? bottom - MIN_CYLINDER_DRAW_HEIGHT
+      : topY;
   if (bottom - drawTop <= 0) return;
 
   const base = parseColor(ctx, colorStr);
@@ -292,7 +357,15 @@ function drawCylinder(
   grad.addColorStop(1, rgba(rightC));
 
   ctx.beginPath();
-  ctx.ellipse(cx, bottom - 1, radius * 1.05, Math.max(1.5, ry * 0.45), 0, 0, Math.PI * 2);
+  ctx.ellipse(
+    cx,
+    bottom - 1,
+    radius * FOOT_ELLIPSE_RX_SCALE,
+    Math.max(FOOT_ELLIPSE_RY_MIN, ry * FOOT_ELLIPSE_RY_SCALE),
+    0,
+    0,
+    Math.PI * 2,
+  );
   ctx.fillStyle = rgba(foot, 0.35);
   ctx.fill();
 
@@ -310,17 +383,17 @@ function drawCylinder(
   ctx.ellipse(cx, drawTop, radius, ry, 0, 0, Math.PI * 2);
   ctx.fillStyle = rgba(cap);
   ctx.fill();
-  ctx.lineWidth = 1;
+  ctx.lineWidth = CYLINDER_CAP_LINE_WIDTH;
   ctx.strokeStyle = rgba(capEdge, 0.75);
   ctx.stroke();
 
   ctx.beginPath();
   ctx.ellipse(
-    cx - radius * 0.2,
-    drawTop - ry * 0.12,
-    radius * 0.4,
-    ry * 0.35,
-    -0.25,
+    cx - radius * CAP_HIGHLIGHT_OFFSET_X,
+    drawTop - ry * CAP_HIGHLIGHT_OFFSET_Y,
+    radius * CAP_HIGHLIGHT_RX_SCALE,
+    ry * CAP_HIGHLIGHT_RY_SCALE,
+    CAP_HIGHLIGHT_ROTATION,
     0,
     Math.PI * 2,
   );
@@ -362,7 +435,7 @@ function drawScene(
   const textMuted = chartMutedColor();
 
   ctx.save();
-  ctx.lineWidth = 1;
+  ctx.lineWidth = SCENE_LINE_WIDTH;
   ctx.strokeStyle = gridStroke;
 
   strokePath(ctx, [bbl, bbr, tbr, tbl]);
@@ -374,12 +447,15 @@ function drawScene(
   const mapYToUnit = (yPix: number): number =>
     (scaleBottom - yPix) / Math.max(scaleBottom - scaleTop, 1);
 
-  const tickFontPx = mobile ? 9 : 11;
-  ctx.font = `${tickFontPx}px ${getCSSVar("--rds-font-family-base", "sans-serif")}`;
+  const tickFontPx = mobile ? TICK_FONT_PX_MOBILE : TICK_FONT_PX_DESKTOP;
+  const fontFamily = getCSSVar("--rds-font-family-base", "sans-serif");
+  ctx.font = `${tickFontPx}px ${fontFamily}`;
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
   ctx.fillStyle = textMuted;
 
+  const tickGap = mobile ? TICK_LABEL_GAP_MOBILE : TICK_LABEL_GAP_DESKTOP;
+  let maxTickLabelWidth = 0;
   (yScale.ticks ?? []).forEach((tick) => {
     const v = mapYToUnit(yScale.getPixelForValue(tick.value));
     if (v < -0.01 || v > 1.01) return;
@@ -393,7 +469,11 @@ function drawScene(
     const tickLabel = Array.isArray(tick.label)
       ? tick.label.join(" ")
       : (tick.label ?? String(tick.value));
-    ctx.fillText(tickLabel, frontLeft.x - (mobile ? 6 : 10), frontLeft.y);
+    maxTickLabelWidth = Math.max(
+      maxTickLabelWidth,
+      ctx.measureText(String(tickLabel)).width,
+    );
+    ctx.fillText(tickLabel, frontLeft.x - tickGap, frontLeft.y);
   });
 
   const labels = chart.data.labels ?? [];
@@ -409,7 +489,6 @@ function drawScene(
 
   const midW = 0.5;
   const hits: CylinderHit[] = [];
-  const hitPad = 6;
 
   const visibleDatasetIndexes = chart.data.datasets
     .map((_, datasetIndex) => datasetIndex)
@@ -440,23 +519,32 @@ function drawScene(
       const colTop = topPt.y;
 
       const radius = mobile
-        ? Math.max(3, Math.min(seriesSlot / 4.2, 8))
-        : Math.max(5, Math.min(seriesSlot / 3.6, 12));
+        ? Math.max(
+            CYLINDER_RADIUS_MIN_MOBILE,
+            Math.min(seriesSlot / CYLINDER_RADIUS_SLOT_DIV_MOBILE, CYLINDER_RADIUS_MAX_MOBILE),
+          )
+        : Math.max(
+            CYLINDER_RADIUS_MIN_DESKTOP,
+            Math.min(seriesSlot / CYLINDER_RADIUS_SLOT_DIV_DESKTOP, CYLINDER_RADIUS_MAX_DESKTOP),
+          );
       const color = resolveBarColor(chart, datasetIndex, index);
 
       drawCylinder(ctx, cx, colTop, floorY, radius, ellipseRatio, color);
 
-      const visualTop = value === 0 ? floorY - 1 : Math.min(colTop, floorY - 1);
+      const visualTop =
+        value === 0
+          ? floorY - ZERO_BAR_VISUAL_OFFSET
+          : Math.min(colTop, floorY - ZERO_BAR_VISUAL_OFFSET);
 
       element.tooltipPosition = () => ({ x: cx, y: visualTop });
 
       hits.push({
         datasetIndex,
         index,
-        left: cx - radius - hitPad,
-        right: cx + radius + hitPad,
-        top: visualTop - hitPad,
-        bottom: floorY + hitPad,
+        left: cx - radius - CYLINDER_HIT_PAD,
+        right: cx + radius + CYLINDER_HIT_PAD,
+        top: visualTop - CYLINDER_HIT_PAD,
+        bottom: floorY + CYLINDER_HIT_PAD,
         tipX: cx,
         tipY: visualTop,
       });
@@ -466,21 +554,24 @@ function drawScene(
   (chart as CylinderChart).$rdsCylinderHits = hits;
 
   ctx.strokeStyle = gridStroke;
-  ctx.lineWidth = 1;
+  ctx.lineWidth = SCENE_LINE_WIDTH;
   strokePath(ctx, [bfl, bfr], false);
 
   ctx.fillStyle = textMuted;
-  const labelFontPx = mobile ? 8 : 11;
-  ctx.font = `${labelFontPx}px ${getCSSVar("--rds-font-family-base", "sans-serif")}`;
+  const labelFontPx = mobile ? LABEL_FONT_PX_MOBILE : LABEL_FONT_PX_DESKTOP;
+  ctx.font = `${labelFontPx}px ${fontFamily}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
-  const labelAngle = mobile ? (-35 * Math.PI) / 180 : 0;
+  const labelAngle = mobile
+    ? (CATEGORY_LABEL_ANGLE_MOBILE_DEG * Math.PI) / 180
+    : 0;
+  const categoryGap = mobile ? CATEGORY_LABEL_GAP_MOBILE : CATEGORY_LABEL_GAP_DESKTOP;
   labels.forEach((label, index) => {
     const text = String(label);
     const u = (index + 0.5) / count;
     const anchor = project(u, 0, 0);
     const x = anchor.x;
-    const y = anchor.y + (mobile ? 6 : 10);
+    const y = anchor.y + categoryGap;
     ctx.save();
     ctx.translate(x, y);
     if (labelAngle !== 0) ctx.rotate(labelAngle);
@@ -488,16 +579,48 @@ function drawScene(
     ctx.restore();
   });
 
-  const xTitleOpts = (chart.options.scales?.x as { title?: { display?: boolean; text?: string | string[] } } | undefined)?.title;
+  const titleColor = getCSSVar("--rds-text-primary") || textMuted;
+  const titleFontPx = mobile ? AXIS_TITLE_FONT_PX_MOBILE : AXIS_TITLE_FONT_PX_DESKTOP;
+  ctx.fillStyle = titleColor;
+  ctx.font = `${titleFontPx}px ${fontFamily}`;
+
+  const xTitleOpts = (
+    chart.options.scales?.x as
+      | { title?: { display?: boolean; text?: string | string[] } }
+      | undefined
+  )?.title;
   if (xTitleOpts?.display && xTitleOpts.text) {
-    const titleText = Array.isArray(xTitleOpts.text) ? xTitleOpts.text.join(" ") : String(xTitleOpts.text);
+    const titleText = Array.isArray(xTitleOpts.text)
+      ? xTitleOpts.text.join(" ")
+      : String(xTitleOpts.text);
     const centerX = (bfl.x + bfr.x) / 2;
-    const titleY = Math.max(bfl.y, bfr.y) + (mobile ? 28 : 32);
-    ctx.fillStyle = getCSSVar("--rds-text-primary") || textMuted;
-    ctx.font = `${mobile ? 11 : 12}px ${getCSSVar("--rds-font-family-base", "sans-serif")}`;
+    const titleY =
+      Math.max(bfl.y, bfr.y) +
+      (mobile ? X_TITLE_OFFSET_MOBILE : X_TITLE_OFFSET_DESKTOP);
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
     ctx.fillText(titleText, centerX, titleY);
+  }
+
+  const yTitleOpts = (
+    chart.options.scales?.y as
+      | { title?: { display?: boolean; text?: string | string[] } }
+      | undefined
+  )?.title;
+  if (yTitleOpts?.display && yTitleOpts.text) {
+    const titleText = Array.isArray(yTitleOpts.text)
+      ? yTitleOpts.text.join(" ")
+      : String(yTitleOpts.text);
+    const midLeft = project(0, 0.5, 0);
+    const titleX =
+      midLeft.x - tickGap - maxTickLabelWidth - Y_TITLE_GAP;
+    ctx.save();
+    ctx.translate(titleX, midLeft.y);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(titleText, 0, 0);
+    ctx.restore();
   }
 
   ctx.restore();

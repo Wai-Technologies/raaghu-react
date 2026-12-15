@@ -42,28 +42,44 @@ jest.mock('@mui/material', () => ({
       </div>
     )
   )),
-  TextField: ({ value, onChange, placeholder, InputProps, slotProps, fullWidth, ...props }: any) => {
+  TextField: ({
+    value,
+    onChange,
+    placeholder,
+    InputProps,
+    slotProps,
+    fullWidth,
+    className,
+    error: _error,
+    helperText: _helperText,
+    variant: _variant,
+    hiddenLabel: _hiddenLabel,
+    ...props
+  }: any) => {
     const handleChange = (e: any) => {
       if (onChange) {
         onChange(e);
       }
     };
-    const { endAdornment: _end, startAdornment: _start, ...inputSlotProps } = slotProps?.input ?? {};
+    const {
+      endAdornment: _end,
+      startAdornment: _start,
+      disableUnderline: _du,
+      ...inputSlotProps
+    } = slotProps?.input ?? {};
     return (
       <input
         type="text"
         value={value || ''}
         onChange={handleChange}
         placeholder={placeholder}
+        className={className}
         {...inputSlotProps}
         {...props}
       />
     );
   },
   InputAdornment: ({ children }: any) => <div data-testid="input-adornment">{children}</div>,
-  InputBase: ({ value, onChange, placeholder, className, slotProps }: any) => (
-    <input type="text" value={value} onChange={onChange} placeholder={placeholder} className={className} {...slotProps?.input} />
-  ),
   Chip: ({ icon, label, onClick, variant, color, className, ...props }: any) => (
     <button
       onClick={onClick}
@@ -101,20 +117,10 @@ jest.mock('@mui/material', () => ({
       {children}
     </button>
   ),
+  useMediaQuery: () => false,
 }));
 
-jest.mock('@mui/icons-material', () => ({
-  Search: () => <span data-testid="search-icon">Search</span>,
-  Add: () => <span data-testid="add-icon">Add</span>,
-  EmojiEmotions: () => <span data-testid="emoji-emotions-icon">Emotions</span>,
-  Pets: () => <span data-testid="pets-icon">Pets</span>,
-  Restaurant: () => <span data-testid="restaurant-icon">Restaurant</span>,
-  Flight: () => <span data-testid="flight-icon">Flight</span>,
-  SportsFootball: () => <span data-testid="sports-football-icon">Football</span>,
-  Lightbulb: () => <span data-testid="lightbulb-icon">Lightbulb</span>,
-  Favorite: () => <span data-testid="favorite-icon">Favorite</span>,
-  Flag: () => <span data-testid="flag-icon">Flag</span>,
-}));
+jest.mock('@mui/icons-material/Close', () => () => <span data-testid="close-icon">Close</span>);
 
 jest.mock('./rds-comp-emoji-data', () => ({
   EmojiGeneratorType: {

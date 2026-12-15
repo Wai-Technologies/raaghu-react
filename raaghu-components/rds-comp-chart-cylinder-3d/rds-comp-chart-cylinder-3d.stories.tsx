@@ -22,18 +22,21 @@ const REPORTED_CASES_BY_AGE = [
   93000, 164000, 112000, 124000, 91000, 37000, 22000, 12000, 7000, 3000,
 ] as const;
 
+const STORY_CHART_HEIGHT = 452;
+const STORY_LAYOUT_PADDING = { top: 72, right: 44, bottom: 44, left: 44 } as const;
+
 const reportedCylinderOptions: ChartOptions<"bar"> = {
   responsive: true,
   maintainAspectRatio: false,
   layout: {
-    padding: { top: 72, right: 44, bottom: 44, left: 44 },
+    padding: { ...STORY_LAYOUT_PADDING },
   },
   plugins: {
     legend: { display: false },
     title: {
       display: true,
       align: "center",
-      text: "Program enrollment by age group",
+      text: "Reported cases by age group",
       color: "var(--rds-text-primary)",
       font: {
         size: 18,
@@ -179,7 +182,7 @@ export const Default: Story = {
   args: {
     id: "cylinder-3d-default",
     ariaLabel: "Reported cases by age group",
-    height: 452,
+    height: STORY_CHART_HEIGHT,
     options: {
       responsive: true,
       maintainAspectRatio: false,

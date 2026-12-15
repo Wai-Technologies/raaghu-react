@@ -53,7 +53,6 @@ const indexEmojis = (data: Emoji[]) => {
   }
 };
 
-/** Lazy-loads the 735 KB emojibase dataset (G5-028). Safe to call repeatedly. */
 export const ensureEmojiData = (): Promise<void> => {
   if (allEmojis.length > 0) return Promise.resolve();
   if (!loadPromise) {
@@ -66,7 +65,6 @@ export const ensureEmojiData = (): Promise<void> => {
 
 export const isEmojiDataReady = (): boolean => allEmojis.length > 0;
 
-/** Returns the human readable label of an emoji character (undefined when unknown). */
 export const getEmojiLabel = (emoji: string): string | undefined => emojiByCharMap.get(emoji)?.label;
 
 const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

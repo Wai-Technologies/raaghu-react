@@ -202,11 +202,13 @@
     background-color: transparent;
     color: var(--rds-text-secondary);
 
-    .MuiChip-icon {
+    .MuiChip-icon,
+    .rds-emoji-generator__category-icon {
       font-size: var(--rds-font-size-lg);
       color: inherit;
       margin-left: 0;
       margin-right: 0;
+      line-height: 1;
     }
 
     .MuiChip-label {
@@ -226,10 +228,21 @@
       box-shadow: 0 2px 8px var(--rds-color-primary-30, var(--rds-emoji-generator-hover-shadow-color));
     }
 
-    .MuiChip-icon {
+    .MuiChip-icon,
+    .rds-emoji-generator__category-icon {
       margin: 0;
       font-size: var(--rds-font-size-sm);
     }
+  }
+
+  &__search-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--rds-text-secondary);
+    font-size: var(--rds-font-size-lg);
+    line-height: 1;
+    pointer-events: none;
   }
 
   &__grid {
@@ -370,9 +383,11 @@
       background-color: transparent;
     }
 
-    .MuiSvgIcon-root {
+    .MuiSvgIcon-root,
+    .rds-emoji-generator__plus-icon {
       color: var(--rds-text-secondary);
       font-size: var(--rds-font-size-lg);
+      line-height: 1;
     }
   }
 

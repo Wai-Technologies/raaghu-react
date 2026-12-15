@@ -18,6 +18,7 @@ import "./rds-comp-chart-cylinder-3d.scss";
 export type { Cylinder3dViewOptions };
 
 registerBarChart();
+registerChartSubTitle();
 
 const TOOLTIP_CARET_PADDING = 12;
 const TOOLTIP_PADDING_Y = 5;
@@ -27,7 +28,6 @@ const TOOLTIP_TITLE_MARGIN_BOTTOM = 3;
 const TOOLTIP_BOX_SIZE = 8;
 const TOOLTIP_BOX_PADDING = 4;
 const TOOLTIP_CORNER_RADIUS = 5;
-registerChartSubTitle();
 
 export interface RdsCompCylinder3dChartProps
   extends Omit<RdsBoxProps, "id" | "children"> {
