@@ -81,7 +81,7 @@ export interface RdsMenuItem {
   onClick?: (event: MouseEvent<HTMLLIElement>) => void;
   disabled?: boolean;
   divider?: boolean;
-  shortcut?: string;
+  shortcut?: ReactNode;
   header?: string;
   /** Item colour. `'danger'` is deprecated; use `'error'`. */
   color?: 'primary' | 'success' | 'error' | 'danger' | 'info' | 'warning' | string;
@@ -179,7 +179,7 @@ const RdsMenu = ({
                     color: 'text.secondary',
                     component: 'span',
                     className: 'rds-menu__item__shortcut',
-                    sx: { textAlign: 'right', display: 'block' },
+                    sx: { textAlign: 'right' },
                   },
                 }}
               />
