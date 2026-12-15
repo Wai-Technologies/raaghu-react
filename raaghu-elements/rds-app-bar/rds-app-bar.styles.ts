@@ -391,6 +391,8 @@ export const rdsAppBarSx: AppBarSx[] = [
         fontSize: 'var(--rds-font-size-md)',
         lineHeight: 'var(--rds-appbar-line-height-tight)',
         fontWeight: 'var(--rds-font-weight-medium)',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
       },
       '.rds-header__right-actions': {
         marginLeft: 'auto',
@@ -434,10 +436,6 @@ export const rdsAppBarSx: AppBarSx[] = [
         flex: '0 1 auto',
         minWidth: 0,
         maxWidth: 'none',
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-      },
-      '.rds-dashboard-title': {
         overflow: 'hidden',
         textOverflow: 'ellipsis',
       },
