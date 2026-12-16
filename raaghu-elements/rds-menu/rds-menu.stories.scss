@@ -36,83 +36,28 @@
     padding: var(--rds-spacing-xs);
   }
 
-  // Compound with .MuiPaper-root so bar fills beat MUI Paper's background
+  // Filled bar variants. Compound with .MuiPaper-root so bar fills beat MUI Paper's background
   // (otherwise primary/info bars stay white while label color goes white → invisible UI).
-  &__bar--primary,
-  &__bar--primary.MuiPaper-root {
-    background-color: var(--rds-primary-main);
-    border-color: var(--rds-primary-main);
+  @each $variant, $bg, $fg in
+    (primary, var(--rds-primary-main), var(--rds-neutral-0)),
+    (secondary, var(--rds-secondary-main), var(--rds-neutral-0)),
+    (success, var(--rds-success-main), var(--rds-neutral-0)),
+    (danger, var(--rds-error-main), var(--rds-neutral-0)),
+    (warning, var(--rds-warning-main), var(--rds-color-black)),
+    (info, var(--rds-info-main), var(--rds-neutral-0)),
+    (dark, var(--rds-color-black), var(--rds-neutral-0))
+  {
+    &__bar--#{$variant},
+    &__bar--#{$variant}.MuiPaper-root {
+      background-color: $bg;
+      border-color: $bg;
 
-    .rds-menu-mega__trigger,
-    .rds-menu-mega__trigger.rds-button,
-    .rds-menu-mega__trigger .MuiSvgIcon-root,
-    .rds-menu-mega__brand {
-      color: var(--rds-neutral-0);
-    }
-  }
-
-  &__bar--secondary,
-  &__bar--secondary.MuiPaper-root {
-    background-color: var(--rds-secondary-main);
-    border-color: var(--rds-secondary-main);
-
-    .rds-menu-mega__trigger,
-    .rds-menu-mega__trigger.rds-button,
-    .rds-menu-mega__trigger .MuiSvgIcon-root,
-    .rds-menu-mega__brand {
-      color: var(--rds-neutral-0);
-    }
-  }
-
-  &__bar--success,
-  &__bar--success.MuiPaper-root {
-    background-color: var(--rds-success-main);
-    border-color: var(--rds-success-main);
-
-    .rds-menu-mega__trigger,
-    .rds-menu-mega__trigger.rds-button,
-    .rds-menu-mega__trigger .MuiSvgIcon-root,
-    .rds-menu-mega__brand {
-      color: var(--rds-neutral-0);
-    }
-  }
-
-  &__bar--danger,
-  &__bar--danger.MuiPaper-root {
-    background-color: var(--rds-error-main);
-    border-color: var(--rds-error-main);
-
-    .rds-menu-mega__trigger,
-    .rds-menu-mega__trigger.rds-button,
-    .rds-menu-mega__trigger .MuiSvgIcon-root,
-    .rds-menu-mega__brand {
-      color: var(--rds-neutral-0);
-    }
-  }
-
-  &__bar--warning,
-  &__bar--warning.MuiPaper-root {
-    background-color: var(--rds-warning-main);
-    border-color: var(--rds-warning-main);
-
-    .rds-menu-mega__trigger,
-    .rds-menu-mega__trigger.rds-button,
-    .rds-menu-mega__trigger .MuiSvgIcon-root,
-    .rds-menu-mega__brand {
-      color: var(--rds-color-black);
-    }
-  }
-
-  &__bar--info,
-  &__bar--info.MuiPaper-root {
-    background-color: var(--rds-info-main);
-    border-color: var(--rds-info-main);
-
-    .rds-menu-mega__trigger,
-    .rds-menu-mega__trigger.rds-button,
-    .rds-menu-mega__trigger .MuiSvgIcon-root,
-    .rds-menu-mega__brand {
-      color: var(--rds-neutral-0);
+      .rds-menu-mega__trigger,
+      .rds-menu-mega__trigger.rds-button,
+      .rds-menu-mega__trigger .MuiSvgIcon-root,
+      .rds-menu-mega__brand {
+        color: $fg;
+      }
     }
   }
 
@@ -139,19 +84,6 @@
     .rds-menu-mega__trigger--active.rds-button:hover:not(:disabled) {
       background-color: color-mix(in srgb, var(--rds-primary-main) 14%, transparent);
       color: var(--rds-primary-main);
-    }
-  }
-
-  &__bar--dark,
-  &__bar--dark.MuiPaper-root {
-    background-color: var(--rds-color-black);
-    border-color: var(--rds-color-black);
-
-    .rds-menu-mega__trigger,
-    .rds-menu-mega__trigger.rds-button,
-    .rds-menu-mega__trigger .MuiSvgIcon-root,
-    .rds-menu-mega__brand {
-      color: var(--rds-neutral-0);
     }
   }
 

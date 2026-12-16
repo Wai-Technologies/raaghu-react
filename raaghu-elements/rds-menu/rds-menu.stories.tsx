@@ -328,283 +328,296 @@ export const CustomizedMenu: Story = {
 // Patterns: composed menubar / mega / nested demos built with RdsMenu.
 // ---------------------------------------------------------------------------
 
-/**
- * Story-only: open the first menu trigger once on mount so the canvas shows the
- * menu panel instead of just a closed bar.
- */
-const useOpenFirstTrigger = () => {
-  const ref = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => {
-    const id = window.setTimeout(() => {
-      if (new URLSearchParams(window.location.search).get('viewMode') !== 'story') return;
-      ref.current?.querySelector<HTMLButtonElement>('button[aria-haspopup]')?.click();
-    }, 0);
-    return () => window.clearTimeout(id);
-  }, []);
-  return ref;
-};
+type MenuProps = React.ComponentProps<typeof RdsMenu>;
 
-interface MegaMenuLinkItem {
-  id: string;
-  label: string;
-  icon?: React.ReactNode;
-  disabled?: boolean;
-  badge?: string;
-}
-
-interface MegaMenuColumn {
-  id: string;
-  title: string;
-  items: MegaMenuLinkItem[];
-}
-
-interface MegaMenuCategory {
+interface NavEntry {
   id: string;
   label: string;
   icon: React.ReactNode;
-  disabled?: boolean;
-  columns: MegaMenuColumn[];
 }
 
-const primeMegaMenuCategories: MegaMenuCategory[] = [
+interface MegaColumn {
+  id: string;
+  title: string;
+  items: { id: string; label: string }[];
+}
+
+interface MegaCategory extends NavEntry {
+  columns: MegaColumn[];
+}
+
+const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+const megaCategory = (label: string, icon: React.ReactNode, columns: Record<string, string[]>): MegaCategory => ({
+  id: slug(label),
+  label,
+  icon,
+  columns: Object.entries(columns).map(([title, labels]) => ({
+    id: slug(title),
+    title,
+    items: labels.map((itemLabel) => ({ id: slug(itemLabel), label: itemLabel })),
+  })),
+});
+
+const megaCategories: MegaCategory[] = [
+  megaCategory('Furniture', <Weekend fontSize="small" />, {
+    'Living Room': ['Accessories', 'Armchair', 'Coffee Table', 'Couch', 'TV Stand'],
+    Kitchen: ['Bar Stool', 'Chair', 'Table'],
+    Bedroom: ['Bed', 'Chaise Lounge', 'Cupboard', 'Dresser', 'Wardrobe'],
+    Office: ['Bookcase', 'Cabinet', 'Desk', 'Executive Chair'],
+  }),
+  megaCategory('Electronics', <Devices fontSize="small" />, {
+    Computer: ['Monitor', 'Mouse', 'Notebook', 'Keyboard', 'Printer'],
+    'Home Theater': ['Projector', 'Speakers', 'TVs'],
+    Gaming: ['Consoles', 'Controllers', 'Headsets'],
+  }),
+  megaCategory('Sports', <SportsSoccer fontSize="small" />, {
+    Football: ['Kicking Tee', 'Jerseys', 'Cleats'],
+    Tennis: ['Rackets', 'Tennis Balls', 'Court Nets'],
+    Indoor: ['Yoga Mat', 'Dumbbells', 'Jump Rope'],
+  }),
+];
+
+const horizontalSections = [
   {
-    id: 'furniture',
-    label: 'Furniture',
-    icon: <Weekend fontSize="small" />,
-    columns: [
-      {
-        id: 'living-room',
-        title: 'Living Room',
-        items: [
-          { id: 'accessories', label: 'Accessories' },
-          { id: 'armchair', label: 'Armchair' },
-          { id: 'coffee-table', label: 'Coffee Table' },
-          { id: 'couch', label: 'Couch' },
-          { id: 'tv-stand', label: 'TV Stand' },
-        ],
-      },
-      {
-        id: 'kitchen',
-        title: 'Kitchen',
-        items: [
-          { id: 'bar-stool', label: 'Bar Stool' },
-          { id: 'chair', label: 'Chair' },
-          { id: 'table', label: 'Table' },
-        ],
-      },
-      {
-        id: 'bedroom',
-        title: 'Bedroom',
-        items: [
-          { id: 'bed', label: 'Bed' },
-          { id: 'chaise-lounge', label: 'Chaise Lounge' },
-          { id: 'cupboard', label: 'Cupboard' },
-          { id: 'dresser', label: 'Dresser' },
-          { id: 'wardrobe', label: 'Wardrobe' },
-        ],
-      },
-      {
-        id: 'office',
-        title: 'Office',
-        items: [
-          { id: 'bookcase', label: 'Bookcase' },
-          { id: 'cabinet', label: 'Cabinet' },
-          { id: 'desk', label: 'Desk' },
-          { id: 'office-chair', label: 'Executive Chair' },
-        ],
-      },
+    id: 'videos',
+    label: 'Videos',
+    icon: <VideoLibrary fontSize="small" />,
+    items: [
+      { id: 'v-h1', header: 'Featured' },
+      { id: 'v1', label: 'Video 1.1', icon: <VideoLibrary fontSize="small" /> },
+      { id: 'v2', label: 'Video 1.2', icon: <VideoLibrary fontSize="small" /> },
+      { id: 'v-d1', divider: true },
+      { id: 'v-h2', header: 'Playlists' },
+      { id: 'v3', label: 'Tutorials', icon: <Star fontSize="small" /> },
     ],
   },
   {
-    id: 'electronics',
-    label: 'Electronics',
-    icon: <Devices fontSize="small" />,
-    columns: [
-      {
-        id: 'computer',
-        title: 'Computer',
-        items: [
-          { id: 'monitor', label: 'Monitor' },
-          { id: 'mouse', label: 'Mouse' },
-          { id: 'notebook', label: 'Notebook' },
-          { id: 'keyboard', label: 'Keyboard' },
-          { id: 'printer', label: 'Printer' },
-        ],
-      },
-      {
-        id: 'home-theater',
-        title: 'Home Theater',
-        items: [
-          { id: 'projector', label: 'Projector' },
-          { id: 'speakers', label: 'Speakers' },
-          { id: 'tvs', label: 'TVs' },
-        ],
-      },
-      {
-        id: 'gaming',
-        title: 'Gaming',
-        items: [
-          { id: 'consoles', label: 'Consoles' },
-          { id: 'controllers', label: 'Controllers' },
-          { id: 'headsets', label: 'Headsets' },
-        ],
-      },
+    id: 'users',
+    label: 'Users',
+    icon: <People fontSize="small" />,
+    items: [
+      { id: 'u1', label: 'All Users', icon: <Group fontSize="small" /> },
+      { id: 'u2', label: 'Invite Member', icon: <PersonAdd fontSize="small" /> },
+      { id: 'u3', label: 'Roles & Permissions', icon: <Security fontSize="small" /> },
     ],
   },
   {
-    id: 'sports',
-    label: 'Sports',
-    icon: <SportsSoccer fontSize="small" />,
-    columns: [
-      {
-        id: 'football',
-        title: 'Football',
-        items: [
-          { id: 'kicking-tee', label: 'Kicking Tee' },
-          { id: 'jerseys', label: 'Jerseys' },
-          { id: 'cleats', label: 'Cleats' },
-        ],
-      },
-      {
-        id: 'tennis',
-        title: 'Tennis',
-        items: [
-          { id: 'rackets', label: 'Rackets' },
-          { id: 'balls', label: 'Tennis Balls' },
-          { id: 'nets', label: 'Court Nets' },
-        ],
-      },
-      {
-        id: 'indoor',
-        title: 'Indoor',
-        items: [
-          { id: 'yoga-mat', label: 'Yoga Mat' },
-          { id: 'dumbbells', label: 'Dumbbells' },
-          { id: 'jump-rope', label: 'Jump Rope' },
-        ],
-      },
+    id: 'events',
+    label: 'Events',
+    icon: <Event fontSize="small" />,
+    items: [
+      { id: 'e1', label: 'Upcoming Events', icon: <Event fontSize="small" /> },
+      { id: 'e2', label: 'Past Webinars', icon: <VideoLibrary fontSize="small" /> },
+    ],
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    icon: <Settings fontSize="small" />,
+    items: [
+      { id: 's1', label: 'Workspace Settings', icon: <Settings fontSize="small" /> },
+      { id: 's2', label: 'Security', icon: <Security fontSize="small" /> },
     ],
   },
 ];
 
-const getBarColorClass = (color?: string) =>
-  color && color !== 'default' ? `rds-menu-mega__bar--${color}` : '';
+const colorOf = (args: unknown) => (args as { color?: string }).color;
 
-// Dropdowns under a horizontal bar: open below the bar, left-aligned to the trigger.
-const barDropdownProps = {
-  anchorOrigin: { vertical: 'bottom', horizontal: 'left' },
-  transformOrigin: { vertical: 'top', horizontal: 'left' },
+const barClassName = (color?: string, modifier?: string) =>
+  [
+    'rds-menu-mega__bar',
+    modifier && `rds-menu-mega__bar--${modifier}`,
+    color && color !== 'default' && `rds-menu-mega__bar--${color}`,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+/**
+ * Shared open/close state for a menubar, plus a ref for the root element.
+ * Story-only: it also opens the first trigger once on mount so the canvas shows
+ * a menu panel instead of just a closed bar (skipped on the docs page).
+ */
+const useMenuBar = (anchorToBar = false) => {
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+  const [activeId, setActiveId] = React.useState<string | null>(null);
+
+  const open = (id: string) => (event: React.MouseEvent<HTMLButtonElement>) => {
+    const trigger = event.currentTarget;
+    setAnchorEl(anchorToBar ? (trigger.closest<HTMLElement>('[role="menubar"]') ?? trigger) : trigger);
+    setActiveId(id);
+  };
+
+  const close = () => {
+    setAnchorEl(null);
+    setActiveId(null);
+  };
+
+  React.useEffect(() => {
+    const id = window.setTimeout(() => {
+      if (new URLSearchParams(window.location.search).get('viewMode') !== 'story') return;
+      rootRef.current?.querySelector<HTMLButtonElement>('button[aria-haspopup]')?.click();
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  return { rootRef, anchorEl, activeId, open, close };
+};
+
+const MenuBarNav = ({
+  entries,
+  activeId,
+  onOpen,
+  size,
+  vertical = false,
+}: {
+  entries: NavEntry[];
+  activeId: string | null;
+  onOpen: (id: string) => (event: React.MouseEvent<HTMLButtonElement>) => void;
+  size: MenuProps['size'];
+  vertical?: boolean;
+}) => (
+  <RdsBox component="ul" className={vertical ? 'rds-menu-mega__nav rds-menu-mega__nav--vertical' : 'rds-menu-mega__nav'}>
+    {entries.map((entry) => {
+      const isActive = activeId === entry.id;
+      return (
+        <li key={entry.id} role="none">
+          <RdsButton
+            variant="transparent"
+            size={size}
+            textCase="unset"
+            startIcon={entry.icon}
+            endIcon={vertical ? <ChevronRight fontSize="small" /> : <KeyboardArrowDown fontSize="small" />}
+            onClick={onOpen(entry.id)}
+            aria-haspopup="true"
+            aria-expanded={isActive}
+            className={[
+              'rds-menu-mega__trigger',
+              vertical && 'rds-menu-mega__trigger--vertical',
+              isActive && 'rds-menu-mega__trigger--active',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            sx={
+              vertical
+                ? { justifyContent: 'flex-start', alignItems: 'center', '& .MuiButton-endIcon': { marginInlineStart: 'auto' } }
+                : undefined
+            }
+          >
+            {entry.label}
+          </RdsButton>
+        </li>
+      );
+    })}
+  </RdsBox>
+);
+
+// Dropdowns under a horizontal bar open below it, left-aligned to the trigger;
+// a vertical sidebar's panel opens to its right.
+const dropdownPlacement = {
+  below: {
+    anchorOrigin: { vertical: 'bottom', horizontal: 'left' },
+    transformOrigin: { vertical: 'top', horizontal: 'left' },
+  },
+  side: {
+    anchorOrigin: { vertical: 'top', horizontal: 'right' },
+    transformOrigin: { vertical: 'top', horizontal: 'left' },
+  },
 } as const;
 
-const barDropdownPaper = { paper: { className: 'rds-menu-mega__panel--below' } };
+const MegaPanel = ({
+  placement,
+  children,
+  ...props
+}: Pick<MenuProps, 'anchorEl' | 'open' | 'onClose' | 'size' | 'children'> & { placement: 'below' | 'side' }) => (
+  <RdsMenu
+    {...props}
+    {...dropdownPlacement[placement]}
+    className="rds-menu-mega__panel-menu"
+    slotProps={{ paper: { className: `rds-menu-mega__panel rds-menu-mega__panel--${placement}` } }}
+  >
+    {children}
+  </RdsMenu>
+);
 
-export const HorizontalMenu: Story = {
+const MegaColumns = ({
+  category,
+  columns = category.columns,
+  filter = '',
+  selected,
+  onSelect,
+  children,
+  ...boxProps // MUI Menu injects tabIndex/autoFocus into its first child
+}: {
+  category: MegaCategory;
+  columns?: MegaColumn[];
+  filter?: string;
+  selected: string;
+  onSelect: (path: string) => void;
+  children?: React.ReactNode;
+} & Omit<React.ComponentProps<typeof RdsBox>, 'children'>) => (
+  <RdsBox {...boxProps} className="rds-menu-mega__columns">
+    {columns.map((column) => (
+      <RdsBox key={column.id} className="rds-menu-mega__column">
+        <RdsTypography variant="caption" className="rds-menu-mega__column-title">
+          {column.title}
+        </RdsTypography>
+        <RdsDivider />
+        {column.items
+          .filter((item) => item.label.toLowerCase().includes(filter.toLowerCase()))
+          .map((item) => {
+            const path = `${category.label} > ${column.title} > ${item.label}`;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`rds-menu-mega__column-item ${selected === path ? 'rds-menu-mega__column-item--selected' : ''}`}
+                onClick={() => onSelect(path)}
+              >
+                <span className="rds-menu-mega__column-item-label">{item.label}</span>
+              </button>
+            );
+          })}
+      </RdsBox>
+    ))}
+    {children}
+  </RdsBox>
+);
+
+const patternStory = {
   args: { color: 'default' },
   argTypes: { color: patternColorArgType },
   parameters: { controls: { include: ['size', 'color'] } },
+} satisfies Story;
+
+export const HorizontalMenu: Story = {
+  ...patternStory,
   render: (args) => {
-    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-    const [activeCategory, setActiveCategory] = React.useState<string | null>(null);
+    const size = args.size || 'medium';
+    const { rootRef, anchorEl, activeId, open, close } = useMenuBar();
     const [, setSelectedItem] = React.useState<string>('Videos > Video 1.1');
-
-    const horizontalSections = [
-      {
-        id: 'videos',
-        label: 'Videos',
-        icon: <VideoLibrary fontSize="small" />,
-        items: [
-          { id: 'v-h1', header: 'Featured' },
-          { id: 'v1', label: 'Video 1.1', icon: <VideoLibrary fontSize="small" /> },
-          { id: 'v2', label: 'Video 1.2', icon: <VideoLibrary fontSize="small" /> },
-          { id: 'v-d1', divider: true },
-          { id: 'v-h2', header: 'Playlists' },
-          { id: 'v3', label: 'Tutorials', icon: <Star fontSize="small" /> },
-        ],
-      },
-      {
-        id: 'users',
-        label: 'Users',
-        icon: <People fontSize="small" />,
-        items: [
-          { id: 'u1', label: 'All Users', icon: <Group fontSize="small" /> },
-          { id: 'u2', label: 'Invite Member', icon: <PersonAdd fontSize="small" /> },
-          { id: 'u3', label: 'Roles & Permissions', icon: <Security fontSize="small" /> },
-        ],
-      },
-      {
-        id: 'events',
-        label: 'Events',
-        icon: <Event fontSize="small" />,
-        items: [
-          { id: 'e1', label: 'Upcoming Events', icon: <Event fontSize="small" /> },
-          { id: 'e2', label: 'Past Webinars', icon: <VideoLibrary fontSize="small" /> },
-        ],
-      },
-      {
-        id: 'settings',
-        label: 'Settings',
-        icon: <Settings fontSize="small" />,
-        items: [
-          { id: 's1', label: 'Workspace Settings', icon: <Settings fontSize="small" /> },
-          { id: 's2', label: 'Security', icon: <Security fontSize="small" /> },
-        ],
-      },
-    ];
-
-    const currentSection = horizontalSections.find((section) => section.id === activeCategory);
-
-    const handleOpen = (categoryId: string) => (event: React.MouseEvent<HTMLButtonElement>) => {
-      setAnchorEl(event.currentTarget);
-      setActiveCategory(categoryId);
-    };
-
-    const handleClose = () => {
-      setAnchorEl(null);
-      setActiveCategory(null);
-    };
-
-    const rootRef = useOpenFirstTrigger();
+    const section = horizontalSections.find((s) => s.id === activeId);
 
     return (
       <RdsBox ref={rootRef} className="rds-menu-mega">
-        <RdsPaper className={`rds-menu-mega__bar ${getBarColorClass((args as { color?: string }).color)}`.trim()} elevation={0} role="menubar" aria-label="Horizontal navigation menu">
-          <RdsBox component="ul" className="rds-menu-mega__nav">
-            {horizontalSections.map((section) => {
-              const isActive = activeCategory === section.id;
-              return (
-                <li key={section.id} role="none">
-                  <RdsButton
-                    variant="transparent"
-                    size={args.size || 'medium'}
-                    textCase="unset"
-                    startIcon={section.icon}
-                    endIcon={<KeyboardArrowDown fontSize="small" />}
-                    onClick={handleOpen(section.id)}
-                    aria-haspopup="true"
-                    aria-expanded={isActive}
-                    className={`rds-menu-mega__trigger ${isActive ? 'rds-menu-mega__trigger--active' : ''}`}
-                  >
-                    {section.label}
-                  </RdsButton>
-                </li>
-              );
-            })}
-          </RdsBox>
+        <RdsPaper className={barClassName(colorOf(args))} elevation={0} role="menubar" aria-label="Horizontal navigation menu">
+          <MenuBarNav entries={horizontalSections} activeId={activeId} onOpen={open} size={size} />
         </RdsPaper>
 
         <RdsMenu
           anchorEl={anchorEl}
-          open={Boolean(anchorEl && currentSection)}
-          onClose={handleClose}
-          size={args.size || 'medium'}
-          {...barDropdownProps}
-          slotProps={barDropdownPaper}
-          items={(currentSection?.items || []).map((item) => ({
+          open={Boolean(anchorEl && section)}
+          onClose={close}
+          size={size}
+          {...dropdownPlacement.below}
+          slotProps={{ paper: { className: 'rds-menu-mega__panel--below' } }}
+          items={(section?.items || []).map((item) => ({
             ...item,
             onClick: item.label
               ? () => {
-                  setSelectedItem(`${currentSection?.label} > ${item.label}`);
-                  handleClose();
+                  setSelectedItem(`${section?.label} > ${item.label}`);
+                  close();
                 }
               : undefined,
           }))}
@@ -615,213 +628,79 @@ export const HorizontalMenu: Story = {
 };
 
 export const VerticalMenu: Story = {
-  args: { color: 'default' },
-  argTypes: { color: patternColorArgType },
-  parameters: { controls: { include: ['size', 'color'] } },
+  ...patternStory,
   render: (args) => {
-    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-    const [activeCategory, setActiveCategory] = React.useState<string | null>(null);
-    const [selectedItem, setSelectedItem] = React.useState<string>('Furniture > Living Room > Armchair');
-
-    const currentCategory = primeMegaMenuCategories.find((cat) => cat.id === activeCategory);
-
-    const handleOpen = (categoryId: string) => (event: React.MouseEvent<HTMLButtonElement>) => {
-      // Anchor to the whole sidebar so the panel opens beside it, not over it.
-      setAnchorEl(event.currentTarget.closest<HTMLElement>('[role="menubar"]') ?? event.currentTarget);
-      setActiveCategory(categoryId);
-    };
-
-    const handleClose = () => {
-      setAnchorEl(null);
-      setActiveCategory(null);
-    };
-
-    const rootRef = useOpenFirstTrigger();
+    const size = args.size || 'medium';
+    // Anchor to the whole sidebar so the panel opens beside it, not over it.
+    const { rootRef, anchorEl, activeId, open, close } = useMenuBar(true);
+    const [selected, setSelected] = React.useState('Furniture > Living Room > Armchair');
+    const category = megaCategories.find((c) => c.id === activeId);
 
     return (
       <RdsBox ref={rootRef} className="rds-menu-mega rds-menu-mega__vertical-layout">
         <RdsPaper
-          className={`rds-menu-mega__bar rds-menu-mega__bar--vertical ${getBarColorClass((args as { color?: string }).color)}`.trim()}
+          className={barClassName(colorOf(args), 'vertical')}
           elevation={0}
           role="menubar"
           aria-orientation="vertical"
           aria-label="Vertical mega menu"
         >
-          <RdsBox component="ul" className="rds-menu-mega__nav rds-menu-mega__nav--vertical">
-            {primeMegaMenuCategories.map((category) => {
-              const isActive = activeCategory === category.id;
-              return (
-                <li key={category.id} role="none">
-                  <RdsButton
-                    variant="transparent"
-                    size={args.size || 'medium'}
-                    textCase="unset"
-                    startIcon={category.icon}
-                    endIcon={<ChevronRight fontSize="small" />}
-                    onClick={handleOpen(category.id)}
-                    aria-haspopup="true"
-                    aria-expanded={isActive}
-                    className={`rds-menu-mega__trigger rds-menu-mega__trigger--vertical ${
-                      isActive ? 'rds-menu-mega__trigger--active' : ''
-                    }`}
-                    sx={{
-                      justifyContent: 'flex-start',
-                      alignItems: 'center',
-                      '& .MuiButton-endIcon': { marginInlineStart: 'auto' },
-                    }}
-                  >
-                    {category.label}
-                  </RdsButton>
-                </li>
-              );
-            })}
-          </RdsBox>
+          <MenuBarNav entries={megaCategories} activeId={activeId} onOpen={open} size={size} vertical />
         </RdsPaper>
 
-        <RdsMenu
-          anchorEl={anchorEl}
-          open={Boolean(anchorEl && currentCategory)}
-          onClose={handleClose}
-          size={args.size || 'medium'}
-          className="rds-menu-mega__panel-menu"
-          slotProps={{ paper: { className: 'rds-menu-mega__panel rds-menu-mega__panel--side' } }}
-          anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-          transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-        >
-          <RdsBox className="rds-menu-mega__columns">
-            {currentCategory?.columns.map((column) => (
-              <RdsBox key={column.id} className="rds-menu-mega__column">
-                <RdsTypography variant="caption" className="rds-menu-mega__column-title">
-                  {column.title}
-                </RdsTypography>
-                <RdsDivider />
-                {column.items.map((item) => {
-                  const fullPath = `${currentCategory.label} > ${column.title} > ${item.label}`;
-                  const isSelected = selectedItem === fullPath;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={`rds-menu-mega__column-item ${
-                        isSelected ? 'rds-menu-mega__column-item--selected' : ''
-                      }`}
-                      onClick={() => {
-                        setSelectedItem(fullPath);
-                        handleClose();
-                      }}
-                    >
-                      <span className="rds-menu-mega__column-item-label">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </RdsBox>
-            ))}
-          </RdsBox>
-        </RdsMenu>
+        <MegaPanel placement="side" anchorEl={anchorEl} open={Boolean(anchorEl && category)} onClose={close} size={size}>
+          {category && (
+            <MegaColumns
+              category={category}
+              selected={selected}
+              onSelect={(path) => {
+                setSelected(path);
+                close();
+              }}
+            />
+          )}
+        </MegaPanel>
       </RdsBox>
     );
   },
 };
 
 export const MegaMenuMultipleColumns: Story = {
-  args: { color: 'default' },
-  argTypes: { color: patternColorArgType },
-  parameters: { controls: { include: ['size', 'color'] } },
+  ...patternStory,
   render: (args) => {
-    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-    const [activeCategory, setActiveCategory] = React.useState<string | null>(null);
-    const [selectedItem, setSelectedItem] = React.useState<string>('Electronics > Computer > Notebook');
-
-    const currentCategory = primeMegaMenuCategories.find((cat) => cat.id === activeCategory);
-
-    const handleOpen = (categoryId: string) => (event: React.MouseEvent<HTMLButtonElement>) => {
-      setAnchorEl(event.currentTarget);
-      setActiveCategory(categoryId);
-    };
-
-    const handleClose = () => {
-      setAnchorEl(null);
-      setActiveCategory(null);
-    };
-
-    const rootRef = useOpenFirstTrigger();
+    const size = args.size || 'medium';
+    const { rootRef, anchorEl, activeId, open, close } = useMenuBar();
+    const [selected, setSelected] = React.useState('Electronics > Computer > Notebook');
+    const category = megaCategories.find((c) => c.id === activeId);
 
     return (
       <RdsBox ref={rootRef} className="rds-menu-mega">
-        <RdsPaper className={`rds-menu-mega__bar ${getBarColorClass((args as { color?: string }).color)}`.trim()} elevation={0} role="menubar" aria-label="Multi-column mega menu">
-          <RdsBox component="ul" className="rds-menu-mega__nav">
-            {primeMegaMenuCategories.map((category) => {
-              const isActive = activeCategory === category.id;
-              return (
-                <li key={category.id} role="none">
-                  <RdsButton
-                    variant="transparent"
-                    size={args.size || 'medium'}
-                    textCase="unset"
-                    startIcon={category.icon}
-                    endIcon={<KeyboardArrowDown fontSize="small" />}
-                    onClick={handleOpen(category.id)}
-                    aria-haspopup="true"
-                    aria-expanded={isActive}
-                    className={`rds-menu-mega__trigger ${isActive ? 'rds-menu-mega__trigger--active' : ''}`}
-                  >
-                    {category.label}
-                  </RdsButton>
-                </li>
-              );
-            })}
-          </RdsBox>
+        <RdsPaper className={barClassName(colorOf(args))} elevation={0} role="menubar" aria-label="Multi-column mega menu">
+          <MenuBarNav entries={megaCategories} activeId={activeId} onOpen={open} size={size} />
         </RdsPaper>
 
-        <RdsMenu
-          anchorEl={anchorEl}
-          open={Boolean(anchorEl && currentCategory)}
-          onClose={handleClose}
-          size={args.size || 'medium'}
-          className="rds-menu-mega__panel-menu"
-          {...barDropdownProps}
-          slotProps={{ paper: { className: 'rds-menu-mega__panel rds-menu-mega__panel--below' } }}
-        >
-          <RdsBox className="rds-menu-mega__columns">
-            {currentCategory?.columns.map((column) => (
-              <RdsBox key={column.id} className="rds-menu-mega__column">
-                <RdsTypography variant="caption" className="rds-menu-mega__column-title">
-                  {column.title}
-                </RdsTypography>
-                <RdsDivider />
-                {column.items.map((item) => {
-                  const fullPath = `${currentCategory.label} > ${column.title} > ${item.label}`;
-                  const isSelected = selectedItem === fullPath;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={`rds-menu-mega__column-item ${
-                        isSelected ? 'rds-menu-mega__column-item--selected' : ''
-                      }`}
-                      onClick={() => {
-                        setSelectedItem(fullPath);
-                        handleClose();
-                      }}
-                    >
-                      <span className="rds-menu-mega__column-item-label">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </RdsBox>
-            ))}
-          </RdsBox>
-        </RdsMenu>
+        <MegaPanel placement="below" anchorEl={anchorEl} open={Boolean(anchorEl && category)} onClose={close} size={size}>
+          {category && (
+            <MegaColumns
+              category={category}
+              selected={selected}
+              onSelect={(path) => {
+                setSelected(path);
+                close();
+              }}
+            />
+          )}
+        </MegaPanel>
       </RdsBox>
     );
   },
 };
 
 export const NestedSubmenus: Story = {
-  args: { color: 'default' },
-  argTypes: { color: patternColorArgType },
-  parameters: { controls: { include: ['size', 'color'] } },
+  ...patternStory,
   render: (args) => {
+    const size = args.size || 'medium';
+    const { rootRef } = useMenuBar();
     const [rootAnchorEl, setRootAnchorEl] = React.useState<null | HTMLElement>(null);
     const [exportAnchorEl, setExportAnchorEl] = React.useState<null | HTMLElement>(null);
     const [moreAnchorEl, setMoreAnchorEl] = React.useState<null | HTMLElement>(null);
@@ -836,13 +715,17 @@ export const NestedSubmenus: Story = {
       return () => window.removeEventListener('resize', handleResize);
     }, []);
 
-    const submenuAnchorOrigin = isNarrow
-      ? ({ vertical: 'bottom', horizontal: 'left' } as const)
-      : ({ vertical: 'top', horizontal: 'right' } as const);
-    const submenuTransformOrigin = { vertical: 'top', horizontal: 'left' } as const;
-    const submenuPaperClassName = isNarrow
-      ? 'rds-menu-nested__paper'
-      : 'rds-menu-nested__paper rds-menu-nested__paper--offset';
+    // Submenus open to the right, or below their parent on narrow screens.
+    const submenuProps = {
+      size,
+      marginThreshold: 0,
+      className: 'rds-menu-nested',
+      ...(isNarrow ? dropdownPlacement.below : dropdownPlacement.side),
+      slotProps: {
+        paper: { className: isNarrow ? 'rds-menu-nested__paper' : 'rds-menu-nested__paper rds-menu-nested__paper--offset' },
+        list: { sx: { minWidth: 'var(--rds-menu-submenu-min-width)' } },
+      },
+    };
 
     const closeAll = () => {
       setMoreAnchorEl(null);
@@ -850,20 +733,18 @@ export const NestedSubmenus: Story = {
       setRootAnchorEl(null);
     };
 
-    const handleSelect = (path: string) => {
+    const handleSelect = (path: string) => () => {
       setSelectedAction(path);
       closeAll();
     };
 
-    const rootRef = useOpenFirstTrigger();
-
     return (
       <RdsBox ref={rootRef} className="rds-menu-mega">
-        <RdsPaper className={`rds-menu-mega__bar ${getBarColorClass((args as { color?: string }).color)}`.trim()} elevation={0}>
+        <RdsPaper className={barClassName(colorOf(args))} elevation={0}>
           <RdsButton
             variant="outlined"
             color="primary"
-            size={args.size || 'medium'}
+            size={size}
             startIcon={<Folder fontSize="small" />}
             endIcon={<KeyboardArrowDown fontSize="small" />}
             onClick={(event) => setRootAnchorEl(event.currentTarget)}
@@ -879,25 +760,13 @@ export const NestedSubmenus: Story = {
           anchorEl={rootAnchorEl}
           open={Boolean(rootAnchorEl)}
           onClose={closeAll}
-          size={args.size || 'medium'}
+          size={size}
           marginThreshold={0}
-          {...barDropdownProps}
+          {...dropdownPlacement.below}
           slotProps={{ paper: { className: 'rds-menu-nested__paper rds-menu-mega__panel--below' } }}
           items={[
-            {
-              id: 'new',
-              label: 'New Document',
-              icon: <Description fontSize="small" />,
-              shortcut: 'Ctrl+N',
-              onClick: () => handleSelect('File > New Document'),
-            },
-            {
-              id: 'copy',
-              label: 'Duplicate',
-              icon: <ContentCopy fontSize="small" />,
-              shortcut: 'Ctrl+D',
-              onClick: () => handleSelect('File > Duplicate'),
-            },
+            { id: 'new', label: 'New Document', icon: <Description fontSize="small" />, shortcut: 'Ctrl+N', onClick: handleSelect('File > New Document') },
+            { id: 'copy', label: 'Duplicate', icon: <ContentCopy fontSize="small" />, shortcut: 'Ctrl+D', onClick: handleSelect('File > Duplicate') },
             { id: 'sep-1', divider: true },
             {
               id: 'export',
@@ -910,32 +779,16 @@ export const NestedSubmenus: Story = {
         />
 
         <RdsMenu
-          className="rds-menu-nested"
+          {...submenuProps}
           anchorEl={exportAnchorEl}
           open={Boolean(exportAnchorEl)}
           onClose={() => {
             setMoreAnchorEl(null);
             setExportAnchorEl(null);
           }}
-          size={args.size || 'medium'}
-          marginThreshold={0}
-          anchorOrigin={submenuAnchorOrigin}
-          transformOrigin={submenuTransformOrigin}
-          slotProps={{
-            paper: { className: submenuPaperClassName },
-            list: { sx: { minWidth: 'var(--rds-menu-submenu-min-width)' } },
-          }}
           items={[
-            {
-              id: 'pdf',
-              label: 'PDF Document',
-              onClick: () => handleSelect('File > Export > PDF Document'),
-            },
-            {
-              id: 'word',
-              label: 'Word (.docx)',
-              onClick: () => handleSelect('File > Export > Word (.docx)'),
-            },
+            { id: 'pdf', label: 'PDF Document', onClick: handleSelect('File > Export > PDF Document') },
+            { id: 'word', label: 'Word (.docx)', onClick: handleSelect('File > Export > Word (.docx)') },
             { id: 'sep-2', divider: true },
             {
               id: 'more',
@@ -947,23 +800,15 @@ export const NestedSubmenus: Story = {
         />
 
         <RdsMenu
-          className="rds-menu-nested"
+          {...submenuProps}
           anchorEl={moreAnchorEl}
           open={Boolean(moreAnchorEl)}
           onClose={() => setMoreAnchorEl(null)}
-          size={args.size || 'medium'}
-          marginThreshold={0}
-          anchorOrigin={submenuAnchorOrigin}
-          transformOrigin={submenuTransformOrigin}
-          slotProps={{
-            paper: { className: submenuPaperClassName },
-            list: { sx: { minWidth: 'var(--rds-menu-submenu-min-width)' } },
-          }}
-          items={[
-            { id: 'epub', label: 'EPUB', onClick: () => handleSelect('File > Export > More Formats > EPUB') },
-            { id: 'markdown', label: 'Markdown (.md)', onClick: () => handleSelect('File > Export > More Formats > Markdown (.md)') },
-            { id: 'latex', label: 'LaTeX (.tex)', onClick: () => handleSelect('File > Export > More Formats > LaTeX (.tex)') },
-          ]}
+          items={['EPUB', 'Markdown (.md)', 'LaTeX (.tex)'].map((label) => ({
+            id: slug(label),
+            label,
+            onClick: handleSelect(`File > Export > More Formats > ${label}`),
+          }))}
         />
       </RdsBox>
     );
@@ -971,27 +816,22 @@ export const NestedSubmenus: Story = {
 };
 
 export const CustomTemplates: Story = {
-  args: { color: 'default' },
-  argTypes: { color: patternColorArgType },
-  parameters: { controls: { include: ['size', 'color'] } },
+  ...patternStory,
   render: (args) => {
-    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-    const [activeCategory, setActiveCategory] = React.useState<string | null>(null);
-    const [searchTerm, setSearchTerm] = React.useState<string>('');
-    const [selectedItem, setSelectedItem] = React.useState<string>('Furniture > Living Room > Couch');
+    const size = args.size || 'medium';
+    const { rootRef, anchorEl, activeId, open, close } = useMenuBar();
+    const [searchTerm, setSearchTerm] = React.useState('');
+    const [selected, setSelected] = React.useState('Furniture > Living Room > Couch');
+    const category = megaCategories.find((c) => c.id === activeId);
 
-    const currentCategory = primeMegaMenuCategories.find((cat) => cat.id === activeCategory);
-
-    const handleClose = () => {
-      setAnchorEl(null);
-      setActiveCategory(null);
+    const select = (path: string) => {
+      setSelected(path);
+      close();
     };
-
-    const rootRef = useOpenFirstTrigger();
 
     return (
       <RdsBox ref={rootRef} className="rds-menu-mega">
-        <RdsPaper className={`rds-menu-mega__bar ${getBarColorClass((args as { color?: string }).color)}`.trim()} elevation={0} role="menubar" aria-label="Custom template mega menu">
+        <RdsPaper className={barClassName(colorOf(args))} elevation={0} role="menubar" aria-label="Custom template mega menu">
           <RdsBox className="rds-menu-mega__slot">
             <RdsAvatar size="small">R</RdsAvatar>
             <RdsTypography variant="subtitle1" fontWeight={600}>
@@ -999,31 +839,7 @@ export const CustomTemplates: Story = {
             </RdsTypography>
           </RdsBox>
 
-          <RdsBox component="ul" className="rds-menu-mega__nav">
-            {primeMegaMenuCategories.map((category) => {
-              const isActive = activeCategory === category.id;
-              return (
-                <li key={category.id} role="none">
-                  <RdsButton
-                    variant="transparent"
-                    size={args.size || 'medium'}
-                    textCase="unset"
-                    startIcon={category.icon}
-                    endIcon={<KeyboardArrowDown fontSize="small" />}
-                    onClick={(event) => {
-                      setAnchorEl(event.currentTarget);
-                      setActiveCategory(category.id);
-                    }}
-                    aria-haspopup="true"
-                    aria-expanded={isActive}
-                    className={`rds-menu-mega__trigger ${isActive ? 'rds-menu-mega__trigger--active' : ''}`}
-                  >
-                    {category.label}
-                  </RdsButton>
-                </li>
-              );
-            })}
-          </RdsBox>
+          <MenuBarNav entries={megaCategories} activeId={activeId} onOpen={open} size={size} />
 
           <RdsBox className="rds-menu-mega__slot">
             <RdsTextField
@@ -1032,11 +848,7 @@ export const CustomTemplates: Story = {
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               className="rds-menu-mega__search"
-              slotProps={{
-                input: {
-                  startAdornment: <Search fontSize="small" />,
-                },
-              }}
+              slotProps={{ input: { startAdornment: <Search fontSize="small" /> } }}
             />
             <RdsTooltip title="Account">
               <RdsIconButton size="small" color="primary" aria-label="User profile">
@@ -1046,68 +858,30 @@ export const CustomTemplates: Story = {
           </RdsBox>
         </RdsPaper>
 
-        <RdsMenu
-          anchorEl={anchorEl}
-          open={Boolean(anchorEl && currentCategory)}
-          onClose={handleClose}
-          size={args.size || 'medium'}
-          className="rds-menu-mega__panel-menu"
-          {...barDropdownProps}
-          slotProps={{ paper: { className: 'rds-menu-mega__panel rds-menu-mega__panel--below' } }}
-        >
-          <RdsBox className="rds-menu-mega__columns">
-            {currentCategory?.columns.slice(0, 2).map((column) => (
-              <RdsBox key={column.id} className="rds-menu-mega__column">
-                <RdsTypography variant="caption" className="rds-menu-mega__column-title">
-                  {column.title}
-                </RdsTypography>
-                <RdsDivider />
-                {column.items
-                  .filter((item) => item.label.toLowerCase().includes(searchTerm.toLowerCase()))
-                  .map((item) => {
-                    const fullPath = `${currentCategory.label} > ${column.title} > ${item.label}`;
-                    const isSelected = selectedItem === fullPath;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        className={`rds-menu-mega__column-item ${
-                          isSelected ? 'rds-menu-mega__column-item--selected' : ''
-                        }`}
-                        onClick={() => {
-                          setSelectedItem(fullPath);
-                          handleClose();
-                        }}
-                      >
-                        <span className="rds-menu-mega__column-item-label">{item.label}</span>
-                      </button>
-                    );
-                  })}
+        <MegaPanel placement="below" anchorEl={anchorEl} open={Boolean(anchorEl && category)} onClose={close} size={size}>
+          {category && (
+            <MegaColumns
+              category={category}
+              columns={category.columns.slice(0, 2)}
+              filter={searchTerm}
+              selected={selected}
+              onSelect={select}
+            >
+              <RdsBox className="rds-menu-mega__promo">
+                <RdsStack spacing={1}>
+                  <RdsChip label="Featured" size="small" color="primary" variant="outlined" className="rds-menu-mega__promo-badge" />
+                  <RdsTypography variant="subtitle2">Seasonal Collection</RdsTypography>
+                  <RdsTypography variant="body2" color="text.secondary">
+                    Explore curated {category.label.toLowerCase()} picks with up to 25% off.
+                  </RdsTypography>
+                </RdsStack>
+                <RdsButton variant="filled" color="primary" size="small" onClick={() => select(`${category.label} > Seasonal Collection`)}>
+                  Explore Now
+                </RdsButton>
               </RdsBox>
-            ))}
-
-            <RdsBox className="rds-menu-mega__promo">
-              <RdsStack spacing={1}>
-                <RdsChip label="Featured" size="small" color="primary" variant="outlined" className="rds-menu-mega__promo-badge" />
-                <RdsTypography variant="subtitle2">Seasonal Collection</RdsTypography>
-                <RdsTypography variant="body2" color="text.secondary">
-                  Explore curated {currentCategory?.label.toLowerCase()} picks with up to 25% off.
-                </RdsTypography>
-              </RdsStack>
-              <RdsButton
-                variant="filled"
-                color="primary"
-                size="small"
-                onClick={() => {
-                  setSelectedItem(`${currentCategory?.label} > Seasonal Collection`);
-                  handleClose();
-                }}
-              >
-                Explore Now
-              </RdsButton>
-            </RdsBox>
-          </RdsBox>
-        </RdsMenu>
+            </MegaColumns>
+          )}
+        </MegaPanel>
       </RdsBox>
     );
   },
