@@ -220,7 +220,6 @@
     "size": "size-limit",
     "check:package": "node scripts/check-package.mjs",
     "build": "vite build && npm run build:types",
-    "build:lib": "vite build && npm run build:types",
     "build:types": "node scripts/emit-declarations.js",
     "type-check:declarations": "node scripts/emit-declarations.js --strict",
     "lint": "eslint . && npm run lint:scss && npm run lint:tokens",
@@ -249,8 +248,7 @@
     "clean:install": "npm run clean && npm install",
     "type-check": "tsc --noEmit --project tsconfig.json",
     "type-check:all": "tsc --noEmit --project tsconfig.json && tsc --noEmit --project tsconfig.app.json",
-    "prepublishOnly": "npm run build && npm run type-check:declarations && npm test -- --ci --maxWorkers=2",
-    "test:visual:all": "npm run test:storybook"
+    "prepublishOnly": "npm run build && npm run type-check:declarations && npm test -- --ci --maxWorkers=2"
   },
   "dependencies": {
     "clsx": "^2.1.1",
