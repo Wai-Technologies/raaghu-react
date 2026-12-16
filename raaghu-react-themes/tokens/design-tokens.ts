@@ -670,14 +670,6 @@ const _componentTokensBase = {
     letterSpacing: '0.5px',
     mlmMinWidth: '220px',
     mlmRootOffset: '43px',
-    megaPanelMinWidth: '224px',
-    megaVerticalWidth: '240px',
-    megaPromoWidth: '240px',
-    megaSearchWidth: '208px',
-    megaColMinWidth: '168px',
-    submenuMinWidth: '165px',
-    megaPanelMaxWidthViewport: '90vw',
-    megaPanelMaxHeightMobile: '75vh',
   }
   ,
   avatar: {
