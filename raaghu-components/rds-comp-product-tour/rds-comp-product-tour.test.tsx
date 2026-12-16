@@ -393,7 +393,7 @@ describe('RdsCompProductTour', () => {
         <RdsCompProductTour {...defaultProps} variant="Form" formTitle="Form" />
       );
       const uploader = screen.getByTestId('rds-file-uploader');
-      expect(uploader).toHaveAttribute('data-accept', '.pdf,.doc,.docx');
+      expect(uploader).toHaveAttribute('data-accept', '.png,.jpg,.jpeg,.gif,.bmp,.svg,.webp,.fig,.pdf,.doc,.docx,.txt');
       expect(uploader).toHaveAttribute('data-max-files', '1');
     });
   });

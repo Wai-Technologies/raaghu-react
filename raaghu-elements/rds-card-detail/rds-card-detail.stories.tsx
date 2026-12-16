@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { ArgTypes, Description, Primary, Stories, Subtitle, Title } from '@storybook/addon-docs/blocks';
 import { Button, Typography, Box } from '@mui/material';
 import Share from '@mui/icons-material/Share';
 import Favorite from '@mui/icons-material/Favorite';
@@ -11,6 +12,21 @@ const meta: Meta<typeof RdsCardDetail> = {
   parameters: {
         status: { type: 'stable' },
     layout: 'centered',
+    // All stories: hide these from the Controls panel only.
+    controls: { exclude: ['actions', 'children', 'sx', 'image', 'imageHeight'] },
+    // Docs page uses ArgTypes (not Controls), so documented props still appear in Docs.
+    docs: {
+      page: () => (
+        <>
+          <Title />
+          <Subtitle />
+          <Description />
+          <Primary />
+          <ArgTypes />
+          <Stories />
+        </>
+      ),
+    },
   },
   tags: ['autodocs', 'stable'],
   argTypes: {
@@ -21,8 +37,19 @@ const meta: Meta<typeof RdsCardDetail> = {
       control: 'select',
       options: ['elevation', 'outlined'],
     },
-    actions: { control: false },
-    children: { control: false },
+    // Hide from Docs + Controls (root styling / deprecated).
+    sx: { control: false, table: { disable: true } },
+    image: { control: false, table: { disable: true } },
+    imageHeight: { control: false, table: { disable: true } },
+    // Docs Show (ArgTypes); Controls Hide (exclude above). No table.disable.
+    actions: {
+      control: false,
+      description: 'Action content rendered at the bottom of the card.',
+    },
+    children: {
+      control: false,
+      description: 'Main content of the card.',
+    },
   },
 };
 
