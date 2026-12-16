@@ -114,7 +114,7 @@ const RdsSplitter = ({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const controlledSignature = panels.map((panel) => panel.props.size ?? '').join(',');
   const isNarrow = useMediaQuery(`(max-width:${extendedBreakpointTokens.sm})`, { noSsr: true });
-  const vertical = orientation === 'vertical' || (orientation !== 'vertical' && isNarrow);
+  const vertical = orientation === 'vertical' || isNarrow;
   const resolvedOrientation = vertical ? 'vertical' : 'horizontal';
 
   useEffect(() => {
