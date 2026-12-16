@@ -546,7 +546,7 @@ const MegaColumns = ({
   columns = category.columns,
   filter = '',
   selected,
-  onSelect,
+  onPick,
   children,
   ...boxProps // MUI Menu injects tabIndex/autoFocus into its first child
 }: {
@@ -554,7 +554,7 @@ const MegaColumns = ({
   columns?: MegaColumn[];
   filter?: string;
   selected: string;
-  onSelect: (path: string) => void;
+  onPick: (path: string) => void;
   children?: React.ReactNode;
 } & Omit<React.ComponentProps<typeof RdsBox>, 'children'>) => (
   <RdsBox {...boxProps} className="rds-menu-mega__columns">
@@ -573,7 +573,7 @@ const MegaColumns = ({
                 key={item.id}
                 type="button"
                 className={`rds-menu-mega__column-item ${selected === path ? 'rds-menu-mega__column-item--selected' : ''}`}
-                onClick={() => onSelect(path)}
+                onClick={() => onPick(path)}
               >
                 <span className="rds-menu-mega__column-item-label">{item.label}</span>
               </button>
@@ -653,7 +653,7 @@ export const VerticalMenu: Story = {
             <MegaColumns
               category={category}
               selected={selected}
-              onSelect={(path) => {
+              onPick={(path) => {
                 setSelected(path);
                 close();
               }}
@@ -684,7 +684,7 @@ export const MegaMenuMultipleColumns: Story = {
             <MegaColumns
               category={category}
               selected={selected}
-              onSelect={(path) => {
+              onPick={(path) => {
                 setSelected(path);
                 close();
               }}
@@ -865,7 +865,7 @@ export const CustomTemplates: Story = {
               columns={category.columns.slice(0, 2)}
               filter={searchTerm}
               selected={selected}
-              onSelect={select}
+              onPick={select}
             >
               <RdsBox className="rds-menu-mega__promo">
                 <RdsStack spacing={1}>
