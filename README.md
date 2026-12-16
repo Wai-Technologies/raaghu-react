@@ -159,7 +159,6 @@ The Raaghu Design System streamlines front-end development by combining an AI-po
 </p>
 
 ## <a name='learn-more'></a> More about Raaghu Design System
-## <a name='learn-more'></a> More about Raaghu Design System
 <!-- <p>
   Learn more about Raaghu Design System
 </p> 
