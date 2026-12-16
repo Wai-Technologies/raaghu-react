@@ -184,6 +184,8 @@ const RdsFileUploader = ({
             style={{ display: 'none' }}
             disabled={disabled}
             aria-label={fieldLabel || 'File upload'}
+            required={isMandatory || undefined}
+            aria-required={isMandatory || undefined}
           />
 
           {(() => {
