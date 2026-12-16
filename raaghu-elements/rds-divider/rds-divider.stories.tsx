@@ -38,8 +38,14 @@ const meta: Meta<typeof RdsDivider> = {
       control: 'boolean',
     },
     icon: {
+      control: 'select',
+      options: ['none', 'InfoOutlined', 'Add', 'Notification'],
+      mapping: { none: null },
+      description: 'Icon shown next to the text: a built-in icon name or any ReactNode. Choose none to hide it.',
+    },
+    'data-testid': {
+      table: { disable: true },
       control: false,
-      description: 'Icon shown next to the text (ReactNode). Defaults to an InfoOutlined icon',
     },
     size: {
       control: 'select',

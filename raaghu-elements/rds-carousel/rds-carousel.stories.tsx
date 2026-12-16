@@ -141,7 +141,6 @@ export const AutoPlay: Story = {
     showIndicators: true,
     height: '300px',
     variant: 'default',
-    className: 'rds-carousel--auto-play',
   title: 'Auto Slide Title',
   subtitle: 'Auto-play subtitle text',
   },

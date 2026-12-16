@@ -10,9 +10,6 @@
   --rds-carousel-dim-6: var(--rds-spacing-90);
   --rds-carousel-dim-7: 100px;
   --rds-carousel-dim-8: 110px;
-  --rds-carousel-dim-9: 265px;
-  --rds-carousel-dim-10: 359px;
-  --rds-carousel-dim-11: 360px;
   --rds-carousel-dim-12: 390px;
 
   --rds-carousel-title-border-dark: color-mix(in srgb, var(--rds-color-white) 6%, transparent);
@@ -54,7 +51,7 @@
     transform: translateY(-50%);
     z-index: calc(var(--rds-z-index-base) + 2);
     background-color: var(--rds-carousel-navigation-bg, var(--rds-color-gray-700));
-    color: var(--rds-color-on-primary);
+    color: var(--rds-neutral-0);
     border: none;
     border-radius: var(--rds-border-radius-pill);
     width: var(--rds-size-40);
@@ -67,7 +64,7 @@
     opacity: 0.85;
 
     &:hover {
-      background-color: var(--rds-carousel-navigation-bg-hover, var(--rds-color-gray-700));
+      background-color: color-mix(in srgb, var(--rds-color-black) 70%, transparent);
     }
 
     &--prev {
@@ -193,6 +190,10 @@
   &--default {
     border-radius: var(--rds-border-radius-sm);
     overflow-x: hidden;
+
+    .rds-carousel__slide-content {
+      height: 100%;
+    }
 
     .rds-carousel__indicators {
       bottom: var(--rds-spacing-sm);
@@ -489,7 +490,6 @@
       font-size: var(--rds-carousel-subtitle-font-size-sm);
     }
 
-    &--default,
     &--with-title {
       height: min(var(--rds-carousel-dim-12), calc(100vh - var(--rds-size-lg)));
       .rds-carousel__slide-content {
@@ -529,15 +529,8 @@
 }
 
 @include bp.between(mobile-lg, md) {
-  .rds-carousel__slide-content {
-        height: var(--rds-carousel-dim-11);
-  }
   .rds-carousel--default .rds-carousel__indicators{
     bottom: var(--rds-spacing-3);
-  }
-
-  .rds-carousel--auto-play .rds-carousel__slide-content {
-    height: var(--rds-carousel-dim-9);
   }
 
   .rds-carousel--with-title .rds-carousel__navigation {
@@ -608,16 +601,8 @@
 }
 
 @include bp.between(tablet-lg, lg) {
-  .rds-carousel__slide-content {
-        height: var(--rds-carousel-dim-10);
-  }
-
   .rds-carousel--default .rds-carousel__indicators {
     bottom: var(--rds-spacing-13);
-  }
-
-  .rds-carousel--auto-play .rds-carousel__slide-content {
-    height: var(--rds-carousel-dim-9);
   }
 }
 
