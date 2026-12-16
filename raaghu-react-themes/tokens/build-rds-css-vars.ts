@@ -1195,6 +1195,8 @@ function lightThemeCssVars(): Record<string, string> {
     '--rds-primary-light': sem.primary.light,
     '--rds-primary-dark': sem.primary.dark,
     '--rds-primary-contrast-text': sem.primary.contrastText,
+    '--rds-primary-rgb': '40,114,220',
+    '--rds-color-primary-rgb': '40,114,220',
     '--rds-surface-primary-darker': p[800],
     '--rds-surface-primary-dark': 'var(--rds-primary-main)',
     '--rds-surface-primary-medium': p[100],

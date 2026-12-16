@@ -134,7 +134,8 @@ function darkSemanticPalette(): SemanticPalette {
       contrastText: n[900],
     },
     error: {
-      main: e[200],
+      // Lighter step: e[200] is only 2.48:1 on the dark background.
+      main: e[250],
       light: e[100],
       dark: e[400],
       contrastText: white,
