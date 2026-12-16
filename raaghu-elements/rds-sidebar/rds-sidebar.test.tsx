@@ -233,6 +233,25 @@ describe('RdsSidebar', () => {
       expect(container.querySelector('.rds-sidebar__header')).not.toBeInTheDocument();
     });
 
+    it('uses the light and dark Raaghu logo to match the active theme', () => {
+      const { unmount } = setup({ showLogo: true, layout: 'raaghu', typeOf: 'collapse' });
+      expect(document.querySelector('img.rds-sidebar__logo')?.getAttribute('src')).toContain(
+        'raaghu-design-system-lightmode.png',
+      );
+      unmount();
+
+      document.documentElement.setAttribute('data-theme', 'dark');
+      try {
+        const dark = setup({ showLogo: true, layout: 'raaghu', typeOf: 'collapse' });
+        expect(document.querySelector('img.rds-sidebar__logo')?.getAttribute('src')).toContain(
+          'raaghu-design-system-darkmode3.png',
+        );
+        dark.unmount();
+      } finally {
+        document.documentElement.removeAttribute('data-theme');
+      }
+    });
+
     it('should use avatarCollapsedSrc in collapsed mode', () => {
       setup({ showLogo: true, layout: 'raaghu', avatarCollapsedSrc: '/collapsed-logo.png', typeOf: 'collapse' });
       expect(document.querySelector('.rds-sidebar--collapse')).toBeInTheDocument();

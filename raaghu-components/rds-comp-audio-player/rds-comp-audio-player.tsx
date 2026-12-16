@@ -240,7 +240,6 @@ const RdsCompAudioPlayer = ({
     audioElement.volume = volumeLevel / 100;
   }, [audioElement, volumeLevel]);
 
-  // Hiding the volume/settings control also closes its popup, so it doesn't reappear open when shown again.
   useEffect(() => {
     if (!showVolume) updateAudioState({ showVolumeSlider: false });
   }, [showVolume, updateAudioState]);
@@ -544,9 +543,11 @@ const RdsCompAudioPlayer = ({
           <span className="rds-comp-audio-player__icon-circle rds-comp-audio-player__icon-circle--purple">
             <MusicNote />
           </span>
-          <span className="rds-comp-audio-player__icon-settings">
-            <SettingsSuggestSharpIcon />
-          </span>
+          {showSettings && (
+            <span className="rds-comp-audio-player__icon-settings">
+              <SettingsSuggestSharpIcon />
+            </span>
+          )}
           {audioNode}
         </Box>
       )}

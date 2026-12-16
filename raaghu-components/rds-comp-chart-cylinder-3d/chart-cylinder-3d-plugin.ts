@@ -7,20 +7,11 @@ import {
   getCSSVar,
 } from "../chart-shared/chart-utils";
 
-/** 3D view options for the cylinder plugin. */
 export interface Cylinder3dViewOptions {
-  /** When false, cylinders are not drawn (default bars show). @default true */
   enabled?: boolean;
-  /** Vertical tilt in degrees. @default 15 */
   alpha?: number;
-  /** Horizontal rotation in degrees. @default 15 */
   beta?: number;
-  /** Scene depth for the 3D box / cylinder thickness. @default 50 */
   depth?: number;
-  /**
-   * Perspective distance — larger values flatten the 3D skew.
-   * @default 25
-   */
   viewDistance?: number;
 }
 
@@ -30,6 +21,59 @@ const CYLINDER_MOBILE_MAX_WIDTH = Number.parseInt(
   extendedBreakpointTokens["480"],
   10,
 );
+
+const MOBILE_LAYOUT_PADDING_TRBL = [16, 8, 20, 4] as const;
+const PROJECTOR_PAD_LEFT = 8;
+const PROJECTOR_PAD_RIGHT = 12;
+const PROJECTOR_PAD_TOP = 10;
+const PROJECTOR_PAD_BOTTOM = 20;
+const PROJECTOR_PAD_LEFT_MOBILE = 4;
+const PROJECTOR_PAD_RIGHT_MOBILE = 6;
+const PROJECTOR_PAD_TOP_MOBILE = 6;
+const PROJECTOR_PAD_BOTTOM_MOBILE = 14;
+const DEPTH_SCALE_DESKTOP = 1.6;
+const DEPTH_SCALE_MOBILE = 1.1;
+const VIEW_DISTANCE_SCALE = 0.08;
+const MOBILE_HEIGHT_CAP_RATIO = 0.95;
+const ELLIPSE_RATIO_MAX = 0.72;
+const ELLIPSE_RATIO_BASE = 0.32;
+const ELLIPSE_RATIO_SIN_SCALE = 0.65;
+const PROJECTOR_Z_FLOOR = 0.25;
+const TICK_FONT_PX_DESKTOP = 11;
+const TICK_FONT_PX_MOBILE = 9;
+const LABEL_FONT_PX_DESKTOP = 11;
+const LABEL_FONT_PX_MOBILE = 8;
+const AXIS_TITLE_FONT_PX_DESKTOP = 12;
+const AXIS_TITLE_FONT_PX_MOBILE = 11;
+const X_TITLE_OFFSET_DESKTOP = 32;
+const X_TITLE_OFFSET_MOBILE = 28;
+const TICK_LABEL_GAP_DESKTOP = 10;
+const TICK_LABEL_GAP_MOBILE = 6;
+const CATEGORY_LABEL_GAP_DESKTOP = 10;
+const CATEGORY_LABEL_GAP_MOBILE = 6;
+const CATEGORY_LABEL_ANGLE_MOBILE_DEG = -35;
+const MOBILE_Y_MAX_TICKS = 5;
+
+const CYLINDER_HIT_PAD = 6;
+const CYLINDER_RADIUS_MIN_DESKTOP = 5;
+const CYLINDER_RADIUS_MIN_MOBILE = 3;
+const CYLINDER_RADIUS_MAX_DESKTOP = 12;
+const CYLINDER_RADIUS_MAX_MOBILE = 8;
+const CYLINDER_RADIUS_SLOT_DIV_DESKTOP = 3.6;
+const CYLINDER_RADIUS_SLOT_DIV_MOBILE = 4.2;
+
+const FOOT_ELLIPSE_RX_SCALE = 1.05;
+const FOOT_ELLIPSE_RY_SCALE = 0.45;
+const FOOT_ELLIPSE_RY_MIN = 1.5;
+const CAP_HIGHLIGHT_RX_SCALE = 0.4;
+const CAP_HIGHLIGHT_RY_SCALE = 0.35;
+const CAP_HIGHLIGHT_OFFSET_X = 0.2;
+const CAP_HIGHLIGHT_OFFSET_Y = 0.12;
+const CAP_HIGHLIGHT_ROTATION = -0.25;
+const LINE_WIDTH = 1;
+const ZERO_BAR_VISUAL_OFFSET = 1;
+const MIN_CYLINDER_DRAW_HEIGHT = 1;
+const MIN_ELLIPSE_RY = 2.5;
 
 type Rgba = { r: number; g: number; b: number; a: number };
 type Pt = { x: number; y: number };
@@ -48,30 +92,48 @@ type CylinderHit = {
 type CylinderChart = Chart<"bar"> & {
   $rdsCylinderHits?: CylinderHit[];
   $rdsCylinderMobile?: boolean;
+  $rdsCylinderDesktopPadding?: unknown;
 };
 
-function chartCssWidth(chart: Chart): number {
-  const el = chart.canvas;
-  const client = el?.clientWidth ?? 0;
-  if (client > 0) return client;
-  return chart.width > 0 ? chart.width : 0;
-}
-
 function isCylinderMobile(chart: Chart): boolean {
-  const w = chartCssWidth(chart);
+  const w = chart.canvas?.clientWidth || chart.width || 0;
   return w > 0 && w < CYLINDER_MOBILE_MAX_WIDTH;
 }
 
-function applyCylinderMobileLayout(chart: CylinderChart): boolean {
+export function applyCylinderMobileLayout(chart: CylinderChart): boolean {
   const mobile = isCylinderMobile(chart);
   const wasMobile = chart.$rdsCylinderMobile === true;
   const needsUpdate = chart.$rdsCylinderMobile !== mobile;
   chart.$rdsCylinderMobile = mobile;
 
   const yScale = chart.options.scales?.y;
-  if (yScale && typeof yScale === "object" && (mobile || wasMobile)) {
+  if (yScale && typeof yScale === "object") {
     if (!yScale.ticks) yScale.ticks = {};
-    yScale.ticks.maxTicksLimit = mobile ? 5 : undefined;
+    yScale.ticks.color = "transparent";
+    if (mobile || wasMobile) {
+      yScale.ticks.maxTicksLimit = mobile ? MOBILE_Y_MAX_TICKS : undefined;
+    }
+  }
+
+  const xTitle = (
+    chart.options.scales?.x as { title?: { display?: boolean; color?: string } } | undefined
+  )?.title;
+  if (xTitle?.display) xTitle.color = "transparent";
+
+  if (mobile) {
+    if (chart.$rdsCylinderDesktopPadding === undefined) {
+      chart.$rdsCylinderDesktopPadding = chart.options.layout?.padding ?? null;
+    }
+    if (!chart.options.layout) chart.options.layout = {};
+    chart.options.layout.padding = {
+      top: MOBILE_LAYOUT_PADDING_TRBL[0],
+      right: MOBILE_LAYOUT_PADDING_TRBL[1],
+      bottom: MOBILE_LAYOUT_PADDING_TRBL[2],
+      left: MOBILE_LAYOUT_PADDING_TRBL[3],
+    };
+  } else if (wasMobile && chart.$rdsCylinderDesktopPadding !== undefined) {
+    if (!chart.options.layout) chart.options.layout = {};
+    chart.options.layout.padding = chart.$rdsCylinderDesktopPadding as never;
   }
 
   return needsUpdate;
@@ -157,36 +219,83 @@ function resolveBarColor(chart: Chart<"bar">, datasetIndex: number, index: numbe
   return resolvePaintColor(seriesFallback);
 }
 
-function skewFromView(
+export function createProjector(
   alphaDeg: number,
   betaDeg: number,
   depth: number,
   viewDistance: number,
-  plotWidth: number,
-  plotHeight: number,
+  chartArea: { left: number; right: number; top: number; bottom: number; width: number; height: number },
   mobile: boolean,
 ) {
-  const alpha = (alphaDeg * Math.PI) / 180;
-  const beta = (betaDeg * Math.PI) / 180;
-  const perspective = 25 / Math.max(viewDistance, 1);
-  const depthFactor =
-    (Math.max(depth, 1) / 50) * (mobile ? 0.62 : 1) * perspective;
-  const base =
-    Math.min(plotWidth, plotHeight) * (mobile ? 0.11 : 0.16) * depthFactor;
-  const betaNorm = Math.sin(beta) / Math.sin((15 * Math.PI) / 180);
-  const alphaNorm = Math.sin(alpha) / Math.sin((15 * Math.PI) / 180);
-  const rawX = base * 1.15 * betaNorm;
-  const rawY = base * alphaNorm;
+  const a = (alphaDeg * Math.PI) / 180;
+  const b = (betaDeg * Math.PI) / 180;
+  const sinA = Math.sin(a);
+  const cosA = Math.cos(a);
+  const sinB = Math.sin(b);
+  const cosB = Math.cos(b);
+
+  const W = Math.max(chartArea.width, 1);
+  const rawH = Math.max(chartArea.height, 1);
+  const H = mobile ? Math.min(rawH, W * MOBILE_HEIGHT_CAP_RATIO) : rawH;
+  const D =
+    Math.max(depth, 1) * (mobile ? DEPTH_SCALE_MOBILE : DEPTH_SCALE_DESKTOP);
+  const vd =
+    Math.max(viewDistance, 1) * Math.max(W, H) * VIEW_DISTANCE_SCALE;
+
+  const rawProject = (u: number, v: number, w: number): Pt => {
+    const x = (u - 0.5) * W;
+    const y = (0.5 - v) * H;
+    const z = (w - 0.5) * D;
+
+    const x1 = x * cosB + z * sinB;
+    const z1 = -x * sinB + z * cosB;
+
+    const y2 = y * cosA - z1 * sinA;
+    const z2 = y * sinA + z1 * cosA;
+
+    const scale = vd / Math.max(vd + z2, vd * PROJECTOR_Z_FLOOR);
+    return { x: x1 * scale, y: y2 * scale };
+  };
+
+  const corners: Pt[] = [];
+  for (const u of [0, 1]) {
+    for (const v of [0, 1]) {
+      for (const w of [0, 1]) {
+        corners.push(rawProject(u, v, w));
+      }
+    }
+  }
+
+  const minX = Math.min(...corners.map((p) => p.x));
+  const maxX = Math.max(...corners.map((p) => p.x));
+  const minY = Math.min(...corners.map((p) => p.y));
+  const maxY = Math.max(...corners.map((p) => p.y));
+
+  const padLeft = mobile ? PROJECTOR_PAD_LEFT_MOBILE : PROJECTOR_PAD_LEFT;
+  const padRight = mobile ? PROJECTOR_PAD_RIGHT_MOBILE : PROJECTOR_PAD_RIGHT;
+  const padTop = mobile ? PROJECTOR_PAD_TOP_MOBILE : PROJECTOR_PAD_TOP;
+  const padBottom = mobile ? PROJECTOR_PAD_BOTTOM_MOBILE : PROJECTOR_PAD_BOTTOM;
+  const availW = Math.max(chartArea.width - padLeft - padRight, 1);
+  const availH = Math.max(chartArea.height - padTop - padBottom, 1);
+  const scaleX = availW / Math.max(maxX - minX, 1);
+  const scaleY = availH / Math.max(maxY - minY, 1);
+  const fit = Math.min(scaleX, scaleY);
+
+  const offsetX = chartArea.left + padLeft - minX * fit;
+  const offsetY =
+    chartArea.top + padTop + (availH - (maxY - minY) * fit) / 2 - minY * fit;
+
+  const project = (u: number, v: number, w: number): Pt => {
+    const p = rawProject(u, v, w);
+    return { x: p.x * fit + offsetX, y: p.y * fit + offsetY };
+  };
+
   return {
-    skewX: Math.min(
-      plotWidth * (mobile ? 0.16 : 0.22),
-      Math.max(plotWidth * (mobile ? 0.06 : 0.08), rawX),
+    project,
+    ellipseRatio: Math.min(
+      ELLIPSE_RATIO_MAX,
+      ELLIPSE_RATIO_BASE + Math.abs(sinA) * ELLIPSE_RATIO_SIN_SCALE,
     ),
-    skewY: Math.min(
-      plotHeight * (mobile ? 0.1 : 0.14),
-      Math.max(plotHeight * (mobile ? 0.04 : 0.06), rawY),
-    ),
-    ellipseRatio: Math.min(0.72, 0.38 + Math.sin(alpha) * 0.55),
   };
 }
 
@@ -197,16 +306,6 @@ function strokePath(ctx: CanvasRenderingContext2D, pts: Pt[], close = true): voi
   for (let i = 1; i < pts.length; i += 1) ctx.lineTo(pts[i].x, pts[i].y);
   if (close) ctx.closePath();
   ctx.stroke();
-}
-
-function fillPath(ctx: CanvasRenderingContext2D, pts: Pt[], fill: string): void {
-  if (pts.length < 3) return;
-  ctx.beginPath();
-  ctx.moveTo(pts[0].x, pts[0].y);
-  for (let i = 1; i < pts.length; i += 1) ctx.lineTo(pts[i].x, pts[i].y);
-  ctx.closePath();
-  ctx.fillStyle = fill;
-  ctx.fill();
 }
 
 function drawCylinder(
@@ -220,9 +319,12 @@ function drawCylinder(
 ): void {
   if (radius <= 0) return;
 
-  const ry = Math.max(2.5, radius * ellipseRatio);
+  const ry = Math.max(MIN_ELLIPSE_RY, radius * ellipseRatio);
   const topY = Math.min(top, bottom);
-  const drawTop = bottom - topY < 1 ? bottom - 1 : topY;
+  const drawTop =
+    bottom - topY < MIN_CYLINDER_DRAW_HEIGHT
+      ? bottom - MIN_CYLINDER_DRAW_HEIGHT
+      : topY;
   if (bottom - drawTop <= 0) return;
 
   const base = parseColor(ctx, colorStr);
@@ -239,7 +341,15 @@ function drawCylinder(
   grad.addColorStop(1, rgba(rightC));
 
   ctx.beginPath();
-  ctx.ellipse(cx, bottom - 1, radius * 1.05, Math.max(1.5, ry * 0.45), 0, 0, Math.PI * 2);
+  ctx.ellipse(
+    cx,
+    bottom - 1,
+    radius * FOOT_ELLIPSE_RX_SCALE,
+    Math.max(FOOT_ELLIPSE_RY_MIN, ry * FOOT_ELLIPSE_RY_SCALE),
+    0,
+    0,
+    Math.PI * 2,
+  );
   ctx.fillStyle = rgba(foot, 0.35);
   ctx.fill();
 
@@ -257,17 +367,17 @@ function drawCylinder(
   ctx.ellipse(cx, drawTop, radius, ry, 0, 0, Math.PI * 2);
   ctx.fillStyle = rgba(cap);
   ctx.fill();
-  ctx.lineWidth = 1;
+  ctx.lineWidth = LINE_WIDTH;
   ctx.strokeStyle = rgba(capEdge, 0.75);
   ctx.stroke();
 
   ctx.beginPath();
   ctx.ellipse(
-    cx - radius * 0.2,
-    drawTop - ry * 0.12,
-    radius * 0.4,
-    ry * 0.35,
-    -0.25,
+    cx - radius * CAP_HIGHLIGHT_OFFSET_X,
+    drawTop - ry * CAP_HIGHLIGHT_OFFSET_Y,
+    radius * CAP_HIGHLIGHT_RX_SCALE,
+    ry * CAP_HIGHLIGHT_RY_SCALE,
+    CAP_HIGHLIGHT_ROTATION,
     0,
     Math.PI * 2,
   );
@@ -288,121 +398,82 @@ function drawScene(
   if (!yScale) return;
 
   const mobile = isCylinderMobile(chart);
-  const { left, right, top, bottom, width, height } = chartArea;
-  const { skewX, skewY, ellipseRatio } = skewFromView(
+  const { project, ellipseRatio } = createProjector(
     alpha,
     beta,
     depth,
     viewDistance,
-    width,
-    height,
+    chartArea,
     mobile,
   );
 
-  const hInset = mobile ? 4 : 8;
-  const vInsetTop = mobile ? 10 : 14;
-  const vInsetBottom = mobile ? 6 : 8;
-  const depthPadX = Math.max(skewX * (mobile ? 0.22 : 0.32), mobile ? 6 : 14);
-  const depthPadY = Math.max(skewY * (mobile ? 0.22 : 0.32), mobile ? 6 : 10);
-  const frontWidth = Math.max(0, right - left - hInset * 2 - depthPadX);
-  const frontHeight = Math.max(
-    0,
-    bottom - top - vInsetTop - vInsetBottom - depthPadY,
-  );
-  const boxLeft = left + hInset + (right - left - hInset * 2 - depthPadX - frontWidth) / 2;
-  const boxRight = boxLeft + frontWidth;
-  const boxTop = top + vInsetTop;
-  const boxBottom = boxTop + frontHeight;
-
-  const bfl: Pt = { x: boxLeft, y: boxBottom };
-  const bfr: Pt = { x: boxRight, y: boxBottom };
-  const bbl: Pt = { x: boxLeft + skewX, y: boxBottom - skewY };
-  const bbr: Pt = { x: boxRight + skewX, y: boxBottom - skewY };
-  const tfl: Pt = { x: boxLeft, y: boxTop };
-  const tfr: Pt = { x: boxRight, y: boxTop };
-  const tbl: Pt = { x: boxLeft + skewX, y: boxTop - skewY };
-  const tbr: Pt = { x: boxRight + skewX, y: boxTop - skewY };
+  const bfl = project(0, 0, 0);
+  const bfr = project(1, 0, 0);
+  const bbl = project(0, 0, 1);
+  const bbr = project(1, 0, 1);
+  const tfl = project(0, 1, 0);
+  const tbl = project(0, 1, 1);
+  const tbr = project(1, 1, 1);
 
   const gridStroke = getCSSVar("--rds-divider") || chartMutedColor();
   const textMuted = chartMutedColor();
 
   ctx.save();
-  ctx.lineWidth = 1;
+  ctx.lineWidth = LINE_WIDTH;
   ctx.strokeStyle = gridStroke;
 
-  const faceFill = getCSSVar("--rds-action-hover") || "transparent";
-  fillPath(ctx, [bfl, bfr, bbr, bbl], faceFill);
-  fillPath(ctx, [bfr, bbr, tbr, tfr], faceFill);
-
   strokePath(ctx, [bbl, bbr, tbr, tbl]);
+  strokePath(ctx, [bfl, bbl, tbl, tfl]);
   strokePath(ctx, [bfl, bfr, bbr, bbl]);
-  strokePath(ctx, [bfr, bbr, tbr, tfr]);
-  strokePath(ctx, [bfl, bbl], false);
-  strokePath(ctx, [tfl, tbl], false);
-  strokePath(ctx, [tbl, tfl, tfr, tbr]);
 
   const scaleTop = yScale.top;
   const scaleBottom = yScale.bottom;
-  const mapYToBox = (yPix: number): number => {
-    const t = (scaleBottom - yPix) / Math.max(scaleBottom - scaleTop, 1);
-    return boxBottom - t * (boxBottom - boxTop);
-  };
+  const mapYToUnit = (yPix: number): number =>
+    (scaleBottom - yPix) / Math.max(scaleBottom - scaleTop, 1);
 
+  const fontFamily = getCSSVar("--rds-font-family-base", "sans-serif");
+  ctx.font = `${mobile ? TICK_FONT_PX_MOBILE : TICK_FONT_PX_DESKTOP}px ${fontFamily}`;
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = textMuted;
+
+  const tickGap = mobile ? TICK_LABEL_GAP_MOBILE : TICK_LABEL_GAP_DESKTOP;
   (yScale.ticks ?? []).forEach((tick) => {
-    const yFront = mapYToBox(yScale.getPixelForValue(tick.value));
-    if (yFront < boxTop - 2 || yFront > boxBottom + 2) return;
-    const yBack = yFront - skewY;
-    strokePath(
-      ctx,
-      [
-        { x: boxLeft + skewX, y: yBack },
-        { x: boxRight + skewX, y: yBack },
-      ],
-      false,
-    );
-    strokePath(
-      ctx,
-      [
-        { x: boxRight + skewX, y: yBack },
-        { x: boxRight, y: yFront },
-      ],
-      false,
-    );
+    const v = mapYToUnit(yScale.getPixelForValue(tick.value));
+    if (v < -0.01 || v > 1.01) return;
+    const clampedV = Math.max(0, Math.min(1, v));
+    const frontLeft = project(0, clampedV, 0);
+    const backLeft = project(0, clampedV, 1);
+    const backRight = project(1, clampedV, 1);
+    strokePath(ctx, [frontLeft, backLeft], false);
+    strokePath(ctx, [backLeft, backRight], false);
+
+    const tickLabel = Array.isArray(tick.label)
+      ? tick.label.join(" ")
+      : (tick.label ?? String(tick.value));
+    ctx.fillText(tickLabel, frontLeft.x - tickGap, frontLeft.y);
   });
 
   const labels = chart.data.labels ?? [];
   const count = Math.max(labels.length, 1);
   for (let i = 0; i <= count; i += 1) {
     const u = i / count;
-    const xFront = boxLeft + (boxRight - boxLeft) * u;
-    const xBack = xFront + skewX;
-    strokePath(
-      ctx,
-      [
-        { x: xBack, y: boxBottom - skewY },
-        { x: xBack, y: boxTop - skewY },
-      ],
-      false,
-    );
-    strokePath(
-      ctx,
-      [
-        { x: xBack, y: boxBottom - skewY },
-        { x: xFront, y: boxBottom },
-      ],
-      false,
-    );
+    const backBottom = project(u, 0, 1);
+    const backTop = project(u, 1, 1);
+    const frontBottom = project(u, 0, 0);
+    strokePath(ctx, [backBottom, backTop], false);
+    strokePath(ctx, [backBottom, frontBottom], false);
   }
 
-  const midT = 0.5;
+  const midW = 0.5;
   const hits: CylinderHit[] = [];
-  const hitPad = 6;
 
   const visibleDatasetIndexes = chart.data.datasets
     .map((_, datasetIndex) => datasetIndex)
     .filter((datasetIndex) => !chart.getDatasetMeta(datasetIndex).hidden);
   const seriesCount = Math.max(visibleDatasetIndexes.length, 1);
-  const slot = (boxRight - boxLeft) / Math.max(count, 1);
+  const frontSpan = Math.hypot(bfr.x - bfl.x, bfr.y - bfl.y);
+  const slot = frontSpan / Math.max(count, 1);
   const seriesSlot = slot / seriesCount;
 
   visibleDatasetIndexes.forEach((datasetIndex, seriesSlotIndex) => {
@@ -416,32 +487,42 @@ function drawScene(
 
       const u =
         (index + (seriesSlotIndex + 0.5) / seriesCount) / Math.max(count, 1);
-      const cxFront = boxLeft + (boxRight - boxLeft) * u;
-      const cx = cxFront + skewX * midT;
+      const vValue = Math.max(0, Math.min(1, mapYToUnit(yScale.getPixelForValue(value))));
+      const vZero = Math.max(0, Math.min(1, mapYToUnit(yScale.getPixelForValue(0))));
 
-      const yValue = mapYToBox(yScale.getPixelForValue(value));
-      const yZero = mapYToBox(yScale.getPixelForValue(0));
-      const frontTop = Math.min(yValue, yZero);
-      const frontBase = Math.max(yValue, yZero);
-      const colTop = frontTop - skewY * midT;
-      const floorY = frontBase - skewY * midT;
+      const basePt = project(u, Math.min(vValue, vZero), midW);
+      const topPt = project(u, Math.max(vValue, vZero), midW);
+      const cx = basePt.x;
+      const floorY = basePt.y;
+      const colTop = topPt.y;
 
       const radius = mobile
-        ? Math.max(3, Math.min(seriesSlot / 4.2, 8))
-        : Math.max(5, Math.min(seriesSlot / 3.6, 12));
+        ? Math.max(
+            CYLINDER_RADIUS_MIN_MOBILE,
+            Math.min(seriesSlot / CYLINDER_RADIUS_SLOT_DIV_MOBILE, CYLINDER_RADIUS_MAX_MOBILE),
+          )
+        : Math.max(
+            CYLINDER_RADIUS_MIN_DESKTOP,
+            Math.min(seriesSlot / CYLINDER_RADIUS_SLOT_DIV_DESKTOP, CYLINDER_RADIUS_MAX_DESKTOP),
+          );
       const color = resolveBarColor(chart, datasetIndex, index);
 
       drawCylinder(ctx, cx, colTop, floorY, radius, ellipseRatio, color);
 
-      const visualTop = value === 0 ? floorY - 1 : Math.min(colTop, floorY - 1);
+      const visualTop =
+        value === 0
+          ? floorY - ZERO_BAR_VISUAL_OFFSET
+          : Math.min(colTop, floorY - ZERO_BAR_VISUAL_OFFSET);
+
+      element.tooltipPosition = () => ({ x: cx, y: visualTop });
 
       hits.push({
         datasetIndex,
         index,
-        left: cx - radius - hitPad,
-        right: cx + radius + hitPad,
-        top: visualTop - hitPad,
-        bottom: floorY + hitPad,
+        left: cx - radius - CYLINDER_HIT_PAD,
+        right: cx + radius + CYLINDER_HIT_PAD,
+        top: visualTop - CYLINDER_HIT_PAD,
+        bottom: floorY + CYLINDER_HIT_PAD,
         tipX: cx,
         tipY: visualTop,
       });
@@ -451,26 +532,47 @@ function drawScene(
   (chart as CylinderChart).$rdsCylinderHits = hits;
 
   ctx.strokeStyle = gridStroke;
-  ctx.lineWidth = 1;
+  ctx.lineWidth = LINE_WIDTH;
   strokePath(ctx, [bfl, bfr], false);
 
   ctx.fillStyle = textMuted;
-  const labelFontPx = mobile ? 8 : 11;
-  ctx.font = `${labelFontPx}px ${getCSSVar("--rds-font-family-base", "sans-serif")}`;
+  ctx.font = `${mobile ? LABEL_FONT_PX_MOBILE : LABEL_FONT_PX_DESKTOP}px ${fontFamily}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
-  const labelAngle = ((mobile ? -35 : -12) * Math.PI) / 180;
+  const labelAngle = mobile
+    ? (CATEGORY_LABEL_ANGLE_MOBILE_DEG * Math.PI) / 180
+    : 0;
+  const categoryGap = mobile ? CATEGORY_LABEL_GAP_MOBILE : CATEGORY_LABEL_GAP_DESKTOP;
   labels.forEach((label, index) => {
     const text = String(label);
     const u = (index + 0.5) / count;
-    const x = boxLeft + (boxRight - boxLeft) * u + skewX * midT;
-    const y = boxBottom + (mobile ? 6 : 12);
+    const anchor = project(u, 0, 0);
     ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(labelAngle);
+    ctx.translate(anchor.x, anchor.y + categoryGap);
+    if (labelAngle !== 0) ctx.rotate(labelAngle);
     ctx.fillText(text, 0, 0);
     ctx.restore();
   });
+
+  const xTitleOpts = (
+    chart.options.scales?.x as
+      | { title?: { display?: boolean; text?: string | string[] } }
+      | undefined
+  )?.title;
+  if (xTitleOpts?.display && xTitleOpts.text) {
+    const titleText = Array.isArray(xTitleOpts.text)
+      ? xTitleOpts.text.join(" ")
+      : String(xTitleOpts.text);
+    ctx.fillStyle = getCSSVar("--rds-text-primary") || textMuted;
+    ctx.font = `${mobile ? AXIS_TITLE_FONT_PX_MOBILE : AXIS_TITLE_FONT_PX_DESKTOP}px ${fontFamily}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillText(
+      titleText,
+      (bfl.x + bfr.x) / 2,
+      Math.max(bfl.y, bfr.y) + (mobile ? X_TITLE_OFFSET_MOBILE : X_TITLE_OFFSET_DESKTOP),
+    );
+  }
 
   ctx.restore();
 }

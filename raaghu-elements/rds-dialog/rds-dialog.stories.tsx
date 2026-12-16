@@ -185,12 +185,16 @@ export const WithActions: Story = {
           {...args}
           open={open}
           onClose={() => setOpen(false)}
-          actions={(
+          actions={args.showSecondary || args.showPrimary ? (
             <>
-              <RdsButton variant="outlined" color="primary" onClick={() => setOpen(false)}>Cancel</RdsButton>
-              <RdsButton variant="filled" color="primary" onClick={() => setOpen(false)}>Confirm</RdsButton>
+              {args.showSecondary && (
+                <RdsButton variant="outlined" color="primary" onClick={() => setOpen(false)}>{args.secondaryText}</RdsButton>
+              )}
+              {args.showPrimary && (
+                <RdsButton variant="filled" color="primary" onClick={() => setOpen(false)}>{args.primaryText}</RdsButton>
+              )}
             </>
-          )}
+          ) : undefined}
         />
       </>
     );
@@ -200,11 +204,31 @@ export const WithActions: Story = {
     maxWidth: 'md',
     fullWidth: true,
     title: 'Confirm Action',
+    showPrimary: true,
+    showSecondary: true,
+    primaryText: 'Confirm',
+    secondaryText: 'Cancel',
     children: (
       <Typography variant="body1" gutterBottom>
         Are you sure you want to proceed with this action?
       </Typography>
     ),
+  },
+  parameters: {
+    controls: {
+      include: [
+        'open',
+        'maxWidth',
+        'fullWidth',
+        'fullScreen',
+        'title',
+        'showCloseButton',
+        'showPrimary',
+        'showSecondary',
+        'primaryText',
+        'secondaryText',
+      ],
+    },
   },
 };
 export const WithIcon: Story = {
@@ -232,8 +256,8 @@ export const WithIcon: Story = {
     ),
   },
   argTypes: {
-    showPrimary: { control: false },
-    showSecondary: { control: false },
+    showPrimary: { control: 'boolean' },
+    showSecondary: { control: 'boolean' },
   },
   parameters: {
     controls: {

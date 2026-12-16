@@ -519,6 +519,7 @@ function SliceLabelsProjector({ overlayRef, scaleRef, slices, texts }: SliceLabe
         item.stub.style.transform = `translate(${elbowX}px, ${item.y}px)`;
         item.label.style.transform = `translate(${elbowX + LABEL_GAP + LABEL_TEXT_GAP}px, ${item.y}px) translate(0, -50%)`;
       });
+    overlay.dataset.positioned = "true";
   });
   return null;
 }

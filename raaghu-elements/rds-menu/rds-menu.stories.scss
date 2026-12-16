@@ -1,0 +1,414 @@
+@use '../../raaghu-react-themes/tokens/breakpoints' as bp;
+:root {
+  --rds-menu-mega-panel-min-width: 14rem;
+  --rds-menu-mega-vertical-width: 15rem;
+  --rds-menu-mega-promo-width: 15rem;
+  --rds-menu-mega-search-width: 13rem;
+  --rds-menu-mega-col-min-width: 10.5rem;
+  --rds-menu-mega-panel-max-width: 90vw;
+  --rds-menu-mega-panel-max-height-mobile: 75vh;
+  --rds-menu-submenu-min-width: 10.3rem;
+}
+
+.rds-menu-mega {
+  &__bar,
+  &__bar.MuiPaper-root {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--rds-spacing-sm);
+    padding: var(--rds-spacing-sm) var(--rds-spacing-md);
+    background-color: var(--rds-background-paper);
+    border: var(--rds-border-width-thin) solid var(--rds-border-default);
+    border-radius: var(--rds-border-radius-md);
+    box-shadow: var(--rds-elevation-1);
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  &__bar--vertical,
+  &__bar--vertical.MuiPaper-root {
+    flex-direction: column;
+    align-items: stretch;
+    width: var(--rds-menu-mega-vertical-width);
+    max-width: 100%;
+    padding: var(--rds-spacing-xs);
+  }
+
+  // Filled bar variants. Compound with .MuiPaper-root so bar fills beat MUI Paper's background
+  // (otherwise primary/info bars stay white while label color goes white → invisible UI).
+  @each $variant, $bg, $fg in
+    (primary, var(--rds-primary-main), var(--rds-neutral-0)),
+    (secondary, var(--rds-secondary-main), var(--rds-neutral-0)),
+    (success, var(--rds-success-main), var(--rds-neutral-0)),
+    (danger, var(--rds-error-main), var(--rds-neutral-0)),
+    (warning, var(--rds-warning-main), var(--rds-color-black)),
+    (info, var(--rds-info-main), var(--rds-neutral-0)),
+    (dark, var(--rds-color-black), var(--rds-neutral-0))
+  {
+    &__bar--#{$variant},
+    &__bar--#{$variant}.MuiPaper-root {
+      background-color: $bg;
+      border-color: $bg;
+
+      .rds-menu-mega__trigger,
+      .rds-menu-mega__trigger.rds-button,
+      .rds-menu-mega__trigger .MuiSvgIcon-root,
+      .rds-menu-mega__brand {
+        color: $fg;
+      }
+    }
+  }
+
+  &__bar--light,
+  &__bar--light.MuiPaper-root {
+    background-color: var(--rds-neutral-0);
+    border-color: var(--rds-border-default);
+
+    .rds-menu-mega__trigger,
+    .rds-menu-mega__trigger.rds-button,
+    .rds-menu-mega__trigger .MuiSvgIcon-root,
+    .rds-menu-mega__brand {
+      color: var(--rds-color-black);
+    }
+
+    // Fixed light surface: hover/active tints must stay dark even in the dark theme.
+    .rds-menu-mega__trigger:hover:not(:disabled),
+    .rds-menu-mega__trigger.rds-button:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--rds-color-black) 6%, transparent);
+    }
+
+    .rds-menu-mega__trigger--active,
+    .rds-menu-mega__trigger--active.rds-button,
+    .rds-menu-mega__trigger--active.rds-button:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--rds-primary-main) 14%, transparent);
+      color: var(--rds-primary-main);
+    }
+  }
+
+  &__nav,
+  &__nav.rds-box {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--rds-spacing-xs);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  &__nav--vertical,
+  &__nav--vertical.rds-box {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  &__trigger {
+    justify-content: flex-start;
+    text-transform: none;
+    color: var(--rds-text-primary);
+    border-radius: var(--rds-border-radius-sm);
+    transition: background-color var(--rds-transition-fast), color var(--rds-transition-fast);
+
+    &:hover:not(:disabled) {
+      background-color: var(--rds-action-hover);
+      color: var(--rds-primary-main);
+    }
+
+    &:focus-visible {
+      outline: var(--rds-border-width-medium) solid var(--rds-primary-main);
+      outline-offset: var(--rds-border-width-thin);
+    }
+
+    &[aria-expanded='true'] .MuiButton-endIcon {
+      transform: rotate(180deg);
+    }
+
+    .MuiButton-endIcon {
+      transition: transform var(--rds-transition-fast);
+    }
+
+    &--active,
+    &--active.rds-button,
+    &--active.rds-button:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--rds-primary-main) 12%, transparent);
+      color: var(--rds-primary-main);
+    }
+
+    &--vertical,
+    &--vertical.rds-button {
+      width: 100%;
+      justify-content: flex-start;
+      align-items: center;
+      gap: var(--rds-spacing-sm);
+
+      // Start icon + label stay grouped; chevron sits on the trailing edge.
+      .MuiButton-endIcon {
+        margin-inline-start: auto;
+      }
+    }
+  }
+
+  // Menubar triggers render at regular weight; the 2-class selector beats RdsButton's medium weight.
+  .rds-menu-mega__trigger.rds-button,
+  .rds-menu-mega__trigger {
+    font-weight: var(--rds-font-weight-regular);
+  }
+
+  &__panel-menu {
+    .rds-menu__list {
+      max-width: none;
+      padding: var(--rds-spacing-md);
+    }
+  }
+
+  // Applied via Menu slotProps.paper so portalled paper is scoped without bare .MuiPaper-root.
+  &__panel {
+    width: max-content;
+    max-width: var(--rds-menu-mega-panel-max-width);
+    max-height: none;
+    overflow: visible;
+    border: var(--rds-border-width-thin) solid var(--rds-border-default);
+    border-radius: var(--rds-border-radius-md);
+    box-shadow: var(--rds-elevation-3);
+  }
+
+  // Side-opening panel (vertical menu): small gap from the sidebar edge.
+  &__panel--side {
+    margin-left: var(--rds-spacing-sm);
+  }
+
+  &__columns,
+  &__columns.rds-box {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: var(--rds-spacing-lg);
+    min-width: var(--rds-menu-mega-panel-min-width);
+    max-width: 100%;
+  }
+
+  &__column,
+  &__column.rds-box {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-xs);
+    min-width: var(--rds-menu-mega-col-min-width);
+  }
+
+  // Column headings are small uppercase labels; the 2-class selector beats RdsTypography's caption size and weight.
+  &__column-title,
+  &__column-title.rds-typography--caption {
+    font-size: var(--rds-font-size-xs);
+    font-weight: var(--rds-font-weight-semibold);
+    letter-spacing: var(--rds-letter-spacing-caps);
+    text-transform: uppercase;
+    color: var(--rds-text-secondary);
+    padding: var(--rds-spacing-xs) var(--rds-spacing-sm);
+  }
+
+  // Hairline rule under each column title (RdsDivider defaults to a thicker, taller block).
+  &__column .rds-divider {
+    height: var(--rds-border-width-thin);
+    margin: var(--rds-spacing-xs) 0 var(--rds-spacing-sm);
+  }
+
+  &__column-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rds-spacing-sm);
+    width: 100%;
+    padding: calc(var(--rds-spacing-xs) + var(--rds-spacing-xs) / 2) var(--rds-spacing-sm);
+    border: none;
+    background: transparent;
+    color: var(--rds-text-primary);
+    font-size: var(--rds-font-size-md);
+    font-weight: var(--rds-font-weight-regular);
+    font-family: var(--rds-font-family-base);
+    border-radius: var(--rds-border-radius-sm);
+    cursor: pointer;
+    text-align: left;
+    transition: background-color var(--rds-transition-fast), color var(--rds-transition-fast);
+
+    &:hover:not(:disabled) {
+      background-color: var(--rds-action-hover);
+      color: var(--rds-primary-main);
+    }
+
+    &:focus-visible {
+      outline: var(--rds-border-width-medium) solid var(--rds-primary-main);
+      outline-offset: calc(var(--rds-border-width-thin) * -1);
+    }
+
+    &--selected {
+      background-color: color-mix(in srgb, var(--rds-primary-main) 12%, transparent);
+      color: var(--rds-primary-main);
+      font-weight: var(--rds-font-weight-medium);
+    }
+
+    &:disabled,
+    &--disabled {
+      color: var(--rds-text-disabled);
+      cursor: not-allowed;
+      background: transparent;
+    }
+  }
+
+  &__column-item-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--rds-spacing-sm);
+    min-width: 0;
+  }
+
+  &__slot,
+  &__slot.rds-box {
+    display: flex;
+    align-items: center;
+    gap: var(--rds-spacing-sm);
+    flex-wrap: wrap;
+  }
+
+  &__search {
+    width: var(--rds-menu-mega-search-width);
+  }
+
+  &__promo,
+  &__promo.rds-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--rds-spacing-sm);
+    padding: var(--rds-spacing-md);
+    border-radius: var(--rds-border-radius-md);
+    background-color: var(--rds-background-default);
+    border: var(--rds-border-width-thin) solid var(--rds-border-default);
+    min-width: var(--rds-menu-mega-promo-width);
+  }
+
+  // Keep the badge hugging its label instead of stretching across the card.
+  &__promo-badge {
+    align-self: flex-start;
+  }
+
+  &__status,
+  &__status.rds-box {
+    margin-top: var(--rds-spacing-md);
+    display: flex;
+    align-items: center;
+    gap: var(--rds-spacing-sm);
+    flex-wrap: wrap;
+  }
+
+  &__vertical-layout,
+  &__vertical-layout.rds-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--rds-spacing-md);
+  }
+
+  @include bp.between(tablet-sm, 991) {
+    &__panel {
+      width: auto;
+      max-width: calc(100vw - var(--rds-spacing-xl));
+      overflow-x: hidden;
+    }
+
+    &__columns,
+    &__columns.rds-box {
+      flex-wrap: wrap;
+    }
+  }
+
+  @include bp.down(767) {
+    &__bar {
+      padding: var(--rds-spacing-sm);
+    }
+
+    &__bar--vertical {
+      max-width: 100%;
+    }
+
+    &__slot,
+    &__slot.rds-box {
+      width: 100%;
+      justify-content: flex-start;
+    }
+
+    &__search {
+      flex: 1 1 auto;
+      width: auto;
+      min-width: 0;
+    }
+
+    &__panel {
+      width: calc(100vw - var(--rds-spacing-xl));
+      max-width: calc(100vw - var(--rds-spacing-xl));
+      max-height: var(--rds-menu-mega-panel-max-height-mobile);
+      overflow-y: auto;
+      overflow-x: hidden;
+      box-sizing: border-box;
+    }
+
+    &__columns,
+    &__columns.rds-box {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: var(--rds-spacing-md);
+      min-width: 0;
+      width: 100%;
+    }
+
+    &__column,
+    &__column.rds-box {
+      min-width: 0;
+      width: 100%;
+    }
+
+    &__promo,
+    &__promo.rds-box {
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+  }
+}
+
+.rds-menu-nested {
+  &__paper {
+    border: var(--rds-border-width-thin) solid var(--rds-border-default);
+    border-radius: var(--rds-border-radius-sm);
+    box-shadow: var(--rds-elevation-2);
+    overflow: hidden;
+  }
+
+  &__paper--offset {
+    margin-left: calc(var(--rds-border-width-thin) * -1);
+  }
+
+  .rds-menu__list {
+    padding: 0;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  .rds-menu__item {
+    margin: 0;
+    border-radius: 0;
+    min-height: 0;
+    padding: var(--rds-spacing-sm) var(--rds-spacing-md);
+  }
+
+  .rds-menu__divider {
+    margin: 0;
+  }
+}
+
+// Dropdowns that open under a horizontal bar: clear the bar's bottom padding + border.
+.rds-menu-mega__panel--below {
+  margin-top: calc(var(--rds-spacing-sm) + var(--rds-border-width-thin));
+}

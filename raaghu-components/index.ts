@@ -15,6 +15,9 @@ export { default as RdsCompProductTour } from './rds-comp-product-tour/rds-comp-
 export {default as RdsCompEmojiGenerator, RdsCompEmojiPicker} from './rds-comp-emoji-generator/rds-comp-emoji-generator';
 export {default as RdsCompEmptyState} from './rds-comp-empty-state/rds-comp-empty-state';
 export {default as RdsCompESignature} from './rds-comp-e-signature/rds-comp-e-signature';
+export { default as RdsCompPickList } from './rds-comp-pick-list/rds-comp-pick-list';
+export { default as RdsCompOrgChart } from './rds-comp-org-chart/rds-comp-org-chart';
+
 export { default as RdsCompAiAttachment } from './rds-comp-ai-attachment/rds-comp-ai-attachment';
 export { default as RdsCompAiAttachement } from './rds-comp-ai-attachment/rds-comp-ai-attachment';
 export { default as RdsCompAiTypingSection } from './rds-comp-ai-typing-section/rds-comp-ai-typing-section';
@@ -46,6 +49,8 @@ export type { RdsCompProductTourProps, ProductTourVariant, ProductTourCorner, Pr
 export type { RdsCompEmojiGeneratorProps } from './rds-comp-emoji-generator/rds-comp-emoji-generator';
 export type { RdsCompEmptyStateProps } from './rds-comp-empty-state/rds-comp-empty-state';
 export type { RdsCompESignatureProps } from './rds-comp-e-signature/rds-comp-e-signature';
+export type { RdsCompPickListProps, RdsCompPickListValue, RdsCompPickListChangeDetails, RdsCompPickListItemState, RdsCompPickListList } from './rds-comp-pick-list/rds-comp-pick-list';
+export type { RdsCompOrgChartProps } from './rds-comp-org-chart/rds-comp-org-chart';
 export type { RdsCompAiAttachmentProps, RdsCompAiAttachmentBadgeProps, RdsCompAiAttachmentSlotProps } from './rds-comp-ai-attachment/rds-comp-ai-attachment';
 export type { RdsCompAiTypingSectionProps } from './rds-comp-ai-typing-section/rds-comp-ai-typing-section';
 export type { RdsCompAiFabMenuProps } from './rds-comp-ai-fab-menu/rds-comp-ai-fab-menu';
@@ -57,3 +62,6 @@ export { ChatHeaderSize } from './rds-comp-ai-chat-header/rds-comp-ai-chat-heade
 export * from '../raaghu-elements/index';
 export * from '../raaghu-layouts/index';
 export * from '../raaghu-react-themes/index';
+export { default as RdsCompEventCalendar } from './rds-comp-event-calendar/rds-comp-event-calendar';
+export type { RdsCompEventCalendarProps, RdsCompEventCalendarEvent } from './rds-comp-event-calendar/rds-comp-event-calendar.types';
+export { EventCalendarView, EventCalendarColor } from './rds-comp-event-calendar/rds-comp-event-calendar.types';
