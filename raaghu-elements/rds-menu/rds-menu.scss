@@ -19,7 +19,7 @@
   &__item {
     display: flex;
     align-items: center;
-    gap: var(--rds-spacing-md);
+    gap: var(--rds-spacing-sm);
     padding: calc(var(--rds-spacing-sm) + var(--rds-spacing-xs) / 2) calc(var(--rds-spacing-md) + var(--rds-spacing-xs));
     font-size: var(--rds-font-size-md);
     min-height: var(--rds-menu-item-min-height);
@@ -27,12 +27,16 @@
     transition: background var(--rds-transition-fast, 0.18s ease-in-out), color var(--rds-transition-fast, 0.18s ease-in-out);
     border: none;
     background: none;
-    width: 100%;
+    width: auto;
+    align-self: stretch;
     text-align: left;
     color: var(--rds-text-primary);
     box-sizing: border-box;
     outline: none;
     position: relative;
+    &.MuiMenuItem-root .MuiListItemIcon-root {
+      min-width: 0;
+    }
     .MuiListItemText-root {
       display: flex;
       align-items: center;
@@ -138,7 +142,7 @@
       font-size: var(--rds-font-size-md);
       min-height: var(--rds-menu-item-min-height);
       padding: calc(var(--rds-spacing-sm) + var(--rds-spacing-xs) / 2) calc(var(--rds-spacing-md) + var(--rds-spacing-xs));
-      gap: var(--rds-spacing-md);
+      gap: var(--rds-spacing-sm);
     }
     .rds-menu__item__icon .MuiSvgIcon-root {
       font-size: var(--rds-font-size-xl);
@@ -163,7 +167,7 @@
       font-size: var(--rds-menu-item-font-size-lg);
       min-height: var(--rds-menu-item-min-height-large);
       padding: calc(var(--rds-spacing-sm) + var(--rds-spacing-xs) / 2) var(--rds-spacing-lg);
-      gap: var(--rds-spacing-md);
+      gap: var(--rds-spacing-sm);
     }
     .rds-menu__item__icon .MuiSvgIcon-root {
       font-size: var(--rds-font-size-2xl);
