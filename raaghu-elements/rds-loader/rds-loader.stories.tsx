@@ -61,14 +61,10 @@ const meta: Meta<typeof RdsLoader> = {
   },
   argTypes: {
     className: {
-      control: 'text',
-      description: 'CSS class applied to the loader root.',
-      table: { category: 'Root props' },
+      table: { disable: true },
     },
     sx: {
-      control: 'object',
-      description: 'MUI system styles applied to the loader root.',
-      table: { category: 'Root props' },
+      table: { disable: true },
     },
     ref: {
       control: false,
@@ -126,15 +122,13 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: {
     type: 'spinner-ring',
-    className: '',
-    sx: {},
   },
   play: async ({ canvasElement }) => {
     const loader = canvasElement.querySelector('.rds-loader__spinner-ring');
     await expect(loader).toBeTruthy();
   },
 };
-Default.parameters = { controls: { include: ['type', 'color', 'className', 'sx', 'ref'] } };
+Default.parameters = { controls: { include: ['type', 'color', 'ref'] } };
 
 export const AnimatedLinearProgress: Story = {
   render: () => {
@@ -242,7 +236,7 @@ export const CircularDefault: Story = {
   decorators: [withOverlayStage],
   parameters: {
     ...overlayStoryParameters,
-    controls: { include: ['variant', 'type', 'value', 'label', 'overlay', 'thickness', 'color', 'size', 'className', 'sx', 'ref'] },
+    controls: { include: ['variant', 'type', 'value', 'label', 'overlay', 'thickness', 'color', 'size', 'ref'] },
   },
 };
 
@@ -256,7 +250,7 @@ export const CircularWithLabel: Story = {
   decorators: [withOverlayStage],
   parameters: {
     ...overlayStoryParameters,
-    controls: { include: ['variant', 'type', 'value', 'label', 'overlay', 'thickness', 'color', 'size', 'className', 'sx', 'ref'] },
+    controls: { include: ['variant', 'type', 'value', 'label', 'overlay', 'thickness', 'color', 'size', 'ref'] },
   },
 };
 
@@ -271,7 +265,7 @@ export const CircularDeterminate: Story = {
   decorators: [withOverlayStage],
   parameters: {
     ...overlayStoryParameters,
-    controls: { include: ['variant', 'type', 'value', 'label', 'overlay', 'thickness', 'color', 'size', 'className', 'sx', 'ref'] },
+    controls: { include: ['variant', 'type', 'value', 'label', 'overlay', 'thickness', 'color', 'size', 'ref'] },
   },
 };
 
@@ -284,7 +278,7 @@ export const LinearWithLabel: Story = {
   decorators: [withOverlayStage],
   parameters: {
     ...overlayStoryParameters,
-    controls: { include: ['variant', 'type', 'value', 'label', 'overlay', 'color', 'className', 'sx', 'ref'] },
+    controls: { include: ['variant', 'type', 'value', 'label', 'overlay', 'color', 'ref'] },
   },
 };
 
@@ -298,7 +292,7 @@ export const LinearDeterminate: Story = {
   decorators: [withOverlayStage],
   parameters: {
     ...overlayStoryParameters,
-    controls: { include: ['variant', 'type', 'value', 'label', 'overlay', 'color', 'className', 'sx', 'ref'] },
+    controls: { include: ['variant', 'type', 'value', 'label', 'overlay', 'color', 'ref'] },
   },
 };
 
@@ -308,7 +302,7 @@ export const LineWobbleWithLabel: Story = {
     label: 'Loading...'
   },
 };
-LineWobbleWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'className', 'sx', 'ref'] } };
+LineWobbleWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'ref'] } };
 
 export const LoaderHashWithLabel: Story = {
   args: {
@@ -316,16 +310,12 @@ export const LoaderHashWithLabel: Story = {
     label: 'Hashing...'
   },
 };
-LoaderHashWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'className', 'sx', 'ref'] } };
+LoaderHashWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'ref'] } };
 
 export const LoaderJumpWithLabel: Story = {
   args: {
     type: 'loader-jump',
     label: 'Jumping...'
-  },
-  argTypes: {
-    className: { table: { disable: true } },
-    sx: { table: { disable: true } },
   },
 };
 LoaderJumpWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'ref'] } };
@@ -336,7 +326,7 @@ export const LoaderMovingWithLabel: Story = {
     label: 'Moving...'
   },
 };
-LoaderMovingWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'className', 'sx', 'ref'] } };
+LoaderMovingWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'ref'] } };
 
 export const LoaderRoundWithLabel: Story = {
   args: {
@@ -344,7 +334,7 @@ export const LoaderRoundWithLabel: Story = {
     label: 'Loading round...'
   },
 };
-LoaderRoundWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'className', 'sx', 'ref'] } };
+LoaderRoundWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'ref'] } };
 
 export const LoadWithLabel: Story = {
   args: {
@@ -352,7 +342,7 @@ export const LoadWithLabel: Story = {
     label: 'Spinning...'
   },
 };
-LoadWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'className', 'sx', 'ref'] } };
+LoadWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'ref'] } };
 
 export const LoadingWithLabel: Story = {
   args: {
@@ -361,16 +351,12 @@ export const LoadingWithLabel: Story = {
     label: 'Loading spinner...'
   },
 };
-LoadingWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'className', 'sx', 'ref'] } };
+LoadingWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'ref'] } };
 
 export const RotateWithLabel: Story = {
   args: {
     type: 'rotate',
     label: 'Rotating...'
-  },
-  argTypes: {
-    className: { table: { disable: true } },
-    sx: { table: { disable: true } },
   },
 };
 RotateWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'ref'] } };
@@ -381,7 +367,7 @@ export const RollingRockWithLabel: Story = {
     label: 'Rolling...'
   },
 };
-RollingRockWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'className', 'sx', 'ref'] } };
+RollingRockWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'ref'] } };
 
 export const Sizes: Story = {
   render: () => (
@@ -409,7 +395,7 @@ export const SandWithLabel: Story = {
     label: 'Sifting sand...'
   },
 };
-SandWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'className', 'sx', 'ref'] } };
+SandWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'ref'] } };
 
 export const TriangleWithLabel: Story = {
   args: {
@@ -417,7 +403,7 @@ export const TriangleWithLabel: Story = {
     label: 'Loading triangle...'
   },
 };
-TriangleWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'className', 'sx', 'ref'] } };
+TriangleWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'ref'] } };
 
 export const WithOverlay: Story = {
   render: () => {
