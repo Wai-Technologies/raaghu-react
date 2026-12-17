@@ -1,0 +1,19 @@
+{
+  // Used only by Storybook's prop-docs generator (react-docgen-typescript, see .storybook/main.ts).
+  // Same program as tsconfig.json minus stories and tests, so the TypeScript compiler holds far less in
+  // memory during `storybook build`. Component folders are inherited from tsconfig.json: nothing to keep in sync.
+  "extends": "./tsconfig.json",
+  "exclude": [
+    "**/*.figma.ts",
+    "**/*.figma.tsx",
+    "**/*.stories.ts",
+    "**/*.stories.tsx",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/*.spec.tsx",
+    "raaghu-components/chart-3d-shared",
+    "raaghu-components/rds-comp-chart-3d-pie",
+    "raaghu-components/rds-comp-chart-3d-pyramid"
+  ]
+}
