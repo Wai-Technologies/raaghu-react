@@ -33,10 +33,6 @@
     overflow: hidden;
   }
 
-  &__slot--collapsed {
-    overflow: hidden;
-  }
-
   &__panel {
     flex: 1;
     min-width: 0;
@@ -57,9 +53,6 @@
   &__bar {
     background: var(--rds-border-default);
     outline: none;
-    border: none;
-    padding: 0;
-    margin: 0;
     touch-action: none;
 
     &:hover,

@@ -64,6 +64,7 @@ export interface RdsSplitterProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
+const round = (value: number) => Number(value.toFixed(2));
 
 function isSplitterPanel(child: ReactNode): child is ReactElement<RdsSplitterPanelProps> {
   if (!isValidElement(child)) return false;
@@ -132,33 +133,20 @@ const RdsSplitter = ({
     [ref],
   );
 
-  const resizePair = useCallback(
-    (index: number, deltaPercent: number, current: number[]): number[] => {
-      const next = [...current];
-      const left = panels[index]?.props;
-      const right = panels[index + 1]?.props;
-      if (!left || !right || left.resizable === false || right.resizable === false) return next;
+  const resizePair = (index: number, deltaPercent: number, current: number[]): number[] => {
+    const left = panels[index]?.props;
+    const right = panels[index + 1]?.props;
+    if (!left || !right || left.resizable === false || right.resizable === false) return current;
 
-      const leftMin = left.min ?? 0;
-      const leftMax = left.max ?? 100;
-      const rightMin = right.min ?? 0;
-      const rightMax = right.max ?? 100;
-      const total = next[index] + next[index + 1];
-      let newLeft = clamp(next[index] + deltaPercent, leftMin, leftMax);
-      let newRight = total - newLeft;
-      if (newRight < rightMin) {
-        newRight = rightMin;
-        newLeft = clamp(total - newRight, leftMin, leftMax);
-      } else if (newRight > rightMax) {
-        newRight = rightMax;
-        newLeft = clamp(total - newRight, leftMin, leftMax);
-      }
-      next[index] = Number(newLeft.toFixed(2));
-      next[index + 1] = Number((total - newLeft).toFixed(2));
-      return next;
-    },
-    [panels],
-  );
+    const total = current[index] + current[index + 1];
+    const lower = Math.max(left.min ?? 0, total - (right.max ?? 100));
+    const upper = Math.min(left.max ?? 100, total - (right.min ?? 0));
+    const newLeft = clamp(current[index] + deltaPercent, lower, upper);
+    const next = [...current];
+    next[index] = round(newLeft);
+    next[index + 1] = round(total - newLeft);
+    return next;
+  };
 
   const handlePointerDown = (index: number) => (event: ReactPointerEvent<HTMLDivElement>) => {
     if (disabled || (event.target as HTMLElement).closest('button')) return;
@@ -216,11 +204,11 @@ const RdsSplitter = ({
       const restored = prevSizesBeforeCollapse.current[panelIndex] ?? 30;
       const available = next[siblingIndex];
       const target = Math.min(restored, available);
-      next[panelIndex] = Number(target.toFixed(2));
-      next[siblingIndex] = Number((available - target).toFixed(2));
+      next[panelIndex] = round(target);
+      next[siblingIndex] = round(available - target);
     } else {
       prevSizesBeforeCollapse.current[panelIndex] = next[panelIndex];
-      next[siblingIndex] = Number((next[siblingIndex] + next[panelIndex]).toFixed(2));
+      next[siblingIndex] = round(next[siblingIndex] + next[panelIndex]);
       next[panelIndex] = 0;
     }
     setSizes(next);
@@ -249,12 +237,11 @@ const RdsSplitter = ({
         const canCollapseRight = Boolean(nextPanel?.props.collapsible);
         const isLeftCollapsed = currentSize <= 0.1;
         const isRightCollapsed = (sizes[index + 1] ?? 0) <= 0.1;
-        const collapsed = currentSize <= 0.1;
 
         return (
           <Fragment key={panel.key ?? index}>
             <RdsBox
-              className={clsx('rds-splitter__slot', collapsed && 'rds-splitter__slot--collapsed')}
+              className="rds-splitter__slot"
               style={{ flexBasis: `${currentSize}%` }}
             >
               {panel}
@@ -279,27 +266,23 @@ const RdsSplitter = ({
                 )}
                 {(canCollapseLeft || canCollapseRight) && (
                   <RdsBox className="rds-splitter__controls">
-                    {canCollapseLeft && (
-                      <RdsIconButton
-                        size="small"
-                        variant="outlined"
-                        className="rds-splitter__collapse-btn"
-                        aria-label={isLeftCollapsed ? `Expand panel ${index + 1}` : `Collapse panel ${index + 1}`}
-                        onClick={() => toggleCollapse(index, index + 1)}
-                      >
-                        <CollapseIcon expand={isLeftCollapsed} vertical={vertical} />
-                      </RdsIconButton>
-                    )}
-                    {canCollapseRight && (
-                      <RdsIconButton
-                        size="small"
-                        variant="outlined"
-                        className="rds-splitter__collapse-btn"
-                        aria-label={isRightCollapsed ? `Expand panel ${index + 2}` : `Collapse panel ${index + 2}`}
-                        onClick={() => toggleCollapse(index + 1, index)}
-                      >
-                        <CollapseIcon expand={!isRightCollapsed} vertical={vertical} />
-                      </RdsIconButton>
+                    {[
+                      { show: canCollapseLeft, panelIndex: index, siblingIndex: index + 1, collapsed: isLeftCollapsed },
+                      { show: canCollapseRight, panelIndex: index + 1, siblingIndex: index, collapsed: isRightCollapsed },
+                    ].map(
+                      ({ show, panelIndex, siblingIndex, collapsed }) =>
+                        show && (
+                          <RdsIconButton
+                            key={panelIndex}
+                            size="small"
+                            variant="outlined"
+                            className="rds-splitter__collapse-btn"
+                            aria-label={`${collapsed ? 'Expand' : 'Collapse'} panel ${panelIndex + 1}`}
+                            onClick={() => toggleCollapse(panelIndex, siblingIndex)}
+                          >
+                            <CollapseIcon expand={panelIndex === index ? collapsed : !collapsed} vertical={vertical} />
+                          </RdsIconButton>
+                        ),
                     )}
                   </RdsBox>
                 )}
