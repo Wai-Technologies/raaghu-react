@@ -29,6 +29,7 @@ export { default as RdsIconButton } from './rds-icon-button/rds-icon-button';
 export { default as RdsLayout } from './rds-layout/rds-layout';
 export { default as RdsList } from './rds-list/rds-list';
 export { default as RdsMenu } from './rds-menu/rds-menu';
+export { default as RdsSplitter, RdsSplitterPanel } from './rds-splitter/rds-splitter';
 export { default as RdsTieredMenu } from './rds-tiered-menu/rds-tiered-menu';
 export { default as RdsPagination } from './rds-pagination/rds-pagination';
 export { default as RdsPaper } from './rds-paper/rds-paper';
@@ -128,6 +129,7 @@ export type { RdsCounterProps } from './rds-counter/rds-counter';
 export type { RdsOtpInputProps } from './rds-otp-input/rds-otp-input';
 export type { RdsBannerProps } from './rds-banner/rds-banner';
 export type { RdsFileUploaderProps } from './rds-file-uploader/rds-file-uploader';
+export type { RdsSplitterProps, RdsSplitterPanelProps } from './rds-splitter/rds-splitter';
 export type { RdsTieredMenuProps, RdsTieredMenuItem } from './rds-tiered-menu/rds-tiered-menu';
 export type { RdsWatermarkProps, RdsWatermarkFont, RdsWatermarkColor } from './rds-watermark/rds-watermark';
 export {

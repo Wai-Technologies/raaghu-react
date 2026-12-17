@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Box } from '@mui/material';
+import { useState } from 'react';
+import RdsBox from '../rds-box/rds-box';
 import RdsTag from './rds-tag';
 
 const meta: Meta<typeof RdsTag> = {
@@ -86,7 +87,22 @@ export const Removable: Story = {
   args: {
     label: 'Removable Tag',
     removable: true,
-    onDelete: () => {},
+  },
+  render: (args) => {
+    const [tags, setTags] = useState(['Removable Tag', 'React', 'TypeScript']);
+    return (
+      <RdsBox sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+        {tags.map((label) => (
+          <RdsTag
+            key={label}
+            {...args}
+            label={label}
+            removable
+            onDelete={() => setTags((prev) => prev.filter((t) => t !== label))}
+          />
+        ))}
+      </RdsBox>
+    );
   },
 };
 
@@ -114,14 +130,14 @@ export const Small: Story = {
 
 export const Multiple: Story = {
   render: () => (
-    <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+    <RdsBox sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
       <RdsTag label="React" color="primary" />
       <RdsTag label="TypeScript" color="secondary" />
       <RdsTag label="Material-UI" color="success" />
       <RdsTag label="Removable Tag"  onDelete={() => {}} removable/>
       <RdsTag label="Vite" color="info" variant="outlined" />
       <RdsTag label="ESLint" color="error" size="small" />
-    </Box>
+    </RdsBox>
   ),
   parameters: {
     controls: { disable: true },
