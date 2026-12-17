@@ -1,4 +1,4 @@
-import { CHART_SERIES_VARS, getCSSVar } from './chart-utils';
+import { CHART_SERIES_VARS, getCSSVar } from '../chart-shared/chart-utils';
 
 /** One resolved slice ready for the 3D doughnut scene. */
 export interface Chart3DDoughnutSlice {

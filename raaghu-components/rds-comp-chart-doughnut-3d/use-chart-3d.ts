@@ -1,5 +1,5 @@
 import { useEffect, useRef, type DependencyList, type RefObject } from 'react';
-import { isChartDeepEqual, useChartThemeMode } from './chart-utils';
+import { isChartDeepEqual, useChartThemeMode } from '../chart-shared/chart-utils';
 import {
   createChart3DDoughnutScene,
   type Chart3DDoughnutScene,

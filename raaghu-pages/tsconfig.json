@@ -6,7 +6,18 @@
     "types": ["vite/client"],
     "paths": {
       "@/*": ["./src/*"],
-      "@waiin/raaghu-react": ["../raaghu-components/index.ts"]
+      "@waiin/raaghu-react": ["../raaghu-components/index.ts"],
+      "@waiin/raaghu-react/charts": ["../raaghu-components/chart-shared/index.ts"],
+      "@waiin/raaghu-react/charts-3d": ["../raaghu-components/chart-3d-shared/index.ts"],
+      "@waiin/raaghu-react/editor": ["../raaghu-components/rds-comp-text-editor/index.ts"],
+      "@waiin/raaghu-react/date": ["../raaghu-components/rds-comp-datepicker/index.ts"],
+      "@waiin/raaghu-react/kanban": ["../raaghu-components/rds-comp-kanban-board/index.ts"],
+      "@waiin/raaghu-react/timeline": ["../raaghu-elements/rds-timeline/index.ts"],
+      "@waiin/raaghu-react/video": ["../raaghu-components/rds-comp-video-player/index.ts"],
+      "@waiin/raaghu-react/map": ["../raaghu-components/rds-comp-map/index.ts"],
+      "@waiin/raaghu-react/lottie": ["../raaghu-components/rds-comp-empty-state/lottie-animation-renderer.tsx"],
+      "@waiin/raaghu-react/treegrid": ["../raaghu-components/rds-comp-custom-tree-grid/index.ts"],
+      "@waiin/raaghu-react/*": ["../*"]
     }
   },
   "include": ["src", "vite.config.ts", "../types"],

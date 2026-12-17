@@ -5,7 +5,6 @@ import RdsContainer, { RdsContainerProps } from './rds-container';
 import { axe } from 'jest-axe';
 import * as deprecation from '../shared/utils/deprecation';
 
-jest.mock('./rds-container.scss', () => ({}));
 
 const theme = createTheme();
 

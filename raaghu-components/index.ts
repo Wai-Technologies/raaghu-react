@@ -19,6 +19,7 @@ export { default as RdsCompPickList } from './rds-comp-pick-list/rds-comp-pick-l
 export { default as RdsCompOrgChart } from './rds-comp-org-chart/rds-comp-org-chart';
 
 export { default as RdsCompAiAttachment } from './rds-comp-ai-attachment/rds-comp-ai-attachment';
+/** @deprecated Use `RdsCompAiAttachment` — typo alias kept for backwards compatibility */
 export { default as RdsCompAiAttachement } from './rds-comp-ai-attachment/rds-comp-ai-attachment';
 export { default as RdsCompAiTypingSection } from './rds-comp-ai-typing-section/rds-comp-ai-typing-section';
 export { default as RdsCompAiFabMenu } from './rds-comp-ai-fab-menu/rds-comp-ai-fab-menu';
@@ -58,6 +59,7 @@ export type { RdsCompAiIconProps } from './rds-comp-ai-icon/rds-comp-ai-icon';
 export type { RdsCompAiGradientTextWithIconProps } from './rds-comp-ai-gradient-text-with-icon/rds-comp-ai-gradient-text-with-icon';
 export type { RdsCompAiMessageBoxProps } from './rds-comp-ai-message-box/rds-comp-ai-message-box';
 export type { RdsCompAiChatHeaderProps } from './rds-comp-ai-chat-header/rds-comp-ai-chat-header';
+/** @deprecated Pass the size as a string ('small' | 'medium' | 'large'). */
 export { ChatHeaderSize } from './rds-comp-ai-chat-header/rds-comp-ai-chat-header-types';
 export * from '../raaghu-elements/index';
 export * from '../raaghu-layouts/index';

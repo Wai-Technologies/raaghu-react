@@ -8,7 +8,7 @@ jest.mock('../shared/utils/deprecation', () => ({ warnDeprecatedProp: jest.fn() 
 
 jest.mock('./rds-app-bar.scss', () => ({}));
 
-jest.mock('./ProfileMenu', () => {
+jest.mock('../shared/components/ProfileMenu', () => {
   return {
     ProfileMenu: ({ name, email, items, menuItems }: any) => (
       <div data-testid="profile-menu">
