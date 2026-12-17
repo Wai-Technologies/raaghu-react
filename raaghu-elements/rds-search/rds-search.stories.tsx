@@ -9,6 +9,16 @@ const searchResultsBoxSx = {
   borderRadius: 1,
 };
 
+const useValueArg = (value: string | undefined) => {
+  const [text, setText] = useState(value ?? '');
+  const [previous, setPrevious] = useState(value);
+  if (value !== previous) {
+    setPrevious(value);
+    setText(value ?? '');
+  }
+  return [text, setText] as const;
+};
+
 const meta: Meta<typeof RdsSearch> = {
   title: 'Elements/Search',
   component: RdsSearch,
@@ -18,6 +28,10 @@ const meta: Meta<typeof RdsSearch> = {
   },
   tags: ['autodocs', 'stable'],
   argTypes: {
+    value: {
+      control: 'text',
+      description: 'Text in the search input',
+    },
     label: {
       control: 'text',
       description: 'Label above the search input',
@@ -115,7 +129,7 @@ export const Default: Story = {
     fullWidth: false,
   },
   render: (args) => {
-    const [searchValue, setSearchValue] = useState('');
+    const [searchValue, setSearchValue] = useValueArg(args.value);
     const [searchResults, setSearchResults] = useState<string[]>([]);
 
     const handleSearch = (value: string) => {
@@ -168,7 +182,7 @@ export const AutoSearch: Story = {
     debounce: 300,
   },
   render: (args) => {
-    const [searchValue, setSearchValue] = useState('');
+    const [searchValue, setSearchValue] = useValueArg(args.value);
     const [searchResults, setSearchResults] = useState<string[]>([]);
     const isSmallScreen = useMediaQuery('(max-width:414px)');
 
@@ -218,7 +232,7 @@ export const FullWidth: Story = {
     fullWidth: true,
   },
   render: (args) => {
-    const [searchValue, setSearchValue] = useState('');
+    const [searchValue, setSearchValue] = useValueArg(args.value);
     const [searchResults, setSearchResults] = useState<string[]>([]);
 
     const handleSearch = (value: string) => {
@@ -258,7 +272,7 @@ export const FullWidth: Story = {
 
 export const Sizes: Story = {
   parameters: {
-    controls: { exclude: ['size'] },
+    controls: { exclude: ['size', 'value'] },
   },
   render: (args) => {
     const [small, setSmall] = useState('');
@@ -313,7 +327,7 @@ export const Sizes: Story = {
 
 export const Variants: Story = {
   parameters: {
-    controls: { exclude: ['variant'] },
+    controls: { exclude: ['variant', 'value'] },
   },
   render: (args) => {
     const [outlined, setOutlined] = useState('');
@@ -377,7 +391,7 @@ export const Variants: Story = {
 
 export const WithoutIcons: Story = {
   render: (args) => {
-    const [searchValue, setSearchValue] = useState('');
+    const [searchValue, setSearchValue] = useValueArg(args.value);
     const [searchResults, setSearchResults] = useState<string[]>([]);
 
     const handleSearch = (value: string) => {

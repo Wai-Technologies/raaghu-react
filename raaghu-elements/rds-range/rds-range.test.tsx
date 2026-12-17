@@ -1029,4 +1029,17 @@ describe('audit fixes', () => {
     expect(screen.getAllByRole('slider')).toHaveLength(2);
     expect(container.querySelector('.rds-range')).toHaveClass('rds-range--two-way');
   });
+
+  it.each([0, -1, Number.NaN])('falls back to step 1 with marks when step is %p', (step) => {
+    const { container } = renderWithTheme(<RdsRange marks step={step} min={0} max={10} />);
+    expect(screen.getByRole('slider')).toHaveAttribute('step', '1');
+    expect(container.querySelectorAll('.MuiSlider-mark')).toHaveLength(11);
+  });
+
+  it('swaps min and max when min is above max', () => {
+    renderWithTheme(<RdsRange marks step={10} min={100} max={0} showMinMax />);
+    const slider = screen.getByRole('slider');
+    expect(slider).toHaveAttribute('min', '0');
+    expect(slider).toHaveAttribute('max', '100');
+  });
 });

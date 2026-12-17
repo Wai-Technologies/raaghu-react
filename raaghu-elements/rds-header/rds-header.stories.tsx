@@ -8,6 +8,30 @@ import { Search, Notifications, AccountCircle } from '@mui/icons-material';
 
 const headerThemeLogo = <RaaghuLogoImg alt="Logo" style={{ height: 32 }} />;
 
+const useArgValue = <T,>(value: T) => {
+  const [current, setCurrent] = React.useState(value);
+  const [previous, setPrevious] = React.useState(value);
+  if (value !== previous) {
+    setPrevious(value);
+    setCurrent(value);
+  }
+  return [current, setCurrent] as const;
+};
+
+const InteractiveHeader = (args: React.ComponentProps<typeof RdsHeader>) => {
+  const [searchValue, setSearchValue] = useArgValue(args.searchValue);
+  const [tabsValue, setTabsValue] = useArgValue(args.tabsValue);
+  return (
+    <RdsHeader
+      {...args}
+      searchValue={searchValue}
+      tabsValue={tabsValue}
+      onSearchChange={setSearchValue}
+      onTabsChange={(_, value) => setTabsValue(value)}
+    />
+  );
+};
+
 const meta: Meta<typeof RdsHeader> = {
   title: 'Elements/Header',
   component: RdsHeader,
@@ -66,9 +90,7 @@ export const LogoSearchActions: Story = {
     onSearchChange: () => {},
     color: 'default',
   },
-  render: (args) => (
-    <RdsHeader {...args} color={args.color} onSearchChange={v => { args.searchValue = v; }} />
-  ),
+  render: InteractiveHeader,
 };
 
 export const LogoSearchTabs: Story = {
@@ -83,9 +105,7 @@ export const LogoSearchTabs: Story = {
     onTabsChange: () => {},
     color: 'default',
   },
-  render: (args) => (
-    <RdsHeader {...args} color={args.color} onSearchChange={v => { args.searchValue = v; }} onTabsChange={(_, v) => { args.tabsValue = v; }} />
-  ),
+  render: InteractiveHeader,
 };
 
 export const LogoTabsActions: Story = {
@@ -103,9 +123,7 @@ export const LogoTabsActions: Story = {
     onTabsChange: () => {},
     color: 'default',
   },
-  render: (args) => (
-    <RdsHeader {...args} color={args.color} onTabsChange={(_, v) => { args.tabsValue = v; }} />
-  ),
+  render: InteractiveHeader,
 };
 
 export const LogoSearchTabsActions: Story = {
@@ -126,9 +144,7 @@ export const LogoSearchTabsActions: Story = {
     onTabsChange: () => {},
     color: 'default',
   },
-  render: (args) => (
-    <RdsHeader {...args} color={args.color} onSearchChange={v => { args.searchValue = v; }} onTabsChange={(_, v) => { args.tabsValue = v; }} />
-  ),
+  render: InteractiveHeader,
 };
 
 export const LogoSearchTabsActionsSubHeader: Story = {
@@ -150,9 +166,7 @@ export const LogoSearchTabsActionsSubHeader: Story = {
     onTabsChange: () => {},
     color: 'default',
   },
-  render: (args) => (
-    <RdsHeader {...args} color={args.color} onSearchChange={v => { args.searchValue = v; }} onTabsChange={(_, v) => { args.tabsValue = v; }} />
-  ),
+  render: InteractiveHeader,
 };
 
 export const Minimal: Story = {

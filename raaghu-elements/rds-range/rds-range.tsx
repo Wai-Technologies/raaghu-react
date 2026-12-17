@@ -97,8 +97,11 @@ const RdsRange= ({
   if (showTooltip !== undefined) warnDeprecatedProp('RdsRange', 'showTooltip', '`valueLabelDisplay`');
   if (range) warnDeprecatedProp('RdsRange', 'range', '`type="two-way"`');
   const resolvedType = type ?? (range ? 'two-way' : 'one-way');
-  const min = props.min ?? leftLabel ?? 0;
-  const max = props.max ?? rightLabel ?? 100;
+  const startValue = props.min ?? leftLabel ?? 0;
+  const endValue = props.max ?? rightLabel ?? 100;
+  const min = Math.min(startValue, endValue);
+  const max = Math.max(startValue, endValue);
+  const step = props.step === null || props.step === undefined || (Number.isFinite(props.step) && props.step > 0) ? props.step : 1;
   const minMaxVisible = showMinMax ?? showLabel ?? false;
   const labelDisplay = valueLabelDisplay ?? (showTooltip ? 'on' : 'off');
   const initialValue = () => defaultValue ?? getDefaultRangeValue(resolvedType, level, range, min, max);
@@ -187,7 +190,7 @@ const RdsRange= ({
         marks={marks}
         min={min}
         max={max}
-        step={props.step}
+        step={step}
         aria-label={isRangeValue ? undefined : ariaLabel}
         getAriaLabel={isRangeValue ? () => ariaLabel : undefined}
       />

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useArgs } from 'storybook/preview-api';
 import RdsTabs from './rds-tabs';
 import PersonIcon from '@mui/icons-material/Person';
 import AddIcon from '@mui/icons-material/Add';
@@ -98,7 +99,8 @@ function resolveStoryIcon(name: string | undefined) {
   return iconMap[name as keyof typeof iconMap];
 }
 
-function renderTabsStory(args: Story['args']) {
+function TabsStory(args: Story['args']) {
+  const [, updateArgs] = useArgs();
   const { startIcon, endIcon, level, title, ...rest } = args as any;
   let tabs = (args?.items || []).slice(0, level || 1);
   if (typeof args?.value === 'number' && title && title.length > 0 && tabs[args.value]) {
@@ -110,6 +112,7 @@ function renderTabsStory(args: Story['args']) {
       items={tabs}
       startIcon={resolveStoryIcon(startIcon)}
       endIcon={resolveStoryIcon(endIcon)}
+      onChange={(_, value) => updateArgs({ value })}
     />
   );
 }
@@ -123,7 +126,7 @@ export const Default: Story = {
     endIcon: 'Add',
     level: 4,
   },
-  render: renderTabsStory,
+  render: TabsStory,
 };
 
 export const ManyTabs: Story = {
@@ -136,7 +139,7 @@ export const ManyTabs: Story = {
     orientation: "horizontal",
     level: 5
   },
-  render: renderTabsStory,
+  render: TabsStory,
 };
 
 export const SecondTabActive: Story = {
@@ -148,7 +151,7 @@ export const SecondTabActive: Story = {
     endIcon: 'Add',
     level: 4,
   },
-  render: renderTabsStory,
+  render: TabsStory,
 };
 
 export const SimpleTabs: Story = {
@@ -168,7 +171,7 @@ export const SimpleTabs: Story = {
     startIcon: 'Person',
     endIcon: 'Add',
   },
-  render: renderTabsStory,
+  render: TabsStory,
 };
 
 export const Vertical: Story = {
@@ -181,5 +184,5 @@ export const Vertical: Story = {
     endIcon: 'Add',
     level: 4,
   },
-  render: renderTabsStory,
+  render: TabsStory,
 };
