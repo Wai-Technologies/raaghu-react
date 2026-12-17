@@ -216,8 +216,9 @@ describe('RdsCompFormField', () => {
   });
 
   it('disables the input when disabled is set', () => {
-    render(<Harness disabled />);
+    const { container } = render(<Harness disabled />);
     expect(screen.getByLabelText(/^Name/)).toBeDisabled();
+    expect(container.querySelectorAll('.rds-comp-form-field--disabled')).toHaveLength(1);
   });
 
   it('makes text inputs read-only and still submits their values', async () => {

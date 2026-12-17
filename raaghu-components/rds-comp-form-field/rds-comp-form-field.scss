@@ -60,6 +60,22 @@
     }
   }
 
+  .rds-textarea-container {
+    margin-bottom: 0;
+
+    .rds-textarea__error-message,
+    .rds-textarea__helper-text {
+      font-size: var(--rds-font-size-caption);
+    }
+  }
+
+  &--disabled {
+    .rds-select__label,
+    .rds-autocomplete__label {
+      color: var(--rds-text-disabled);
+    }
+  }
+
   .rds-select--error .rds-select__label,
   .rds-autocomplete .MuiFormHelperText-root.Mui-error,
   .rds-textarea-container .rds-textarea__error-message {
