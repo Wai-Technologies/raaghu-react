@@ -1,0 +1,68 @@
+.rds-comp-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rds-spacing-md);
+  width: 100%;
+}
+
+.rds-comp-form-field {
+  gap: var(--rds-spacing-xxs);
+  min-width: 0;
+  font-family: var(--rds-font-family-base);
+
+  .rds-comp-form-field__label {
+    padding: 0;
+    color: var(--rds-text-secondary);
+    font-family: var(--rds-font-family-base);
+    font-size: var(--rds-font-size-sm);
+    font-weight: var(--rds-font-weight-medium);
+
+    &.Mui-focused {
+      color: var(--rds-text-secondary);
+    }
+
+    &.Mui-error {
+      color: var(--rds-alert-error-text);
+    }
+
+    &.Mui-disabled {
+      color: var(--rds-text-disabled);
+    }
+
+    .MuiFormLabel-asterisk {
+      color: var(--rds-alert-error-border);
+    }
+  }
+
+  .rds-comp-form-field__group {
+    display: flex;
+    flex-direction: column;
+
+    &--horizontal {
+      flex-direction: row;
+      flex-wrap: wrap;
+      column-gap: var(--rds-spacing-md);
+    }
+  }
+
+  .rds-comp-form-field__message {
+    margin: 0;
+    color: var(--rds-text-secondary);
+    font-family: var(--rds-font-family-base);
+    font-size: var(--rds-font-size-caption);
+
+    &.Mui-error {
+      color: var(--rds-alert-error-text);
+    }
+
+    &.Mui-disabled {
+      color: var(--rds-text-secondary);
+    }
+  }
+
+  .rds-select--error .rds-select__label,
+  .rds-autocomplete .MuiFormHelperText-root.Mui-error,
+  .rds-textarea-container .rds-textarea__error-message {
+    color: var(--rds-alert-error-text);
+  }
+}
