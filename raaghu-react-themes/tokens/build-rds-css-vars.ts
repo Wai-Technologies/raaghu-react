@@ -1350,7 +1350,7 @@ function lightThemeCssVars(): Record<string, string> {
     '--rds-color-primary-hover': 'var(--rds-primary-light)',
     '--rds-color-primary-container': 'color-mix(in srgb, var(--rds-primary-main) 8%, transparent)',
     '--rds-color-primary-container-hover': 'color-mix(in srgb, var(--rds-primary-main) 12%, transparent)',
-    '--rds-color-on-primary-container': 'var(--rds-primary-dark)',
+    '--rds-color-on-primary-container': 'color-mix(in srgb, var(--rds-primary-dark) 70%, var(--rds-color-black))',
     '--rds-color-info': 'var(--rds-info-main)',
     '--rds-color-info-container': 'var(--rds-info-light)',
     '--rds-color-on-info': 'var(--rds-info-contrast-text)',
