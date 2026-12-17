@@ -130,26 +130,18 @@ const focusFirstControl = (root: HTMLElement) => {
   }
 };
 
-const kindOf = (child: ReactElement): FieldKind => {
-  switch (child.type) {
-    case RdsInput:
-      return 'input';
-    case RdsTextArea:
-      return 'textarea';
-    case RdsSelect:
-      return 'select';
-    case RdsAutocomplete:
-      return 'autocomplete';
-    case RdsCheckbox:
-      return 'checkbox';
-    case RdsSwitch:
-      return 'switch';
-    case RdsRadio:
-      return 'radio';
-    default:
-      return typeof child.type === 'string' ? 'native' : 'custom';
-  }
-};
+const KINDS = new Map<unknown, FieldKind>([
+  [RdsInput, 'input'],
+  [RdsTextArea, 'textarea'],
+  [RdsSelect, 'select'],
+  [RdsAutocomplete, 'autocomplete'],
+  [RdsCheckbox, 'checkbox'],
+  [RdsSwitch, 'switch'],
+  [RdsRadio, 'radio'],
+]);
+
+const kindOf = (child: ReactElement): FieldKind =>
+  KINDS.get(child.type) ?? (typeof child.type === 'string' ? 'native' : 'custom');
 
 const chain = (own: Handler | undefined, next: Handler): Handler => (...args) => {
   own?.(...args);
@@ -166,17 +158,14 @@ const injectProps = (kind: FieldKind, cp: ChildProps, ctx: InjectContext): Recor
   const base = { name: field.name, disabled: disabled || cp.disabled, onBlur: chain(cp.onBlur, field.onBlur) };
   const readOnlyProps = readOnly ? { readOnly: true } : {};
   const placeholderProps = { placeholder: cp.placeholder ?? placeholder };
+  const labelled = { id, label: cp.label ?? label, required: cp.required ?? required, error, ...placeholderProps };
   switch (kind) {
     case 'input':
       return {
         ...base,
-        id,
-        label: cp.label ?? label,
+        ...labelled,
         labelPlacement: cp.labelPlacement ?? 'top',
-        required: cp.required ?? required,
         size: cp.size ?? size,
-        ...placeholderProps,
-        error,
         value: field.value ?? '',
         onChange: chain(cp.onChange, field.onChange),
         slotProps: { ...cp.slotProps, htmlInput: { ...cp.slotProps?.htmlInput, ...readOnlyProps, ...aria } },
@@ -196,13 +185,11 @@ const injectProps = (kind: FieldKind, cp: ChildProps, ctx: InjectContext): Recor
     case 'select':
       return {
         ...base,
-        label: cp.label ?? label,
+        ...labelled,
+        id: undefined,
         labelPlacement: cp.labelPlacement ?? 'top',
-        required: cp.required ?? required,
         size: cp.size ?? upToMedium(size),
         readOnly: cp.readOnly ?? readOnly,
-        ...placeholderProps,
-        error,
         value: field.value ?? (cp.multiple ? [] : ''),
         onChange: chain(cp.onChange, field.onChange),
         SelectDisplayProps: { ...cp.SelectDisplayProps, id, ...aria },
@@ -211,12 +198,8 @@ const injectProps = (kind: FieldKind, cp: ChildProps, ctx: InjectContext): Recor
       return {
         disabled: base.disabled,
         onBlur: base.onBlur,
-        id,
-        label: cp.label ?? label,
-        required: cp.required ?? required,
+        ...labelled,
         size: cp.size ?? size,
-        ...placeholderProps,
-        error,
         helperText: message,
         showHintText: Boolean(message),
         value: field.value ?? (cp.multiple ? [] : null),

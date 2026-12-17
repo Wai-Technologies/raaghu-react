@@ -19,6 +19,8 @@ export interface RdsCompFormProps<
   onInvalid?: SubmitErrorHandler<TFieldValues>;
   children?: ReactNode;
   noValidate?: boolean;
+  /** Vertical gap between fields. */
+  spacing?: 'compact' | 'default' | 'relaxed';
   ref?: Ref<HTMLFormElement>;
 }
 
@@ -33,6 +35,7 @@ const RdsCompForm = <
   children,
   className,
   noValidate = true,
+  spacing = 'default',
   ref,
   ...props
 }: RdsCompFormProps<TFieldValues, TContext, TTransformedValues>) => (
@@ -41,7 +44,13 @@ const RdsCompForm = <
       ref={ref}
       noValidate={noValidate}
       {...props}
-      className={clsx('rds-comp-form', className)}
+      aria-busy={form.formState.isSubmitting || undefined}
+      className={clsx(
+        'rds-comp-form',
+        spacing !== 'default' && `rds-comp-form--${spacing}`,
+        form.formState.isSubmitting && 'rds-comp-form--submitting',
+        className,
+      )}
       onSubmit={form.handleSubmit(onSubmit, onInvalid)}
     >
       {children}

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryContext, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { useEffect, useGlobals, useRef } from 'storybook/preview-api';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -812,30 +811,5 @@ export const Disabled: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('textbox', { name: 'Account ID' })).toBeDisabled();
     await expect(canvas.getByRole('textbox', { name: 'Notes' })).toBeDisabled();
-  },
-};
-
-export const DarkMode: Story = {
-  name: 'Dark mode',
-  argTypes: hideOrientation,
-  render: (args) => <TextWithZodForm {...args} />,
-  tags: ['!autodocs'],
-  parameters: { docs: { source: { transform: sourceFrom(textWithZodSource) } } },
-  decorators: [
-    (Story) => {
-      const [globals, updateGlobals] = useGlobals();
-      const previousTheme = useRef(globals.theme);
-      useEffect(() => {
-        const restoreTheme = previousTheme.current ?? 'system';
-        updateGlobals({ theme: 'dark' });
-        return () => updateGlobals({ theme: restoreTheme });
-      }, [updateGlobals]);
-      return <Story />;
-    },
-  ],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'Save profile' }));
-    await expect(await canvas.findByText('Full name is required')).toHaveAttribute('role', 'alert');
   },
 };

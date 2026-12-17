@@ -3,6 +3,36 @@
   flex-direction: column;
   gap: var(--rds-spacing-md);
   width: 100%;
+
+  &--compact {
+    gap: var(--rds-spacing-sm);
+  }
+
+  &--relaxed {
+    gap: var(--rds-spacing-lg);
+  }
+
+  &--submitting {
+    cursor: progress;
+
+    .rds-comp-form-field {
+      opacity: var(--rds-opacity-disabled);
+      pointer-events: none;
+      transition: opacity var(--rds-motion-duration-quick) var(--rds-motion-easing-out);
+    }
+  }
+}
+
+@keyframes rds-comp-form-field-message-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--rds-spacing-xs) * -1));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .rds-comp-form-field {
@@ -53,11 +83,19 @@
 
     &.Mui-error {
       color: var(--rds-alert-error-text);
+      font-weight: var(--rds-font-weight-medium);
+      animation: rds-comp-form-field-message-in var(--rds-motion-duration-quick) var(--rds-motion-easing-out);
     }
 
     &.Mui-disabled {
       color: var(--rds-text-secondary);
     }
+  }
+
+  &:is(fieldset, [role='group']):has(:focus-visible) {
+    border-radius: var(--rds-radius-md);
+    outline: var(--rds-focus-ring);
+    outline-offset: var(--rds-focus-ring-offset);
   }
 
   .rds-textarea-container {
@@ -80,5 +118,13 @@
   .rds-autocomplete .MuiFormHelperText-root.Mui-error,
   .rds-textarea-container .rds-textarea__error-message {
     color: var(--rds-alert-error-text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rds-comp-form-field > .MuiFormHelperText-root.Mui-error,
+  .rds-comp-form--submitting .rds-comp-form-field {
+    animation: none;
+    transition: none;
   }
 }
