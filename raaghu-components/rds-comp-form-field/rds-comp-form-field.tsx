@@ -1,5 +1,6 @@
 import {
   cloneElement,
+  Fragment,
   isValidElement,
   useCallback,
   useEffect,
@@ -8,11 +9,6 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import {
-  FormControl as MuiFormControl,
-  FormHelperText as MuiFormHelperText,
-  FormLabel as MuiFormLabel,
-} from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
 import clsx from 'clsx';
 import {
@@ -24,6 +20,7 @@ import {
   type FieldValues,
   type UseControllerProps,
 } from 'react-hook-form';
+import RdsFormControl from '../../raaghu-elements/rds-form-control/rds-form-control';
 import RdsInput from '../../raaghu-elements/rds-input/rds-input';
 import RdsTextArea from '../../raaghu-elements/rds-text-area/rds-text-area';
 import RdsSelect from '../../raaghu-elements/rds-select/rds-select';
@@ -285,8 +282,9 @@ const RdsCompFormField = <
 
   const generatedId = useId();
   const id = childProps.id ?? `rds-comp-form-field-${generatedId}`;
-  const labelId = `${id}-label`;
-  const messageId = `${id}-message`;
+  const rootId = `${id}-field`;
+  const labelId = `${rootId}-label`;
+  const messageId = `${rootId}-helper-text`;
 
   const error = Boolean(fieldState.error) && (fieldState.isTouched || formState.isSubmitted);
   const message = error ? fieldState.error?.message : helperText;
@@ -308,6 +306,7 @@ const RdsCompFormField = <
       kind === 'custom' ||
       ((kind === 'checkbox' || kind === 'switch') && Boolean(childProps.label)));
   const asLegend = group || kind === 'radio' || kind === 'checkbox' || kind === 'switch';
+  const asFieldset = showLabel && asLegend;
 
   const rootRef = useRef<HTMLElement | null>(null);
   const { ref: fieldRef } = field;
@@ -320,15 +319,15 @@ const RdsCompFormField = <
   );
 
   useEffect(() => {
-    if (kind !== 'autocomplete') return;
-    const helper = rootRef.current?.ownerDocument.getElementById(`${id}-helper-text`);
+    const helperId = kind === 'autocomplete' ? `${id}-helper-text` : messageId;
+    const helper = rootRef.current?.ownerDocument.getElementById(helperId);
     if (!helper) return;
     if (error) {
       helper.setAttribute('role', 'alert');
     } else {
       helper.removeAttribute('role');
     }
-  }, [kind, id, error, message]);
+  }, [kind, id, messageId, error, message]);
 
   let content: ReactNode = null;
   if (render) {
@@ -373,32 +372,28 @@ const RdsCompFormField = <
   }
 
   return (
-    <MuiFormControl
+    <RdsFormControl
       ref={setRoot}
-      component={showLabel && asLegend ? 'fieldset' : 'div'}
+      id={rootId}
+      component={asFieldset ? 'fieldset' : 'div'}
+      group={asFieldset}
+      controlId={id}
+      label={showLabel ? labelText : undefined}
+      helperText={ownMessage ? message : undefined}
       error={error}
       required={required}
       disabled={isDisabled}
       fullWidth
       sx={sx}
-      className={clsx('rds-comp-form-field', error && 'rds-comp-form-field--error', className)}
+      className={clsx(
+        'rds-comp-form-field',
+        error && 'rds-comp-form-field--error',
+        isDisabled && 'rds-comp-form-field--disabled',
+        className,
+      )}
     >
-      {showLabel && (
-        <MuiFormLabel
-          id={labelId}
-          className="rds-comp-form-field__label"
-          {...(asLegend ? { component: 'legend' as const } : { htmlFor: id })}
-        >
-          {labelText}
-        </MuiFormLabel>
-      )}
-      {content}
-      {ownMessage && message && (
-        <MuiFormHelperText id={messageId} role={error ? 'alert' : undefined} className="rds-comp-form-field__message">
-          {message}
-        </MuiFormHelperText>
-      )}
-    </MuiFormControl>
+      {[<Fragment key="content">{content}</Fragment>]}
+    </RdsFormControl>
   );
 };
 RdsCompFormField.displayName = 'RdsCompFormField';

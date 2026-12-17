@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Box, Container, Paper } from '@mui/material';
 import { useForm, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -16,6 +15,9 @@ import RdsSwitch from '@raaghu/elements/rds-switch/rds-switch';
 import RdsRadio from '@raaghu/elements/rds-radio/rds-radio';
 import RdsButton from '@raaghu/elements/rds-button/rds-button';
 import RdsTypography from '@raaghu/elements/rds-typography/rds-typography';
+import RdsBox from '@raaghu/elements/rds-box/rds-box';
+import RdsContainer from '@raaghu/elements/rds-container/rds-container';
+import RdsPaper from '@raaghu/elements/rds-paper/rds-paper';
 import { useRaaghuTheme } from '@raaghu/themes/src/provider/RaaghuThemeProvider';
 import type { RaaghuThemeMode } from '@raaghu/themes/src/provider/theme-utils';
 
@@ -134,20 +136,20 @@ export default function FormsPage() {
   };
 
   return (
-    <Container maxWidth="md" sx={{ py: 'var(--rds-spacing-xl)' }}>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 'var(--rds-spacing-lg)' }}>
-        <Box>
+    <RdsContainer maxWidth="md" sx={{ py: 'var(--rds-spacing-xl)' }}>
+      <RdsBox sx={{ display: 'flex', flexDirection: 'column', gap: 'var(--rds-spacing-lg)' }}>
+        <RdsBox>
           <RdsTypography variant="h4">Form field test page</RdsTypography>
           <RdsTypography variant="body2" color="textSecondary">
             Submit the empty form to see every validation message. Use taken@example.com to get a server error.
           </RdsTypography>
-        </Box>
+        </RdsBox>
 
       
 
-        <Paper variant="outlined" sx={{ p: 'var(--rds-spacing-lg)' }}>
+        <RdsPaper variant="outlined" sx={{ p: 'var(--rds-spacing-lg)' }}>
           <RdsCompForm form={form} onSubmit={onSubmit} onInvalid={onInvalid} aria-label="Create account">
-            <Box
+            <RdsBox
               sx={{
                 display: 'grid',
                 gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
@@ -199,7 +201,7 @@ export default function FormsPage() {
               <RdsCompFormField name="city" label="City" placeholder="Search a city" required {...shared}>
                 <RdsAutocomplete options={cities} />
               </RdsCompFormField>
-            </Box>
+            </RdsBox>
 
             <RdsCompFormField name="plan" label="Plan" required orientation={orientation} {...shared}>
               <RdsRadio options={plans} />
@@ -254,7 +256,7 @@ export default function FormsPage() {
               <RdsCheckbox label="I accept the terms and conditions" />
             </RdsCompFormField>
 
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--rds-spacing-sm)' }}>
+            <RdsBox sx={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--rds-spacing-sm)' }}>
               <RdsButton type="submit" variant="filled" color="primary" loading={form.formState.isSubmitting}>
                 Create account
               </RdsButton>
@@ -264,26 +266,26 @@ export default function FormsPage() {
               <RdsButton type="button" variant="transparent" color="primary" onClick={() => reset(emptyValues)}>
                 Reset
               </RdsButton>
-            </Box>
+            </RdsBox>
           </RdsCompForm>
-        </Paper>
+        </RdsPaper>
 
         {invalidFields.length > 0 && (
-          <Paper variant="outlined" sx={{ p: 'var(--rds-spacing-md)' }}>
+          <RdsPaper variant="outlined" sx={{ p: 'var(--rds-spacing-md)' }}>
             <RdsTypography variant="subtitle2">Invalid fields</RdsTypography>
             <RdsTypography variant="body2">{invalidFields.join(', ')}</RdsTypography>
-          </Paper>
+          </RdsPaper>
         )}
 
         {submitted && (
-          <Paper variant="outlined" sx={{ p: 'var(--rds-spacing-md)' }}>
+          <RdsPaper variant="outlined" sx={{ p: 'var(--rds-spacing-md)' }}>
             <RdsTypography variant="subtitle2">Submitted values</RdsTypography>
             <RdsTypography variant="body2" component="pre" role="status">
               {JSON.stringify(submitted, null, 2)}
             </RdsTypography>
-          </Paper>
+          </RdsPaper>
         )}
-      </Box>
-    </Container>
+      </RdsBox>
+    </RdsContainer>
   );
 }
