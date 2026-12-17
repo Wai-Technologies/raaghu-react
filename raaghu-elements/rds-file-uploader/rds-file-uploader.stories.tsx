@@ -129,7 +129,7 @@ export const Default: Story = {
     required: true,
     maxFiles: 5,
     maxSize: 10 * 1024 * 1024,
-    accept: ".png,.jpg,.jpeg,.doc,.pdf,.ppt",
+    accept: ".png,.jpg,.jpeg,.gif,.bmp,.svg,.webp,.fig,.doc,.docx,.pdf,.ppt,.pptx,.txt",
     showPreview: true,
     dragAndDrop: true,
     disabled: false,

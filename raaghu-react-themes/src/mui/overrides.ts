@@ -309,29 +309,34 @@ export const designSystemComponentOverrides: Components<Theme> = {
   },
   MuiBottomNavigationAction: {
     styleOverrides: {
-      root: {
-        '&.Mui-selected': {
-          color: 'var(--rds-color-primary)',
-          fontWeight: 'var(--rds-font-weight-semibold)',
-        },
-        '&:hover': {
-          color: 'var(--rds-color-primary)',
-          backgroundColor: 'transparent',
-          opacity: 1,
-        },
-        '&.Mui-selected:hover': {
-          color: 'var(--rds-color-primary)',
-          backgroundColor: 'transparent',
-        },
-        '&.Mui-focusVisible': {
-          backgroundColor: 'var(--rds-color-primary-container)',
-        },
-      },
-      label: {
-        '.Mui-selected &': {
-          color: 'var(--rds-color-primary)',
-          fontWeight: 'var(--rds-font-weight-semibold)',
-        },
+      root: ({ theme }) => {
+        // Dark primary (#3C98FF) is only 3.4:1 on the dark bar; lighten it to clear 4.5:1.
+        const selectedColor =
+          theme.palette.mode === 'dark'
+            ? 'color-mix(in srgb, var(--rds-color-primary) 65%, var(--rds-color-white))'
+            : 'var(--rds-color-primary)';
+        return {
+          '&.Mui-selected': {
+            color: selectedColor,
+            fontWeight: 'var(--rds-font-weight-semibold)',
+          },
+          '&:hover': {
+            color: selectedColor,
+            backgroundColor: 'transparent',
+            opacity: 1,
+          },
+          '&.Mui-selected:hover': {
+            color: selectedColor,
+            backgroundColor: 'transparent',
+          },
+          '&.Mui-focusVisible': {
+            backgroundColor: 'var(--rds-color-primary-container)',
+          },
+          '& .MuiBottomNavigationAction-label.Mui-selected': {
+            color: selectedColor,
+            fontWeight: 'var(--rds-font-weight-semibold)',
+          },
+        };
       },
     },
   },

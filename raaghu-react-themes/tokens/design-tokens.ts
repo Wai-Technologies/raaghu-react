@@ -18,7 +18,8 @@ export const colorTokens = {
     400: '#42a5f5',
     500: '#2196f3',
     600: '#1e88e5',
-    700: '#3C98FF',
+    /** Light-theme main: white text on it measures 4.64:1 (WCAG AA). */
+    700: '#2872DC',
     750: '#2E7CE0',
     800: '#1565c0',
     900: '#0d47a1',

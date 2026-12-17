@@ -93,7 +93,7 @@
 
   $rds-badge-colors: (
     primary: (var(--rds-primary-main) var(--rds-neutral-0)),
-    secondary: (var(--rds-primary-800) var(--rds-neutral-0)),
+    secondary: (var(--rds-secondary-main) var(--rds-color-on-secondary)),
     tertiary: (var(--rds-semantic-warning-dark) var(--rds-neutral-0)),
     danger: (var(--rds-semantic-error-main) var(--rds-neutral-0)),
     error: (var(--rds-semantic-error-main) var(--rds-neutral-0)),

@@ -131,10 +131,12 @@ function darkSemanticPalette(): SemanticPalette {
       main: s[200],
       light: s[150],
       dark: s[750],
-      contrastText: n[900],
+      // s[200] is dark blue (#2534E9); dark text was 2.11:1. White matches --rds-color-on-secondary.
+      contrastText: white,
     },
     error: {
-      main: e[200],
+      // Lighter step: e[200] is only 2.48:1 on the dark background.
+      main: e[250],
       light: e[100],
       dark: e[400],
       contrastText: white,
