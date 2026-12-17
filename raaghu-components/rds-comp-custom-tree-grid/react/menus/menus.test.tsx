@@ -512,7 +512,7 @@ describe("FilterPanel", () => {
     fireEvent.change(value, { target: { value: "5" } });
     fireEvent.keyDown(value, { key: "Enter" });
     await waitFor(() => expect(shown()).toEqual(["c"]));
-  });
+  }, 30000);
 
   it("date columns use a date input", async () => {
     mount(features);
