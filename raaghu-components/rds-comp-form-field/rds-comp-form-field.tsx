@@ -43,15 +43,10 @@ export interface RdsCompFormFieldRenderProps<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
 > {
-  /** Field value, handlers and name from `react-hook-form`, plus the `id` the label points to. */
   field: ControllerRenderProps<TFieldValues, TName> & { id: string };
-  /** Validation state of the field. */
   fieldState: ControllerFieldState;
-  /** True when the validation message is shown (field touched or form submitted). */
   error: boolean;
-  /** ARIA attributes to spread on the input element. */
   ariaProps: RdsCompFormFieldAriaProps;
-  /** The field's `size`, to pass to the inputs you render. */
   size?: RdsCompFormFieldSize;
 }
 
@@ -61,39 +56,21 @@ export interface RdsCompFormFieldProps<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
 > {
-  /** Field name in the form values; dot paths such as `address.city` are supported. */
   name: TName;
-  /** Label of the field. A `label` set on the child input takes precedence, so it is never shown twice. */
   label?: string;
-  /** Hint shown under the field. Replaced by the validation message while the field is invalid. */
   helperText?: string;
-  /** Shows the required marker and sets `aria-required`. Validation itself comes from the schema or `rules`. */
+  placeholder?: string;
   required?: boolean;
-  /** Disables the field. `react-hook-form` leaves disabled fields out of the submitted values. */
   disabled?: boolean;
-  /** Shows the value without letting the user change it. The value is still submitted. Applies to `RdsInput`, `RdsTextArea`, `RdsSelect` and native inputs. */
   readOnly?: boolean;
-  /** Size of the child input. Inputs without a `large` size use `medium`. Defaults to the input's own size. */
   size?: RdsCompFormFieldSize;
-  /** Direction of the options of an `RdsRadio` child or a `group` field. @default 'vertical' */
   orientation?: 'vertical' | 'horizontal';
-  /** Renders the field as a `fieldset` with the label as its `legend`, for groups of checkboxes or switches. */
   group?: boolean;
-  /**
-   * One input element: `RdsInput`, `RdsTextArea`, `RdsSelect`, `RdsAutocomplete`, `RdsCheckbox`,
-   * `RdsSwitch`, `RdsRadio` or any element that takes `value`, `onChange` and `onBlur`.
-   * The field injects `value`, `onChange`, `onBlur`, `name`, `error`, `id` and the ARIA attributes.
-   */
   children?: ReactElement;
-  /** Renders the input yourself instead of `children`. */
   render?: (props: RdsCompFormFieldRenderProps<TFieldValues, TName>) => ReactNode;
-  /** Form control from `useForm`. Defaults to the one provided by `RdsCompForm`. */
   control?: Control<TFieldValues>;
-  /** Validation rules, for forms without a schema resolver. */
   rules?: UseControllerProps<TFieldValues, TName>['rules'];
-  /** Class name of the root element. */
   className?: string;
-  /** MUI system styles of the root element. */
   sx?: SxProps<Theme>;
 }
 
@@ -107,6 +84,7 @@ interface ChildProps {
   id?: string;
   label?: string;
   labelPlacement?: string;
+  placeholder?: string;
   multiple?: boolean;
   required?: boolean;
   disabled?: boolean;
@@ -125,6 +103,7 @@ interface InjectContext {
   labelId: string;
   label?: string;
   message?: string;
+  placeholder?: string;
   error: boolean;
   required: boolean;
   disabled: boolean;
@@ -186,9 +165,10 @@ const withArg = (own: Handler | undefined, next: (value: unknown) => void, index
 };
 
 const injectProps = (kind: FieldKind, cp: ChildProps, ctx: InjectContext): Record<string, unknown> => {
-  const { field, id, labelId, label, message, error, required, disabled, readOnly, size, orientation, aria } = ctx;
+  const { field, id, labelId, label, message, placeholder, error, required, disabled, readOnly, size, orientation, aria } = ctx;
   const base = { name: field.name, disabled: disabled || cp.disabled, onBlur: chain(cp.onBlur, field.onBlur) };
   const readOnlyProps = readOnly ? { readOnly: true } : {};
+  const placeholderProps = { placeholder: cp.placeholder ?? placeholder };
   switch (kind) {
     case 'input':
       return {
@@ -198,6 +178,7 @@ const injectProps = (kind: FieldKind, cp: ChildProps, ctx: InjectContext): Recor
         labelPlacement: cp.labelPlacement ?? 'top',
         required: cp.required ?? required,
         size: cp.size ?? size,
+        ...placeholderProps,
         error,
         value: field.value ?? '',
         onChange: chain(cp.onChange, field.onChange),
@@ -209,6 +190,7 @@ const injectProps = (kind: FieldKind, cp: ChildProps, ctx: InjectContext): Recor
         id,
         label: undefined,
         readOnly: cp.readOnly ?? readOnly,
+        ...placeholderProps,
         error,
         helperText: message,
         value: field.value ?? '',
@@ -222,6 +204,7 @@ const injectProps = (kind: FieldKind, cp: ChildProps, ctx: InjectContext): Recor
         required: cp.required ?? required,
         size: cp.size ?? upToMedium(size),
         readOnly: cp.readOnly ?? readOnly,
+        ...placeholderProps,
         error,
         value: field.value ?? (cp.multiple ? [] : ''),
         onChange: chain(cp.onChange, field.onChange),
@@ -235,6 +218,7 @@ const injectProps = (kind: FieldKind, cp: ChildProps, ctx: InjectContext): Recor
         label: cp.label ?? label,
         required: cp.required ?? required,
         size: cp.size ?? size,
+        ...placeholderProps,
         error,
         helperText: message,
         showHintText: Boolean(message),
@@ -267,7 +251,7 @@ const injectProps = (kind: FieldKind, cp: ChildProps, ctx: InjectContext): Recor
         },
       };
     case 'native':
-      return { ...base, id, ...readOnlyProps, value: field.value ?? '', onChange: chain(cp.onChange, field.onChange), ...aria };
+      return { ...base, id, ...readOnlyProps, ...placeholderProps, value: field.value ?? '', onChange: chain(cp.onChange, field.onChange), ...aria };
     default:
       return { ...base, id, error, value: field.value, onChange: chain(cp.onChange, field.onChange), ...aria };
   }
@@ -280,6 +264,7 @@ const RdsCompFormField = <
   name,
   label,
   helperText,
+  placeholder,
   required = false,
   disabled,
   readOnly,
@@ -375,6 +360,7 @@ const RdsCompFormField = <
         labelId,
         label,
         message,
+        placeholder,
         error,
         required,
         disabled: isDisabled,

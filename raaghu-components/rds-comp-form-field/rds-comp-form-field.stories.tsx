@@ -20,7 +20,7 @@ import RdsTypography from '../../raaghu-elements/rds-typography/rds-typography';
 type FieldArgs = Partial<
   Pick<
     RdsCompFormFieldProps,
-    'label' | 'helperText' | 'required' | 'disabled' | 'readOnly' | 'size' | 'orientation' | 'className'
+    'label' | 'helperText' | 'placeholder' | 'required' | 'disabled' | 'readOnly' | 'size' | 'orientation' | 'className'
   >
 >;
 
@@ -29,6 +29,7 @@ const shared = ({ disabled, readOnly, size }: FieldArgs): FieldArgs => ({ disabl
 const firstField = (args: FieldArgs): FieldArgs => ({
   label: args.label,
   helperText: args.helperText,
+  placeholder: args.placeholder,
   required: args.required,
   className: args.className,
   ...shared(args),
@@ -62,6 +63,7 @@ const fieldAttributes = (name: string, args: FieldArgs, extra: string[] = []) =>
     `name="${name}"`,
     attribute('label', args.label),
     attribute('helperText', args.helperText),
+    attribute('placeholder', args.placeholder),
     attribute('required', args.required),
     attribute('disabled', args.disabled),
     attribute('readOnly', args.readOnly),
@@ -136,7 +138,7 @@ const meta = {
     docs: {
       description: {
         component:
-          '`RdsCompForm` connects a `react-hook-form` form to its fields, and `RdsCompFormField` connects one field to an existing Raaghu input. The field injects `value`, `onChange`, `onBlur`, `name`, `error`, `id` and the ARIA attributes into its child, shows the label and required marker, and replaces the helper text with the validation message once the field is touched or the form is submitted. The message has `role="alert"`, the input gets `aria-invalid` and `aria-describedby`, and focus moves to the first invalid field on submit. Server errors set with `form.setError` are shown the same way. Import both from `@waiin/raaghu-react/form`, which needs `react-hook-form`, plus `zod` and `@hookform/resolvers` when validating with a schema.\n\nIn these stories `required`, `disabled`, `readOnly` and `size` apply to every field of the form, `orientation` to the radio group or checkbox group, and `label` and `helperText` to the first field, because each field has its own label.\n\nThe table lists the props you can try here. `RdsCompFormField` also takes `name` (the field path in the form values, required), `children` (the input element), `render` (renders the input yourself, for example a group of checkboxes), `group` (renders a `fieldset` with the label as its `legend`), `control` (a form control when the field is outside `RdsCompForm`), `rules` (react-hook-form validation rules when there is no schema), `className` and `sx`.',
+          '`RdsCompForm` connects a `react-hook-form` form to its fields, and `RdsCompFormField` connects one field to an existing Raaghu input. The field injects `value`, `onChange`, `onBlur`, `name`, `error`, `id` and the ARIA attributes into its child, shows the label and required marker, and replaces the helper text with the validation message once the field is touched or the form is submitted. The message has `role="alert"`, the input gets `aria-invalid` and `aria-describedby`, and focus moves to the first invalid field on submit. Server errors set with `form.setError` are shown the same way. Import both from `@waiin/raaghu-react/form`, which needs `react-hook-form`, plus `zod` and `@hookform/resolvers` when validating with a schema.\n\nIn these stories `required`, `disabled`, `readOnly` and `size` apply to every field of the form, `orientation` to the radio group or checkbox group, and `label` and `helperText` to the first field, because each field has its own label.\n\nThe table lists the props you can try here. `RdsCompFormField` also takes `name` (the field path in the form values, required), `children` (the input element), `render` (renders the input yourself, for example a group of checkboxes), `group` (renders a `fieldset` with the label as its `legend`), `control` (a form control when the field is outside `RdsCompForm`), `rules` (react-hook-form validation rules when there is no schema), `className` and `sx`.\n\n`RdsCompForm` takes `form` (the object returned by `useForm`), `onSubmit` (called with the validated values), `onInvalid` (called with the errors when a field is invalid), `noValidate` (turns off native browser validation, default `true`), `children`, `ref` and any other `<form>` attribute.',
       },
     },
   },
@@ -149,18 +151,49 @@ const meta = {
     sx: { table: { disable: true }, control: false },
     group: { table: { disable: true }, control: false },
     className: { table: { disable: true }, control: false },
-    label: { control: 'text' },
-    helperText: { control: 'text' },
-    required: { control: 'boolean' },
-    disabled: { control: 'boolean' },
-    readOnly: { control: 'boolean' },
-    size: { control: 'select', options: ['small', 'medium', 'large'] },
-    orientation: { control: 'select', options: ['vertical', 'horizontal'] },
+    label: {
+      control: 'text',
+      description: 'Label of the field. A `label` set on the child input takes precedence, so it is never shown twice.',
+    },
+    helperText: {
+      control: 'text',
+      description: 'Hint shown under the field. Replaced by the validation message while the field is invalid.',
+    },
+    placeholder: {
+      control: 'text',
+      description: 'Hint shown inside the empty input. A `placeholder` set on the child input takes precedence.',
+    },
+    required: {
+      control: 'boolean',
+      description: 'Shows the required marker and sets `aria-required`. Validation itself comes from the schema or `rules`.',
+      table: { defaultValue: { summary: 'false' } },
+    },
+    disabled: {
+      control: 'boolean',
+      description: 'Disables the field. `react-hook-form` leaves disabled fields out of the submitted values.',
+    },
+    readOnly: {
+      control: 'boolean',
+      description:
+        'Shows the value without letting the user change it. The value is still submitted. Applies to `RdsInput`, `RdsTextArea`, `RdsSelect` and native inputs.',
+    },
+    size: {
+      control: 'select',
+      options: ['small', 'medium', 'large'],
+      description: "Size of the child input. Inputs without a `large` size use `medium`. Defaults to the input's own size.",
+    },
+    orientation: {
+      control: 'select',
+      options: ['vertical', 'horizontal'],
+      description: 'Direction of the options of an `RdsRadio` child or a `group` field.',
+      table: { defaultValue: { summary: 'vertical' } },
+    },
   },
   args: {
     name: 'name',
     label: 'Full name',
     helperText: 'As shown on your ID',
+    placeholder: 'Asha Patel',
     required: true,
     disabled: false,
     readOnly: false,
@@ -200,7 +233,7 @@ const DefaultForm = (args: FieldArgs) => {
         name="name"
         {...firstField(args)}
       >
-        <RdsInput placeholder="Asha Patel" />
+        <RdsInput />
       </RdsCompFormField>
       <RdsCompFormField
         name="email"
@@ -257,7 +290,7 @@ const defaultSource = (args: FieldArgs) =>
     formName: 'ContactForm',
     useFormOptions: "    defaultValues: { name: '', email: '', phone: '', contact: 'email' },\n    mode: 'onTouched',",
     fields: [
-      fieldCode('name', firstField(args), '<RdsInput placeholder="Asha Patel" />'),
+      fieldCode('name', firstField(args), '<RdsInput />'),
       fieldCode(
         'email',
         { label: 'Email', helperText: 'We never share your email', required: args.required, ...shared(args) },
@@ -310,7 +343,7 @@ const TextWithZodForm = (args: FieldArgs) => {
         name="name"
         {...firstField(args)}
       >
-        <RdsInput placeholder="Asha Patel" />
+        <RdsInput />
       </RdsCompFormField>
       <RdsCompFormField name="email" helperText="We never share your email" required={args.required} {...shared(args)}>
         <RdsInput label="Email" placeholder="name@example.com" />
@@ -340,7 +373,7 @@ const textWithZodSource = (args: FieldArgs) =>
     formName: 'ProfileForm',
     useFormOptions: "    defaultValues: { name: '', email: '', bio: '' },\n    mode: 'onTouched',",
     fields: [
-      fieldCode('name', firstField(args), '<RdsInput placeholder="Asha Patel" />'),
+      fieldCode('name', firstField(args), '<RdsInput />'),
       fieldCode(
         'email',
         { helperText: 'We never share your email', required: args.required, ...shared(args) },
@@ -392,7 +425,7 @@ const SelectForm = (args: FieldArgs) => {
         name="country"
         {...firstField(args)}
       >
-        <RdsSelect options={countries} placeholder="Select a country" />
+        <RdsSelect options={countries} />
       </RdsCompFormField>
       <RdsCompFormField name="city" label="City" required={args.required} {...shared(args)}>
         <RdsAutocomplete options={cities} placeholder="Search a city" />
@@ -442,7 +475,7 @@ const selectSource = (args: FieldArgs) =>
     formName: 'LocationForm',
     useFormOptions: "    defaultValues: { country: '', city: null, plan: '' },\n    mode: 'onTouched',",
     fields: [
-      fieldCode('country', firstField(args), '<RdsSelect options={countries} placeholder="Select a country" />'),
+      fieldCode('country', firstField(args), '<RdsSelect options={countries} />'),
       fieldCode(
         'city',
         { label: 'City', required: args.required, ...shared(args) },
@@ -461,6 +494,7 @@ export const Select: Story = {
   args: {
     label: 'Country',
     helperText: 'Where you live',
+    placeholder: 'Select a country',
     required: true,
     disabled: false,
     orientation: 'horizontal',
@@ -583,10 +617,11 @@ const checkboxGroupSource = (args: FieldArgs) =>
 
 export const CheckboxGroup: Story = {
   name: 'Checkbox group',
-  argTypes: { readOnly: { table: { disable: true } } },
+  argTypes: { readOnly: { table: { disable: true } }, placeholder: { table: { disable: true } } },
   args: {
     label: 'Interests',
     helperText: 'Pick one or more',
+    placeholder: undefined,
     required: true,
     disabled: false,
   },
@@ -691,6 +726,7 @@ export const ServerError: Story = {
   args: {
     label: 'Email',
     helperText: 'Try another address after the error',
+    placeholder: 'name@example.com',
     required: true,
     disabled: false,
   },
@@ -766,6 +802,7 @@ export const Disabled: Story = {
   args: {
     label: 'Account ID',
     helperText: 'Set by your administrator',
+    placeholder: 'ACC-00000',
     required: false,
     disabled: true,
   },

@@ -14,17 +14,11 @@ export interface RdsCompFormProps<
   TContext = unknown,
   TTransformedValues = TFieldValues,
 > extends Omit<FormHTMLAttributes<HTMLFormElement>, 'onSubmit' | 'onInvalid' | 'children'> {
-  /** Form state returned by `useForm` from `react-hook-form`. Shared with every `RdsCompFormField` inside. */
   form: UseFormReturn<TFieldValues, TContext, TTransformedValues>;
-  /** Called with the validated values when the form is submitted and every field is valid. */
   onSubmit: SubmitHandler<TTransformedValues>;
-  /** Called with the field errors when the form is submitted and a field is invalid. */
   onInvalid?: SubmitErrorHandler<TFieldValues>;
-  /** Form content: `RdsCompFormField` elements and the submit button. */
   children?: ReactNode;
-  /** Turns off native browser validation so only the schema messages are shown. @default true */
   noValidate?: boolean;
-  /** Ref to the `<form>` element. */
   ref?: Ref<HTMLFormElement>;
 }
 

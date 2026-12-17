@@ -249,6 +249,29 @@ describe('RdsCompFormField', () => {
     expect(onSubmit.mock.calls[0][0]).toEqual({ id: 'ACC-1', notes: 'Managed', code: 'X1' });
   });
 
+  it('passes placeholder to the child input unless the child sets its own', () => {
+    const PlaceholderForm = () => {
+      const form = useForm({ defaultValues: { name: '', bio: '', code: '' } });
+      return (
+        <RdsCompForm form={form} onSubmit={jest.fn()}>
+          <RdsCompFormField name="name" label="Name" placeholder="Asha Patel">
+            <RdsInput />
+          </RdsCompFormField>
+          <RdsCompFormField name="bio" label="Bio" placeholder="About you">
+            <RdsTextArea />
+          </RdsCompFormField>
+          <RdsCompFormField name="code" label="Code" placeholder="Field hint">
+            <input placeholder="Own hint" />
+          </RdsCompFormField>
+        </RdsCompForm>
+      );
+    };
+    render(<PlaceholderForm />);
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAttribute('placeholder', 'Asha Patel');
+    expect(screen.getByRole('textbox', { name: 'Bio' })).toHaveAttribute('placeholder', 'About you');
+    expect(screen.getByRole('textbox', { name: 'Code' })).toHaveAttribute('placeholder', 'Own hint');
+  });
+
   it('passes size to the child input and the render prop', () => {
     const renderGroup = jest.fn(() => null);
     const SizeForm = () => {
