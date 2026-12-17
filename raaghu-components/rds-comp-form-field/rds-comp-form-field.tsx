@@ -381,7 +381,12 @@ const RdsCompFormField = <
       disabled={isDisabled}
       fullWidth
       sx={sx}
-      className={clsx('rds-comp-form-field', error && 'rds-comp-form-field--error', className)}
+      className={clsx(
+        'rds-comp-form-field',
+        error && 'rds-comp-form-field--error',
+        isDisabled && 'rds-comp-form-field--disabled',
+        className,
+      )}
     >
       {showLabel && (
         <MuiFormLabel

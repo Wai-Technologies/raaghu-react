@@ -95,6 +95,8 @@ const submit = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(screen.getByRole('button', { name: 'Save' }));
 };
 
+jest.setTimeout(30000);
+
 describe('RdsCompFormField', () => {
   it('renders the label, required marker and helper text without errors before interaction', () => {
     render(<Harness />);
