@@ -66,19 +66,9 @@ function prependStaticTokensCss(): Plugin {
  * Package entry points: published file name (`dist/<name>.mjs|.cjs|.d.ts`, see package.json "exports")
  * → the barrel that lists its exports. Each barrel sits with the components it exports.
  */
-const packageEntries: Record<string, string> = {
-  index: 'raaghu-components/index.ts',
-  charts: 'raaghu-components/chart-shared/index.ts',
-  'charts-3d': 'raaghu-components/chart-3d-shared/index.ts',
-  editor: 'raaghu-components/rds-comp-text-editor/index.ts',
-  date: 'raaghu-components/rds-comp-datepicker/index.ts',
-  kanban: 'raaghu-components/rds-comp-kanban-board/index.ts',
-  timeline: 'raaghu-elements/rds-timeline/index.ts',
-  video: 'raaghu-components/rds-comp-video-player/index.ts',
-  map: 'raaghu-components/rds-comp-map/index.ts',
-  lottie: 'raaghu-components/rds-comp-empty-state/lottie-animation-renderer.tsx',
-  treegrid: 'raaghu-components/rds-comp-custom-tree-grid/index.ts',
-};
+const packageEntries: Record<string, string> = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, 'scripts/package-entries.json'), 'utf8')
+);
 const withoutExtension = (file: string) => file.replace(/\.tsx?$/, '');
 /** preserveModules names an entry chunk by its source path; map it back to the published name. */
 const entryNameBySource: Record<string, string> = Object.fromEntries(
@@ -137,12 +127,6 @@ export default defineConfig(() => {
       emitEntryDeclarations(),
       trimEmojiData(),
     ],
-    resolve: {
-      alias: {
-        '@icons/material/UnfoldMoreHorizontalIcon': '@mui/icons-material/UnfoldMore',
-        '@icons/material/CheckIcon': '@mui/icons-material/Check',
-      },
-    },
     build: {
       lib: {
         entry: Object.fromEntries(

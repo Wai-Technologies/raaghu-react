@@ -44,8 +44,10 @@ if (!hasIndex) {
   process.exit(1);
 }
 
+ensureEntryStubs();
 inlineEntryDeclarations();
 finalizeDeclarations();
+assertEntryTypes();
 
 if (strict && tscCode !== 0) {
   console.error(
@@ -145,4 +147,53 @@ function finalizeDeclarations() {
     fs.writeFileSync(file.replace(/\.d\.ts$/, '.d.mts'), esm);
   }
   console.log(`Declarations: pruned ${removed.length} unreferenced, kept ${reached.size} (.d.ts + .d.mts).`);
+}
+
+/**
+ * Writes `dist/<name>.d.ts` for every package entry when it is not already there.
+ *
+ * During `npm run build` the Vite build emits these stubs itself. Running `npm run build:types`
+ * on a clean checkout (as CI does) has no prior Vite build, so without this step nothing points
+ * at the emitted declarations and finalizeDeclarations() prunes every one of them.
+ */
+function ensureEntryStubs() {
+  const root = process.cwd();
+  const dist = path.join(root, 'dist');
+  const entries = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'package-entries.json'), 'utf8'));
+  for (const [name, source] of Object.entries(entries)) {
+    const stub = path.join(dist, `${name}.d.ts`);
+    if (fs.existsSync(stub)) continue;
+    const target = `./${source.replace(/\.tsx?$/, '')}`;
+    const barrel = path.join(dist, `${target.slice(2)}.d.ts`);
+    if (!fs.existsSync(barrel)) {
+      console.error(`Declaration emit failed: no declarations at ${path.relative(root, barrel)} for entry "${name}".`);
+      process.exit(1);
+    }
+    const lines = [`export * from '${target}';`];
+    if (/(^|\n)(export default |export \{[^}]*\bdefault\b)/.test(fs.readFileSync(barrel, 'utf8'))) {
+      lines.push(`export { default } from '${target}';`);
+    }
+    fs.writeFileSync(stub, `${lines.join('\n')}\n`);
+  }
+}
+
+/**
+ * Hard gate: every "types" path named in package.json "exports" must exist on disk. Without this a
+ * pruned or never-emitted declaration ships as a silently untyped entry point.
+ */
+function assertEntryTypes() {
+  const root = process.cwd();
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const missing = Object.entries(pkg.exports)
+    .flatMap(([subpath, e]) =>
+      e && typeof e === 'object'
+        ? [e.types, e.import?.types, e.require?.types].filter(Boolean).map((t) => [subpath, t])
+        : []
+    )
+    .filter(([, t]) => !fs.existsSync(path.join(root, t)));
+  if (missing.length) {
+    console.error('Declaration emit failed: package.json "exports" names types that were not emitted:');
+    for (const [subpath, t] of missing) console.error(`  ${subpath} -> ${t}`);
+    process.exit(1);
+  }
 }

@@ -8,7 +8,7 @@ on:
       - 'raaghu-components/**'
       - 'raaghu-layouts/**'
       - 'raaghu-react-themes/**'
-      - 'utils/**'
+      - 'raaghu-pages/**'
       - '*.ts'
       - 'vite.config.ts'
       - 'tsconfig*.json'
