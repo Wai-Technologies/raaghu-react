@@ -323,8 +323,12 @@ export const LoaderJumpWithLabel: Story = {
     type: 'loader-jump',
     label: 'Jumping...'
   },
+  argTypes: {
+    className: { table: { disable: true } },
+    sx: { table: { disable: true } },
+  },
 };
-LoaderJumpWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'className', 'sx', 'ref'] } };
+LoaderJumpWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'ref'] } };
 
 export const LoaderMovingWithLabel: Story = {
   args: {
@@ -364,8 +368,12 @@ export const RotateWithLabel: Story = {
     type: 'rotate',
     label: 'Rotating...'
   },
+  argTypes: {
+    className: { table: { disable: true } },
+    sx: { table: { disable: true } },
+  },
 };
-RotateWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'className', 'sx', 'ref'] } };
+RotateWithLabel.parameters = { controls: { include: ['type', 'label', 'color', 'ref'] } };
 
 export const RollingRockWithLabel: Story = {
   args: {

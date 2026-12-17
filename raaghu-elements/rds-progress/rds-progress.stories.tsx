@@ -13,14 +13,10 @@ const meta: Meta<typeof RdsProgress> = {
   tags: ['autodocs', 'stable'],
   argTypes: {
     className: {
-      control: 'text',
-      description: 'CSS class applied to the progress root.',
-      table: { category: 'Root props' },
+      table: { disable: true },
     },
     sx: {
-      control: 'object',
-      description: 'MUI system styles applied to the progress root.',
-      table: { category: 'Root props' },
+      table: { disable: true },
     },
     ref: {
       control: false,
@@ -79,7 +75,7 @@ export const Default: Story = {
     await expect(progress).toBeInTheDocument();
   },
 };
-Default.parameters = { controls: { include: ['shape', 'mode', 'steps', 'showLabel', 'color', 'className', 'sx', 'ref'] } };
+Default.parameters = { controls: { include: ['shape', 'mode', 'steps', 'showLabel', 'color', 'ref'] } };
 
 export const Circular: Story = { ...Default };
 
@@ -91,7 +87,7 @@ export const Stepper: Story = {
     stepIcon: 'dot',
   },
 };
-Stepper.parameters = { controls: { include: ['shape', 'steps', 'color', 'stepIcon', 'className', 'sx', 'ref'] } };
+Stepper.parameters = { controls: { include: ['shape', 'steps', 'color', 'stepIcon', 'ref'] } };
 
 export const ColorVariants: Story = {
   args: {
@@ -101,7 +97,7 @@ export const ColorVariants: Story = {
     color: 'secondary',
   },
 };
-ColorVariants.parameters = { controls: { include: ['mode', 'value', 'valueBuffer', 'color', 'className', 'sx', 'ref'] } };
+ColorVariants.parameters = { controls: { include: ['mode', 'value', 'valueBuffer', 'color', 'ref'] } };
 
 export const Indeterminate: Story = {
   args: {
@@ -110,7 +106,7 @@ export const Indeterminate: Story = {
     valueBuffer: 80,
   },
 };
-Indeterminate.parameters = { controls: { include: ['mode', 'value', 'valueBuffer', 'className', 'sx', 'ref'] } };
+Indeterminate.parameters = { controls: { include: ['mode', 'value', 'valueBuffer', 'ref'] } };
 
 export const Linear: Story = {
   args: {
@@ -126,5 +122,5 @@ export const Linear: Story = {
     ),
   ],
 };
-Linear.parameters = { controls: { include: ['mode', 'value', 'valueBuffer', 'className', 'sx', 'ref'] } };
+Linear.parameters = { controls: { include: ['mode', 'value', 'valueBuffer', 'ref'] } };
 
