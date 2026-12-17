@@ -10,7 +10,7 @@
   min-width: 0;
   font-family: var(--rds-font-family-base);
 
-  .rds-comp-form-field__label {
+  > .rds-form-control__label {
     padding: 0;
     color: var(--rds-text-secondary);
     font-family: var(--rds-font-family-base);
@@ -45,7 +45,7 @@
     }
   }
 
-  .rds-comp-form-field__message {
+  > .MuiFormHelperText-root {
     margin: 0;
     color: var(--rds-text-secondary);
     font-family: var(--rds-font-family-base);
