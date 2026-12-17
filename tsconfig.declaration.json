@@ -34,6 +34,7 @@
     "map.ts",
     "lottie.ts",
     "treegrid.ts",
+    "form.ts",
     "raaghu-elements",
     "raaghu-components",
     "raaghu-layouts",

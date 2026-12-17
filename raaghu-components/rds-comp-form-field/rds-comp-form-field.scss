@@ -1,0 +1,130 @@
+.rds-comp-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rds-spacing-md);
+  width: 100%;
+
+  &--compact {
+    gap: var(--rds-spacing-sm);
+  }
+
+  &--relaxed {
+    gap: var(--rds-spacing-lg);
+  }
+
+  &--submitting {
+    cursor: progress;
+
+    .rds-comp-form-field {
+      opacity: var(--rds-opacity-disabled);
+      pointer-events: none;
+      transition: opacity var(--rds-motion-duration-quick) var(--rds-motion-easing-out);
+    }
+  }
+}
+
+@keyframes rds-comp-form-field-message-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--rds-spacing-xs) * -1));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rds-comp-form-field {
+  gap: var(--rds-spacing-xxs);
+  min-width: 0;
+  font-family: var(--rds-font-family-base);
+
+  > .rds-form-control__label {
+    padding: 0;
+    color: var(--rds-text-secondary);
+    font-family: var(--rds-font-family-base);
+    font-size: var(--rds-font-size-sm);
+    font-weight: var(--rds-font-weight-medium);
+
+    &.Mui-focused {
+      color: var(--rds-text-secondary);
+    }
+
+    &.Mui-error {
+      color: var(--rds-alert-error-text);
+    }
+
+    &.Mui-disabled {
+      color: var(--rds-text-disabled);
+    }
+
+    .MuiFormLabel-asterisk {
+      color: var(--rds-alert-error-border);
+    }
+  }
+
+  .rds-comp-form-field__group {
+    display: flex;
+    flex-direction: column;
+
+    &--horizontal {
+      flex-direction: row;
+      flex-wrap: wrap;
+      column-gap: var(--rds-spacing-md);
+    }
+  }
+
+  > .MuiFormHelperText-root {
+    margin: 0;
+    color: var(--rds-text-secondary);
+    font-family: var(--rds-font-family-base);
+    font-size: var(--rds-font-size-caption);
+
+    &.Mui-error {
+      color: var(--rds-alert-error-text);
+      font-weight: var(--rds-font-weight-medium);
+      animation: rds-comp-form-field-message-in var(--rds-motion-duration-quick) var(--rds-motion-easing-out);
+    }
+
+    &.Mui-disabled {
+      color: var(--rds-text-secondary);
+    }
+  }
+
+  &:is(fieldset, [role='group']):has(:focus-visible) {
+    border-radius: var(--rds-radius-md);
+    outline: var(--rds-focus-ring);
+    outline-offset: var(--rds-focus-ring-offset);
+  }
+
+  .rds-textarea-container {
+    margin-bottom: 0;
+
+    .rds-textarea__error-message,
+    .rds-textarea__helper-text {
+      font-size: var(--rds-font-size-caption);
+    }
+  }
+
+  &--disabled {
+    .rds-select__label,
+    .rds-autocomplete__label {
+      color: var(--rds-text-disabled);
+    }
+  }
+
+  .rds-select--error .rds-select__label,
+  .rds-autocomplete .MuiFormHelperText-root.Mui-error,
+  .rds-textarea-container .rds-textarea__error-message {
+    color: var(--rds-alert-error-text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rds-comp-form-field > .MuiFormHelperText-root.Mui-error,
+  .rds-comp-form--submitting .rds-comp-form-field {
+    animation: none;
+    transition: none;
+  }
+}

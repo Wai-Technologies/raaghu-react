@@ -14,8 +14,8 @@ import path from 'node:path';
 const BUDGETS = {
   tarballBytes: 2_120_000,
   unpackedBytes: 8_750_000,
-  // 1_170 -> 1_182 for the charts-3d subpath, then +338 for the tree grid, then +32 for the event calendar. OTP stayed within the 1_630 file budget.
-  fileCount: 1_670,
+  // 1_170 -> 1_182 for the charts-3d subpath, then +338 for the tree grid, then +32 for the event calendar, then +18 for the `/form` subpath (RdsCompForm, RdsCompFormField; CI measured 1_688). OTP stayed within the 1_630 file budget.
+  fileCount: 1_700,
   cssBytes: 960_000,
   largestFileBytes: 200_000,
 };

@@ -1,0 +1,383 @@
+import {
+  cloneElement,
+  Fragment,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
+import type { SxProps, Theme } from '@mui/material/styles';
+import clsx from 'clsx';
+import {
+  useController,
+  type Control,
+  type ControllerFieldState,
+  type ControllerRenderProps,
+  type FieldPath,
+  type FieldValues,
+  type UseControllerProps,
+} from 'react-hook-form';
+import RdsFormControl from '../../raaghu-elements/rds-form-control/rds-form-control';
+import RdsInput from '../../raaghu-elements/rds-input/rds-input';
+import RdsTextArea from '../../raaghu-elements/rds-text-area/rds-text-area';
+import RdsSelect from '../../raaghu-elements/rds-select/rds-select';
+import RdsAutocomplete from '../../raaghu-elements/rds-autocomplete/rds-autocomplete';
+import RdsCheckbox from '../../raaghu-elements/rds-checkbox/rds-checkbox';
+import RdsSwitch from '../../raaghu-elements/rds-switch/rds-switch';
+import RdsRadio from '../../raaghu-elements/rds-radio/rds-radio';
+import './rds-comp-form-field.scss';
+
+export interface RdsCompFormFieldAriaProps {
+  'aria-invalid': boolean;
+  'aria-describedby'?: string;
+  'aria-required'?: boolean;
+}
+
+export interface RdsCompFormFieldRenderProps<
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+> {
+  field: ControllerRenderProps<TFieldValues, TName> & { id: string };
+  fieldState: ControllerFieldState;
+  error: boolean;
+  ariaProps: RdsCompFormFieldAriaProps;
+  size?: RdsCompFormFieldSize;
+}
+
+export type RdsCompFormFieldSize = 'small' | 'medium' | 'large';
+
+export interface RdsCompFormFieldProps<
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+> {
+  name: TName;
+  label?: string;
+  helperText?: string;
+  placeholder?: string;
+  required?: boolean;
+  disabled?: boolean;
+  readOnly?: boolean;
+  size?: RdsCompFormFieldSize;
+  orientation?: 'vertical' | 'horizontal';
+  group?: boolean;
+  children?: ReactElement;
+  render?: (props: RdsCompFormFieldRenderProps<TFieldValues, TName>) => ReactNode;
+  control?: Control<TFieldValues>;
+  rules?: UseControllerProps<TFieldValues, TName>['rules'];
+  className?: string;
+  sx?: SxProps<Theme>;
+}
+
+type FieldKind = 'input' | 'textarea' | 'select' | 'autocomplete' | 'checkbox' | 'switch' | 'radio' | 'native' | 'custom';
+
+type Handler = (...args: unknown[]) => void;
+
+type SlotProps = Record<string, Record<string, unknown> | undefined>;
+
+interface ChildProps {
+  id?: string;
+  label?: string;
+  labelPlacement?: string;
+  placeholder?: string;
+  multiple?: boolean;
+  required?: boolean;
+  disabled?: boolean;
+  readOnly?: boolean;
+  size?: RdsCompFormFieldSize;
+  row?: boolean;
+  onChange?: Handler;
+  onBlur?: Handler;
+  slotProps?: SlotProps;
+  SelectDisplayProps?: Record<string, unknown>;
+}
+
+interface InjectContext {
+  field: ControllerRenderProps<FieldValues, string>;
+  id: string;
+  labelId: string;
+  label?: string;
+  message?: string;
+  placeholder?: string;
+  error: boolean;
+  required: boolean;
+  disabled: boolean;
+  readOnly?: boolean;
+  size?: RdsCompFormFieldSize;
+  orientation?: 'vertical' | 'horizontal';
+  aria: RdsCompFormFieldAriaProps;
+}
+
+const upToMedium = (size?: RdsCompFormFieldSize) => (size === 'large' ? 'medium' : size);
+
+const FOCUS_TARGETS = [
+  '[role="combobox"]:not([aria-disabled="true"])',
+  'textarea:not([disabled])',
+  'input:not([type="hidden"]):not([aria-hidden="true"]):not([disabled])',
+  'button:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+];
+
+const focusFirstControl = (root: HTMLElement) => {
+  for (const selector of FOCUS_TARGETS) {
+    const target = root.querySelector<HTMLElement>(selector);
+    if (target) {
+      target.focus();
+      return;
+    }
+  }
+};
+
+const KINDS = new Map<unknown, FieldKind>([
+  [RdsInput, 'input'],
+  [RdsTextArea, 'textarea'],
+  [RdsSelect, 'select'],
+  [RdsAutocomplete, 'autocomplete'],
+  [RdsCheckbox, 'checkbox'],
+  [RdsSwitch, 'switch'],
+  [RdsRadio, 'radio'],
+]);
+
+const kindOf = (child: ReactElement): FieldKind =>
+  KINDS.get(child.type) ?? (typeof child.type === 'string' ? 'native' : 'custom');
+
+const chain = (own: Handler | undefined, next: Handler): Handler => (...args) => {
+  own?.(...args);
+  next(...args);
+};
+
+const withArg = (own: Handler | undefined, next: (value: unknown) => void, index: number): Handler => (...args) => {
+  own?.(...args);
+  next(args[index]);
+};
+
+const injectProps = (kind: FieldKind, cp: ChildProps, ctx: InjectContext): Record<string, unknown> => {
+  const { field, id, labelId, label, message, placeholder, error, required, disabled, readOnly, size, orientation, aria } = ctx;
+  const base = { name: field.name, disabled: disabled || cp.disabled, onBlur: chain(cp.onBlur, field.onBlur) };
+  const readOnlyProps = readOnly ? { readOnly: true } : {};
+  const placeholderProps = { placeholder: cp.placeholder ?? placeholder };
+  const labelled = { id, label: cp.label ?? label, required: cp.required ?? required, error, ...placeholderProps };
+  switch (kind) {
+    case 'input':
+      return {
+        ...base,
+        ...labelled,
+        labelPlacement: cp.labelPlacement ?? 'top',
+        size: cp.size ?? size,
+        value: field.value ?? '',
+        onChange: chain(cp.onChange, field.onChange),
+        slotProps: { ...cp.slotProps, htmlInput: { ...cp.slotProps?.htmlInput, ...readOnlyProps, ...aria } },
+      };
+    case 'textarea':
+      return {
+        ...base,
+        id,
+        label: undefined,
+        readOnly: cp.readOnly ?? readOnly,
+        ...placeholderProps,
+        error,
+        helperText: message,
+        value: field.value ?? '',
+        onChange: withArg(cp.onChange, field.onChange, 0),
+      };
+    case 'select':
+      return {
+        ...base,
+        ...labelled,
+        id: undefined,
+        labelPlacement: cp.labelPlacement ?? 'top',
+        size: cp.size ?? upToMedium(size),
+        readOnly: cp.readOnly ?? readOnly,
+        value: field.value ?? (cp.multiple ? [] : ''),
+        onChange: chain(cp.onChange, field.onChange),
+        SelectDisplayProps: { ...cp.SelectDisplayProps, id, ...aria },
+      };
+    case 'autocomplete':
+      return {
+        disabled: base.disabled,
+        onBlur: base.onBlur,
+        ...labelled,
+        size: cp.size ?? size,
+        helperText: message,
+        showHintText: Boolean(message),
+        value: field.value ?? (cp.multiple ? [] : null),
+        onChange: withArg(cp.onChange, field.onChange, 1),
+      };
+    case 'checkbox':
+    case 'switch':
+      return {
+        ...base,
+        id,
+        label: cp.label ?? label,
+        size: cp.size ?? upToMedium(size),
+        checked: Boolean(field.value),
+        onChange: withArg(cp.onChange, field.onChange, 1),
+        slotProps: { ...cp.slotProps, input: { ...cp.slotProps?.input, ...aria } },
+      };
+    case 'radio':
+      return {
+        ...base,
+        label: undefined,
+        row: cp.row ?? (orientation ? orientation === 'horizontal' : undefined),
+        value: field.value ?? '',
+        onChange: withArg(cp.onChange, field.onChange, 1),
+        'aria-labelledby': label || cp.label ? labelId : undefined,
+        ...aria,
+        slotProps: {
+          ...cp.slotProps,
+          radio: { ...cp.slotProps?.radio, inputProps: { ...(cp.slotProps?.radio?.inputProps as object | undefined), ...aria } },
+        },
+      };
+    case 'native':
+      return { ...base, id, ...readOnlyProps, ...placeholderProps, value: field.value ?? '', onChange: chain(cp.onChange, field.onChange), ...aria };
+    default:
+      return { ...base, id, error, value: field.value, onChange: chain(cp.onChange, field.onChange), ...aria };
+  }
+};
+
+const RdsCompFormField = <
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+>({
+  name,
+  label,
+  helperText,
+  placeholder,
+  required = false,
+  disabled,
+  readOnly,
+  size,
+  orientation,
+  group = false,
+  children,
+  render,
+  control,
+  rules,
+  className,
+  sx,
+}: RdsCompFormFieldProps<TFieldValues, TName>) => {
+  const { field, fieldState, formState } = useController<TFieldValues, TName>({ name, control, rules, disabled });
+  const child = !render && isValidElement(children) ? (children as ReactElement<ChildProps>) : undefined;
+  const childProps: ChildProps = child?.props ?? {};
+  const kind: FieldKind | undefined = child ? kindOf(child) : undefined;
+
+  const generatedId = useId();
+  const id = childProps.id ?? `rds-comp-form-field-${generatedId}`;
+  const rootId = `${id}-field`;
+  const labelId = `${rootId}-label`;
+  const messageId = `${rootId}-helper-text`;
+
+  const error = Boolean(fieldState.error) && (fieldState.isTouched || formState.isSubmitted);
+  const message = error ? fieldState.error?.message : helperText;
+  const ownMessage = kind !== 'textarea' && kind !== 'autocomplete';
+  const isDisabled = Boolean(field.disabled);
+  const aria: RdsCompFormFieldAriaProps = {
+    'aria-invalid': error,
+    'aria-describedby': message && ownMessage ? messageId : undefined,
+    ...(required ? { 'aria-required': true } : {}),
+  };
+
+  const labelText = kind === 'textarea' || kind === 'radio' ? childProps.label ?? label : label;
+  const showLabel =
+    Boolean(labelText) &&
+    (kind === undefined ||
+      kind === 'textarea' ||
+      kind === 'radio' ||
+      kind === 'native' ||
+      kind === 'custom' ||
+      ((kind === 'checkbox' || kind === 'switch') && Boolean(childProps.label)));
+  const asLegend = group || kind === 'radio' || kind === 'checkbox' || kind === 'switch';
+  const asFieldset = showLabel && asLegend;
+
+  const rootRef = useRef<HTMLElement | null>(null);
+  const { ref: fieldRef } = field;
+  const setRoot = useCallback(
+    (node: HTMLElement | null) => {
+      rootRef.current = node;
+      fieldRef(node ? { focus: () => focusFirstControl(node) } : null);
+    },
+    [fieldRef],
+  );
+
+  useEffect(() => {
+    const helperId = kind === 'autocomplete' ? `${id}-helper-text` : messageId;
+    const helper = rootRef.current?.ownerDocument.getElementById(helperId);
+    if (!helper) return;
+    if (error) {
+      helper.setAttribute('role', 'alert');
+    } else {
+      helper.removeAttribute('role');
+    }
+  }, [kind, id, messageId, error, message]);
+
+  let content: ReactNode = null;
+  if (render) {
+    content = render({
+      field: { ...field, id },
+      fieldState,
+      error,
+      ariaProps: aria,
+      size,
+    });
+    if (group) {
+      content = (
+        <div
+          className={clsx(
+            'rds-comp-form-field__group',
+            orientation === 'horizontal' && 'rds-comp-form-field__group--horizontal',
+          )}
+        >
+          {content}
+        </div>
+      );
+    }
+  } else if (child && kind) {
+    content = cloneElement(
+      child,
+      injectProps(kind, childProps, {
+        field: field as unknown as ControllerRenderProps<FieldValues, string>,
+        id,
+        labelId,
+        label,
+        message,
+        placeholder,
+        error,
+        required,
+        disabled: isDisabled,
+        readOnly,
+        size,
+        orientation,
+        aria,
+      }),
+    );
+  }
+
+  return (
+    <RdsFormControl
+      ref={setRoot}
+      id={rootId}
+      component={asFieldset ? 'fieldset' : 'div'}
+      group={asFieldset}
+      controlId={id}
+      label={showLabel ? labelText : undefined}
+      helperText={ownMessage ? message : undefined}
+      error={error}
+      required={required}
+      disabled={isDisabled}
+      fullWidth
+      sx={sx}
+      className={clsx(
+        'rds-comp-form-field',
+        error && 'rds-comp-form-field--error',
+        isDisabled && 'rds-comp-form-field--disabled',
+        className,
+      )}
+    >
+      {[<Fragment key="content">{content}</Fragment>]}
+    </RdsFormControl>
+  );
+};
+RdsCompFormField.displayName = 'RdsCompFormField';
+export default RdsCompFormField;
