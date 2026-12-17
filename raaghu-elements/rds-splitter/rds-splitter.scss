@@ -1,0 +1,161 @@
+@use '../../raaghu-react-themes/tokens/breakpoints' as bp;
+
+.rds-splitter {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: var(--rds-border-width-thin) solid var(--rds-border-default);
+  border-radius: var(--rds-border-radius-md);
+  background: var(--rds-background-paper);
+  color: var(--rds-text-primary);
+
+  &--vertical {
+    flex-direction: column;
+  }
+
+  &--disabled {
+    opacity: var(--rds-opacity-disabled, 0.6);
+    pointer-events: none;
+  }
+
+  &--dragging {
+    user-select: none;
+    cursor: inherit;
+  }
+
+  &__slot {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-grow: 0;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  &__panel {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--rds-spacing-md);
+  }
+
+  &__bar-wrap {
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: calc(var(--rds-z-index-base, 0) + 1);
+  }
+
+  &__bar {
+    background: var(--rds-border-default);
+    outline: none;
+    touch-action: none;
+
+    &:hover,
+    &--active,
+    &:focus-visible {
+      background: var(--rds-primary-main);
+    }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 var(--rds-border-width-medium) color-mix(in srgb, var(--rds-primary-main) 40%, transparent);
+    }
+  }
+
+  &--horizontal &__bar-wrap {
+    width: var(--rds-spacing-sm);
+    flex-direction: column;
+  }
+
+  &--horizontal &__bar {
+    width: var(--rds-spacing-xxs);
+    height: 100%;
+    cursor: col-resize;
+  }
+
+  &--vertical &__bar-wrap {
+    height: var(--rds-spacing-sm);
+    flex-direction: row;
+  }
+
+  &--vertical &__bar {
+    height: var(--rds-spacing-xxs);
+    width: 100%;
+    cursor: row-resize;
+  }
+
+  &__handle {
+    position: absolute;
+    pointer-events: none;
+    background: var(--rds-text-secondary);
+    border-radius: var(--rds-border-radius-pill);
+    z-index: calc(var(--rds-z-index-base, 0) + 2);
+  }
+
+  &--horizontal &__handle {
+    width: var(--rds-spacing-xs);
+    height: var(--rds-spacing-lg);
+  }
+
+  &--vertical &__handle {
+    width: var(--rds-spacing-lg);
+    height: var(--rds-spacing-xs);
+  }
+
+  &__bar:hover + &__handle,
+  &__bar--active + &__handle,
+  &__bar:focus-visible + &__handle {
+    background: var(--rds-primary-main);
+  }
+
+  &__controls {
+    position: absolute;
+    display: flex;
+    gap: var(--rds-spacing-xxs);
+    z-index: calc(var(--rds-z-index-base, 0) + 2);
+  }
+
+  &--horizontal &__controls {
+    flex-direction: column;
+  }
+
+  &__collapse-btn.rds-icon-button {
+    background-color: var(--rds-background-paper);
+    color: var(--rds-text-primary);
+    border-color: var(--rds-border-default);
+
+    &:hover {
+      background-color: var(--rds-background-default);
+      color: var(--rds-primary-main);
+      border-color: var(--rds-primary-main);
+    }
+  }
+
+  &__collapse-icon {
+    &--expand {
+      transform: rotate(180deg);
+    }
+
+    &--vertical {
+      transform: rotate(90deg);
+    }
+
+    &--vertical.rds-splitter__collapse-icon--expand {
+      transform: rotate(-90deg);
+    }
+  }
+
+  @include bp.down(sm) {
+    &__panel {
+      padding: var(--rds-spacing-sm);
+    }
+
+    &__controls {
+      gap: var(--rds-spacing-xs);
+    }
+  }
+}
