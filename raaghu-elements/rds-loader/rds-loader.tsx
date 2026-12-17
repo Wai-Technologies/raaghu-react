@@ -57,6 +57,8 @@ const RdsLoader = ({ className, sx, ref, ...props }: RdsLoaderProps) => {
     return (
       <Root
         {...(rest as object)}
+        role="status"
+        aria-label={typeof label === 'string' && label ? label : 'Loading'}
         ref={ref as Ref<HTMLDivElement>}
         className={clsx(
           'rds-loader__type-wrap',
@@ -66,7 +68,7 @@ const RdsLoader = ({ className, sx, ref, ...props }: RdsLoaderProps) => {
         )}
         {...(sx ? { sx } : {})}
       >
-        <div className={classes} />
+        <div className={classes} aria-hidden="true" />
         {typeof label === 'string' && label && (
           <div className="rds-loader__label-wrap">
             <span className="rds-loader__label">{label}</span>

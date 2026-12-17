@@ -124,6 +124,7 @@ const RdsList = ({
     const isOpen = openMap[item.id] || false;
     const itemProps = {
       selected: item.selected,
+      'aria-current': item.selected ? ('true' as const) : undefined,
       disabled: item.disabled,
       alignItems: alignItems,
       disableGutters: disableGutters,
