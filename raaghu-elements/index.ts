@@ -65,7 +65,6 @@ export {default as RdsButtonDropdown} from './rds-button-dropdown/rds-button-dro
 export {default as RdsMultiLevelMenu} from './rds-multi-level-menu/rds-multi-level-menu';
 export {default as RdsTextArea} from './rds-text-area/rds-text-area';
 export type { TextareaStyle } from './rds-text-area/rds-text-area';
-
 export type { RdsButtonProps } from './rds-button/rds-button';
 export type { RdsTypographyProps } from './rds-typography/rds-typography';
 export type { RdsTextFieldProps } from './rds-text-field/rds-text-field';
@@ -113,24 +112,13 @@ export type { RdsStepperProps, RdsStepperStep } from './rds-stepper/rds-stepper'
 export type { RdsSwitchProps } from './rds-switch/rds-switch';
 export type { RdsTableProps, RdsTableColumn } from './rds-table/rds-table';
 export type { RdsTabsProps, RdsTabItem, RdsTabsLayout } from './rds-tabs/rds-tabs';
-export type { 
-  RdsToggleButtonProps, 
-  RdsToggleButtonOption, 
-  RdsStandaloneToggleButtonProps 
-} from './rds-toggle-button/rds-toggle-button';
+export type { RdsToggleButtonProps, RdsToggleButtonOption, RdsStandaloneToggleButtonProps } from './rds-toggle-button/rds-toggle-button';
 export type { RdsTooltipProps } from './rds-tooltip/rds-tooltip';
 export type { RdsCarouselProps } from './rds-carousel/rds-carousel';
 export type { RdsTagProps } from './rds-tag/rds-tag';
 export type { RdsTextAreaProps } from './rds-text-area/rds-text-area';
-export type {
-  RdsButtonDropdownProps,
-  RdsButtonDropdownOption,
-  RdsButtonDropdownCloseReason,
-} from './rds-button-dropdown/rds-button-dropdown';
-export type {
-  RdsMultiLevelMenuProps,
-  MenuOption as RdsMultiLevelMenuOption,
-} from './rds-multi-level-menu/rds-multi-level-menu';
+export type {RdsButtonDropdownProps,RdsButtonDropdownOption,RdsButtonDropdownCloseReason,} from './rds-button-dropdown/rds-button-dropdown';
+export type {RdsMultiLevelMenuProps,MenuOption as RdsMultiLevelMenuOption,} from './rds-multi-level-menu/rds-multi-level-menu';
 export type { RdsCardDetailProps } from './rds-card-detail/rds-card-detail';
 export type { RdsCollapseProps } from './rds-collapse/rds-collapse';
 export type { RdsLoaderProps } from './rds-loader/rds-loader';

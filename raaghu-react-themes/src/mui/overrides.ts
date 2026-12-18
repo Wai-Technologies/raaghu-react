@@ -170,10 +170,11 @@ export const designSystemComponentOverrides: Components<Theme> = {
         fontWeight: theme.typography.fontWeightMedium,
       }),
       root: {
+        // Colors come from --rds-badge-color / --rds-badge-contrast, set by the color modifiers in rds-badge.scss.
         '&.rds-badge': {
           '& .MuiBadge-badge': {
-            backgroundColor: 'var(--rds-primary-main)',
-            color: 'var(--rds-neutral-0)',
+            backgroundColor: 'var(--rds-badge-color, var(--rds-primary-main))',
+            color: 'var(--rds-badge-contrast, var(--rds-neutral-0))',
             fontWeight: 'var(--rds-font-weight-medium, 500)',
             fontSize: 'var(--rds-badge-dot-font-size)',
             minWidth: 'var(--rds-badge-dot-min-size)',
@@ -188,18 +189,14 @@ export const designSystemComponentOverrides: Components<Theme> = {
             whiteSpace: 'nowrap',
             maxWidth: 'fit-content',
           },
-          '&.rds-badge--primary .MuiBadge-badge': {
-            backgroundColor: 'var(--rds-primary-main)',
-            color: 'var(--rds-neutral-0)',
-          },
           '&.rds-badge--outline .MuiBadge-badge': {
             backgroundColor: 'transparent',
-            color: 'var(--rds-primary-main)',
-            border: 'var(--rds-border-width-medium) solid var(--rds-primary-main)',
+            color: 'var(--rds-badge-color, var(--rds-primary-main))',
+            border: 'var(--rds-border-width-medium) solid var(--rds-badge-color, var(--rds-primary-main))',
           },
           '&.rds-badge--transparent .MuiBadge-badge': {
             backgroundColor: 'transparent',
-            color: 'var(--rds-primary-main)',
+            color: 'var(--rds-badge-color, var(--rds-primary-main))',
             border: 'none',
             boxShadow: 'none',
           },

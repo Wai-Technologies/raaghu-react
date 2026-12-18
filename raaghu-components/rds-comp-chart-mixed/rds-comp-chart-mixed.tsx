@@ -3,12 +3,12 @@ import clsx from "clsx";
 import { Box } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material/styles";
 import type { ChartOptions, ChartDataset, ChartData } from "chart.js";
-import { registerMixedChart } from "../chart-js-register";
+import { registerMixedChart } from "../chart-shared/chart-js-register";
 
 registerMixedChart();
-import { applyCanvasSize, resolveChartData, resolveChartLabel } from "../chart-utils";
-import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart-accessible-alternative";
-import { useChart } from "../use-chart";
+import { applyCanvasSize, resolveChartData, resolveChartLabel } from "../chart-shared/chart-utils";
+import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart-shared/chart-accessible-alternative";
+import { useChart } from "../chart-shared/use-chart";
 import "./rds-comp-chart-mixed.scss";
 
 /** Props for {@link RdsCompMixedChart}. */
