@@ -38,6 +38,11 @@
     transition: background-color var(--rds-button-dropdown-transition, var(--rds-transition-base, var(--rds-motion-duration-quick) ease-in-out));
     outline: none;
 
+    &:focus-visible {
+      outline: var(--rds-focus-ring-width) solid var(--rds-focus-color);
+      outline-offset: calc(-1 * var(--rds-focus-ring-width));
+    }
+
     &:hover:not(&--selected) {
       background-color: var(--rds-button-dropdown-hover-bg);
     }
@@ -74,6 +79,16 @@
 
 [data-theme="dark"] .rds-button-dropdown__option--selected {
   background: var(--rds-button-dropdown-selected-bg, var(--rds-primary-main));
+}
+
+.rds-button-dropdown__control {
+  display: inline-flex;
+  align-items: center;
+}
+
+.rds-button-dropdown__option-label {
+  font-size: var(--rds-font-size-xs);
+  line-height: var(--rds-button-dropdown-item-line-height);
 }
 
 .rds-button-dropdown__avatar {

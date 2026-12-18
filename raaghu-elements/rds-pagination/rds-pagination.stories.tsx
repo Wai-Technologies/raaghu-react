@@ -77,6 +77,7 @@ const meta: Meta<typeof RdsPagination> = {
     legendText: {
       control: 'text',
       description: 'Legend text template. Use {current}, {total}, {page}, {totalPages} as placeholders',
+      table: { disable: true },
     },
     showFirst: {
       control: 'boolean',
@@ -140,7 +141,6 @@ export const Default: Story = {
         'paginationStyle',
         'showPageSize',
         'showLegend',
-        'legendText',
         'showPageInput',
         'size',
         'variant',
@@ -194,7 +194,6 @@ export const Advanced: Story = {
         'paginationStyle',
         'showPageSize',
         'showLegend',
-        'legendText',
         'showFirst',
         'showLast',
         'showPageInput',
