@@ -235,6 +235,7 @@
   width: var(--rds-loader-jump-size);
   height: var(--rds-loader-jump-size);
   margin: auto;
+  margin-bottom: var(--rds-spacing-xl);
   position: relative;
 }
 
@@ -540,6 +541,7 @@
   position: relative;
   width: var(--rds-loader-rotate-size);
   height: var(--rds-loader-rotate-size);
+  margin-block: var(--rds-spacing-lg);
   border-color: var(--rds-loader-rotate-primary);
 }
 
