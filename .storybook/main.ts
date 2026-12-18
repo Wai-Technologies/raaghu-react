@@ -4,6 +4,9 @@ import remarkGfm from 'remark-gfm';
 import type { StorybookConfig } from '@storybook/react-vite';
 import type { InlineConfig } from 'vite';
 
+// `storybook build` (npm run build-storybook) vs `storybook dev` / vitest.
+const isStaticStorybookBuild = process.argv.includes('build');
+
 const config: StorybookConfig = {
   stories: [
     '../stories/Introduction.mdx',
@@ -24,9 +27,15 @@ const config: StorybookConfig = {
       },
     },
     getAbsolutePath("@storybook/addon-a11y"),
-    getAbsolutePath("@storybook/addon-coverage"),
-    getAbsolutePath("@storybook/addon-mcp"),
-    getAbsolutePath("@storybook/addon-vitest"),
+    // Dev/test-only addons. Istanbul-instrumenting every module in a production build
+    // pushed `storybook build` past the heap limit in CI, so skip them there.
+    ...(isStaticStorybookBuild
+      ? []
+      : [
+          getAbsolutePath("@storybook/addon-coverage"),
+          getAbsolutePath("@storybook/addon-mcp"),
+          getAbsolutePath("@storybook/addon-vitest"),
+        ]),
   ],
   framework: {
     name: getAbsolutePath("@storybook/react-vite"),
