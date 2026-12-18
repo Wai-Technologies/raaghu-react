@@ -10,12 +10,12 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-/** About 10% above the 2026-12 package (996 files, 1.25 MB tarball, 5.2 MB unpacked, no source maps). Raise only with a reason. */
+/** About 5-10% above the 2026-12 package after merging development (1054 files, 1.34 MB tarball, 5.5 MB unpacked, 945 kB CSS, no source maps). Raise only with a reason. */
 const BUDGETS = {
-  tarballBytes: 1_400_000,
-  unpackedBytes: 5_800_000,
-  fileCount: 1_100,
-  cssBytes: 900_000,
+  tarballBytes: 1_450_000,
+  unpackedBytes: 6_000_000,
+  fileCount: 1_150,
+  cssBytes: 1_000_000,
   largestFileBytes: 200_000,
 };
 
