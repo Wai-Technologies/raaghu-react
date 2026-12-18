@@ -249,6 +249,17 @@
   border-radius: var(--rds-border-radius);
 }
 
+.rds-counter .rds-counter__button.MuiIconButton-root.Mui-focusVisible,
+.rds-counter .rds-counter__button.MuiIconButton-root:focus-visible {
+  outline: var(--rds-focus-ring-width) solid var(--rds-focus-color);
+  outline-offset: var(--rds-focus-ring-offset);
+}
+
+.rds-counter .rds-counter__input.MuiInputBase-root.Mui-focused {
+  outline: var(--rds-focus-ring-width) solid var(--rds-focus-color);
+  outline-offset: calc(-1 * var(--rds-focus-ring-width));
+}
+
 .rds-counter .rds-counter__input.MuiInputBase-root {
   padding: var(--rds-spacing-xs);
   background: none;
