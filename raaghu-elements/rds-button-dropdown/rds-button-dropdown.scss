@@ -47,6 +47,10 @@
       background-color: var(--rds-button-dropdown-hover-bg);
     }
 
+    &:focus:not(&--selected) {
+      background-color: color-mix(in srgb, currentColor 12%, transparent);
+    }
+
     border: none;
     box-shadow: none;
 
