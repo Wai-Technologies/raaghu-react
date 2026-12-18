@@ -9,7 +9,7 @@ const config: StorybookConfig = {
     '../stories/Introduction.mdx',
     '../stories/**/*.mdx',
     "../raaghu-elements/**/*.stories.@(js|jsx|ts|tsx)",
-    "../raaghu-components/!(rds-comp-grid|rds-comp-tree-structure|rds-comp-date-and-time-picker)/**/*.stories.@(js|jsx|ts|tsx)",
+    "../raaghu-components/!(rds-comp-grid|rds-comp-tree-structure|rds-comp-date-and-time-picker|rds-comp-custom-tree-grid)/**/*.stories.@(js|jsx|ts|tsx)",
     "../raaghu-layouts/**/*.stories.@(js|jsx|ts|tsx)",
   ],
   addons: [
@@ -24,7 +24,8 @@ const config: StorybookConfig = {
       },
     },
     getAbsolutePath("@storybook/addon-a11y"),
-    getAbsolutePath("@storybook/addon-coverage"),
+    // Istanbul instrumentation adds a lot of build memory; CI deploy builds skip it.
+    ...(process.env.STORYBOOK_SKIP_COVERAGE ? [] : [getAbsolutePath("@storybook/addon-coverage")]),
     getAbsolutePath("@storybook/addon-mcp"),
     getAbsolutePath("@storybook/addon-vitest"),
   ],
@@ -37,7 +38,7 @@ const config: StorybookConfig = {
     check: false,
     reactDocgen: 'react-docgen-typescript',
     reactDocgenTypescriptOptions: {
-      tsconfigPath: 'tsconfig.json',
+      tsconfigPath: 'tsconfig.storybook.json',
       shouldExtractLiteralValuesFromEnum: true,
       shouldRemoveUndefinedFromOptional: true,
       propFilter: (prop) => {
@@ -45,7 +46,7 @@ const config: StorybookConfig = {
         const files = [...(prop.declarations ?? []), ...(prop.parent ? [prop.parent] : [])].map((d) => d.fileName);
         return files.some((file) => !/node_modules/.test(file));
       },
-      exclude: ['**/*.test.tsx', '**/*.spec.tsx', '**/*.test.ts', '**/*.spec.ts'],
+      exclude: ['**/*.stories.tsx', '**/*.stories.ts', '**/*.test.tsx', '**/*.spec.tsx', '**/*.test.ts', '**/*.spec.ts'],
     },
   },
   async viteFinal(config: InlineConfig) {

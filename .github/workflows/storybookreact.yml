@@ -33,7 +33,7 @@ jobs:
       - name: install and build storybook
         run: |
           npm install
-          NODE_OPTIONS=--max-old-space-size=6144 npm run build-storybook
+          NODE_OPTIONS=--max-old-space-size=4096 STORYBOOK_SKIP_COVERAGE=true npm run build-storybook
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
