@@ -1,18 +1,23 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
-import RdsTimeline from './rds-timeline';
+import RdsTimeline, { type RdsTimelineItem, type RdsTimelineProps } from './rds-timeline';
 import Fastfood from '@mui/icons-material/Fastfood';
 import LaptopMac from '@mui/icons-material/LaptopMac';
 import Hotel from '@mui/icons-material/Hotel';
 
-const meta: Meta<typeof RdsTimeline> = {
+type TimelineStoryArgs = RdsTimelineProps & {
+  color?: RdsTimelineItem['color'];
+  variant?: RdsTimelineItem['variant'];
+};
+
+const meta: Meta<TimelineStoryArgs> = {
   title: 'Elements/Timeline',
   component: RdsTimeline,
   parameters: {
     status: { type: 'stable' },
     layout: 'centered',
     controls: {
-      exclude: ['ref', 'component', 'children'],
+      exclude: ['ref', 'component', 'children', 'showTime'],
     },
   },
   tags: ['autodocs', 'stable'],
@@ -25,8 +30,18 @@ const meta: Meta<typeof RdsTimeline> = {
       control: 'boolean',
     },
     items: {
-      control: false,
-      description: 'Timeline entries. Icons are provided in the story render, not Controls.',
+      control: 'object',
+      description: 'Timeline entries: `id`, `title`, `description`, `opposite`, `color` and `variant`. The story adds the icons.',
+    },
+    color: {
+      control: { type: 'select' },
+      options: ['primary', 'secondary', 'error', 'warning', 'info', 'success', 'grey'],
+      description: 'Story control: sets the dot `color` of every item.',
+    },
+    variant: {
+      control: { type: 'select' },
+      options: ['filled', 'outlined'],
+      description: 'Story control: sets the dot `variant` of every item.',
     },
   },
 };
@@ -34,7 +49,7 @@ const meta: Meta<typeof RdsTimeline> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const defaultItems = [
+const timelineItems: RdsTimelineItem[] = [
   {
     id: 1,
     title: 'Eat',
@@ -44,7 +59,6 @@ const defaultItems = [
     id: 2,
     title: 'Code',
     description: "Because it's fun",
-    icon: <LaptopMac />,
   },
   {
     id: 3,
@@ -53,26 +67,23 @@ const defaultItems = [
   },
 ];
 
-const iconItems = [
-  {
-    id: 1,
-    title: 'Eat',
-    description: 'Because you need strength',
-    icon: <Fastfood />,
-  },
-  {
-    id: 2,
-    title: 'Code',
-    description: "Because it's fun",
-    icon: <LaptopMac />,
-  },
-  {
-    id: 3,
-    title: 'Sleep',
-    description: 'Because you need rest',
-    icon: <Hotel />,
-  },
-];
+const storyIcons = [<Fastfood key="eat" />, <LaptopMac key="code" />, <Hotel key="sleep" />];
+
+const renderTimeline =
+  (iconIndexes: number[]) =>
+  ({ items = [], color, variant, ...args }: TimelineStoryArgs) => (
+    <RdsTimeline
+      {...args}
+      items={items.map((item, index) => ({
+        ...item,
+        ...(color ? { color } : {}),
+        ...(variant ? { variant } : {}),
+        ...(iconIndexes.includes(index) ? { icon: storyIcons[index % storyIcons.length] } : {}),
+      }))}
+    />
+  );
+
+const allIcons = [0, 1, 2];
 
 export const Default: Story = {
   play: async ({ canvasElement }) => {
@@ -83,30 +94,34 @@ export const Default: Story = {
   args: {
     position: 'right',
     showTime: false,
+    items: timelineItems,
   },
-  render: (args) => <RdsTimeline {...args} items={defaultItems} />,
+  render: renderTimeline([1]),
 };
 
 export const WithIcons: Story = {
   args: {
     position: 'right',
     showTime: false,
+    items: timelineItems,
   },
-  render: (args) => <RdsTimeline {...args} items={iconItems} />,
+  render: renderTimeline(allIcons),
 };
 
 export const Alternate: Story = {
   args: {
     position: 'alternate',
     showTime: false,
+    items: timelineItems,
   },
-  render: (args) => <RdsTimeline {...args} items={iconItems} />,
+  render: renderTimeline(allIcons),
 };
 
 export const Right: Story = {
   args: {
     position: 'right',
     showTime: false,
+    items: timelineItems,
   },
-  render: (args) => <RdsTimeline {...args} items={iconItems} />,
+  render: renderTimeline(allIcons),
 };
