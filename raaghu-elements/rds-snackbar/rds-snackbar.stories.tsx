@@ -12,6 +12,11 @@ const meta: Meta<typeof RdsSnackbar> = {
   },
   tags: ['autodocs', 'stable'],
   argTypes: {
+    onClose: {
+      action: 'onClose',
+      control: { disable: true },
+      table: { disable: true },
+    },
     message: {
       control: 'text',
       description: 'Message to display',

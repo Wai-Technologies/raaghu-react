@@ -58,6 +58,11 @@
       align-items: center;
     }
 
+    &.MuiOutlinedInput-root {
+      border: none;
+      box-shadow: none;
+    }
+
     .MuiInputBase-input {
       display: flex;
       align-items: center;

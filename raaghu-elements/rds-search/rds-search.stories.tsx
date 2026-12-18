@@ -5,7 +5,9 @@ import RdsSearch from './rds-search';
 
 const searchResultsBoxSx = {
   p: 1,
-  backgroundColor: (theme: any) => theme.palette.mode === 'dark' ? theme.palette.grey[900] : theme.palette.grey[100],
+  backgroundColor: 'var(--rds-background-surface)',
+  color: 'var(--rds-text-primary)',
+  border: 'var(--rds-border-width-thin) solid var(--rds-border-default)',
   borderRadius: 1,
 };
 
@@ -78,15 +80,19 @@ const meta: Meta<typeof RdsSearch> = {
     },
     InputProps: {
       control: { disable: true },
+      table: { disable: true },
     },
     inputProps: {
       control: { disable: true },
+      table: { disable: true },
     },
     InputLabelProps: {
       control: { disable: true },
+      table: { disable: true },
     },
     FormHelperTextProps: {
       control: { disable: true },
+      table: { disable: true },
     },
     onChange: {
       control: { disable: true },
