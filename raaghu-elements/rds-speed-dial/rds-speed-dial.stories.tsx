@@ -28,12 +28,15 @@ const meta: Meta<typeof RdsSpeedDial> = {
     },
     actions: {
       control: { disable: true },
+      table: { disable: true },
     },
     icon: {
       control: { disable: true },
+      table: { disable: true },
     },
     openIcon: {
       control: { disable: true },
+      table: { disable: true },
     },
     ['component' as string]: {
       control: { disable: true },

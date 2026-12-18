@@ -37,12 +37,15 @@ const meta: Meta<typeof RdsTag> = {
     },
     avatar: {
       control: { disable: true },
+      table: { disable: true },
     },
     deleteIcon: {
       control: { disable: true },
+      table: { disable: true },
     },
     icon: {
       control: { disable: true },
+      table: { disable: true },
     },
     onDelete: {
       control: { disable: true },

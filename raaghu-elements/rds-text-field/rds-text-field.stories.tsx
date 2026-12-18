@@ -75,18 +75,23 @@ const meta: Meta<typeof RdsTextField> = {
     },
     InputProps: {
       control: { disable: true },
+      table: { disable: true },
     },
     inputProps: {
       control: { disable: true },
+      table: { disable: true },
     },
     InputLabelProps: {
       control: { disable: true },
+      table: { disable: true },
     },
     FormHelperTextProps: {
       control: { disable: true },
+      table: { disable: true },
     },
     SelectProps: {
       control: { disable: true },
+      table: { disable: true },
     },
     slotProps: {
       control: { disable: true },
