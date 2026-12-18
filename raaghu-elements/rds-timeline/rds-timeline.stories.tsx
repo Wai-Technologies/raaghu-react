@@ -17,17 +17,18 @@ const meta: Meta<TimelineStoryArgs> = {
     status: { type: 'stable' },
     layout: 'centered',
     controls: {
-      exclude: ['ref', 'component', 'children', 'showTime'],
+      exclude: ['ref', 'component', 'children'],
     },
   },
   tags: ['autodocs', 'stable'],
   argTypes: {
     position: {
       control: { type: 'select' },
-      options: ['left', 'right', 'alternate'],
+      options: ['left', 'right', 'alternate', 'alternate-reverse'],
     },
     showTime: {
       control: 'boolean',
+      description: "Shows each item's deprecated `time` as opposite content when `opposite` is not set.",
     },
     items: {
       control: 'object',
@@ -54,16 +55,19 @@ const timelineItems: RdsTimelineItem[] = [
     id: 1,
     title: 'Eat',
     description: 'Because you need strength',
+    time: '09:00',
   },
   {
     id: 2,
     title: 'Code',
     description: "Because it's fun",
+    time: '10:30',
   },
   {
     id: 3,
     title: 'Sleep',
     description: 'Because you need rest',
+    time: '22:00',
   },
 ];
 
@@ -121,6 +125,19 @@ export const Right: Story = {
   args: {
     position: 'right',
     showTime: false,
+    items: timelineItems,
+  },
+  render: renderTimeline(allIcons),
+};
+
+export const WithTime: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    expect(canvas.getByText('09:00')).toBeInTheDocument();
+  },
+  args: {
+    position: 'right',
+    showTime: true,
     items: timelineItems,
   },
   render: renderTimeline(allIcons),
