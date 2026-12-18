@@ -1042,4 +1042,10 @@ describe('audit fixes', () => {
     expect(slider).toHaveAttribute('min', '0');
     expect(slider).toHaveAttribute('max', '100');
   });
+
+  it('skips automatic marks when they would flood the DOM', () => {
+    const { container } = renderWithTheme(<RdsRange marks min={100000} max={100} />);
+    expect(container.querySelectorAll('.MuiSlider-mark')).toHaveLength(0);
+    expect(screen.getByRole('slider')).toHaveAttribute('min', '100');
+  });
 });

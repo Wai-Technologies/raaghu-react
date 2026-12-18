@@ -39,7 +39,9 @@ export interface RdsRangeProps extends Omit<SliderProps, 'value' | 'onChange' | 
   rightLabel?: number;
 }
 
-const calculateLevelValue = (level: string, min: number, max: number): number => {
+const MAX_AUTO_MARKS = 200;
+
+const calculateLevelValue =(level: string, min: number, max: number): number => {
   const levelNum = parseInt(level);
   if (levelNum < 1 || levelNum > 5) return min;
   const span = max - min;
@@ -101,7 +103,7 @@ const RdsRange= ({
   const endValue = props.max ?? rightLabel ?? 100;
   const min = Math.min(startValue, endValue);
   const max = Math.max(startValue, endValue);
-  const step = props.step === null || props.step === undefined || (Number.isFinite(props.step) && props.step > 0) ? props.step : 1;
+  const step = props.step == null || (props.step > 0 && Number.isFinite(props.step)) ? props.step : 1;
   const minMaxVisible = showMinMax ?? showLabel ?? false;
   const labelDisplay = valueLabelDisplay ?? (showTooltip ? 'on' : 'off');
   const initialValue = () => defaultValue ?? getDefaultRangeValue(resolvedType, level, range, min, max);
@@ -121,7 +123,8 @@ const RdsRange= ({
 
   const effectiveValue = isControlled ? value : internalValue;
 
-  const marks = props.marks;
+  // Drop automatic tick marks when they would flood the DOM (huge range / tiny step).
+  const marks = props.marks === true && step !== null && (max - min) / (step ?? 1) > MAX_AUTO_MARKS ? false : props.marks;
 
   const generateClassName = () => {
     return clsx(
