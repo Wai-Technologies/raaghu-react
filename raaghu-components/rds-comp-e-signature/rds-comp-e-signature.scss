@@ -564,6 +564,7 @@
     padding: 0 0 var(--rds-spacing-xs);
     border-radius: var(--rds-border-radius-md);
     display: block;
+    container: rds-e-signature-choose / inline-size;
   }
 
   &__choose-panel {
@@ -832,6 +833,18 @@
 
 [data-theme="dark"] .rds-e-signature__upload-label {
   color: var(--rds-color-neutral-0);
+}
+
+@container rds-e-signature-choose (width < 760px) {
+  .rds-e-signature__mini-grid {
+    grid-template-columns: repeat(2, auto);
+  }
+}
+
+@container rds-e-signature-choose (width < 500px) {
+  .rds-e-signature__mini-grid {
+    grid-template-columns: auto;
+  }
 }
 
 @media (max-width: 600px) {

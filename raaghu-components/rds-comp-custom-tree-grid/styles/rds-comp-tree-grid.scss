@@ -512,6 +512,38 @@
   align-items: center;
   gap: var(--rds-spacing-3);
   color: var(--rtg-muted);
+
+  .MuiInputBase-root {
+    font-size: inherit;
+    line-height: inherit;
+    color: var(--rtg-text);
+    background-color: transparent;
+    border-radius: 0;
+
+    &:has(.MuiSelect-select:focus-visible) {
+      outline: var(--rds-focus-ring-width) solid var(--rds-focus-color);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
+  }
+
+  .MuiInput-underline::before {
+    border-bottom-color: var(--rtg-border);
+  }
+
+  .MuiInput-underline:hover:not(.Mui-disabled, .Mui-error)::before {
+    border-bottom-width: var(--rds-border-width-thin);
+    border-bottom-color: var(--rtg-text);
+  }
+
+  .MuiSelect-select.MuiInputBase-input {
+    min-height: 0;
+    padding: var(--rds-spacing-xxs) var(--rds-spacing-lg) var(--rds-spacing-xxs) var(--rds-spacing-xs);
+  }
+
+  .MuiSelect-icon {
+    right: 0;
+    color: var(--rtg-muted);
+  }
 }
 
 .rtg__visually-hidden {
@@ -1420,11 +1452,17 @@ textarea.rtg__editor-input {
 
 .rtg__pager {
   .MuiPaginationItem-root {
+    color: var(--rtg-text);
     border-radius: var(--rds-border-radius-pill);
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring-width) solid var(--rds-focus-color);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
   }
 
   .MuiPaginationItem-root.Mui-selected {
-    color: var(--rds-primary-contrast-text);
+    color: var(--rds-color-on-primary-soft);
     background: var(--rds-primary-main);
 
     &:hover {

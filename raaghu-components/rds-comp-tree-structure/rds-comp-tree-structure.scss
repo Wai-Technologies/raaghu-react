@@ -22,11 +22,11 @@
     
     &:hover,
     &:focus-visible {
-      background-color: var(--rds-primary-light);
+      background-color: var(--rds-color-primary-container);
     }
 
     &--selected {
-      background-color: var(--rds-primary-light);
+      background-color: var(--rds-color-primary-container);
     }
   }
   
