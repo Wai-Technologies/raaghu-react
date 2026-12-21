@@ -686,10 +686,9 @@
   border: var(--rds-border-width-emphasis) solid var(--rds-border-light);
   box-sizing: border-box;
   
-  &:focus,
-  &:active {
-    outline: none;
-    border-color: var(--rds-border-light) ;
+  &:focus {
+    outline: var(--rds-focus-ring-width) solid var(--rds-focus-color);
+    outline-offset: calc(-1 * var(--rds-focus-ring-width));
     box-shadow: none;
   }
 }

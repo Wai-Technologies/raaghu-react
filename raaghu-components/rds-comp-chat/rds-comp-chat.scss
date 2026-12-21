@@ -791,11 +791,15 @@
       padding: 0;
 
       &:focus,
-      &:focus-visible,
       &:active {
         outline: none;
         box-shadow: none;
         border-color: transparent;
+      }
+
+      &:focus-visible {
+        outline: var(--rds-focus-ring-width) solid var(--rds-focus-color);
+        outline-offset: calc(-1 * var(--rds-focus-ring-width));
       }
       
       svg {
@@ -974,6 +978,10 @@
   .rds-comp-chat {
     height: 100vh;
     max-height: 100vh;
+
+    &__screen:has(+ .rds-comp-chat__window) {
+      display: none;
+    }
     
     &__window-header {
       padding: 0 var(--rds-spacing-xs);
