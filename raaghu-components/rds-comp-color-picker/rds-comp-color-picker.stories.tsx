@@ -15,8 +15,8 @@ const meta: Meta = {
     },
     tags: ['autodocs', 'stable'],
     argTypes: {
-        className: { control: 'text', description: 'CSS class applied to the color picker root.' },
-        sx: { control: 'object', description: 'MUI system styles applied to the color picker root.' },
+        className: { control: 'text', description: 'CSS class applied to the color picker root.', table: { disable: true } },
+        sx: { control: 'object', description: 'MUI system styles applied to the color picker root.', table: { disable: true } },
         ref: { control: false, description: 'React ref to the color picker root; assign it in code.' },
         type: {
             control: 'select',
@@ -71,4 +71,4 @@ export const Default: Story = {
         await expect(canvasElement.firstChild).toBeTruthy();
     },
 } satisfies Story;
-Default.parameters = { controls: { include: ['type','showSwatches', 'view', 'showTabs', 'swatchesVariant', 'disabled', 'className', 'sx', 'ref'] } };
+Default.parameters = { controls: { include: ['type','showSwatches', 'view', 'showTabs', 'swatchesVariant', 'disabled', 'ref'] } };
