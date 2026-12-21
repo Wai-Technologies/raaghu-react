@@ -12,7 +12,8 @@ import {
   type Ref,
 } from 'react';
 import clsx from 'clsx';
-import { Box, Typography, IconButton, Paper, TextField } from '@mui/material';
+import { Box, Typography, IconButton, Paper } from '@mui/material';
+import RdsTextField from '../../raaghu-elements/rds-text-field/rds-text-field';
 import type { BoxProps } from '@mui/material';
 import { RdsESignatureUpload, RdsESignatureChoose, type PredefinedSignatureItem } from './rds-comp-e-signature-modes';
 import { warnDeprecatedProp } from '../../raaghu-elements/shared/utils/deprecation';
@@ -385,17 +386,19 @@ const RdsCompESignature = ({
         {required && <span className="rds-e-signature__required">*</span>}
       </Typography>
 
-      <TextField
-        className="rds-e-signature__type-input"
-        size="small"
-        fullWidth
-        disabled={disabled}
-        label="Type to sign"
-        placeholder={type === 'initials' ? 'Type initials' : 'Type your name'}
-        value={typedSignature}
-        onChange={(e) => handleTypedSignatureChange(e.target.value)}
-        slotProps={{ input: { 'aria-label': 'Type to sign' } }}
-      />
+      {!createCustom && (
+        <RdsTextField
+          className="rds-e-signature__type-input"
+          size="small"
+          fullWidth
+          disabled={disabled}
+          label="Type to sign"
+          placeholder={type === 'initials' ? 'Type initials' : 'Type your name'}
+          value={typedSignature}
+          onChange={(e) => handleTypedSignatureChange(e.target.value)}
+          slotProps={{ input: { 'aria-label': 'Type to sign' } }}
+        />
+      )}
 
       <Paper className="rds-e-signature__canvas-container" elevation={0}>
         {(disabled || !hasDrawn) && (

@@ -644,6 +644,7 @@ describe('RdsCompESignature', () => {
       fireEvent.click(screen.getByRole('button', { name: /Create your own signature/ }));
       expect(screen.getByRole('img', { name: 'Signature drawing area' })).toBeInTheDocument();
       expect(screen.getByText('Draw Signature', { selector: 'h6' })).toBeInTheDocument();
+      expect(screen.queryByLabelText('Type to sign')).not.toBeInTheDocument();
     });
 
     it('"Create your own signature" calls onCreateCustom instead of switching mode', () => {
