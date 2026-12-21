@@ -176,6 +176,7 @@ const RdsButton = ({
       sx={[
         {
           gap: 'var(--rds-spacing-xs)',
+          '&::before': { marginInlineEnd: 'calc(-1 * var(--rds-spacing-xs))' },
           '& .MuiButton-startIcon': { margin: 0, marginInline: 0 },
           '& .MuiButton-endIcon': { margin: 0, marginInline: 0 },
           ...(isBusy
@@ -188,6 +189,7 @@ const RdsButton = ({
                   alignItems: 'center',
                 },
                 '& .MuiButton-startIcon': {
+                  display: 'none',
                   margin: 0,
                   marginInline: 0,
                   width: 0,

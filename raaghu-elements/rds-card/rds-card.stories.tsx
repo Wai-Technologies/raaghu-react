@@ -324,44 +324,68 @@ export const WithAvatar: Story = {
             <div className="rds-card__avatar-info">
               {isEditMode ? (
                 <div className="rds-card__editable-field rds-card__editable-field--avatar">
-                  <RdsInput
-                    value={tempData.avatarName}
-                    onChange={(e) => handleInputChange('avatarName', e.target.value)}
-                    placeholder="Name"
-                    variant="outlined"
-                    size="small"
-                    fullWidth
-                    className="rds-card__input--avatar-name"
-                  />
-                  <div className="rds-card__edit-actions">
-                    <RdsButton
-                      variant="filled"
-                      textCase="capitalize"
-                      color="primary"
-                      size="small"
-                      onClick={handleSave}
-                    >
-                      Save
-                    </RdsButton>
-                    <RdsButton
+                  <div className="rds-card__avatar-name-edit-row">
+                    <RdsInput
+                      value={tempData.avatarName}
+                      onChange={(e) => handleInputChange('avatarName', e.target.value)}
+                      placeholder="Name"
                       variant="outlined"
-                      textCase="capitalize"
-                      color="primary"
                       size="small"
-                      onClick={handleCancel}
-                    >
-                      Cancel
-                    </RdsButton>
+                      fullWidth
+                      className="rds-card__input--avatar-name"
+                    />
+                    <div className="rds-card__edit-actions">
+                      <RdsButton
+                        variant="filled"
+                        textCase="capitalize"
+                        color="primary"
+                        size="small"
+                        onClick={handleSave}
+                      >
+                        Save
+                      </RdsButton>
+                      <RdsButton
+                        variant="outlined"
+                        textCase="capitalize"
+                        color="primary"
+                        size="small"
+                        onClick={handleCancel}
+                      >
+                        Cancel
+                      </RdsButton>
+                    </div>
                   </div>
-                  <RdsInput
-                    value={tempData.avatarDesignation}
-                    onChange={(e) => handleInputChange('avatarDesignation', e.target.value)}
-                    placeholder="Designation"
-                    variant="outlined"
-                    size="small"
-                    fullWidth
-                    className="rds-card__input--avatar-designation"
-                  />
+                  <div className="rds-card__avatar-designation-row">
+                    <RdsInput
+                      value={tempData.avatarDesignation}
+                      onChange={(e) => handleInputChange('avatarDesignation', e.target.value)}
+                      placeholder="Designation"
+                      variant="outlined"
+                      size="small"
+                      fullWidth
+                      className="rds-card__input--avatar-designation"
+                    />
+                    <div className="rds-card__edit-actions rds-card__edit-actions--sizer" aria-hidden="true">
+                      <RdsButton
+                        variant="filled"
+                        textCase="capitalize"
+                        color="primary"
+                        size="small"
+                        tabIndex={-1}
+                      >
+                        Save
+                      </RdsButton>
+                      <RdsButton
+                        variant="outlined"
+                        textCase="capitalize"
+                        color="primary"
+                        size="small"
+                        tabIndex={-1}
+                      >
+                        Cancel
+                      </RdsButton>
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <>

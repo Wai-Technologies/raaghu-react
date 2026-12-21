@@ -4,6 +4,9 @@
   align-items: center;
   justify-content: center;
   gap: var(--rds-spacing-xs);
+  &::before {
+    margin-inline-end: calc(-1 * var(--rds-spacing-xs));
+  }
   padding: var(--rds-spacing-sm) var(--rds-spacing-md);
   border-radius: var(--rds-border-radius-sm);
   font-family: var(--rds-font-family-base);
@@ -96,6 +99,7 @@
     }
 
     .MuiButton-startIcon {
+      display: none;
       width: 0;
       margin: 0;
       overflow: hidden;
