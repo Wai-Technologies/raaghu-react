@@ -1,0 +1,285 @@
+@use '@waiin/raaghu-react/raaghu-react-themes/tokens/breakpoints' as bp;
+
+$accents: primary, secondary, success, warning, error, info;
+
+// `& &__x` (.dashboard .dashboard__x) is used where a rule overrides MUI's own styles,
+// which load after this file.
+.dashboard {
+  // Each item sets its accent color with data-accent="success" and so on.
+  @each $accent in $accents {
+    [data-accent='#{$accent}'] {
+      --dashboard-accent: var(--rds-#{$accent}-main);
+    }
+  }
+
+  &__header {
+    margin-bottom: var(--rds-spacing-28-px);
+  }
+
+  & &__title {
+    font-weight: var(--rds-font-weight-bold);
+    letter-spacing: var(--rds-dashboard-title-letter-spacing);
+  }
+
+  & &__subtitle {
+    margin-top: var(--rds-spacing-xs);
+    color: var(--rds-text-secondary);
+  }
+
+  & &__status {
+    height: var(--rds-size-28);
+    font-size: var(--rds-dashboard-chip-font-size);
+    font-weight: var(--rds-font-weight-semibold);
+    color: var(--rds-success-main);
+    background-color: color-mix(in srgb, var(--rds-success-main) 10%, transparent);
+    border: var(--rds-border-width-thin) solid color-mix(in srgb, var(--rds-success-main) 20%, transparent);
+
+    .MuiChip-icon {
+      font-size: var(--rds-size-14);
+      color: inherit;
+    }
+  }
+
+  // Grids
+
+  &__kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--rds-spacing-5);
+    margin-bottom: var(--rds-spacing-lg);
+
+    @include bp.down(lg) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include bp.down(sm) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__panels {
+    display: grid;
+    grid-template-columns: 1fr var(--rds-dashboard-aside-width);
+    gap: var(--rds-spacing-5);
+    align-items: start;
+
+    @include bp.down(lg) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-5);
+  }
+
+  // Card surface
+
+  &__card {
+    overflow: hidden;
+    background-color: var(--rds-background-paper);
+    border: var(--rds-border-width-thin) solid var(--rds-divider);
+    border-radius: var(--rds-border-radius-md);
+    box-shadow: var(--rds-elevation-1);
+  }
+
+  &__card-header {
+    padding: var(--rds-spacing-md) var(--rds-spacing-lg);
+    border-bottom: var(--rds-border-width-thin) solid var(--rds-divider);
+  }
+
+  & &__card-title {
+    font-weight: var(--rds-font-weight-bold);
+  }
+
+  & &__muted {
+    color: var(--rds-text-secondary);
+  }
+
+  // Tinted square that holds an icon in the accent color.
+  &__icon-tile {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--rds-dashboard-icon-box-size);
+    height: var(--rds-dashboard-icon-box-size);
+    color: var(--dashboard-accent);
+    background-color: color-mix(in srgb, var(--dashboard-accent) 12%, transparent);
+    border-radius: var(--rds-border-radius-md);
+
+    &--small {
+      width: var(--rds-spacing-30);
+      height: var(--rds-spacing-30);
+    }
+  }
+
+  // KPI card
+
+  &__kpi {
+    padding: var(--rds-spacing-5);
+    transition:
+      transform var(--rds-motion-duration-fast) ease,
+      box-shadow var(--rds-motion-duration-fast) ease;
+
+    &:hover {
+      transform: translateY(var(--rds-spacing-neg-2));
+      box-shadow: var(--rds-elevation-2);
+    }
+  }
+
+  &__kpi-header {
+    margin-bottom: var(--rds-spacing-md);
+  }
+
+  & &__kpi-label {
+    font-weight: var(--rds-font-weight-medium);
+    color: var(--rds-text-secondary);
+  }
+
+  & &__kpi-value {
+    margin-bottom: var(--rds-spacing-3);
+    font-weight: var(--rds-font-weight-extrabold);
+    line-height: var(--rds-line-height-none);
+    letter-spacing: var(--rds-dashboard-value-letter-spacing);
+  }
+
+  &__kpi-trend {
+    margin-bottom: var(--rds-spacing-3);
+    color: var(--rds-success-main);
+
+    &--down {
+      color: var(--rds-warning-main);
+    }
+  }
+
+  & &__kpi-trend-value {
+    font-weight: var(--rds-font-weight-bold);
+  }
+
+  & &__progress .MuiLinearProgress-root {
+    height: var(--rds-size-xs);
+    background-color: color-mix(in srgb, var(--dashboard-accent) 12%, transparent);
+    border-radius: var(--rds-border-radius-full);
+  }
+
+  & &__progress .MuiLinearProgress-bar {
+    border-radius: var(--rds-border-radius-full);
+  }
+
+  // Recent activity
+
+  & &__view-all {
+    font-weight: var(--rds-font-weight-semibold);
+    color: var(--rds-primary-main);
+    background-color: color-mix(in srgb, var(--rds-primary-main) 8%, transparent);
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--rds-primary-main) 14%, transparent);
+    }
+  }
+
+  & &__activity .rds-list__item {
+    padding: var(--rds-spacing-14) var(--rds-spacing-lg);
+    transition: background-color var(--rds-motion-duration-fast);
+
+    &:hover {
+      background-color: var(--rds-action-hover);
+    }
+  }
+
+  & &__activity .rds-list__content-primary {
+    font-weight: var(--rds-font-weight-semibold);
+  }
+
+  & &__activity .rds-list__divider {
+    margin: 0 var(--rds-spacing-lg);
+  }
+
+  & &__activity-avatar .MuiAvatar-root {
+    font-weight: var(--rds-font-weight-bold);
+    color: var(--rds-color-white);
+    background-color: var(--dashboard-accent);
+    box-shadow: 0 var(--rds-spacing-xxs) var(--rds-spacing-compact) color-mix(in srgb, var(--dashboard-accent) 33%, transparent);
+  }
+
+  &__activity-meta {
+    margin-left: var(--rds-spacing-md);
+  }
+
+  & &__tag {
+    height: var(--rds-spacing-22);
+    font-size: var(--rds-dashboard-caption-font-size);
+    font-weight: var(--rds-font-weight-semibold);
+    letter-spacing: var(--rds-dashboard-tag-letter-spacing);
+    color: var(--dashboard-accent);
+    background-color: color-mix(in srgb, var(--dashboard-accent) 10%, transparent);
+    border: none;
+  }
+
+  & &__time {
+    font-size: var(--rds-dashboard-caption-font-size);
+    color: var(--rds-text-disabled);
+    white-space: nowrap;
+  }
+
+  // System health
+
+  &__health {
+    padding: var(--rds-spacing-5);
+  }
+
+  & &__health-label {
+    font-weight: var(--rds-font-weight-medium);
+    color: var(--rds-text-secondary);
+  }
+
+  & &__health-value {
+    font-weight: var(--rds-font-weight-bold);
+    color: var(--dashboard-accent);
+  }
+
+  // Monthly goal
+
+  &__goal {
+    padding: var(--rds-spacing-5);
+    color: var(--rds-color-white);
+    background: linear-gradient(135deg, var(--rds-primary-main) 0%, var(--rds-secondary-main) 100%);
+    border-radius: var(--rds-border-radius-md);
+    box-shadow: 0 var(--rds-spacing-xs-px) var(--rds-spacing-20-px) color-mix(in srgb, var(--rds-primary-main) 35%, transparent);
+  }
+
+  & &__goal-label {
+    margin-bottom: var(--rds-spacing-xs);
+    font-size: var(--rds-dashboard-label-font-size);
+    font-weight: var(--rds-font-weight-bold);
+    opacity: 0.9;
+  }
+
+  & &__goal-value {
+    margin-bottom: var(--rds-spacing-sm);
+    font-weight: var(--rds-font-weight-extrabold);
+    letter-spacing: var(--rds-dashboard-value-letter-spacing);
+  }
+
+  &__goal &__progress {
+    --dashboard-accent: var(--rds-color-white);
+
+    margin-bottom: var(--rds-spacing-3);
+  }
+
+  & &__goal &__progress .MuiLinearProgress-root {
+    height: var(--rds-spacing-compact);
+    background-color: color-mix(in srgb, var(--rds-color-white) 25%, transparent);
+  }
+
+  & &__goal &__progress .MuiLinearProgress-bar {
+    background-color: var(--rds-color-white);
+  }
+
+  & &__goal-summary {
+    font-size: var(--rds-dashboard-chip-font-size);
+    opacity: 0.75;
+  }
+}

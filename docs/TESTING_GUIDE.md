@@ -14,8 +14,9 @@ This guide covers the comprehensive testing strategy for the Raaghu Component Li
 - [Best Practices](#best-practices)
 - [Accessibility Testing](#accessibility-testing)
 - [Visual Testing](#visual-testing)
-- [Performance Testing](#performance-testing)
-- [CI/CD Integration](#cicd-integration)
+- [Debugging Tests](#debugging-tests)
+- [Quick Reference](#quick-reference)
+- [Which Test Framework Should I Use?](#which-test-framework-should-i-use)
 
 ## Testing Philosophy
 
@@ -53,14 +54,7 @@ Our testing approach follows the **Testing Trophy** methodology:
 
 ### Additional Testing Tools
 
-```json
-{
-  "@storybook/test": "^8.4.7",
-  "jest-axe": "^9.0.0",
-  "jest-environment-jsdom": "^29.7.0",
-  "jest-canvas-mock": "^2.5.2"
-}
-```
+`jest-axe` (accessibility), `jest-environment-jsdom`, `jest-canvas-mock` (charts) and Storybook's test utilities. Versions are in `package.json`.
 
 ## Test Types
 
@@ -234,33 +228,17 @@ it('handles async operations', async () => {
 
 ## Coverage Requirements
 
-### Minimum Coverage Thresholds
+### Coverage thresholds
 
-All three test frameworks enforce the same threshold: **80%** across branches, functions, lines, and statements.
+Jest fails below these global thresholds (`jest.config.js`). Raise them as coverage improves; never lower them.
 
-```javascript
-// jest.config.js — enforced threshold
-coverageThreshold: {
-  global: {
-    branches: 80,
-    functions: 80,
-    lines: 80,
-    statements: 80
-  }
-}
-```
-
-### Coverage Commands
+| Branches | Functions | Lines | Statements |
+|---|---|---|---|
+| 75% | 62% | 77% | 76% |
 
 ```bash
-# Run tests with coverage
-npm run test:coverage
-
-# Generate detailed coverage report
-npm run test:coverage:detailed
-
-# View coverage in browser
-npm run test:coverage:open
+npm run test:coverage            # Jest, report in coverage/
+npm run test:storybook:coverage  # Vitest story tests
 ```
 
 ## Best Practices
@@ -396,87 +374,6 @@ export const InteractionTest: Story = {
 };
 ```
 
-## Performance Testing
-
-### Component Performance Tests
-
-```typescript
-import { performance } from 'perf_hooks';
-
-describe('Performance', () => {
-  it('renders quickly with large datasets', () => {
-    const start = performance.now();
-    const largeData = Array.from({ length: 1000 }, (_, i) => ({ id: i }));
-    
-    render(<DataTable data={largeData} />);
-    
-    const end = performance.now();
-    expect(end - start).toBeLessThan(100); // 100ms threshold
-  });
-});
-```
-
-### Memory Leak Testing
-
-```typescript
-it('cleans up resources on unmount', () => {
-  const { unmount } = render(<ComponentWithTimer />);
-  
-  // Spy on cleanup functions
-  const clearIntervalSpy = jest.spyOn(window, 'clearInterval');
-  
-  unmount();
-  
-  expect(clearIntervalSpy).toHaveBeenCalled();
-});
-```
-
-## CI/CD Integration
-
-### GitHub Actions Workflow
-
-```yaml
-name: Tests
-on: [push, pull_request]
-
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
-        with:
-          node-version: '18'
-          cache: 'npm'
-      
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run test:coverage
-      - run: npm run build
-      
-      - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v3
-```
-
-### Pre-commit Hooks
-
-```json
-{
-  "husky": {
-    "hooks": {
-      "pre-commit": "lint-staged && npm run test:changed"
-    }
-  },
-  "lint-staged": {
-    "*.{ts,tsx}": [
-      "eslint --fix",
-      "prettier --write",
-      "git add"
-    ]
-  }
-}
-```
-
 ## Debugging Tests
 
 ### Common Debugging Techniques
@@ -520,23 +417,6 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 });
 ```
-
-## Continuous Improvement
-
-### Metrics to Track
-
-1. **Test Coverage**: Maintain 85%+ coverage
-2. **Test Speed**: Keep test suite under 30 seconds
-3. **Flaky Tests**: Track and fix unstable tests
-4. **Test Maintenance**: Regular refactoring and updates
-
-### Regular Reviews
-
-- **Weekly**: Review failed tests and coverage reports
-- **Monthly**: Analyze test performance and identify bottlenecks
-- **Quarterly**: Review testing strategy and update best practices
-
----
 
 ## Quick Reference
 

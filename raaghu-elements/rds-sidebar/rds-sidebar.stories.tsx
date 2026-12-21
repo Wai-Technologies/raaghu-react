@@ -3,7 +3,7 @@ import { expect } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import RdsSidebar from './rds-sidebar';
 import { useRaaghuLogoSrc } from '../shared/hooks/useRaaghuLogoSrc';
-import { Button, Box } from '@mui/material';
+import { Button, Box, useMediaQuery } from '@mui/material';
 import Home from '@mui/icons-material/Home';
 import Dashboard from '@mui/icons-material/Dashboard';
 import Person from '@mui/icons-material/Person';
@@ -140,9 +140,12 @@ const SidebarTemplate = (args: any) => {
   const [drawerContainer, setDrawerContainer] = useState<HTMLDivElement | null>(null);
   const { hideMainParagraph, hideToggleButton, ...sidebarArgs } = args;
   const sidebarWidth = sidebarArgs.width ?? 240;
-  const variant = sidebarArgs.variant ?? 'permanent';
+  const isMobile = useMediaQuery('(max-width:600px)');
+  const requestedVariant = sidebarArgs.variant ?? 'permanent';
+  const variant = isMobile ? 'temporary' : requestedVariant;
+  if (isMobile) sidebarArgs.variant = variant;
   const isPermanent = variant === 'permanent';
-  const reserveSidebarColumn = open && (isPermanent || variant === 'temporary' || variant === 'persistent');
+  const reserveSidebarColumn = !isMobile && open && (isPermanent || variant === 'temporary' || variant === 'persistent');
 
   useEffect(() => {
     setOpen(!!args.open);

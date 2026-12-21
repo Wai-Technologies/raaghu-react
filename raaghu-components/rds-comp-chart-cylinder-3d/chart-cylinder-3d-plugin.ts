@@ -5,7 +5,7 @@ import {
   CHART_SERIES_VARS,
   chartMutedColor,
   getCSSVar,
-} from "../chart-utils";
+} from "../chart-shared/chart-utils";
 
 export interface Cylinder3dViewOptions {
   enabled?: boolean;

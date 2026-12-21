@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode, type MouseEvent, type Ref } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode, type MouseEvent, type Ref } from 'react';
 import type { SxProps, Theme } from '@mui/material/styles';
 import clsx from 'clsx';
 import { useForkRef } from '@mui/material/utils';
@@ -303,6 +303,57 @@ const RdsButtonDropdown = ({
     opt.label.toLowerCase().includes(search.toLowerCase())
   );
 
+  const optionRole = isMultiple ? 'menuitemcheckbox' : 'menuitemradio';
+  const initialFocusRef = useRef<{ selectedId?: string; showSearch: boolean }>({ showSearch });
+  initialFocusRef.current = { selectedId: selected[0]?.toString(), showSearch };
+
+  const getEnabledOptions = (container: HTMLElement | null) =>
+    Array.from(container?.querySelectorAll<HTMLElement>('[data-option-id]:not([aria-disabled="true"])') ?? []);
+
+  const listRef = useRef<HTMLDivElement | null>(null);
+
+  const focusInitialOption = useCallback((node: HTMLDivElement | null) => {
+    if (!node) return;
+    const { selectedId, showSearch: hasSearch } = initialFocusRef.current;
+    const searchInput = hasSearch ? node.querySelector<HTMLInputElement>('input') : null;
+    if (searchInput) {
+      searchInput.focus();
+      return;
+    }
+    const items = getEnabledOptions(node);
+    const selectedItem = items.find(item => item.dataset.optionId === selectedId);
+    (selectedItem ?? items[0])?.focus();
+  }, []);
+
+  const handleListRef = useCallback((node: HTMLDivElement | null) => {
+    listRef.current = node;
+    focusInitialOption(node);
+  }, [focusInitialOption]);
+
+  const handleListKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const items = getEnabledOptions(event.currentTarget);
+    const target = event.target as HTMLElement;
+    const current = items.indexOf(target);
+    let next: number | undefined;
+    if (event.key === 'ArrowDown') next = current + 1;
+    else if (event.key === 'ArrowUp' && current >= 0) next = current - 1;
+    else if (event.key === 'Home' && current >= 0) next = 0;
+    else if (event.key === 'End' && current >= 0) next = items.length - 1;
+    else if ((event.key === ' ' || event.key === 'Enter') && current >= 0) {
+      event.preventDefault();
+      event.stopPropagation();
+      const option = filteredOptions.find(opt => opt.id.toString() === target.dataset.optionId);
+      if (option) handleOptionChange(option.id, event);
+      return;
+    }
+    if (next === undefined || items.length === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    items[(next + items.length) % items.length].focus();
+  };
+
+  const tabStopId = (filteredOptions.find(opt => !opt.disabled && selected.includes(opt.id)) ?? filteredOptions.find(opt => !opt.disabled))?.id;
+
   const handleDropdownButtonClick = (event: MouseEvent<HTMLElement>) => {
     if (isDropdownOpen) {
       requestClose(event, 'toggleInput');
@@ -353,9 +404,18 @@ const RdsButtonDropdown = ({
         anchorEl={anchorEl ?? triggerRef.current}
         onClose={requestClose}
         items={[]}
-        slotProps={{ paper: { style: { minWidth: 'var(--rds-button-dropdown-panel-min-width)' }, className: 'rds-button-dropdown__menu', elevation: 0 } }}
+        autoFocus={false}
+        slotProps={{
+          paper: { style: { minWidth: 'var(--rds-button-dropdown-panel-min-width)' }, className: 'rds-button-dropdown__menu', elevation: 0 },
+          transition: { onEntering: () => focusInitialOption(listRef.current) },
+        }}
       >
-        <div style={{ padding: 'var(--rds-spacing-compact)', minWidth: 'var(--rds-button-dropdown-panel-min-width)' }}>
+        <div
+          ref={handleListRef}
+          role="none"
+          onKeyDown={handleListKeyDown}
+          style={{ padding: 'var(--rds-spacing-compact)', minWidth: 'var(--rds-button-dropdown-panel-min-width)' }}
+        >
           {showSearch && (
             <div style={{ marginBottom: 'var(--rds-spacing-compact)' }}>
               <RdsSearch
@@ -368,42 +428,44 @@ const RdsButtonDropdown = ({
               />
             </div>
           )}
-          <div style={{ maxHeight: 'var(--rds-button-dropdown-menu-max-height)', overflowY: 'auto' }}>
-            {filteredOptions.map(opt => (
-              <div key={opt.id} className="rds-button-dropdown__option">
-                {showUserAvatar && <RdsAvatar size="small" src={opt.avatarSrc} />}
-                {isMultiple ? (
-                  <RdsCheckbox
-                    checked={selected.includes(opt.id)}
-                    onChange={(event) => handleOptionChange(opt.id, event)}
-                    disabled={opt.disabled}
-                    label= {opt.label}
-                  />
-                ) : showRadio ? (
-                  <RdsRadio
-                    options={[{ value: opt.id.toString(), label: opt.label, disabled: opt.disabled }]}
-                    value={selected[0]?.toString()}
-                    onChange={(event) => handleOptionChange(opt.id, event)}
-                    layout="icon with label"
-                    className={isOutline ? 'rds-button-dropdown__button rds-button-dropdown--outline' : ''}
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    aria-pressed={selected.includes(opt.id)}
-                    className={clsx(
-                      'rds-button-dropdown__option',
-                      selected.includes(opt.id) && 'rds-button-dropdown__option--selected',
-                      opt.disabled && 'rds-button-dropdown__option--disabled',
-                    )}
-                    onClick={(event) => !opt.disabled && handleOptionChange(opt.id, event)}
-                    disabled={opt.disabled}
-                  >
-                    {opt.label}
-                  </button>
-                )}
-              </div>
-            ))}
+          <div role="none" style={{ maxHeight: 'var(--rds-button-dropdown-menu-max-height)', overflowY: 'auto' }}>
+            {filteredOptions.map(opt => {
+              const isChecked = selected.includes(opt.id);
+              return (
+                <div
+                  key={opt.id}
+                  role={optionRole}
+                  aria-checked={isChecked}
+                  aria-disabled={opt.disabled || undefined}
+                  tabIndex={opt.id === tabStopId ? 0 : -1}
+                  data-option-id={opt.id.toString()}
+                  className={clsx(
+                    'rds-button-dropdown__option',
+                    !isMultiple && !showRadio && isChecked && 'rds-button-dropdown__option--selected',
+                    opt.disabled && 'rds-button-dropdown__option--disabled',
+                  )}
+                  onClick={(event) => !opt.disabled && handleOptionChange(opt.id, event)}
+                >
+                  {showUserAvatar && <RdsAvatar size="small" src={opt.avatarSrc} />}
+                  {(isMultiple || showRadio) && (
+                    <span className="rds-button-dropdown__control" aria-hidden="true" inert>
+                      {isMultiple ? (
+                        <RdsCheckbox checked={isChecked} disabled={opt.disabled} tabIndex={-1} />
+                      ) : (
+                        <RdsRadio
+                          options={[{ value: opt.id.toString(), disabled: opt.disabled }]}
+                          value={selected[0]?.toString() ?? ''}
+                          layout="icon"
+                          slotProps={{ radio: { tabIndex: -1 } }}
+                          className={isOutline ? 'rds-button-dropdown__button rds-button-dropdown--outline' : ''}
+                        />
+                      )}
+                    </span>
+                  )}
+                  <span className="rds-button-dropdown__option-label">{opt.label}</span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </RdsMenu>

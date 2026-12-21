@@ -27,7 +27,6 @@ export { default as RdsCompAiIcon } from './rds-comp-ai-icon/rds-comp-ai-icon';
 export { default as RdsCompAiGradientTextWithIcon } from './rds-comp-ai-gradient-text-with-icon/rds-comp-ai-gradient-text-with-icon';
 export { default as RdsCompAiMessageBox } from './rds-comp-ai-message-box/rds-comp-ai-message-box';
 export { default as RdsCompAiChatHeader } from './rds-comp-ai-chat-header/rds-comp-ai-chat-header';
-
 export type { RdsCompSpinnerProps } from './rds-comp-spinner/rds-comp-spinner-types';
 export { SpinnerSize, SpinnerLayout, SpinnerLevel } from './rds-comp-spinner/rds-comp-spinner-types';
 export { RdsOffcanvasPlacement, RdsOffcanvasBackDrop } from './rds-comp-off-canvas/rds-comp-off-canvas-types';
@@ -62,3 +61,12 @@ export type { RdsCompAiMessageBoxProps } from './rds-comp-ai-message-box/rds-com
 export type { RdsCompAiChatHeaderProps } from './rds-comp-ai-chat-header/rds-comp-ai-chat-header';
 /** @deprecated Pass the size as a string ('small' | 'medium' | 'large'). */
 export { ChatHeaderSize } from './rds-comp-ai-chat-header/rds-comp-ai-chat-header-types';
+export { default as RdsCompEventCalendar } from './rds-comp-event-calendar/rds-comp-event-calendar';
+export type { RdsCompEventCalendarProps, RdsCompEventCalendarEvent } from './rds-comp-event-calendar/rds-comp-event-calendar.types';
+export { EventCalendarView, EventCalendarColor } from './rds-comp-event-calendar/rds-comp-event-calendar.types';
+
+// Package root entry (`@waiin/raaghu-react`): this barrel is also what the root import exposes,
+// so it re-exports the elements, layouts and theme alongside the components.
+export * from '../raaghu-elements/index';
+export * from '../raaghu-layouts/index';
+export * from '../raaghu-react-themes/index';

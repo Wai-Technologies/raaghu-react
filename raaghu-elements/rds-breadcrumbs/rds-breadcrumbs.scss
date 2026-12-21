@@ -21,8 +21,8 @@
 
     &:hover,
     &:focus-visible {
-      background-color: var(--rds-color-primary-light);
-      color: var(--rds-color-primary);
+      background-color: var(--rds-color-primary-container);
+      color: var(--rds-color-on-primary-container);
     }
   }
 
@@ -41,16 +41,16 @@
 
       &:hover,
       &:focus-visible {
-        background-color: var(--rds-color-primary-light);
-        color: var(--rds-color-primary);
+        background-color: var(--rds-color-primary-container);
+        color: var(--rds-color-on-primary-container);
       }
       &__selected {
         background-color: var(--rds-color-primary);
         color: var(--rds-color-on-primary);
       }
       &__active {
-        background-color: var(--rds-color-primary-light);
-        color: var(--rds-color-primary);
+        background-color: var(--rds-color-primary-container);
+        color: var(--rds-color-on-primary-container);
       }
     }
   }
@@ -62,16 +62,16 @@
 
       &:hover,
       &:focus-visible {
-        background-color: var(--rds-color-primary-light);
-        color: var(--rds-color-primary);
+        background-color: var(--rds-color-primary-container);
+        color: var(--rds-color-on-primary-container);
       }
       &__selected {
         background-color: var(--rds-color-primary);
         color: var(--rds-color-on-primary);
       }
       &__active {
-        background-color: var(--rds-color-primary-light);
-        color: var(--rds-color-primary);
+        background-color: var(--rds-color-primary-container);
+        color: var(--rds-color-on-primary-container);
       }
     }
   }
@@ -88,8 +88,8 @@
       }
 
       &__selected {
-        background-color: var(--rds-color-primary-light);
-        color: var(--rds-color-primary);
+        background-color: var(--rds-color-primary-container);
+        color: var(--rds-color-on-primary-container);
         border-radius: var(--rds-border-radius);
       }
     }

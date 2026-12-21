@@ -5,8 +5,20 @@ import RdsSearch from './rds-search';
 
 const searchResultsBoxSx = {
   p: 1,
-  backgroundColor: (theme: any) => theme.palette.mode === 'dark' ? theme.palette.grey[900] : theme.palette.grey[100],
+  backgroundColor: 'var(--rds-background-surface)',
+  color: 'var(--rds-text-primary)',
+  border: 'var(--rds-border-width-thin) solid var(--rds-border-default)',
   borderRadius: 1,
+};
+
+const useValueArg = (value: string | undefined) => {
+  const [text, setText] = useState(value ?? '');
+  const [previous, setPrevious] = useState(value);
+  if (value !== previous) {
+    setPrevious(value);
+    setText(value ?? '');
+  }
+  return [text, setText] as const;
 };
 
 const meta: Meta<typeof RdsSearch> = {
@@ -18,6 +30,10 @@ const meta: Meta<typeof RdsSearch> = {
   },
   tags: ['autodocs', 'stable'],
   argTypes: {
+    value: {
+      control: 'text',
+      description: 'Text in the search input',
+    },
     label: {
       control: 'text',
       description: 'Label above the search input',
@@ -78,15 +94,19 @@ const meta: Meta<typeof RdsSearch> = {
     },
     InputProps: {
       control: { disable: true },
+      table: { disable: true },
     },
     inputProps: {
       control: { disable: true },
+      table: { disable: true },
     },
     InputLabelProps: {
       control: { disable: true },
+      table: { disable: true },
     },
     FormHelperTextProps: {
       control: { disable: true },
+      table: { disable: true },
     },
     onChange: {
       control: { disable: true },
@@ -115,7 +135,7 @@ export const Default: Story = {
     fullWidth: false,
   },
   render: (args) => {
-    const [searchValue, setSearchValue] = useState('');
+    const [searchValue, setSearchValue] = useValueArg(args.value);
     const [searchResults, setSearchResults] = useState<string[]>([]);
 
     const handleSearch = (value: string) => {
@@ -168,7 +188,7 @@ export const AutoSearch: Story = {
     debounce: 300,
   },
   render: (args) => {
-    const [searchValue, setSearchValue] = useState('');
+    const [searchValue, setSearchValue] = useValueArg(args.value);
     const [searchResults, setSearchResults] = useState<string[]>([]);
     const isSmallScreen = useMediaQuery('(max-width:414px)');
 
@@ -218,7 +238,7 @@ export const FullWidth: Story = {
     fullWidth: true,
   },
   render: (args) => {
-    const [searchValue, setSearchValue] = useState('');
+    const [searchValue, setSearchValue] = useValueArg(args.value);
     const [searchResults, setSearchResults] = useState<string[]>([]);
 
     const handleSearch = (value: string) => {
@@ -258,7 +278,7 @@ export const FullWidth: Story = {
 
 export const Sizes: Story = {
   parameters: {
-    controls: { exclude: ['size'] },
+    controls: { exclude: ['size', 'value'] },
   },
   render: (args) => {
     const [small, setSmall] = useState('');
@@ -313,7 +333,7 @@ export const Sizes: Story = {
 
 export const Variants: Story = {
   parameters: {
-    controls: { exclude: ['variant'] },
+    controls: { exclude: ['variant', 'value'] },
   },
   render: (args) => {
     const [outlined, setOutlined] = useState('');
@@ -377,7 +397,7 @@ export const Variants: Story = {
 
 export const WithoutIcons: Story = {
   render: (args) => {
-    const [searchValue, setSearchValue] = useState('');
+    const [searchValue, setSearchValue] = useValueArg(args.value);
     const [searchResults, setSearchResults] = useState<string[]>([]);
 
     const handleSearch = (value: string) => {

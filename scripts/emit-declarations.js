@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Generates TypeScript declaration files into dist/ using tsconfig.declaration.json.
+ * Generates TypeScript declaration files into dist/ from tsconfig.json and tsconfig.app.json.
  *
  * Usage:
  *   node scripts/emit-declarations.js          # soft: emit even with type errors (exit 0 if index.d.ts exists)
@@ -14,28 +14,40 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const strict = process.argv.includes('--strict');
-const indexDts = path.join(process.cwd(), 'dist', 'index.d.ts');
+// dist/index.d.ts itself is a re-export stub written by the Vite build; check what tsc emits behind it.
+const indexDts = path.join(process.cwd(), 'dist', 'raaghu-components', 'index.d.ts');
 
-const result = spawnSync(
-  'tsc',
-  ['--project', 'tsconfig.declaration.json'],
-  { stdio: 'inherit', shell: true }
-);
-
-if (result.error) {
-  console.error('Failed to run tsc:', result.error.message);
-  process.exit(1);
+// The two type-check programs, emitting declarations instead of nothing: tsconfig.json (the library) and
+// tsconfig.app.json (the 3D charts, kept apart because of @react-three/fiber's JSX typings). Both also
+// emit tests and stories; finalizeDeclarations() deletes every .d.ts no package entry reaches.
+const declarationFlags = [
+  '--noEmit', 'false',
+  '--declaration',
+  '--emitDeclarationOnly',
+  '--declarationDir', 'dist',
+  '--rootDir', '.',
+  '--noEmitOnError', 'false',
+];
+let tscCode = 0;
+for (const project of ['tsconfig.json', 'tsconfig.app.json']) {
+  const result = spawnSync('tsc', ['--project', project, ...declarationFlags], { stdio: 'inherit', shell: true });
+  if (result.error) {
+    console.error('Failed to run tsc:', result.error.message);
+    process.exit(1);
+  }
+  if ((result.status ?? 1) !== 0) tscCode = result.status ?? 1;
 }
-
-const tscCode = result.status ?? 1;
 const hasIndex = fs.existsSync(indexDts);
 
 if (!hasIndex) {
-  console.error('Declaration emit failed: dist/index.d.ts was not created.');
+  console.error('Declaration emit failed: dist/raaghu-components/index.d.ts was not created.');
   process.exit(1);
 }
 
+ensureEntryStubs();
+inlineEntryDeclarations();
 finalizeDeclarations();
+assertEntryTypes();
 
 if (strict && tscCode !== 0) {
   console.error(
@@ -53,6 +65,33 @@ if (!strict && tscCode !== 0) {
 }
 
 process.exit(0);
+
+/**
+ * The Vite build writes each package entry's types as a stub (`dist/charts.d.ts`:
+ * `export * from './raaghu-components/chart-shared/index';`). Replace each stub with the barrel's own
+ * declarations, its relative imports rebased to the dist root, so finalizeDeclarations() prunes the
+ * barrel's copy instead of publishing both.
+ */
+function inlineEntryDeclarations() {
+  const dist = path.join(process.cwd(), 'dist');
+  const stubLine = /^export (?:\*|\{ default \}) from '(\.\/[^']+)';$/;
+  for (const name of fs.readdirSync(dist)) {
+    if (!name.endsWith('.d.ts')) continue;
+    const stub = path.join(dist, name);
+    const lines = fs.readFileSync(stub, 'utf8').trim().split('\n');
+    const targets = new Set(lines.map((line) => line.match(stubLine)?.[1]));
+    if (targets.size !== 1 || targets.has(undefined)) continue;
+    const barrel = path.join(dist, `${[...targets][0]}.d.ts`);
+    if (!fs.existsSync(barrel)) continue;
+    const code = fs
+      .readFileSync(barrel, 'utf8')
+      .replace(/((?:from\s*|import\(\s*)['"])(\.[^'"]*)(['"])/g, (match, head, spec, tail) => {
+        const rel = path.relative(dist, path.resolve(path.dirname(barrel), spec)).split(path.sep).join('/');
+        return `${head}${rel.startsWith('.') ? rel : `./${rel}`}${tail}`;
+      });
+    fs.writeFileSync(stub, code);
+  }
+}
 
 /**
  * Finishes the emitted declarations for publishing:
@@ -108,4 +147,53 @@ function finalizeDeclarations() {
     fs.writeFileSync(file.replace(/\.d\.ts$/, '.d.mts'), esm);
   }
   console.log(`Declarations: pruned ${removed.length} unreferenced, kept ${reached.size} (.d.ts + .d.mts).`);
+}
+
+/**
+ * Writes `dist/<name>.d.ts` for every package entry when it is not already there.
+ *
+ * During `npm run build` the Vite build emits these stubs itself. Running `npm run build:types`
+ * on a clean checkout (as CI does) has no prior Vite build, so without this step nothing points
+ * at the emitted declarations and finalizeDeclarations() prunes every one of them.
+ */
+function ensureEntryStubs() {
+  const root = process.cwd();
+  const dist = path.join(root, 'dist');
+  const entries = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'package-entries.json'), 'utf8'));
+  for (const [name, source] of Object.entries(entries)) {
+    const stub = path.join(dist, `${name}.d.ts`);
+    if (fs.existsSync(stub)) continue;
+    const target = `./${source.replace(/\.tsx?$/, '')}`;
+    const barrel = path.join(dist, `${target.slice(2)}.d.ts`);
+    if (!fs.existsSync(barrel)) {
+      console.error(`Declaration emit failed: no declarations at ${path.relative(root, barrel)} for entry "${name}".`);
+      process.exit(1);
+    }
+    const lines = [`export * from '${target}';`];
+    if (/(^|\n)(export default |export \{[^}]*\bdefault\b)/.test(fs.readFileSync(barrel, 'utf8'))) {
+      lines.push(`export { default } from '${target}';`);
+    }
+    fs.writeFileSync(stub, `${lines.join('\n')}\n`);
+  }
+}
+
+/**
+ * Hard gate: every "types" path named in package.json "exports" must exist on disk. Without this a
+ * pruned or never-emitted declaration ships as a silently untyped entry point.
+ */
+function assertEntryTypes() {
+  const root = process.cwd();
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const missing = Object.entries(pkg.exports)
+    .flatMap(([subpath, e]) =>
+      e && typeof e === 'object'
+        ? [e.types, e.import?.types, e.require?.types].filter(Boolean).map((t) => [subpath, t])
+        : []
+    )
+    .filter(([, t]) => !fs.existsSync(path.join(root, t)));
+  if (missing.length) {
+    console.error('Declaration emit failed: package.json "exports" names types that were not emitted:');
+    for (const [subpath, t] of missing) console.error(`  ${subpath} -> ${t}`);
+    process.exit(1);
+  }
 }

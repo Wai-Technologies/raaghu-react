@@ -11,20 +11,16 @@ const meta = {
         status: { type: 'stable' },
     layout: 'padded',
     controls: {
-      include: ['items', 'variant', 'size', 'selected', 'children', 'className', 'sx', 'ref'],
+      include: ['items', 'variant', 'size', 'selected', 'children', 'ref'],
     },
   },
   tags: ['autodocs', 'stable'],
   argTypes: {
     className: {
-      control: 'text',
-      description: 'CSS class applied to the menu root.',
-      table: { category: 'Root props' },
+      table: { disable: true },
     },
     sx: {
-      control: 'object',
-      description: 'MUI system styles applied to the menu root.',
-      table: { category: 'Root props' },
+      table: { disable: true },
     },
     ref: {
       control: false,

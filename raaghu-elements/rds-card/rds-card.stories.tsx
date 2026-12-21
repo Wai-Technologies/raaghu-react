@@ -316,7 +316,7 @@ export const WithAvatar: Story = {
         <div className={`rds-card__avatar-section${isEditMode ? ' rds-card__avatar-section--editable' : ''}`}>
           <div className="rds-card__avatar-row">
             <RdsAvatar 
-              src="https://images.unsplash.com/photo-1494790108755-2616b612b9ac?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=150&q=80"
+              src="/assets/avatar-jane-doe.svg"
               alt="Jane Doe"
               size="small"
               activityRing={true}
@@ -525,8 +525,8 @@ export const WithImage: Story = {
       <>
         <div className="rds-card__image">
           <img 
-            src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80"
-            alt="Modern living room interior"
+            src="/assets/Image1.png"
+            alt="Colleagues working together at a laptop"
             style={{
               width: '100%',
               height: '200px',

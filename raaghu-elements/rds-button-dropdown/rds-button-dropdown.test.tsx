@@ -54,6 +54,7 @@ jest.mock('../rds-checkbox/rds-checkbox', () => {
           type="checkbox"
           checked={checked}
           onChange={onChange}
+          readOnly
           disabled={isDisabled}
         />
         {labelText}
@@ -74,6 +75,7 @@ jest.mock('../rds-radio/rds-radio', () => {
               value={opt.value}
               checked={value === opt.value}
               onChange={onChange}
+              readOnly
               disabled={opt.disabled || disabled}
             />
             {opt.label ?? opt.text}
@@ -171,7 +173,7 @@ describe('RdsButtonDropdown', () => {
     it.each([0, 1])('should call onChange when radio %i is selected', (index) => {
       const onChange = jest.fn();
       openMenu({ multiSelect: false, onChange });
-      fireEvent.click(screen.getAllByRole('radio')[index]);
+      fireEvent.click(screen.getAllByRole('menuitemradio')[index]);
       expect(onChange).toHaveBeenCalled();
     });
   });
@@ -179,13 +181,13 @@ describe('RdsButtonDropdown', () => {
   describe('Multi Select Mode', () => {
     it('should render checkboxes in multi select mode', () => {
       openMenu({ multiSelect: true });
-      expect(screen.getAllByRole('checkbox').length).toBeGreaterThan(0);
+      expect(screen.getAllByRole('menuitemcheckbox').length).toBeGreaterThan(0);
     });
 
     it('should select multiple options', () => {
       const onChange = jest.fn();
       openMenu({ multiSelect: true, onChange });
-      const checkboxes = screen.getAllByRole('checkbox');
+      const checkboxes = screen.getAllByRole('menuitemcheckbox');
       fireEvent.click(checkboxes[0]);
       fireEvent.click(checkboxes[1]);
       expect(onChange).toHaveBeenCalled();
@@ -194,14 +196,14 @@ describe('RdsButtonDropdown', () => {
     it('should keep dropdown open after selection in multi select', () => {
       openMenu({ multiSelect: true });
       expect(screen.queryByTestId('rds-menu')).toBeInTheDocument();
-      fireEvent.click(screen.getAllByRole('checkbox')[0]);
+      fireEvent.click(screen.getAllByRole('menuitemcheckbox')[0]);
       expect(screen.getByText('Button')).toBeInTheDocument();
     });
 
     it('should deselect option in multi select', () => {
       const onChange = jest.fn();
       openMenu({ multiSelect: true, onChange });
-      const checkboxes = screen.getAllByRole('checkbox');
+      const checkboxes = screen.getAllByRole('menuitemcheckbox');
       fireEvent.click(checkboxes[0]);
       expect(onChange.mock.calls.length).toBeGreaterThanOrEqual(1);
       fireEvent.click(checkboxes[0]);
@@ -273,16 +275,16 @@ describe('RdsButtonDropdown', () => {
   describe('Disabled State', () => {
     it('should disable option when disabled is true and not disable others', () => {
       openMenu({ options: [{ id: 1, label: 'Option 1' }, { id: 2, label: 'Option 2', disabled: true }], onChange: jest.fn() });
-      const radios = screen.getAllByRole('radio');
-      expect(radios[1]).toHaveAttribute('disabled');
-      expect(radios[0]).not.toHaveAttribute('disabled');
+      const radios = screen.getAllByRole('menuitemradio');
+      expect(radios[1]).toHaveAttribute('aria-disabled', 'true');
+      expect(radios[0]).not.toHaveAttribute('aria-disabled');
     });
   });
 
   describe('Pre-selected Options', () => {
     it('should pre-select options with checked property', () => {
       openMenu({ options: [{ id: 1, label: 'Option 1', checked: true }, { id: 2, label: 'Option 2' }], multiSelect: true });
-      expect(screen.getAllByRole('checkbox')[0]).toBeChecked();
+      expect(screen.getAllByRole('menuitemcheckbox')[0]).toBeChecked();
     });
   });
 
@@ -396,12 +398,61 @@ describe('RdsButtonDropdown', () => {
 
     it('should have proper checkbox roles for multi select', () => {
       openMenu({ multiSelect: true });
-      expect(screen.getAllByRole('checkbox').length).toBe(3);
+      expect(screen.getAllByRole('menuitemcheckbox').length).toBe(3);
     });
 
     it('should have proper radio roles for single select', () => {
       openMenu({ multiSelect: false });
-      expect(screen.getAllByRole('radio').length).toBe(3);
+      expect(screen.getAllByRole('menuitemradio').length).toBe(3);
+    });
+
+    it('focuses the selected option when the menu opens', () => {
+      openMenu({ defaultValue: [2] });
+      expect(screen.getAllByRole('menuitemradio')[1]).toHaveFocus();
+    });
+
+    it('moves focus with the arrow, Home and End keys and skips disabled options', () => {
+      openMenu({ options: [{ id: 1, label: 'Option 1' }, { id: 2, label: 'Option 2', disabled: true }, { id: 3, label: 'Option 3' }] });
+      const items = screen.getAllByRole('menuitemradio');
+      expect(items[0]).toHaveFocus();
+      fireEvent.keyDown(items[0], { key: 'ArrowDown' });
+      expect(items[2]).toHaveFocus();
+      fireEvent.keyDown(items[2], { key: 'ArrowDown' });
+      expect(items[0]).toHaveFocus();
+      fireEvent.keyDown(items[0], { key: 'ArrowUp' });
+      expect(items[2]).toHaveFocus();
+      fireEvent.keyDown(items[2], { key: 'Home' });
+      expect(items[0]).toHaveFocus();
+      fireEvent.keyDown(items[0], { key: 'End' });
+      expect(items[2]).toHaveFocus();
+    });
+
+    it('selects the focused option with Enter and closes the menu', () => {
+      const onChange = jest.fn();
+      openMenu({ onChange });
+      const items = screen.getAllByRole('menuitemradio');
+      fireEvent.keyDown(items[0], { key: 'ArrowDown' });
+      fireEvent.keyDown(items[1], { key: 'Enter' });
+      expect(onChange).toHaveBeenCalledWith('2', expect.anything());
+      expect(screen.queryByTestId('rds-menu')).not.toBeInTheDocument();
+    });
+
+    it('toggles the focused option with Space in multi select and keeps the menu open', () => {
+      const onChange = jest.fn();
+      openMenu({ multiple: true, onChange });
+      const items = screen.getAllByRole('menuitemcheckbox');
+      fireEvent.keyDown(items[0], { key: ' ' });
+      expect(onChange).toHaveBeenCalledWith([1], expect.anything());
+      expect(screen.getAllByRole('menuitemcheckbox')[0]).toBeChecked();
+      expect(screen.getByTestId('rds-menu')).toBeInTheDocument();
+    });
+
+    it('moves from the search field to the first option with ArrowDown', () => {
+      openMenu({ searchable: true });
+      const search = screen.getByTestId('search-input');
+      expect(search).toHaveFocus();
+      fireEvent.keyDown(search, { key: 'ArrowDown' });
+      expect(screen.getAllByRole('menuitemradio')[0]).toHaveFocus();
     });
   });
 });
@@ -429,9 +480,9 @@ describe('audit fixes', () => {
         </StrictMode>
       );
       fireEvent.click(screen.getByText('Button'));
-      fireEvent.click(screen.getAllByRole('checkbox')[0]);
-      fireEvent.click(screen.getAllByRole('checkbox')[1]);
-      fireEvent.click(screen.getAllByRole('checkbox')[0]);
+      fireEvent.click(screen.getAllByRole('menuitemcheckbox')[0]);
+      fireEvent.click(screen.getAllByRole('menuitemcheckbox')[1]);
+      fireEvent.click(screen.getAllByRole('menuitemcheckbox')[0]);
       expect(onChange.mock.calls.map((call) => call[0])).toEqual([[1], [1, 2], [2]]);
       onChange.mock.calls.forEach((call) => expect(call[1]).toEqual(expect.anything()));
     });
@@ -444,7 +495,7 @@ describe('audit fixes', () => {
         </StrictMode>
       );
       fireEvent.click(screen.getByText('Button'));
-      fireEvent.click(screen.getAllByRole('radio')[1]);
+      fireEvent.click(screen.getAllByRole('menuitemradio')[1]);
       expect(onChange).toHaveBeenCalledTimes(1);
       expect(onChange).toHaveBeenCalledWith('2', expect.anything());
     });
@@ -489,7 +540,7 @@ describe('audit fixes', () => {
       fireEvent.click(screen.getByText('Button'));
       expect(onOpen).toHaveBeenCalledTimes(1);
       expect(screen.getByTestId('rds-menu')).toBeInTheDocument();
-      fireEvent.click(screen.getAllByRole('radio')[0]);
+      fireEvent.click(screen.getAllByRole('menuitemradio')[0]);
       expect(onClose).toHaveBeenCalledWith(expect.anything(), 'selectOption');
       expect(screen.queryByTestId('rds-menu')).not.toBeInTheDocument();
     });
@@ -557,7 +608,7 @@ describe('audit fixes', () => {
     it('G1-156 multiple replaces multiSelect; multiple wins and multiSelect warns', () => {
       render(<RdsButtonDropdown options={options} multiSelect={false} multiple />);
       fireEvent.click(screen.getByText('Button'));
-      expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+      expect(screen.getAllByRole('menuitemcheckbox')).toHaveLength(3);
       expect(warnDeprecatedProp).toHaveBeenCalledWith('RdsButtonDropdown', 'multiSelect', '`multiple`');
     });
 
@@ -599,30 +650,30 @@ describe('audit fixes', () => {
       const onChange = jest.fn();
       render(<RdsButtonDropdown options={options} multiple open value={[2]} onChange={onChange} />);
       fireEvent.click(screen.getByText('Button'));
-      const checkboxes = screen.getAllByRole('checkbox');
+      const checkboxes = screen.getAllByRole('menuitemcheckbox');
       expect(checkboxes[1]).toBeChecked();
       fireEvent.click(checkboxes[0]);
       expect(onChange).toHaveBeenCalledWith([2, 1], expect.anything());
-      expect(screen.getAllByRole('checkbox')[0]).not.toBeChecked();
+      expect(screen.getAllByRole('menuitemcheckbox')[0]).not.toBeChecked();
     });
 
     it('re-syncs when the controlled value changes', () => {
       const { rerender } = render(<RdsButtonDropdown options={options} multiple open value={[1]} />);
-      expect(screen.getAllByRole('checkbox')[0]).toBeChecked();
+      expect(screen.getAllByRole('menuitemcheckbox')[0]).toBeChecked();
       rerender(<RdsButtonDropdown options={options} multiple open value={[3]} />);
-      expect(screen.getAllByRole('checkbox')[0]).not.toBeChecked();
-      expect(screen.getAllByRole('checkbox')[2]).toBeChecked();
+      expect(screen.getAllByRole('menuitemcheckbox')[0]).not.toBeChecked();
+      expect(screen.getAllByRole('menuitemcheckbox')[2]).toBeChecked();
     });
 
     it('seeds from defaultValue instead of option.checked', () => {
       const seeded = [{ ...options[0], checked: true }, options[1], options[2]];
       render(<RdsButtonDropdown options={seeded} multiple open defaultValue={[3]} />);
       fireEvent.click(screen.getByText('Button'));
-      const checkboxes = screen.getAllByRole('checkbox');
+      const checkboxes = screen.getAllByRole('menuitemcheckbox');
       expect(checkboxes[0]).not.toBeChecked();
       expect(checkboxes[2]).toBeChecked();
       fireEvent.click(checkboxes[2]);
-      expect(screen.getAllByRole('checkbox')[2]).not.toBeChecked();
+      expect(screen.getAllByRole('menuitemcheckbox')[2]).not.toBeChecked();
     });
   });
 
@@ -631,7 +682,7 @@ describe('audit fixes', () => {
       render(<RdsButtonDropdown options={options} variant="outline" styleType="primary" searchable showAvatar={false} optionVariant="button" ui={{ search: 'hidden', avatar: 'visible', selection: 'radio' }} open />);
       expect(screen.getByText('Button')).toHaveClass('rds-button-dropdown--outline');
       expect(screen.getByPlaceholderText('Search')).toBeInTheDocument();
-      expect(screen.queryAllByRole('radio')).toHaveLength(0);
+      expect(screen.queryAllByTestId('radio-group')).toHaveLength(0);
       expect(warnDeprecatedProp).toHaveBeenCalledWith('RdsButtonDropdown', 'ui', '`searchable`, `showAvatar` and `optionVariant`');
       expect(warnDeprecatedProp).toHaveBeenCalledWith(
         'RdsButtonDropdown',

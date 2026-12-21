@@ -172,6 +172,21 @@ describe('RdsMenu', () => {
       );
       expect(screen.getByText('Ctrl+S')).toBeInTheDocument();
     });
+
+    it('should render a ReactNode shortcut', () => {
+      const items = [
+        {
+          id: 1,
+          label: 'Export',
+          shortcut: <span data-testid="shortcut-node">→</span>,
+        },
+      ];
+      renderWithTheme(
+        <RdsMenu items={items} open={true} anchorEl={document.body} />
+      );
+      expect(screen.getByTestId('shortcut-node')).toBeInTheDocument();
+      expect(screen.getByText('Export')).toBeInTheDocument();
+    });
   });
 
   describe('Dividers', () => {

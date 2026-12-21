@@ -57,8 +57,7 @@ describe('prefersReducedMotion', () => {
   const original = window.matchMedia;
 
   afterEach(() => {
-    if (original) window.matchMedia = original;
-    else delete (window as Partial<Window>).matchMedia;
+    window.matchMedia = original;
   });
 
   const mock = (matches: boolean) => {
@@ -78,7 +77,7 @@ describe('prefersReducedMotion', () => {
   });
 
   it('is false where matchMedia is missing', () => {
-    delete (window as Partial<Window>).matchMedia;
+    window.matchMedia = undefined as unknown as typeof window.matchMedia;
     expect(prefersReducedMotion()).toBe(false);
   });
 

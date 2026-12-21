@@ -8,10 +8,10 @@ on:
       - 'raaghu-components/**'
       - 'raaghu-layouts/**'
       - 'raaghu-react-themes/**'
-      - 'utils/**'
-      - 'index.ts'
+      - 'raaghu-pages/**'
       - 'tsconfig*.json'
       - 'scripts/emit-declarations.js'
+      - 'scripts/package-entries.json'
       - 'package.json'
       - 'package-lock.json'
   push:
@@ -21,10 +21,10 @@ on:
       - 'raaghu-components/**'
       - 'raaghu-layouts/**'
       - 'raaghu-react-themes/**'
-      - 'utils/**'
-      - 'index.ts'
+      - 'raaghu-pages/**'
       - 'tsconfig*.json'
       - 'scripts/emit-declarations.js'
+      - 'scripts/package-entries.json'
       - 'package.json'
       - 'package-lock.json'
   workflow_dispatch:
@@ -59,4 +59,4 @@ jobs:
         run: npm run type-check:all
 
       - name: ESLint (library sources)
-        run: npx eslint raaghu-elements raaghu-components raaghu-layouts raaghu-react-themes utils index.ts
+        run: npx eslint raaghu-elements raaghu-components raaghu-layouts raaghu-react-themes raaghu-pages
