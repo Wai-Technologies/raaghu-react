@@ -84,24 +84,14 @@
     pointer-events: none;
     gap: var(--rds-spacing-xs);
 
-    // MUI uses an absolutely positioned spinner plus an invisible 1em
-    // startIcon placeholder, which leaves a large empty band before the label.
-    // Keep the spinner in normal flow and collapse the placeholder instead.
+    // Spinner stays in flow; the empty startIcon placeholder is removed.
     .MuiButton-loadingIndicator {
       position: relative;
-      inset-inline-start: auto;
-      left: auto;
-      right: auto;
-      display: inline-flex;
-      align-items: center;
+      inset: auto;
     }
 
     .MuiButton-startIcon {
       display: none;
-      width: 0;
-      margin: 0;
-      overflow: hidden;
-      opacity: 0;
     }
 
     &.Mui-disabled {

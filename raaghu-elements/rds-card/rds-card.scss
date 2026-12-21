@@ -21,7 +21,6 @@
       flex-direction: row;
       align-items: center;
       gap: var(--rds-spacing-sm);
-      // Top matches below-content bottom so vertical padding stays even.
       padding: var(--rds-spacing-md) var(--rds-spacing-md) 0 var(--rds-spacing-md);
     }
 
@@ -78,21 +77,17 @@
       padding-bottom: var(--rds-spacing-xs); 
     }
 
-    // Match horizontal: even top/bottom padding when there is no icon block.
-    &.rds-card--hide-icon .rds-card__content-wrapper,
-    .rds-card__content-wrapper:not(:has(.rds-card__icon-container)) {
-      padding-top: var(--rds-spacing-md);
+    .rds-card__content-wrapper {
       padding-right: var(--rds-spacing-md);
       padding-bottom: var(--rds-spacing-md);
+    }
+
+    &.rds-card--hide-icon .rds-card__content-wrapper {
+      padding-top: var(--rds-spacing-md);
 
       .rds-card__content {
         padding-top: 0;
       }
-    }
-
-    .rds-card__content-wrapper:has(.rds-card__icon-container) {
-      padding-right: var(--rds-spacing-md);
-      padding-bottom: var(--rds-spacing-md);
     }
     
     .MuiCardContent-root {
@@ -114,13 +109,11 @@
     flex: 1;
     padding-left: var(--rds-card-content-padding-left);
 
-    .rds-card__description:last-child,
-    .rds-card__below-content .rds-card__description:last-child {
+    .rds-card__description:last-child {
       margin-bottom: 0;
     }
   }
 
-  // Same content inset after the indicator for vertical and horizontal layouts.
   &--with-indicator {
     .rds-card__content-wrapper {
       padding-left: calc(var(--rds-spacing-xs) + var(--rds-spacing-sm));
@@ -432,7 +425,6 @@
       .rds-card__edit-controls {
         display: flex;
         align-items: center;
-        // Keep Save/Cancel on the same row as the name field.
         align-self: flex-start;
         gap: var(--rds-spacing-xs);
         margin-left: var(--rds-spacing-sm);
@@ -550,7 +542,6 @@
       align-self: flex-start;
       gap: var(--rds-spacing-xs);
       margin-left: var(--rds-spacing-xs);
-      // Match name input row height so buttons sit beside "Jane Doe".
       min-height: var(--rds-card-action-height);
     }
     
@@ -569,65 +560,16 @@
       }
     }
     
+    // Name and designation inputs share one column; Save/Cancel sit beside the name.
     .rds-card__editable-field--avatar {
-      display: flex;
-      flex-direction: column;
-      gap: var(--rds-spacing-sm);
-      width: 100%;
-      // Same horizontal padding as the title/subtitle input rows.
-      padding: 0 var(--rds-spacing-xs);
-      margin: 0;
-      box-sizing: border-box;
-
-      .rds-card__avatar-name-edit-row,
-      .rds-card__avatar-designation-row {
-        display: flex;
-        align-items: stretch;
-        gap: var(--rds-spacing-sm);
-        width: 100%;
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-
-        > .rds-input {
-          flex: 1 1 auto;
-          min-width: 0;
-          width: auto;
-          margin: 0;
-          box-sizing: border-box;
-        }
-      }
-
-      .rds-card__input--avatar-name,
-      .rds-card__input--avatar-designation {
-        width: 100%;
-        margin: 0;
-        min-width: 0;
-        box-sizing: border-box;
-
-        .MuiInputBase-root {
-          margin: 0;
-          box-sizing: border-box;
-        }
-      }
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: stretch;
     }
 
     .rds-card__edit-actions {
       display: flex;
       gap: var(--rds-spacing-sm);
-      align-items: stretch;
-      align-self: stretch;
-      flex-shrink: 0;
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-
-      &--sizer {
-        visibility: hidden;
-        height: 0;
-        overflow: hidden;
-        pointer-events: none;
-      }
       
       .rds-button {
         font-size: var(--rds-font-size-xs);
@@ -635,13 +577,11 @@
         min-width: var(--rds-card-action-min-width);
         height: 100%;
         min-height: 0;
-        align-self: stretch;
         margin: 0;
         text-transform: uppercase;
         font-weight: var(--rds-font-weight-medium, 500);
         border-radius: var(--rds-border-radius-xs);
         line-height: var(--rds-line-height-compact);
-        box-sizing: border-box;
       }
       
       .rds-card__action-icon {
@@ -710,17 +650,17 @@
     }
   }
   
-  .rds-card__input--avatar-name,
-  .rds-card__input--avatar-designation {
+  .rds-card__input--avatar-name {
     .MuiInputBase-input {
       font-size: var(--rds-font-size-md);
       font-weight: var(--rds-font-weight-semibold, 600);
       color: var(--rds-color-text-primary);
     }
   }
-
+  
   .rds-card__input--avatar-designation {
     .MuiInputBase-input {
+      font-size: var(--rds-font-size-sm);
       font-weight: var(--rds-font-weight-normal, 400);
       color: var(--rds-color-text-secondary);
     }
