@@ -520,7 +520,6 @@
   .MuiSelect-select {
     display: flex;
     align-items: center;
-    min-height: var(--rds-size-26);
     padding-block: 0;
   }
 }
@@ -1435,7 +1434,7 @@ textarea.rtg__editor-input {
   }
 
   .MuiPaginationItem-root.Mui-selected {
-    color: var(--rds-color-white);
+    color: var(--rds-primary-contrast-text);
     background: var(--rds-primary-main);
 
     &:hover {

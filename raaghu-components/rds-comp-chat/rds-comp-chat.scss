@@ -570,10 +570,9 @@
     align-items: center;
     width: 100%;
     border-radius: var(--rds-border-radius-md);
-    padding: var(--rds-spacing-compact) var(--rds-spacing-sm);
+    padding: var(--rds-spacing-micro) var(--rds-spacing-sm);
     box-sizing: border-box;
     gap: var(--rds-spacing-sm);
-    height: var(--rds-size-40);
     min-height: var(--rds-size-40);
     background: var(--rds-color-surface);
     border: var(--rds-border-width-thin) solid var(--rds-color-border-light);
