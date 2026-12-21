@@ -368,11 +368,11 @@
     border: var(--rds-border-width-thin) solid var(--rds-color-outline-variant);
   }
 
-  &__edition-buttons-top {
+  &__edition-buttons-bottom {
     display: flex;
     justify-content: flex-end;
     gap: var(--rds-spacing-md);
-    padding-bottom: var(--rds-spacing-xl);
+    padding-top: var(--rds-spacing-xl);
   }
 
   &__edition-btn-top {
@@ -978,7 +978,7 @@
       right: var(--rds-spacing-neg-17);
   }
 
-.rds-fab-menu__dropdown-container {
+.rds-comp-audio-player__player .rds-fab-menu__dropdown-container {
     margin-right: var(--rds-spacing-neg-80);
   }
 }

@@ -44,6 +44,8 @@ function GridPagerInner({
         <Select
           size="small"
           variant="standard"
+          disableUnderline
+          className="rtg__pager-size"
           value={pageSize}
           onChange={(e) => onChange(1, Number(e.target.value))}
           inputProps={{ 'aria-label': t.rowsPerPage }}

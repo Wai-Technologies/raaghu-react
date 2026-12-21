@@ -141,13 +141,14 @@ const RdsCompChat = ({
   const chatScreenEnabled = chatScreenEnabledProp ?? isChatScreenEnabled;
   const onAddComment = onAddCommentProp ?? handleAddCommentProp;
 
+  const opensOnMobile = window.innerWidth <= 600 && userData.length > 0;
   const [state, setState] = useState({
     isMobile: window.innerWidth <= 600,
     isSmallMobile: window.innerWidth <= 320,
-    showChatWindow: false,
+    showChatWindow: opensOnMobile,
     commentText: "",
     showEmojiPicker: false,
-    selectedIndex: null as number | null,
+    selectedIndex: (opensOnMobile ? 0 : null) as number | null,
     commentList: comments ?? userData[0]?.comments ?? [],
     showCamera: false,
     activeTab: "chat" as "chat" | "media",
@@ -178,13 +179,19 @@ const RdsCompChat = ({
   }, []);
 
   useEffect(() => {
-    const handleResize = () => updateState({
-      isMobile: window.innerWidth <= 600,
-      isSmallMobile: window.innerWidth <= 320,
+    const handleResize = () => setState((prev) => {
+      const isMobile = window.innerWidth <= 600;
+      const enteringMobile = isMobile && !prev.isMobile && Boolean(prev.currentUser);
+      return {
+        ...prev,
+        isMobile,
+        isSmallMobile: window.innerWidth <= 320,
+        ...(enteringMobile ? { showChatWindow: true, selectedIndex: prev.selectedIndex ?? 0 } : {}),
+      };
     });
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, [updateState]);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

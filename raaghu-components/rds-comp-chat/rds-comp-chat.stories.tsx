@@ -16,8 +16,8 @@ const meta: Meta = {
     },
     tags: ["autodocs", 'stable'],
     argTypes: {
-        className: { control: "text", description: "CSS class applied to the chat container." },
-        sx: { control: "object", description: "MUI system styles applied to the chat container." },
+        className: { control: "text", description: "CSS class applied to the chat container.", table: { disable: true } },
+        sx: { control: "object", description: "MUI system styles applied to the chat container.", table: { disable: true } },
         ref: { control: false, description: "React ref to the chat container; assign it in code." },
     },
 } satisfies Meta<typeof RdsCompChat>;
@@ -94,5 +94,5 @@ export const Default: Story = {
     },
 } satisfies Story;
 
-Default.parameters = { controls: { include: ["chatScreenEnabled", "userData", "currentUserCommentBgColor", "currentUserCommentTextColor", "otherUserCommentBgColor", "otherUserCommentTextColor", "className", "sx", "ref"] } };
+Default.parameters = { controls: { include: ["chatScreenEnabled", "userData", "currentUserCommentBgColor", "currentUserCommentTextColor", "otherUserCommentBgColor", "otherUserCommentTextColor", "ref"] } };
 

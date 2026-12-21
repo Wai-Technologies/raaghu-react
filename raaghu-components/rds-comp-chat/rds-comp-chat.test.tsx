@@ -470,46 +470,30 @@ describe('RdsCompChat', () => {
       expect(container.querySelector('.rds-comp-chat--mobile')).toBeInTheDocument();
     });
 
-    it('shows back button on mobile chat window', async () => {
-      global.innerWidth = 500;
-      window.dispatchEvent(new Event('resize'));
-      
+    it('opens on the chat window with a back button on mobile', () => {
       const { container } = render(<RdsCompChat {...defaultProps} />);
-      const userItems = container.querySelectorAll('.rds-comp-chat__user-item');
-      fireEvent.click(userItems[0]);
-      
-      await waitFor(() => {
-        const backBtn = container.querySelector('.rds-comp-chat__back-btn');
-        expect(backBtn).toBeInTheDocument();
-      });
-    });
-
-    it('hides user list and shows chat on mobile when user is selected', async () => {
-      global.innerWidth = 500;
-      window.dispatchEvent(new Event('resize'));
-      
-      const { container } = render(<RdsCompChat {...defaultProps} />);
-      const userItems = container.querySelectorAll('.rds-comp-chat__user-item');
-      fireEvent.click(userItems[0]);
-      
-      await waitFor(() => {
-        expect(container.querySelector('.rds-comp-chat__window')).toBeInTheDocument();
-      });
+      expect(container.querySelector('.rds-comp-chat__window')).toBeInTheDocument();
+      expect(container.querySelector('.rds-comp-chat__back-btn')).toBeInTheDocument();
+      expect(container.querySelector('.rds-comp-chat__user-item')).not.toBeInTheDocument();
     });
 
     it('goes back to user list when back button is clicked', async () => {
-      global.innerWidth = 500;
-      window.dispatchEvent(new Event('resize'));
-      
       const { container } = render(<RdsCompChat {...defaultProps} />);
-      const userItems = container.querySelectorAll('.rds-comp-chat__user-item');
-      fireEvent.click(userItems[0]);
-      
-      const backBtn = container.querySelector('.rds-comp-chat__back-btn') as HTMLElement;
-      fireEvent.click(backBtn);
-      
+      fireEvent.click(container.querySelector('.rds-comp-chat__back-btn') as HTMLElement);
+
       await waitFor(() => {
-        expect(container.querySelector('.rds-comp-chat__screen')).toBeInTheDocument();
+        expect(container.querySelectorAll('.rds-comp-chat__user-item').length).toBeGreaterThan(0);
+      });
+    });
+
+    it('shows the chat again on mobile when a user is selected from the list', async () => {
+      const { container } = render(<RdsCompChat {...defaultProps} />);
+      fireEvent.click(container.querySelector('.rds-comp-chat__back-btn') as HTMLElement);
+      fireEvent.click(container.querySelectorAll('.rds-comp-chat__user-item')[1]);
+
+      await waitFor(() => {
+        expect(container.querySelector('.rds-comp-chat__window')).toBeInTheDocument();
+        expect(container.querySelector('.rds-comp-chat__back-btn')).toBeInTheDocument();
       });
     });
   });
