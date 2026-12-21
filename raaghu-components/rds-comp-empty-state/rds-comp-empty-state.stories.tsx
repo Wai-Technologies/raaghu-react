@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import RdsCompEmptyState from "./rds-comp-empty-state";
+import { lottieAnimationRenderer } from "./lottie-animation-renderer";
 import { expect } from 'storybook/test';
 
 
@@ -44,6 +45,7 @@ const meta: Meta<typeof RdsCompEmptyState> = {
     image: { control: false, table: { disable: true } },
     action: { control: false, table: { disable: true } },
     titleComponent: { control: false, table: { disable: true } },
+    animationRenderer: { control: false, table: { disable: true } },
     className: {
       table: { disable: true },
     },
@@ -70,6 +72,7 @@ export const Animated: Story = {
     ...Default.args,
     variant: "illustration",
     animated: true,
+    animationRenderer: lottieAnimationRenderer,
   },
   argTypes: {
     variant: {

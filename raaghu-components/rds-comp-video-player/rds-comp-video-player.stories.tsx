@@ -85,7 +85,7 @@ export const Default: Story = {
         controls: true,
         volume: 0.8,
         disabled: false,
-        src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        src: "/assets/sample-video.mp4",
     },
     play: async ({ canvasElement }) => {
         await expect(canvasElement.firstChild).toBeTruthy();
