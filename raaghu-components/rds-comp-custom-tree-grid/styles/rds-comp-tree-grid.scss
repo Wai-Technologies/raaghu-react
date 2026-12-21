@@ -514,6 +514,17 @@
   color: var(--rtg-muted);
 }
 
+.rtg__pager-size {
+  font-size: var(--rds-font-size-sm);
+
+  .MuiSelect-select {
+    display: flex;
+    align-items: center;
+    min-height: var(--rds-size-26);
+    padding-block: 0;
+  }
+}
+
 .rtg__visually-hidden {
   position: absolute;
   width: 1px;
@@ -1424,7 +1435,7 @@ textarea.rtg__editor-input {
   }
 
   .MuiPaginationItem-root.Mui-selected {
-    color: var(--rds-primary-contrast-text);
+    color: var(--rds-color-white);
     background: var(--rds-primary-main);
 
     &:hover {
