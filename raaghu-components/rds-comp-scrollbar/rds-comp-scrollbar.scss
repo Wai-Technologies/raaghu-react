@@ -142,6 +142,11 @@
   &:focus {
     outline: none;
   }
+
+  &:focus-visible {
+    outline: var(--rds-focus-ring);
+    outline-offset: calc(-1 * var(--rds-focus-ring-width));
+  }
   
   svg {
     width: var(--rds-font-size-xs);
