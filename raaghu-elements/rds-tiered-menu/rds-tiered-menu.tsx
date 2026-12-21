@@ -65,6 +65,7 @@ function Submenu({
   onSub,
   af,
   sig,
+  dis,
 }: {
   items: RdsTieredMenuItem[];
   lv: number;
@@ -77,6 +78,7 @@ function Submenu({
   onSub?: (open: boolean) => void;
   af?: boolean;
   sig: number;
+  dis?: boolean;
 }) {
   const [sub, setSub] = useState(Z);
   const [pos, setPos] = useState<{ top?: string; bottom?: string; left?: string }>();
@@ -154,7 +156,7 @@ function Submenu({
             role="none"
             className={`${B}__item-wrapper`}
             onMouseEnter={() => {
-              if (!item.disabled && hs) setSub((s) => ({ i, p: s.p && s.i === i, f: false }));
+              if (!dis && !item.disabled && hs) setSub((s) => ({ i, p: s.p && s.i === i, f: false }));
               else if (!hs && !sub.p) close();
             }}
             onMouseLeave={() => { if (isOpen && !sub.p) close(); }}
@@ -163,7 +165,7 @@ function Submenu({
               ref={(el) => { refs.current[i] = el; }}
               type="button"
               role="menuitem"
-              disabled={item.disabled}
+              disabled={dis || item.disabled}
               aria-haspopup={hs ? 'menu' : undefined}
               aria-expanded={hs ? isOpen : undefined}
               className={clsx(`${B}__item`, isOpen && `${B}__item--active`)}
@@ -188,6 +190,7 @@ function Submenu({
                 onAll={onAll}
                 af={sub.f}
                 sig={sig}
+                dis={dis}
               />
             )}
           </li>
@@ -217,7 +220,7 @@ const RdsTieredMenu = ({
   const [uOpen, setUOpen] = useState(defaultOpen);
   const [subOpen, setSubOpen] = useState(false);
   const [sig, setSig] = useState(0);
-  const open = ctrlOpen ?? uOpen;
+  const open = !disabled && (ctrlOpen ?? uOpen);
   const rootRef = useRef<HTMLDivElement>(null);
   const trigRef = useRef<HTMLDivElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
@@ -263,6 +266,7 @@ const RdsTieredMenu = ({
       onSub={setSubOpen}
       af={popup && open}
       sig={sig}
+      dis={disabled}
     />
   );
 
