@@ -3,10 +3,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--rds-spacing-xs);
-  &::before {
-    margin-inline-end: calc(-1 * var(--rds-spacing-xs));
-  }
+  gap: var(--rds-spacing-sm);
   padding: var(--rds-spacing-sm) var(--rds-spacing-md);
   border-radius: var(--rds-border-radius-sm);
   font-family: var(--rds-font-family-base);
@@ -85,6 +82,7 @@
 
   &__loading {
     pointer-events: none;
+    gap: var(--rds-spacing-xs);
 
     // MUI uses an absolutely positioned spinner plus an invisible 1em
     // startIcon placeholder, which leaves a large empty band before the label.
@@ -282,10 +280,9 @@
   }
 }
 
-.rds-button .MuiButton-startIcon,
+.rds-button:not(.rds-button__loading) .MuiButton-startIcon,
 .rds-button .MuiButton-endIcon {
   margin: 0;
-  margin-inline: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -293,8 +290,7 @@
 
 .rds-button--layout-icon-text {
   gap: var(--rds-spacing-xs);
-  padding-block: var(--rds-spacing-xs);
-  padding-inline: var(--rds-spacing-sm);
+  padding: var(--rds-spacing-xs) var(--rds-spacing-sm);
 }
 
 .rds-button--has-icon .rds-button__icon {
