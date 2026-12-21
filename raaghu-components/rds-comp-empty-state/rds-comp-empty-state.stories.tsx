@@ -12,6 +12,9 @@ const meta: Meta<typeof RdsCompEmptyState> = {
     layout: "padded",
   },
   tags: ["autodocs", 'stable'],
+  args: {
+    animationRenderer: lottieAnimationRenderer,
+  },
   argTypes: {
     variant: {
       control: { type: "select" },
