@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 import RdsCompAudioPlayer from './rds-comp-audio-player';
 
 const meta: Meta<typeof RdsCompAudioPlayer> = {
@@ -23,6 +23,15 @@ const meta: Meta<typeof RdsCompAudioPlayer> = {
                 description: 'Select the audio player type',
             },
             variant: { table: { disable: true } },
+            exportItems: { control: 'object', description: 'Items of the export menu.' },
+            moreItems: { control: 'object', description: 'Items of the "more options" menu.' },
+            onSelect: { table: { disable: true } },
+            onCancel: { table: { disable: true } },
+            onSave: { table: { disable: true } },
+            onTrim: { table: { disable: true } },
+            onDelete: { table: { disable: true } },
+            id: { table: { disable: true } },
+            sx: { table: { disable: true } },
     },
 } satisfies Meta<typeof RdsCompAudioPlayer>;
 
@@ -37,6 +46,21 @@ export const Default: Story = {
         showVolume: true,
         showExport: true,
         showMoreOptions: true,
+        exportItems: [
+            { key: 'audio', label: 'Audio', icon: 'download' },
+            { key: 'transcript', label: 'Transcript', icon: 'download' },
+            { key: 'summary', label: 'Summary', icon: 'download' },
+            { key: 'mind-map', label: 'Mind map', icon: 'download' },
+        ],
+        moreItems: [
+            { key: 'refresh', label: 'Refresh', icon: 'refresh' },
+            { key: 'delete', label: 'Delete', icon: 'delete' },
+        ],
+        onSelect: fn(),
+        onCancel: fn(),
+        onSave: fn(),
+        onTrim: fn(),
+        onDelete: fn(),
     }
     ,
     play: async ({ canvasElement }) => {

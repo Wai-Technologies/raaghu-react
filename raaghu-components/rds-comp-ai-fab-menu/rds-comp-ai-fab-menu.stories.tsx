@@ -22,6 +22,7 @@ const meta: Meta = {
         sx: {
             control: 'object',
             description: 'MUI system styles applied to the menu root.',
+            table: { disable: true },
         },
         color: {
             options: [
@@ -79,4 +80,4 @@ export const Default: Story = {
         await expect(canvasElement.firstChild).toBeTruthy();
     },
 } satisfies Story;
-Default.parameters = { controls: { include: ['color', 'icon', 'size', 'variant', 'placement', 'items', 'sx'] } };
+Default.parameters = { controls: { include: ['color', 'icon', 'size', 'variant', 'placement', 'items'] } };

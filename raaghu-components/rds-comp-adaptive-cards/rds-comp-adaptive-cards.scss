@@ -1480,6 +1480,21 @@
   padding: var(--rds-spacing-none, 0) var(--rds-spacing-md) var(--rds-spacing-md) var(--rds-spacing-md);
 }
 
+.rds-adaptive-cards__actions--activity-update.MuiCardActions-root {
+  flex-wrap: nowrap;
+  gap: var(--rds-spacing-sm);
+  margin-right: 0;
+  padding: 0 var(--rds-spacing-md);
+}
+
+.rds-adaptive-cards__actions--activity-update.MuiCardActions-root > .MuiButton-root {
+  flex: 1 1 50%;
+  min-width: 0;
+  margin: 0;
+  height: var(--rds-size-40);
+  min-height: var(--rds-size-40);
+}
+
 .rds-adaptive-cards__actions--input-form.MuiCardActions-root .rds-adaptive-cards__action-btn--input-form-button {
   width: 100%;
   max-width: 100%;
@@ -1636,7 +1651,7 @@
 
   .rds-adaptive-cards__actions--input-form,
   .rds-adaptive-cards__actions--input-form.MuiCardActions-root {
-    padding: var(--rds-spacing-none, 0) var(--rds-spacing-sm) var(--rds-spacing-sm) var(--rds-spacing-sm) ;
+    padding: var(--rds-spacing-none, 0) var(--rds-spacing-md) var(--rds-spacing-sm) var(--rds-spacing-md) ;
   }
 
   .rds-adaptive-cards__actions--restaurant-order,

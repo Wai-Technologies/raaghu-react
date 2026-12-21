@@ -546,6 +546,16 @@
   }
 }
 
+.rtg__pager-size {
+  font-size: var(--rds-font-size-sm);
+
+  .MuiSelect-select {
+    display: flex;
+    align-items: center;
+    padding-block: 0;
+  }
+}
+
 .rtg__visually-hidden {
   position: absolute;
   width: 1px;

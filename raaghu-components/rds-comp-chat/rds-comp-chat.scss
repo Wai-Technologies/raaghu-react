@@ -542,7 +542,7 @@
     width: 100%;
     max-width: 100%;
     display: block;
-    min-height: var(--rds-size-44); 
+    min-height: var(--rds-size-40); 
 
 
     input,
@@ -570,10 +570,10 @@
     align-items: center;
     width: 100%;
     border-radius: var(--rds-border-radius-md);
-    padding: var(--rds-spacing-compact) var(--rds-spacing-sm);
+    padding: var(--rds-spacing-micro) var(--rds-spacing-sm);
     box-sizing: border-box;
     gap: var(--rds-spacing-sm);
-    min-height: var(--rds-size-44);
+    min-height: var(--rds-size-40);
     background: var(--rds-color-surface);
     border: var(--rds-border-width-thin) solid var(--rds-color-border-light);
   }
@@ -817,7 +817,7 @@
     }
     
     &__input-wrapper {
-      min-height: var(--rds-size-36);
+      min-height: var(--rds-size-40);
       padding: var(--rds-spacing-xxs) var(--rds-spacing-xs);
     }
   }
@@ -830,7 +830,7 @@
     }
     
     &__input-wrapper {
-      min-height: var(--rds-chat-dim-4);
+      min-height: var(--rds-size-40);
       padding: var(--rds-spacing-xxs) var(--rds-spacing-xs);
     }
   }
