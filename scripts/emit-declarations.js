@@ -34,7 +34,7 @@ let tscCode = 0;
 for (const project of ['tsconfig.json', 'tsconfig.app.json']) {
   const result = spawnSync(
     process.execPath,
-    ['--max-old-space-size=6144', tscBin, '--project', project, ...declarationFlags],
+    ['--max-old-space-size=4096', tscBin, '--project', project, ...declarationFlags],
     { stdio: 'inherit' }
   );
   if (result.error) {
