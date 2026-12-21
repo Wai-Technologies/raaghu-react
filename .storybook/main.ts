@@ -12,7 +12,7 @@ const config: StorybookConfig = {
     '../stories/Introduction.mdx',
     '../stories/**/*.mdx',
     "../raaghu-elements/**/*.stories.@(js|jsx|ts|tsx)",
-    "../raaghu-components/!(rds-comp-grid|rds-comp-tree-structure|rds-comp-date-and-time-picker)/**/*.stories.@(js|jsx|ts|tsx)",
+    "../raaghu-components/!(rds-comp-grid|rds-comp-tree-structure|rds-comp-date-and-time-picker|rds-comp-custom-tree-grid)/**/*.stories.@(js|jsx|ts|tsx)",
     "../raaghu-layouts/**/*.stories.@(js|jsx|ts|tsx)",
   ],
   addons: [

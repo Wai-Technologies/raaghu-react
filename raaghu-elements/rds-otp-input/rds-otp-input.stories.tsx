@@ -21,7 +21,7 @@ const meta: Meta<typeof RdsOtpInput> = {
     helperText: { control: 'text', description: 'Message below the boxes' },
     label: { control: 'text', description: 'Text above the boxes; names the group' },
     autoFocus: { control: 'boolean', description: 'Focuses the first box on mount' },
-    size: { control: 'select', options: ['small', 'medium', 'large'] },
+    size: { control: false, table: { disable: true } },
     value: { control: false, table: { disable: true } },
     defaultValue: { control: false, table: { disable: true } },
     onChange: { control: false, table: { disable: true } },

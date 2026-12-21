@@ -11,8 +11,8 @@ const meta: Meta<typeof RdsCompAiTypingSection> = {
 	},
 	tags: ['autodocs', 'stable'],
 	argTypes: {
-		className: { control: "text", description: "CSS class applied to the typing section container." },
-		sx: { control: "object", description: "MUI system styles applied to the typing section container." },
+		className: { control: "text", description: "CSS class applied to the typing section container.", table: { disable: true } },
+		sx: { control: "object", description: "MUI system styles applied to the typing section container.", table: { disable: true } },
 		ref: { control: false, description: "React ref to the typing section container; assign it in code." },
 	},
 };
@@ -33,4 +33,4 @@ export const Default: Story = {
         autocompleteOptions: [{ label: "Raaghu", value: 1 }],
     }
 } satisfies Story;
-Default.parameters = { controls: { include: ['placeholder', 'className', 'sx', 'ref'] } };
+Default.parameters = { controls: { include: ['placeholder', 'ref'] } };

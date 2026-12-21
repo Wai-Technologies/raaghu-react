@@ -15,10 +15,10 @@ const meta: Meta = {
   tags: ["autodocs", 'stable'],
   argTypes: {
     title: { control: "text", description: "Title shown in the chat header." },
-    className: { control: "text", description: "CSS class applied to the chat container." },
-    sx: { control: "object", description: "MUI system styles applied to the chat container." },
+    className: { control: "text", description: "CSS class applied to the chat container.", table: { disable: true } },
+    sx: { control: "object", description: "MUI system styles applied to the chat container.", table: { disable: true } },
     ref: { control: false, description: "React ref to the chat container; assign it in code." },
-    slotProps: { control: "object", description: "Props passed to inner slots; `typingSection` reaches the prompt input." },
+    slotProps: { control: "object", description: "Props passed to inner slots; `typingSection` reaches the prompt input.", table: { disable: true } },
   },
 } satisfies Meta<typeof RdsCompAiChatBot>;
 

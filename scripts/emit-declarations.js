@@ -28,9 +28,15 @@ const declarationFlags = [
   '--rootDir', '.',
   '--noEmitOnError', 'false',
 ];
+
+const tscBin = require.resolve('typescript/lib/tsc.js');
 let tscCode = 0;
 for (const project of ['tsconfig.json', 'tsconfig.app.json']) {
-  const result = spawnSync('tsc', ['--project', project, ...declarationFlags], { stdio: 'inherit', shell: true });
+  const result = spawnSync(
+    process.execPath,
+    ['--max-old-space-size=4096', tscBin, '--project', project, ...declarationFlags],
+    { stdio: 'inherit' }
+  );
   if (result.error) {
     console.error('Failed to run tsc:', result.error.message);
     process.exit(1);
