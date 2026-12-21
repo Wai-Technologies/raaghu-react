@@ -95,6 +95,11 @@
       transform: scale(1.05);
       box-shadow: var(--rds-elevation-2);
     }
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
   }
 
   &__skin-tone-inline {
@@ -147,6 +152,11 @@
         transform: scale(1.08);
         box-shadow: var(--rds-elevation-2);
       }
+
+      &:focus-visible {
+        outline: var(--rds-focus-ring);
+        outline-offset: var(--rds-focus-ring-offset);
+      }
     }
   }
 
@@ -182,7 +192,7 @@
       overflow-x: auto;
       scrollbar-width: none;
       -ms-overflow-style: none;
-      padding: var(--rds-spacing-xs) 0;
+      padding: var(--rds-spacing-xs);
       
       &::-webkit-scrollbar {
         display: none;
@@ -215,6 +225,11 @@
 
     &:hover {
       background-color: var(--rds-background-neutral-50);
+    }
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
     }
 
     &.rds-emoji-generator__category-chip--selected,

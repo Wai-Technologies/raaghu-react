@@ -300,6 +300,11 @@
     transition: color var(--rds-transition-base);
     position: relative;
     background-clip: padding-box;
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: calc(-1 * var(--rds-focus-ring-width));
+    }
     
     &--active {
       color: var(--rds-color-primary);

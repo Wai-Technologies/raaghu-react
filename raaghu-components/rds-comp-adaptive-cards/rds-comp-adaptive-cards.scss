@@ -686,10 +686,9 @@
   border: var(--rds-border-width-emphasis) solid var(--rds-border-light);
   box-sizing: border-box;
   
-  &:focus,
-  &:active {
-    outline: none;
-    border-color: var(--rds-border-light) ;
+  &:focus-visible {
+    outline: var(--rds-focus-ring);
+    outline-offset: calc(-1 * var(--rds-focus-ring-width));
     box-shadow: none;
   }
 }
@@ -1546,7 +1545,7 @@
 .rds-adaptive-cards__input-error {
   border-color: var(--rds-error-main) ;
   border-width: var(--rds-adaptive-cards-border-width);
-  &:focus {
+  &:focus-visible {
     outline-color: var(--rds-error-main) ;
     box-shadow: var(--rds-adaptive-cards-error-ring);
   }

@@ -202,7 +202,7 @@ Total: 1364 variables.
 | `--rds-color-on-info-container` | `var(--rds-info-dark)` | — |
 | `--rds-color-on-light` | `#212121` | same |
 | `--rds-color-on-primary` | `var(--rds-primary-contrast-text)` | `#212121` |
-| `--rds-color-on-primary-container` | `var(--rds-primary-dark)` | `var(--rds-primary-light)` |
+| `--rds-color-on-primary-container` | `color-mix(in srgb, var(--rds-primary-dark) 70%, var(--rds-color-black))` | `var(--rds-primary-light)` |
 | `--rds-color-on-primary-soft` | `#ffffff` | same |
 | `--rds-color-on-secondary` | `#ffffff` | same |
 | `--rds-color-on-secondary-container` | `#ffffff` | same |
@@ -248,7 +248,7 @@ Total: 1364 variables.
 | `--rds-color-primary-overlay-strong` | `color-mix(in srgb, var(--rds-primary-main) 20%, transparent)` | same |
 | `--rds-color-primary-pressed` | `var(--rds-primary-dark)` | same |
 | `--rds-color-primary-pressed-light` | `#bbdefb` | `#1565c0` |
-| `--rds-color-primary-rgb` | `60,152,255` | same |
+| `--rds-color-primary-rgb` | `40,114,220` | `60,152,255` |
 | `--rds-color-purple-dark` | `#530054` | same |
 | `--rds-color-purple-light` | `#F8A4FF` | same |
 | `--rds-color-red-600` | `#e53935` | `#ef5350` |
@@ -322,7 +322,7 @@ Total: 1364 variables.
 | `--rds-error-contrast-text` | `#ffffff` | same |
 | `--rds-error-dark` | `#930011` | `#ef5350` |
 | `--rds-error-light` | `#ffcdd2` | same |
-| `--rds-error-main` | `#BD0D1D` | same |
+| `--rds-error-main` | `#BD0D1D` | `#FF544F` |
 | `--rds-error-rgb` | `189,13,29` | same |
 
 ## font-family
@@ -462,15 +462,15 @@ Total: 1364 variables.
 | `--rds-primary-contrast-text` | `#ffffff` | `#212121` |
 | `--rds-primary-dark` | `#1e88e5` | `#42a5f5` |
 | `--rds-primary-light` | `#bbdefb` | same |
-| `--rds-primary-main` | `#3C98FF` | same |
-| `--rds-primary-rgb` | `60,152,255` | same |
+| `--rds-primary-main` | `#2872DC` | `#3C98FF` |
+| `--rds-primary-rgb` | `40,114,220` | `60,152,255` |
 
 ## secondary
 
 | Token | Light | Dark |
 |---|---|---|
 | `--rds-secondary-alpha-10` | `color-mix(in srgb, var(--rds-secondary-main) 10%, transparent)` | — |
-| `--rds-secondary-contrast-text` | `#ffffff` | `#212121` |
+| `--rds-secondary-contrast-text` | `#ffffff` | same |
 | `--rds-secondary-dark` | `#1827BB` | same |
 | `--rds-secondary-light` | `#C8CCFA` | same |
 | `--rds-secondary-main` | `#2534E9` | same |
@@ -1137,7 +1137,7 @@ Total: 1364 variables.
 | `--rds-file-uploader-upload-padding-y` | `4px` | same |
 | `--rds-filter-button-header-title-line-height` | `22px` | same |
 | `--rds-focus-color` | `var(--rds-primary-main)` | same |
-| `--rds-focus-ring` | `2px solid var(--rds-primary-main)` | — |
+| `--rds-focus-ring` | `2px solid var(--rds-primary-main)` | same |
 | `--rds-focus-ring-offset` | `2px` | same |
 | `--rds-focus-ring-width` | `2px` | same |
 | `--rds-football-logo-size-mobile` | `72px` | same |
