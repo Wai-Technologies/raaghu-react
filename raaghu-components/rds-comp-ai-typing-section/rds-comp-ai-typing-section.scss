@@ -8,7 +8,6 @@
   --ai-typing-autocomplete-max-width: var(--rds-ai-typing-autocomplete-max-width);
   --ai-typing-action-button-min-width: var(--rds-ai-typing-action-button-min-width);
   --ai-typing-toolbar-control-height: var(--rds-ai-typing-toolbar-control-height);
-  --ai-typing-fab-left-offset: var(--rds-ai-typing-fab-left-offset);
   --ai-typing-margin-right: var(--rds-ai-typing-action-button-margin-right);
 
   &__input-wrapper {
@@ -121,12 +120,23 @@
     }
   }
 
-  @media (max-width: 375px) {
-    &__attach {
-      .rds-fab-menu__dropdown-container--open {
-        right: auto;
-        left: var(--ai-typing-fab-left-offset);
-      }
+  &__actions--mobile &__attach {
+    position: static;
+
+    .rds-fab-menu {
+      position: static;
+    }
+
+    .rds-fab-menu__dropdown-container {
+      left: 0;
+      right: 0;
+      margin-inline: auto;
+      width: min(var(--rds-ai-attachment-min-width), 100%);
+      min-width: 0;
+    }
+
+    .rds-fab-menu__dropdown {
+      --rds-ai-attachment-min-width: 100%;
     }
   }
 
