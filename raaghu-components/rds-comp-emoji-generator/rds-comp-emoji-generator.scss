@@ -97,7 +97,7 @@
     }
 
     &:focus-visible {
-      outline: var(--rds-focus-ring-width) solid var(--rds-focus-color);
+      outline: var(--rds-focus-ring);
       outline-offset: var(--rds-focus-ring-offset);
     }
   }
@@ -154,7 +154,7 @@
       }
 
       &:focus-visible {
-        outline: var(--rds-focus-ring-width) solid var(--rds-focus-color);
+        outline: var(--rds-focus-ring);
         outline-offset: var(--rds-focus-ring-offset);
       }
     }
@@ -228,7 +228,7 @@
     }
 
     &:focus-visible {
-      outline: var(--rds-focus-ring-width) solid var(--rds-focus-color);
+      outline: var(--rds-focus-ring);
       outline-offset: var(--rds-focus-ring-offset);
     }
 

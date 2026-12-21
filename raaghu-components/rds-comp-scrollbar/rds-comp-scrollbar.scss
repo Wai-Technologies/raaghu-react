@@ -144,7 +144,7 @@
   }
 
   &:focus-visible {
-    outline: var(--rds-focus-ring-width) solid var(--rds-focus-color);
+    outline: var(--rds-focus-ring);
     outline-offset: calc(-1 * var(--rds-focus-ring-width));
   }
   

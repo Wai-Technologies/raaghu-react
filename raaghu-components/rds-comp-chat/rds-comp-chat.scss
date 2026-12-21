@@ -798,7 +798,7 @@
       }
 
       &:focus-visible {
-        outline: var(--rds-focus-ring-width) solid var(--rds-focus-color);
+        outline: var(--rds-focus-ring);
         outline-offset: calc(-1 * var(--rds-focus-ring-width));
       }
       
@@ -882,19 +882,23 @@
       cursor: pointer;
       user-select: none;
 
-      &:focus:not(.active),
-      &:focus-visible:not(.active),
+      &:focus:not(:focus-visible):not(.active),
       &:active:not(.active) {
         outline: none;
         box-shadow: none;
         border-color: transparent;
       }
 
-      &.active:focus,
-      &.active:focus-visible {
+      &.active:focus:not(:focus-visible) {
         outline: none;
         box-shadow: none;
         border-bottom: var(--rds-border-width-medium) solid var(--rds-color-primary);
+      }
+
+      &:focus-visible {
+        outline: var(--rds-focus-ring);
+        outline-offset: calc(-1 * var(--rds-focus-ring-width));
+        box-shadow: none;
       }
     }
   }
