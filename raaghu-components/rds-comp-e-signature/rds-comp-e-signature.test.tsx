@@ -75,12 +75,13 @@ jest.mock('./rds-comp-e-signature-modes', () => ({
       <button onClick={() => onSignatureChange?.('uploadedFile')}>Upload</button>
     </div>
   ),
-  RdsESignatureChoose: ({ type, disabled, predefinedSignatures, onSignatureChange }: any) => (
+  RdsESignatureChoose: ({ type, disabled, predefinedSignatures, onSignatureChange, onCreateCustom }: any) => (
     <div data-testid="e-signature-choose">
       <span>{type}</span>
       <span>{disabled ? 'disabled' : 'enabled'}</span>
       <span data-testid="signature-count">{predefinedSignatures?.length || 0}</span>
       <button onClick={() => onSignatureChange?.(predefinedSignatures?.[0])}>Choose</button>
+      {onCreateCustom && <button onClick={onCreateCustom}>Create your own signature</button>}
     </div>
   ),
 }));
@@ -636,6 +637,27 @@ describe('RdsCompESignature', () => {
       rerender(<RdsESignatureChoose type="fullname" disabled={false} predefinedSignatures={sigs} onCreateCustom={onCreateCustom} />);
       fireEvent.keyDown(screen.getByRole('button', { name: /Create your own signature/ }), { key: 'Enter' });
       expect(onCreateCustom).toHaveBeenCalledTimes(1);
+    });
+
+    it('"Create your own signature" switches to draw mode when no onCreateCustom is given', () => {
+      render(<RdsCompESignature mode="choose" predefinedSignatures={sigs} />);
+      fireEvent.click(screen.getByRole('button', { name: /Create your own signature/ }));
+      expect(screen.getByRole('img', { name: 'Signature drawing area' })).toBeInTheDocument();
+      expect(screen.getByText('Draw Signature', { selector: 'h6' })).toBeInTheDocument();
+      expect(screen.queryByLabelText('Type to sign')).not.toBeInTheDocument();
+    });
+
+    it('"Create your own signature" calls onCreateCustom instead of switching mode', () => {
+      const onCreateCustom = jest.fn();
+      render(<RdsCompESignature mode="choose" predefinedSignatures={sigs} onCreateCustom={onCreateCustom} />);
+      fireEvent.click(screen.getByRole('button', { name: /Create your own signature/ }));
+      expect(onCreateCustom).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole('img', { name: 'Signature drawing area' })).not.toBeInTheDocument();
+    });
+
+    it('"Create your own signature" is not actionable when disabled', () => {
+      render(<RdsCompESignature mode="choose" disabled predefinedSignatures={sigs} />);
+      expect(screen.queryByRole('button', { name: /Create your own signature/ })).not.toBeInTheDocument();
     });
 
     it('G5-018: required={false} hides the asterisk', () => {
