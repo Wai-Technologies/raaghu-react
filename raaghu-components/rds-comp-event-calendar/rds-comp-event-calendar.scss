@@ -150,6 +150,7 @@
     padding: 0 var(--rds-spacing-xs);
     border: 0;
     border-radius: var(--rds-border-radius-full);
+    white-space: nowrap;
     background: transparent;
     cursor: pointer;
     font-weight: var(--rds-font-weight-medium);
@@ -173,7 +174,8 @@
     justify-self: center;
     margin: var(--rds-spacing-xs);
 
-    &--outside {
+    // `:is(button)` outranks the root `button { color: inherit }` reset.
+    &--outside:is(button):not([aria-current]) {
       color: var(--rds-color-text-disabled);
     }
 

@@ -455,6 +455,11 @@
       }
     }
   }
+
+  .rds-emoji-generator--quick {
+    width: fit-content;
+    max-width: 100%;
+  }
 }
 
 @media (prefers-contrast: high) {
