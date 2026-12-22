@@ -82,6 +82,17 @@
 
   &__loading {
     pointer-events: none;
+    gap: var(--rds-spacing-xs);
+
+    // Spinner stays in flow; the empty startIcon placeholder is removed.
+    .MuiButton-loadingIndicator {
+      position: relative;
+      inset: auto;
+    }
+
+    .MuiButton-startIcon {
+      display: none;
+    }
 
     &.Mui-disabled {
       opacity: 1;
@@ -259,7 +270,7 @@
   }
 }
 
-.rds-button .MuiButton-startIcon,
+.rds-button:not(.rds-button__loading) .MuiButton-startIcon,
 .rds-button .MuiButton-endIcon {
   margin: 0;
   display: inline-flex;
