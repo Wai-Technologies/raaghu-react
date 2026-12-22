@@ -18,12 +18,30 @@ const meta = {
     },
     tags: ['autodocs', 'stable'],
     argTypes: {
-        className: { control: 'text', description: 'CSS class applied to the map root.' },
-        sx: { control: 'object', description: 'MUI system styles applied to the map root.' },
+        className: { control: 'text', description: 'CSS class applied to the map root.', table: { disable: true } },
+        sx: { control: 'object', description: 'MUI system styles applied to the map root.', table: { disable: true } },
         ref: { control: false, description: 'React ref to the map root; assign it in code.' },
         title: {
             control: { type: 'text' },
             description: 'Title text displayed above the map',
+        },
+        header: {
+            control: false,
+            description: 'Rich heading node; wins over `title`. Pass it in code.',
+            table: { disable: true },
+        },
+        highlightedCountries: {
+            control: 'object',
+            description: 'Country codes filled with the info colour, e.g. `["in", "us"]`.',
+            if: { arg: 'variant', neq: 'heatmap' },
+        },
+        valueSuffix: {
+            control: 'text',
+            description: 'Text appended to values in the tooltip and legend, e.g. ` people`.',
+        },
+        ariaLabel: {
+            control: 'text',
+            description: 'Accessible name for the map; falls back to `title`.',
         },
         variant: {
             control: { type: 'select' },
@@ -54,6 +72,9 @@ export const Default: Story = {
         title: 'Map',
         color: '#A478E6',
         variant: 'default',
+        highlightedCountries: [],
+        valueSuffix: '',
+        ariaLabel: '',
         data: [
             { country: 'cn', value: 1389618778 },
             { country: 'in', value: 1311559204 },

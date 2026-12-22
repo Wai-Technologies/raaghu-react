@@ -45,10 +45,6 @@ const meta = {
     layout: 'padded',
     controls: {
       include: [
-        'value',
-        'defaultValue',
-        'onChange',
-        'itemTemplate',
         'sourceHeader',
         'targetHeader',
         'filter',
@@ -57,9 +53,6 @@ const meta = {
         'dragDrop',
         'disabled',
         'size',
-        'className',
-        'sx',
-        'ref',
       ],
     },
     docs: {

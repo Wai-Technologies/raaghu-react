@@ -1,6 +1,6 @@
 import RdsCompProductTour from "./rds-comp-product-tour";
 import { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 
 const meta: Meta = {
     title: "Components/Product Tour",
@@ -11,9 +11,40 @@ const meta: Meta = {
     },
     tags: ["autodocs", 'stable'],
     argTypes: {
-        className: { control: 'text', description: 'CSS class applied to the product tour root.' },
-        sx: { control: 'object', description: 'MUI system styles applied to the product tour root.' },
+        className: { control: 'text', description: 'CSS class applied to the product tour root.', table: { disable: true } },
+        sx: { control: 'object', description: 'MUI system styles applied to the product tour root.', table: { disable: true } },
         ref: { control: false, description: 'React ref to the product tour root; assign it in code.' },
+        badge: {
+            control: 'text',
+            description: 'Badge shown next to the heading in the Form variant.',
+            if: { arg: 'variant', eq: 'Form' },
+        },
+        imageSrc: {
+            control: 'text',
+            description: 'Image or GIF shown in the GIF variant.',
+            if: { arg: 'variant', eq: 'GIF' },
+        },
+        subtitle: {
+            control: 'text',
+            description: 'Subtitle shown in the Form variant.',
+            if: { arg: 'variant', eq: 'Form' },
+        },
+        items: {
+            control: 'object',
+            description: 'Tab titles shown in the Form variant.',
+            if: { arg: 'variant', eq: 'Form' },
+        },
+        controls: {
+            control: false,
+            description: 'Per-control visibility; overrides the Show toggles. Pass it in code.',
+            table: { disable: true },
+        },
+        open: { control: false, table: { disable: true } },
+        defaultOpen: { control: false, table: { disable: true } },
+        onNext: { table: { disable: true } },
+        onBack: { table: { disable: true } },
+        onSkip: { table: { disable: true } },
+        onClose: { table: { disable: true } },
         variant: {
             options: ["Image", "Carousel", "Form", "GIF"],
             control: { type: "select" },
@@ -42,6 +73,7 @@ const meta: Meta = {
         showVisualPlaceholder: {
             name: "Show Visual Placeholder Button",
             control: { type: "boolean" },
+            if: { arg: 'variant', neq: 'Form' },
         },
     },
 } satisfies Meta<typeof RdsCompProductTour>;
@@ -62,6 +94,12 @@ export const Default: Story = {
         showSecondaryButton: true,
         showTertiaryButton: true,
         showVisualPlaceholder: true,
+        badge: "Badge",
+        imageSrc: "/assets/animation.gif",
+        onNext: fn(),
+        onBack: fn(),
+        onSkip: fn(),
+        onClose: fn(),
         subtitle:" Getting Started Tour",
         title: "Tour Title",
         description: "In a laoreet purus.Integer turpis quam, laoreet id orci nec, ultrices lacinia nunc.Aliquam erat vo.In a laoreet purus.Integer turpis quam, laoreet id orci nec, ultrices lacinia nunc.Aliquam erat vo.In a laoreet purus.",
