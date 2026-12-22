@@ -1,0 +1,59 @@
+.rds-link {
+  cursor: pointer;
+
+  &.rds-link--small {
+    font-size: var(--rds-font-size-sm);
+  }
+
+  &.rds-link--medium {
+    font-size: var(--rds-font-size-md);
+  }
+
+  &.rds-link--large {
+    font-size: var(--rds-font-size-lg);
+  }
+
+  &.rds-link--palette.MuiLink-underlineAlways {
+    text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
+  }
+
+  &:hover {
+    text-decoration-thickness: var(--rds-focus-ring-width);
+  }
+
+  &.rds-link--palette.MuiLink-underlineAlways:hover {
+    text-decoration-color: currentcolor;
+  }
+
+  &:focus-visible {
+    outline: var(--rds-focus-ring);
+    outline-offset: var(--rds-focus-ring-offset);
+  }
+
+  &.rds-link.rds-link--disabled {
+    color: var(--rds-color-text-disabled);
+    text-decoration-color: currentcolor;
+    cursor: not-allowed;
+
+    &:hover {
+      text-decoration-thickness: auto;
+    }
+  }
+
+  &__icon {
+    display: inline-flex;
+    vertical-align: middle;
+
+    > .MuiSvgIcon-root {
+      font-size: inherit;
+    }
+
+    &--start {
+      margin-inline-end: var(--rds-spacing-xs);
+    }
+
+    &--end {
+      margin-inline-start: var(--rds-spacing-xs);
+    }
+  }
+}
