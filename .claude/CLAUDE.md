@@ -54,6 +54,7 @@ export function App() {
 | Searchable or multi-select list | `RdsAutocomplete` | |
 | Button that opens a list of options | `RdsButtonDropdown` | `RdsMenu` for context menus |
 | Date / time | `RdsCompDatepicker` (from `/date`), `RdsCompTimePicker` | |
+| Navigate to a page or URL | `RdsLink` | `RdsButton variant="transparent"` |
 | App frame (top bar + side nav) | `RdsCompAppShell` | `RdsLayout` is a simple header + content page |
 
 Internal (not exported, do not import): `rds-comp-grid` (paid enterprise), `rds-comp-adaptive-cards`, `rds-comp-chat`, `rds-comp-code-snippet`, `rds-comp-comments-box`, `rds-comp-date-and-time-picker`, `rds-comp-details-pane`, `rds-comp-navtabs`, `rds-comp-tree-structure`.
