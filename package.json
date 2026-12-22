@@ -246,8 +246,8 @@
     "pages:preview": "npm --workspace raaghu-pages run preview",
     "clean": "rimraf node_modules dist storybook-static package-lock.json",
     "clean:install": "npm run clean && npm install",
-    "type-check": "tsc --noEmit --project tsconfig.json",
-    "type-check:all": "tsc --noEmit --project tsconfig.json && tsc --noEmit --project tsconfig.app.json",
+    "type-check": "node --max-old-space-size=4096 node_modules/typescript/lib/tsc.js --noEmit --project tsconfig.json",
+    "type-check:all": "npm run type-check && node --max-old-space-size=4096 node_modules/typescript/lib/tsc.js --noEmit --project tsconfig.app.json",
     "prepublishOnly": "npm run build && npm run type-check:declarations && npm test -- --ci --maxWorkers=2"
   },
   "dependencies": {

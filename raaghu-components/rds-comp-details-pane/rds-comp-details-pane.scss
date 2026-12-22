@@ -50,7 +50,6 @@
   --rds-details-pane-mobile-height: 543px;
   --rds-carousel-mobile-margin-right: calc(-1 * var(--rds-spacing-30));
   --rds-carousel-mobile-height: 280px;
-
   width: var(--rds-details-pane-width);
   height: var(--rds-details-pane-height);
   flex-direction: column;
@@ -704,6 +703,10 @@
   &__real-estate-carousel {
     margin-bottom: 0;
     position: relative;
+
+    .rds-carousel__slide-content > div {
+      height: 100%;
+    }
     
     img {
       width: 100%;
@@ -810,40 +813,33 @@
       &__node-content {
         overflow: visible;
         position: relative;
-        word-wrap: break-word;
+        min-width: 0;
         max-width: 100%;
+      }
+
+      &__text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      &__node-children {
+        margin-left: 0;
       }
       
       &__actions {
-        position: absolute;
-        right: 0;
-        top: 50%;
-        transform: translateY(-50%);
-        margin-left: 0;
-        background: var(--rds-color-surface);
-        box-shadow: var(--rds-elevation-1);
-        border-radius: var(--rds-border-radius-sm);
-        padding: var(--rds-spacing-xs);
-        z-index: var(--rds-z-index-local-30);
-        white-space: nowrap;
-        min-width: var(--rds-size-40);
+        flex: none;
         display: flex;
         align-items: center;
-
-        @media (max-width: 380px) {
-          right: var(--rds-spacing-xs);
-          top: 50%;
-          transform: translateY(-50%);
-        }
+        margin-left: auto;
+        padding-left: var(--rds-spacing-xxs);
       }
       
       &__action-btn {
-        margin-right: var(--rds-spacing-xxs);
+        width: var(--rds-size-20);
+        height: var(--rds-size-20);
         padding: var(--rds-spacing-xxs);
-        
-        &:last-child {
-          margin-right: 0;
-        }
         
         svg {
           width: var(--rds-size-14);
@@ -867,7 +863,7 @@
     }
     
     &::-webkit-scrollbar-track {
-      background: var(--rds-color-background-light);
+      background: transparent;
       border-radius: var(--rds-border-radius-micro);
     }
     
@@ -1396,7 +1392,6 @@
     }
     .rds-carousel--default, .rds-carousel--with-title {
       margin: 0 var(--rds-carousel-mobile-margin-right) 0 0;
-      height: var(--rds-carousel-mobile-height);
     }
     &__title {
       font-size: var(--rds-font-size-md);
