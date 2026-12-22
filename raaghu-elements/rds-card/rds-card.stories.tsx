@@ -323,7 +323,7 @@ export const WithAvatar: Story = {
             />
             <div className="rds-card__avatar-info">
               {isEditMode ? (
-                <div className="rds-card__editable-field">
+                <div className="rds-card__editable-field rds-card__editable-field--avatar">
                   <RdsInput
                     value={tempData.avatarName}
                     onChange={(e) => handleInputChange('avatarName', e.target.value)}
@@ -333,6 +333,14 @@ export const WithAvatar: Story = {
                     fullWidth
                     className="rds-card__input--avatar-name"
                   />
+                  <div className="rds-card__edit-actions">
+                    <RdsButton variant="filled" textCase="capitalize" color="primary" size="small" onClick={handleSave}>
+                      Save
+                    </RdsButton>
+                    <RdsButton variant="outlined" textCase="capitalize" color="primary" size="small" onClick={handleCancel}>
+                      Cancel
+                    </RdsButton>
+                  </div>
                   <RdsInput
                     value={tempData.avatarDesignation}
                     onChange={(e) => handleInputChange('avatarDesignation', e.target.value)}
@@ -355,38 +363,13 @@ export const WithAvatar: Story = {
               )}
             </div>
           </div>
-          <div className="rds-card__edit-controls">
-            {isEditingEnabled && (
-              <>
-                {!isEditMode ? (
-                  <div className="rds-card__edit-icon" onClick={handleEditClick} style={{ marginTop: '10px', marginRight: '10px' }}>
-                    <Edit />
-                  </div>
-                ) : (
-                  <div className="rds-card__edit-actions">
-                    <RdsButton
-                      variant="filled"
-                      textCase='capitalize'
-                      color="primary"
-                      size="small"
-                      onClick={handleSave}
-                    >
-                      Save
-                    </RdsButton>
-                    <RdsButton
-                      variant="outlined"
-                      textCase='capitalize'
-                      color="primary"
-                      size="small"
-                      onClick={handleCancel}
-                    >
-                      Cancel
-                    </RdsButton>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
+          {!isEditMode && isEditingEnabled && (
+            <div className="rds-card__edit-controls">
+              <div className="rds-card__edit-icon" onClick={handleEditClick}>
+                <Edit />
+              </div>
+            </div>
+          )}
         </div>
       </RdsCard>
     );

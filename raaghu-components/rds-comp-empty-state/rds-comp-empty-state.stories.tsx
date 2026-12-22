@@ -75,6 +75,7 @@ export const Animated: Story = {
     ...Default.args,
     variant: "illustration",
     animated: true,
+    animationRenderer: lottieAnimationRenderer,
   },
   argTypes: {
     variant: {

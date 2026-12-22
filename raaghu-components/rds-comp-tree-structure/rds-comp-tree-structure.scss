@@ -22,11 +22,11 @@
     
     &:hover,
     &:focus-visible {
-      background-color: var(--rds-primary-light);
+      background-color: var(--rds-color-primary-container);
     }
 
     &--selected {
-      background-color: var(--rds-primary-light);
+      background-color: var(--rds-color-primary-container);
     }
   }
   
@@ -74,6 +74,12 @@
     }
   }
   
+  // Keeps leaf rows aligned with sibling rows that show a chevron.
+  &__chevron-spacer {
+    flex: none;
+    width: calc(var(--rds-size-14) + 2 * var(--rds-spacing-compact));
+  }
+
   &__checkbox-container {
     display: flex;
     align-items: center;
@@ -108,7 +114,6 @@
       display: inline-block;
       width: var(--rds-size-12);
       height: var(--rds-size-12);
-      margin-bottom: var(--rds-spacing-xs);
       background-color: var(--rds-border-default);
       border-radius: var(--rds-border-radius-pill);
     }
