@@ -2,6 +2,19 @@
 import { expect } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import RdsCompMap from './rds-comp-map';
+import { ArgTypes, Description, Primary, Stories, Subtitle, Title } from '@storybook/addon-docs/blocks';
+
+// Props table comes from the meta, so hiding a control on a story keeps its docs row.
+const PropsDocsPage = () => (
+  <>
+    <Title />
+    <Subtitle />
+    <Description />
+    <Primary />
+    <ArgTypes />
+    <Stories />
+  </>
+);
 
 const meta = {
     title: 'Components/Map',
@@ -10,6 +23,7 @@ const meta = {
         status: { type: 'stable' },
         layout: 'padded',
         docs: {
+            page: PropsDocsPage,
             description: {
                 component:
                     'The **Map** component is a visual element for displaying geographic data on a world map using Material-UI theming. It supports customizable titles, color schemes, and country-value pairs to represent data such as population, statistics, or metrics for each country. The component integrates seamlessly with MUI themes and provides responsive design, making it ideal for dashboards, analytics, and any interface where visualizing data by country or region is required. Flexible props allow you to tailor its appearance and behavior for a wide range of use cases in your design system.',
@@ -18,8 +32,8 @@ const meta = {
     },
     tags: ['autodocs', 'stable'],
     argTypes: {
-        className: { control: 'text', description: 'CSS class applied to the map root.', table: { disable: true } },
-        sx: { control: 'object', description: 'MUI system styles applied to the map root.', table: { disable: true } },
+        className: { control: 'text', description: 'CSS class applied to the map root.' },
+        sx: { control: 'object', description: 'MUI system styles applied to the map root.' },
         ref: { control: false, description: 'React ref to the map root; assign it in code.' },
         title: {
             control: { type: 'text' },
@@ -28,7 +42,6 @@ const meta = {
         header: {
             control: false,
             description: 'Rich heading node; wins over `title`. Pass it in code.',
-            table: { disable: true },
         },
         highlightedCountries: {
             control: 'object',
@@ -64,6 +77,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+    // Hidden from the Controls panel only; the docs table still lists them.
+    parameters: { controls: { exclude: ['header', 'className', 'sx'] } },
     play: async ({ canvasElement }) => {
         const el = canvasElement.firstElementChild;
         expect(el).toBeTruthy();
