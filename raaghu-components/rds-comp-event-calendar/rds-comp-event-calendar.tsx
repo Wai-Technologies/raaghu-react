@@ -375,7 +375,6 @@ export default function RdsCompEventCalendar({
                 day.getMonth() !== date.getMonth() && `${CLS}__date-button--outside`,
                 isSameDay(day, now) && `${CLS}__date-button--today`,
                 compact && isSameDay(day, listDay) && `${CLS}__date-button--selected`,
-                day.getDate() === 1 && `${CLS}__date-button--month`,
               )}
               style={{ gridColumn: i + 1, gridRow: 1 }}
               aria-label={fullDateFmt.format(day)}
@@ -387,7 +386,7 @@ export default function RdsCompEventCalendar({
                 } else goTo(day, dayView);
               }}
             >
-              {day.getDate() === 1 ? monthDayFmt.format(day) : day.getDate()}
+              {day.getDate() === 1 && day.getMonth() === date.getMonth() ? monthDayFmt.format(day) : day.getDate()}
             </button>
           ))}
           {layout.bars.map((bar) => renderBar(bar, 1, 1, monthResolver))}

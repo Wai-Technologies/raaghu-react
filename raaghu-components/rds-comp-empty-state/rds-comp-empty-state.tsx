@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { useEffect, useState, useSyncExternalStore, type ComponentType } from "react";
+import { isValidElement, useEffect, useState, useSyncExternalStore, type ComponentType } from "react";
 import type { ElementType, ReactNode, Ref } from "react";
 import { Box, Typography, useMediaQuery } from "@mui/material";
 import type { BoxProps } from "@mui/material";
@@ -113,7 +113,11 @@ const RdsCompEmptyState = ({
   const customImageNode = isCustomImageNode(rawImage) ? rawImage : undefined;
   const imageUrl = typeof rawImage === "string" ? rawImage : undefined;
   const isAnimated = animated ?? isContinueAnimate;
-  const AnimationRenderer = typeof animationRenderer === "function" ? animationRenderer : undefined;
+  // memo, lazy and forwardRef components are objects tagged with `$$typeof`; so are elements, which can't be used as a type.
+  const isComponent =
+    typeof animationRenderer === "function" ||
+    (typeof (animationRenderer as { $$typeof?: symbol } | undefined)?.$$typeof === "symbol" && !isValidElement(animationRenderer));
+  const AnimationRenderer = isComponent ? animationRenderer : undefined;
   const isMinimal = variant === "minimal";
   const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)", { noSsr: true });
   const pageIsDark = useSyncExternalStore(subscribeToTheme, isDarkThemeActive, getServerThemeSnapshot);

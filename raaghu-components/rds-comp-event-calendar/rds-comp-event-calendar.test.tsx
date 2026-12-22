@@ -97,10 +97,10 @@ describe('RdsCompEventCalendar', () => {
     expect(onEventChange).not.toHaveBeenCalled();
   });
 
-  it('shows month and day together on the first of the month', () => {
+  it('names the month only on the first of the displayed month', () => {
     render(<RdsCompEventCalendar locale="en-US" defaultDate={new Date(2026, 11, 15)} compact />);
     expect(screen.getByRole('button', { name: 'Tuesday, December 1, 2026' })).toHaveTextContent('Dec 1');
-    expect(screen.getByRole('button', { name: 'Friday, January 1, 2027' })).toHaveTextContent('Jan 1');
+    expect(screen.getByRole('button', { name: 'Friday, January 1, 2027' }).textContent).toBe('1');
   });
 
   it('uses dots and a day list in compact mode', () => {

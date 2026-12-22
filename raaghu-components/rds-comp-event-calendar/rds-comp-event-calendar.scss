@@ -174,7 +174,8 @@
     justify-self: center;
     margin: var(--rds-spacing-xs);
 
-    &--outside {
+    // `:is(button)` outranks the root `button { color: inherit }` reset.
+    &--outside:is(button):not([aria-current]) {
       color: var(--rds-color-text-disabled);
     }
 
@@ -189,12 +190,6 @@
 
     &--selected {
       outline: var(--rds-border-width-medium) solid var(--rds-color-primary);
-    }
-
-    &--month {
-      width: auto;
-      max-width: 100%;
-      font-size: var(--rds-font-size-xs);
     }
   }
 

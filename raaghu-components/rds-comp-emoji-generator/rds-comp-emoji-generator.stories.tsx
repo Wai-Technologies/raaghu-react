@@ -1,6 +1,13 @@
 import { expect } from 'storybook/test';
 import { StoryObj, Meta } from "@storybook/react-vite";
+import { ArgTypes, Description, Primary, Stories, Title } from "@storybook/addon-docs/blocks";
 import RdsCompEmojiGenerator, { EmojiCategory, EmojiGeneratorType } from "./rds-comp-emoji-generator";
+
+// Excluded per story, not on meta, so the Docs props table still lists them.
+const HIDDEN_CONTROLS = [
+    'onChange', 'onEmojiSelect', 'onCategoryChange', 'onMoodChange', 'onMoreClick',
+    'flagBaseUrl', 'localeText', 'sx', 'className', 'id', 'aria-label', 'style', 'ref', 'variant',
+];
 
 const meta: Meta = {
     title: 'Components/Emoji Generator',
@@ -8,25 +15,17 @@ const meta: Meta = {
     parameters: {
             status: { type: 'stable' },
         layout: 'padded',
-    controls: {
-    exclude: [
-      'onChange',
-      'onEmojiSelect',
-      'onCategoryChange',
-      'onMoodChange',
-      'onMoreClick',
-      'flagBaseUrl',
-      'localeText',
-      'sx',
-      'className',
-      'id',
-      'aria-label',
-      'style',
-      'ref',
-      'variant',
-    ],
-    },
         docs: {
+            // ArgTypes reads meta, which no story's `exclude` filters.
+            page: () => (
+                <>
+                    <Title />
+                    <Description />
+                    <Primary />
+                    <ArgTypes of={meta} />
+                    <Stories />
+                </>
+            ),
             description: {
                 component: 'A comprehensive emoji generator component with category tabs, search functionality, skin tone selector, and emoji grid. Perfect for chat applications, forms, and any interface requiring emoji selection.'
             }
@@ -34,18 +33,9 @@ const meta: Meta = {
     },
     tags: ['autodocs', 'stable'],
     argTypes: {
-        className: { control: false, table: { disable: true } },
-        sx: { control: false, table: { disable: true } },
-        ref: { control: false, table: { disable: true } },
-        id: { control: false, table: { disable: true } },
-        'aria-label': { control: false, table: { disable: true } },
-        style: { control: false, table: { disable: true } },
-        onCategoryChange: { control: false, table: { disable: true } },
-        onMoodChange: { control: false, table: { disable: true } },
-        onMoreClick: { control: false, table: { disable: true } },
-        onEmojiSelect: { control: false, table: { disable: true } },
-        flagBaseUrl: { control: false, table: { disable: true } },
-        localeText: { control: false, table: { disable: true } },
+        className: { control: 'text', description: 'CSS class applied to the emoji generator root.' },
+        sx: { control: 'object', description: 'MUI system styles applied to the emoji generator root.' },
+        ref: { control: false, description: 'React ref to the emoji generator root; assign it in code.' },
         type: {
             options: Object.values(EmojiGeneratorType),
             control: { type: "select" },
@@ -71,6 +61,10 @@ const meta: Meta = {
         maxEmojis: {
             control: { type: "number", min: 10, max: 200, step: 10 },
             description: "Maximum number of emojis to display in grid",
+        },
+        flagBaseUrl: {
+            control: { type: "text" },
+            description: "Base URL (folder of 72x72 PNGs named by codepoints) for flag images. Defaults to a pinned Twemoji 14.0.2 CDN URL.",
         },
         quickReactions: {
             control: { type: "object" },
@@ -101,25 +95,7 @@ export const Default: Story = {
         maxEmojis: 80,
     },
     parameters: {
-        controls: {
-            exclude: [
-              'onChange',
-              'onEmojiSelect',
-              'onCategoryChange',
-              'onMoodChange',
-              'onMoreClick',
-              'quickReactions',
-              'flagBaseUrl',
-              'localeText',
-              'sx',
-              'className',
-              'id',
-              'aria-label',
-              'style',
-              'ref',
-              'variant',
-            ],
-        },
+        controls: { exclude: [...HIDDEN_CONTROLS, 'quickReactions'] },
         docs: {
             description: {
                 story: 'The default emoji generator with clean interface including search functionality, category tabs, emoji grid, and footer text. This matches the main design shown in your image with a clean, simple layout.',
@@ -140,27 +116,7 @@ export const QuickReactions: Story = {
     },
     parameters: {
         controls: {
-            exclude: [
-              'onChange',
-              'onEmojiSelect',
-              'onCategoryChange',
-              'onMoodChange',
-              'onMoreClick',
-              'category',
-              'showSkinTone',
-              'showFooter',
-              'skinTonePickerOpen',
-              'maxEmojis',
-              'flagBaseUrl',
-              'localeText',
-              'sx',
-              'className',
-              'id',
-              'aria-label',
-              'style',
-              'ref',
-              'variant',
-            ],
+            exclude: [...HIDDEN_CONTROLS, 'category', 'showSkinTone', 'showFooter', 'skinTonePickerOpen', 'maxEmojis'],
         },
         docs: {
             description: {

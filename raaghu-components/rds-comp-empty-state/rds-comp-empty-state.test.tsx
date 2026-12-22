@@ -734,4 +734,10 @@ describe('RdsCompEmptyState without an animation renderer', () => {
     expect(screen.getByTestId('emptyStateImage')).toBeInTheDocument();
     expect(screen.queryByTestId('emptyStateLottie')).not.toBeInTheDocument();
   });
+
+  it('plays a memo-wrapped animationRenderer', async () => {
+    const Memoized = React.memo(lottieAnimationRenderer);
+    render(<RdsCompEmptyStateBase label="Nothing here" animated animationRenderer={Memoized} />);
+    expect(await screen.findByTestId('lottie-animation')).toBeInTheDocument();
+  });
 });
