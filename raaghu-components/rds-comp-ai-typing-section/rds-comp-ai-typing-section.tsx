@@ -13,7 +13,7 @@ import RdsCompAiAttachment, {
 } from "../rds-comp-ai-attachment/rds-comp-ai-attachment";
 import RdsCompAiIcon, { registerMaterialIcons } from "../rds-comp-ai-icon/rds-comp-ai-icon";
 import { warnDeprecatedProp } from "../../raaghu-elements/shared/utils/deprecation";
-import { isHttpsFigmaUrl } from "../shared/is-https-figma-url";
+import { isHttpsFigmaUrl } from "../../raaghu-elements/shared/utils/is-https-figma-url";
 
 export interface RdsCompAiTypingSectionOption {
   label: string;

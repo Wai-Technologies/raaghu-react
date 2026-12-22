@@ -95,6 +95,11 @@
       transform: scale(1.05);
       box-shadow: var(--rds-elevation-2);
     }
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
   }
 
   &__skin-tone-inline {
@@ -147,6 +152,11 @@
         transform: scale(1.08);
         box-shadow: var(--rds-elevation-2);
       }
+
+      &:focus-visible {
+        outline: var(--rds-focus-ring);
+        outline-offset: var(--rds-focus-ring-offset);
+      }
     }
   }
 
@@ -182,7 +192,7 @@
       overflow-x: auto;
       scrollbar-width: none;
       -ms-overflow-style: none;
-      padding: var(--rds-spacing-xs) 0;
+      padding: var(--rds-spacing-xs);
       
       &::-webkit-scrollbar {
         display: none;
@@ -197,16 +207,16 @@
     min-width: var(--rds-size-xl);
     width: var(--rds-size-xl);
     height: var(--rds-size-xl);
-    padding: 0;
-    border-radius: var(--rds-border-radius-xl);
+    padding: var(--rds-spacing-none);
+    border-radius: var(--rds-border-radius-full);
+    border: var(--rds-border-width-thin) solid var(--rds-border-light);
     background-color: transparent;
     color: var(--rds-text-secondary);
 
     .MuiChip-icon {
-      font-size: var(--rds-font-size-lg);
+      margin: var(--rds-spacing-none);
+      font-size: var(--rds-font-size-sm);
       color: inherit;
-      margin-left: 0;
-      margin-right: 0;
     }
 
     .MuiChip-label {
@@ -214,18 +224,24 @@
     }
 
     &:hover {
-      transform: translateY(-1px);
-      box-shadow: var(--rds-elevation-2);
       background-color: var(--rds-background-neutral-50);
     }
 
-    &--selected {
-      box-shadow: 0 2px 8px var(--rds-color-primary-30, var(--rds-emoji-generator-hover-shadow-color));
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
     }
 
-    .MuiChip-icon {
-      margin: 0;
-      font-size: var(--rds-font-size-sm);
+    &.rds-emoji-generator__category-chip--selected,
+    &.MuiChip-colorPrimary {
+      background-color: color-mix(in srgb, var(--rds-primary-main) 16%, transparent);
+      color: var(--rds-primary-main);
+      border: var(--rds-border-width-thin) solid var(--rds-primary-main);
+      box-shadow: none;
+
+      .MuiChip-icon {
+        color: var(--rds-primary-main);
+      }
     }
   }
 
@@ -438,6 +454,11 @@
         font-size: var(--rds-font-size-xs);
       }
     }
+  }
+
+  .rds-emoji-generator--quick {
+    width: fit-content;
+    max-width: 100%;
   }
 }
 

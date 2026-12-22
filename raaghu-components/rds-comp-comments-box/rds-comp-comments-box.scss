@@ -1589,6 +1589,31 @@
     line-height: var(--rds-comments-box-line-height-sm);
     color: var(--rds-text-secondary);
   }
+
+  &__emoji-btn,
+  &__attach-btn,
+  &__mention-btn,
+  &__gif-btn,
+  &__send-btn,
+  &__pushpin-btn,
+  &__more-btn,
+  &__close-btn,
+  &__vote .MuiIconButton-root {
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
+  }
+
+  &__attachment-dropdown-item,
+  &__comment-dropdown-item,
+  &__mention-user-item,
+  &__mention-invite-btn {
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: calc(-1 * var(--rds-focus-ring-width));
+    }
+  }
 }
 
 .rds-comments-box__tools { 

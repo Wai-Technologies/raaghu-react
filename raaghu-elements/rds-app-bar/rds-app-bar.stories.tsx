@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
-import { ProfileMenu } from './ProfileMenu';
+import { ProfileMenu } from '../shared/components/ProfileMenu';
 import RdsAppBar from './rds-app-bar';
 import { Button, IconButton, Avatar, Box, Divider, Typography, Drawer, List, ListItem, ListItemIcon, ListItemText, ListItemButton } from '@mui/material';
 import { Menu, MenuItem } from '@mui/material';
@@ -803,7 +803,7 @@ const DynamicTemplate = (args: any) => {
         endSlot: (
           <div className="rds-appbar-tabs-container" style={{ display: 'flex', alignItems: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div className="rds-dashboard-top-icons" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div className="rds-dashboard-top-icons">
                 <ThemeMenuIcon showDropdown={false} />
                 <div className="rds-appbar-separator" />
                 <ChatBubbleIconSmall />

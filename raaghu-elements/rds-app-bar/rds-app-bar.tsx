@@ -26,7 +26,7 @@ import DehazeIcon from '@mui/icons-material/Dehaze';
 import Close from '@mui/icons-material/Close';
 import LogoutIcon from '@mui/icons-material/Logout';
 import PersonIcon from '@mui/icons-material/Person';
-import { ProfileMenu, type ProfileMenuItem } from './ProfileMenu';
+import { ProfileMenu, type ProfileMenuItem } from '../shared/components/ProfileMenu';
 import { useRdsTokens } from '../shared/hooks/useRdsTokens';
 import clsx from 'clsx';
 import { warnDeprecatedProp } from '../shared/utils/deprecation';

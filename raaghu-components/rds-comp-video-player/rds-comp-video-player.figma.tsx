@@ -30,7 +30,7 @@ figma.connect(
         height="240px"
         muted={false}
         autoPlay={props.autoPlay ?? false}
-        src={props.src || "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"}
+        src={props.src || "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"}
       />
     ),
   },

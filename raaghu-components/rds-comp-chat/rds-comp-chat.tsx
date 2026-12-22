@@ -141,13 +141,14 @@ const RdsCompChat = ({
   const chatScreenEnabled = chatScreenEnabledProp ?? isChatScreenEnabled;
   const onAddComment = onAddCommentProp ?? handleAddCommentProp;
 
+  const opensOnMobile = window.innerWidth <= 600 && userData.length > 0;
   const [state, setState] = useState({
     isMobile: window.innerWidth <= 600,
     isSmallMobile: window.innerWidth <= 320,
-    showChatWindow: false,
+    showChatWindow: opensOnMobile,
     commentText: "",
     showEmojiPicker: false,
-    selectedIndex: null as number | null,
+    selectedIndex: (opensOnMobile ? 0 : null) as number | null,
     commentList: comments ?? userData[0]?.comments ?? [],
     showCamera: false,
     activeTab: "chat" as "chat" | "media",
@@ -178,13 +179,19 @@ const RdsCompChat = ({
   }, []);
 
   useEffect(() => {
-    const handleResize = () => updateState({
-      isMobile: window.innerWidth <= 600,
-      isSmallMobile: window.innerWidth <= 320,
+    const handleResize = () => setState((prev) => {
+      const isMobile = window.innerWidth <= 600;
+      const enteringMobile = isMobile && !prev.isMobile && Boolean(prev.currentUser);
+      return {
+        ...prev,
+        isMobile,
+        isSmallMobile: window.innerWidth <= 320,
+        ...(enteringMobile ? { showChatWindow: true, selectedIndex: prev.selectedIndex ?? 0 } : {}),
+      };
     });
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, [updateState]);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -393,7 +400,7 @@ const RdsCompChat = ({
               </div>
             )}
             <div className="rds-comp-chat__footer-left">
-              <RdsButton color="primary" changeLeftIcon="add" showLeftIcon layout="icon-only" variant="filled" aria-label="Attach file" onClick={() => document.getElementById("fileUpload")?.click()} />
+              <RdsButton color="primary" changeLeftIcon="add" showLeftIcon layout="icon-only" variant="filled" aria-label="Attach file" disableRipple onClick={() => document.getElementById("fileUpload")?.click()} />
               <input id="fileUpload" className="rds-comp-chat__file-input" type="file" accept="image/*,video/*" aria-label="Upload file" onChange={handleImageUpload} />
               <button type="button" className="rds-comp-chat__emoji-btn" style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }} onClick={() => updateState({ showEmojiPicker: !state.showEmojiPicker })} aria-label="Open emoji picker"><EmojiIcon /></button>
             </div>

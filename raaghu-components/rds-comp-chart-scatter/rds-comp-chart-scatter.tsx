@@ -3,13 +3,13 @@ import clsx from "clsx";
 import { Box } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material/styles";
 import type { ChartConfiguration, ChartData, ChartDataset } from "chart.js";
-import { registerScatterChart } from "../chart-js-register";
+import { registerScatterChart } from "../chart-shared/chart-js-register";
 
 registerScatterChart();
-import { applyCanvasSize, getCSSVar, resolveChartData, resolveChartLabel } from "../chart-utils";
-import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart-accessible-alternative";
+import { applyCanvasSize, getCSSVar, resolveChartData, resolveChartLabel } from "../chart-shared/chart-utils";
+import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart-shared/chart-accessible-alternative";
 import { warnDeprecatedProp } from "../../raaghu-elements/shared/utils/deprecation";
-import { useChart } from "../use-chart";
+import { useChart } from "../chart-shared/use-chart";
 import "./rds-comp-chart-scatter.scss";
 import { resolveScatterChartType, type ScatterChartType } from "./rds-comp-chart-scatter-utils";
 

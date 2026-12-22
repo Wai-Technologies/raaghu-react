@@ -240,7 +240,6 @@ const RdsCompAudioPlayer = ({
     audioElement.volume = volumeLevel / 100;
   }, [audioElement, volumeLevel]);
 
-  // Hiding the volume/settings control also closes its popup, so it doesn't reappear open when shown again.
   useEffect(() => {
     if (!showVolume) updateAudioState({ showVolumeSlider: false });
   }, [showVolume, updateAudioState]);
@@ -544,9 +543,11 @@ const RdsCompAudioPlayer = ({
           <span className="rds-comp-audio-player__icon-circle rds-comp-audio-player__icon-circle--purple">
             <MusicNote />
           </span>
-          <span className="rds-comp-audio-player__icon-settings">
-            <SettingsSuggestSharpIcon />
-          </span>
+          {showSettings && (
+            <span className="rds-comp-audio-player__icon-settings">
+              <SettingsSuggestSharpIcon />
+            </span>
+          )}
           {audioNode}
         </Box>
       )}
@@ -669,26 +670,6 @@ const RdsCompAudioPlayer = ({
       )}
       {resolvedType === "Audio Edition" && (
         <Box {...rootProps("rds-comp-audio-player__edition-container")}>
-          <div className="rds-comp-audio-player__edition-buttons-top">
-            <RdsButton
-              color="primary"
-              size="medium"
-              text="Cancel"
-              layout="text-only"
-              shape="rectangle"
-              variant="transparent"
-              onClick={onCancel}
-            />
-            <RdsButton
-              color="primary"
-              size="medium"
-              text="Save"
-              layout="text-only"
-              shape="rectangle"
-              variant="filled"
-              onClick={onSave}
-            />
-          </div>
           <div className="rds-comp-audio-player__edition-timemarks">
             {timeMarks.map((mark) => (
               <span key={`timemark-${mark}`} className="rds-comp-audio-player__edition-timemark">
@@ -769,6 +750,26 @@ const RdsCompAudioPlayer = ({
             onTrim={handleTrim}
             onDelete={handleDelete}
           />
+          <div className="rds-comp-audio-player__edition-buttons-bottom">
+            <RdsButton
+              color="primary"
+              size="medium"
+              text="Cancel"
+              layout="text-only"
+              shape="rectangle"
+              variant="transparent"
+              onClick={onCancel}
+            />
+            <RdsButton
+              color="primary"
+              size="medium"
+              text="Save"
+              layout="text-only"
+              shape="rectangle"
+              variant="filled"
+              onClick={onSave}
+            />
+          </div>
           {audioNode}
         </Box>
       )}

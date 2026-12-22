@@ -8,7 +8,7 @@ import { axe } from 'jest-axe';
 jest.mock('./rds-header.scss', () => ({}));
 jest.mock('../shared/utils/deprecation', () => ({ warnDeprecatedProp: jest.fn() }));
 
-jest.mock('./ProfileMenu', () => {
+jest.mock('../shared/components/ProfileMenu', () => {
   return {
     ProfileMenu: (props: any) => (
       <div data-testid="profile-menu-mock">

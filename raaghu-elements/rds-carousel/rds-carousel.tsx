@@ -291,11 +291,11 @@ const RdsCarousel = ({
                     ? 'calc(50% - var(--rds-spacing-50))'
                     : '50%',
               transform: 'translateY(-50%)',
-              backgroundColor: tokens.cssVar('overlay-dark'),
+              backgroundColor: tokens.cssVar('carousel-navigation-bg'),
               color: tokens.cssVar('neutral-0'),
               zIndex: tokens.zIndex.layer2,
               '&:hover': {
-                backgroundColor: tokens.cssVar('overlay-darker'),
+                backgroundColor: 'color-mix(in srgb, var(--rds-color-black) 70%, transparent)',
               },
             }}
           >
@@ -315,11 +315,11 @@ const RdsCarousel = ({
                     ? 'calc(50% - var(--rds-spacing-50))'
                     : '50%',
               transform: 'translateY(-50%)',
-              backgroundColor: tokens.cssVar('overlay-dark'),
+              backgroundColor: tokens.cssVar('carousel-navigation-bg'),
               color: tokens.cssVar('neutral-0'),
               zIndex: tokens.zIndex.layer2,
               '&:hover': {
-                backgroundColor: tokens.cssVar('overlay-darker'),
+                backgroundColor: 'color-mix(in srgb, var(--rds-color-black) 70%, transparent)',
               },
             }}
           >

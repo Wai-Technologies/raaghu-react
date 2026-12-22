@@ -45,6 +45,9 @@
   
   &__logo {
     height: auto;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
     
     &--collapse {
       max-width: var(--rds-sidebar-dim-2);
@@ -214,6 +217,12 @@
   &__nav-button {
     min-height: var(--rds-sidebar-nav-min-height);
     
+    &.Mui-focusVisible,
+    &:focus-visible {
+      outline: var(--rds-focus-ring-width) solid var(--rds-focus-color);
+      outline-offset: calc(-1 * var(--rds-focus-ring-width));
+    }
+
     .MuiListItemText-root {
       flex-shrink: 0;
       
@@ -398,6 +407,11 @@
   .MuiMenuItem-root.Mui-selected:active,
   .MuiButtonBase-root.Mui-selected:active {
     background-color: transparent;
+  }
+
+  .rds-sidebar__nav-button.Mui-focusVisible,
+  .rds-sidebar__nav-button.Mui-selected.Mui-focusVisible {
+    background-color: color-mix(in srgb, currentColor 12%, transparent);
   }
 
   .Mui-selected .MuiTouchRipple-root,

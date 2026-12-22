@@ -3,12 +3,12 @@ import clsx from "clsx";
 import { Box } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material/styles";
 import { type ChartData, type ChartOptions, type ChartDataset } from "chart.js";
-import { registerBubbleChart } from "../chart-js-register";
+import { registerBubbleChart } from "../chart-shared/chart-js-register";
 
 registerBubbleChart();
-import { applyCanvasSize, resolveChartData, resolveChartLabel } from "../chart-utils";
-import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart-accessible-alternative";
-import { useChart } from "../use-chart";
+import { applyCanvasSize, resolveChartData, resolveChartLabel } from "../chart-shared/chart-utils";
+import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart-shared/chart-accessible-alternative";
+import { useChart } from "../chart-shared/use-chart";
 import "./rds-comp-chart-bubble.scss";
 
 /** Props for {@link RdsCompBubbleChart}. */

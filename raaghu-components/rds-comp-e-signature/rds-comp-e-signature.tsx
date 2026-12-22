@@ -12,7 +12,8 @@ import {
   type Ref,
 } from 'react';
 import clsx from 'clsx';
-import { Box, Typography, IconButton, Paper, TextField } from '@mui/material';
+import { Box, Typography, IconButton, Paper } from '@mui/material';
+import RdsTextField from '../../raaghu-elements/rds-text-field/rds-text-field';
 import type { BoxProps } from '@mui/material';
 import { RdsESignatureUpload, RdsESignatureChoose, type PredefinedSignatureItem } from './rds-comp-e-signature-modes';
 import { warnDeprecatedProp } from '../../raaghu-elements/shared/utils/deprecation';
@@ -54,7 +55,7 @@ export interface RdsCompESignatureProps extends Omit<BoxProps, 'title' | 'width'
   onSignatureChange?: (signature: string | File | null) => void;
   /** Called with the canvas data URL when the Save button is pressed (draw mode). */
   onSave?: (dataUrl: string) => void;
-  /** Called when "Create your own signature" is activated (choose mode). Without it the text is not interactive. */
+  /** Called when "Create your own signature" is activated (choose mode). Without it the link switches to draw mode. */
   onCreateCustom?: () => void;
   /** @deprecated Has no effect; it will be removed in the next major version. */
   signatureData?: string | File | null;
@@ -142,7 +143,18 @@ const RdsCompESignature = ({
   if (disabledFooterMessage !== undefined) warnDeprecatedProp('RdsCompESignature', 'disabledFooterMessage', '`slotProps.helperText`');
   if (predefinedSignatures !== undefined) warnDeprecatedProp('RdsCompESignature', 'predefinedSignatures', '`options`');
 
-  const mode = variant ?? modeProp;
+  const requestedMode = variant ?? modeProp;
+  const [createCustom, setCreateCustom] = useState(false);
+  const [prevRequestedMode, setPrevRequestedMode] = useState(requestedMode);
+  if (requestedMode !== prevRequestedMode) {
+    setPrevRequestedMode(requestedMode);
+    setCreateCustom(false);
+  }
+  const mode = createCustom ? 'draw' : requestedMode;
+  const handleCreateCustom = () => {
+    if (onCreateCustom) onCreateCustom();
+    else setCreateCustom(true);
+  };
   const type = signatureType ? (signatureType === 'initials' ? 'initials' : 'fullname') : typeProp;
   const resolvedTitle = title ?? (
     mode === 'upload'
@@ -374,17 +386,19 @@ const RdsCompESignature = ({
         {required && <span className="rds-e-signature__required">*</span>}
       </Typography>
 
-      <TextField
-        className="rds-e-signature__type-input"
-        size="small"
-        fullWidth
-        disabled={disabled}
-        label="Type to sign"
-        placeholder={type === 'initials' ? 'Type initials' : 'Type your name'}
-        value={typedSignature}
-        onChange={(e) => handleTypedSignatureChange(e.target.value)}
-        slotProps={{ input: { 'aria-label': 'Type to sign' } }}
-      />
+      {!createCustom && (
+        <RdsTextField
+          className="rds-e-signature__type-input"
+          size="small"
+          fullWidth
+          disabled={disabled}
+          label="Type to sign"
+          placeholder={type === 'initials' ? 'Type initials' : 'Type your name'}
+          value={typedSignature}
+          onChange={(e) => handleTypedSignatureChange(e.target.value)}
+          slotProps={{ input: { 'aria-label': 'Type to sign' } }}
+        />
+      )}
 
       <Paper className="rds-e-signature__canvas-container" elevation={0}>
         {(disabled || !hasDrawn) && (
@@ -501,7 +515,7 @@ const RdsCompESignature = ({
           title={resolvedTitle}
           required={required}
           onSignatureChange={onSignatureChange}
-          onCreateCustom={onCreateCustom}
+          onCreateCustom={disabled ? undefined : handleCreateCustom}
         />
       )}
 

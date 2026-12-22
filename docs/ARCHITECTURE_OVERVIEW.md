@@ -23,7 +23,6 @@
 │   └── src/
 │       ├── main.tsx                  ← RaaghuThemeProvider bootstrap
 │       └── pages/DashboardPage.tsx   ← RdsCompAppShell demo
-├── utils/                            ← shared helpers (performance exported; a11y/i18n/quality reference)
 └── .storybook/                       ← component documentation (primary demo today)
 ```
 
@@ -119,19 +118,11 @@ rds-comp-{layout}/
 └── rds-comp-{layout}.stories.tsx
 ```
 
-### raaghu-pages (demo app)
+### raaghu-pages (reference app)
 
-Vite + React app that imports components via `@raaghu/*` path aliases
-configured in `raaghu-pages/vite.config.ts` and `tsconfig.app.json`.
-
-```
-raaghu-pages/
-├── vite.config.ts             ← @raaghu/* aliases via fileURLToPath
-├── tsconfig.app.json          ← paths mirrors vite aliases (TS type resolution)
-└── src/
-    ├── main.tsx               ← RaaghuThemeProvider + BrowserRouter
-    └── pages/DashboardPage.tsx ← RdsCompAppShell + sidebar + KPI demo
-```
+Vite + React app that imports `@waiin/raaghu-react` exactly as a consumer would. The
+package name is aliased to the library source in `raaghu-pages/vite.config.ts` and
+`raaghu-pages/tsconfig.json`. See `raaghu-pages/README.md` for its folder structure.
 
 ---
 
@@ -177,18 +168,15 @@ raaghu-react-themes   ← design-tokens.ts → CSS vars → MUI theme
 
 ## Token Adoption Status
 
-Hex in component SCSS is **solved** (`lint:hex` allows none; map SVG selectors
-allowlisted). Remaining gated debt (Phase A — see
-`docs/THEME_INTEGRATION_COMPLETE.md`):
+`npm run lint:tokens` (`scripts/check-tokens.mjs`) gates token usage. Hex, `!important`, bare px
+spacing/sizes and typography/motion literals are at **0**. Remaining debt, capped in
+`scripts/token-baselines.json`:
 
-- **`rgb()`/`rgba()` literals** — baseline **11** (`lint:rgba`)
-- **Bare `px`/`rem` in local `--rds-*` definitions** — baseline **564**
-  (`lint:local-dim-px`)
-- **Literal font-size / font-weight / line-height / letter-spacing / durations** —
-  baseline **95** (`lint:typography-motion`); scale tokens are listed in `docs/TOKENS.md`
+- **`rgb()`/`rgba()` literals** — **5** (`rgba`)
+- **Bare `px`/`rem` in local `--rds-*` definitions** — **530** (`local-dim-px`)
+- **Raw lengths/durations in TS/TSX styles** — **15** (`ts-raw-values`)
 
-**Phase B (cascade):** `!important` gated by `important-baseline.txt` = **0**
-(`lint:important`). Prefer theme `styleOverrides` / `sx` / scoped BEM —
+Scale tokens are listed in `docs/TOKENS.md`. **Phase B (cascade):** `!important` stays at **0**. Prefer theme `styleOverrides` / `sx` / scoped BEM —
 see override hierarchy in `docs/CSS_ARCHITECTURE.md`.
 
 New components must use `var(--rds-*)` — no hex, no raw `rgb()`/`rgba()`, and

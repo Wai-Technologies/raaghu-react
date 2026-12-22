@@ -18,7 +18,8 @@ export const colorTokens = {
     400: '#42a5f5',
     500: '#2196f3',
     600: '#1e88e5',
-    700: '#3C98FF',
+    /** Light-theme main: white text on it measures 4.64:1 (WCAG AA). */
+    700: '#2872DC',
     750: '#2E7CE0',
     800: '#1565c0',
     900: '#0d47a1',
@@ -1580,4 +1581,11 @@ export const componentModeTokens = {
     'toast-accent-info-color': 'var(--rds-color-on-surface, var(--rds-text-primary))',
     'toast-accent-success-color': 'var(--rds-color-primary, var(--rds-primary-main))',
   },
+} as const;
+
+export const linkTokens = {
+  mixLight: { primary: '95%', secondary: '100%', error: '100%', info: '75%', success: '100%', warning: '95%' },
+  mixDark: { primary: '70%', secondary: '40%', error: '65%', info: '70%', success: '50%', warning: '50%' },
+  visitedLight: '#6a1b9a',
+  visitedDark: '#e1bee7',
 } as const;

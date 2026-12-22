@@ -87,6 +87,9 @@ export const TreeNodeRow = ({
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         >
+          {(props.showChevron && !(node.children && level < maxLevel)) && (
+            <span className="rds-comp-tree-structure__chevron-spacer" aria-hidden="true" />
+          )}
           {(node.children && level < maxLevel && props.showChevron) && (
             <button
               type="button"

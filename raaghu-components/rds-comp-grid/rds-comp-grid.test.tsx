@@ -4,7 +4,6 @@ import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
 import RdsCompGrid, { RdsCompGridColumn } from './rds-comp-grid';
 
-jest.mock('./rds-comp-grid.scss', () => ({}));
 jest.mock('@dnd-kit/core', () => ({
   DndContext: ({ children }: any) => <>{children}</>,
   useSensor: jest.fn(),

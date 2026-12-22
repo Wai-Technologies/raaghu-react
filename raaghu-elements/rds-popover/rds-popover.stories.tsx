@@ -211,9 +211,19 @@ WithCloseButton.parameters = { controls: { include: ['showCloseButton'] } };
 
 export const WithList: Story = {
   argTypes: {
-    placement: { table: { disable: true } },
+    title: { control: 'text' },
+    width: { control: 'number' },
+    arrow: { control: 'boolean' },
+    showCloseButton: { control: 'boolean' },
   },
-  render: () => {
+  args: {
+    title: 'Menu Options',
+    width: 250,
+    placement: 'bottom-left',
+    arrow: false,
+    showCloseButton: false,
+  },
+  render: (args) => {
     const [anchorEl, setAnchorEl] = useState<Element | null>(null);
 
     const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -238,12 +248,10 @@ export const WithList: Story = {
           Open Menu Popover
         </Button>
         <RdsPopover
+          {...args}
           open={Boolean(anchorEl)}
           onClose={handleClose}
           anchorEl={anchorEl}
-          title="Menu Options"
-          width={250}
-          arrow={false}
           className="with-list-popover"
         >
           <List dense>
@@ -262,4 +270,4 @@ export const WithList: Story = {
     );
   },
 };
-WithList.parameters = { controls: { include: [] } };
+WithList.parameters = { controls: { include: ['title', 'width', 'placement', 'arrow', 'showCloseButton'] } };

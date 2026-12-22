@@ -16,7 +16,7 @@ import RdsSearch from '../rds-search/rds-search';
 import RdsTooltip from '../rds-tooltip/rds-tooltip';
 import clsx from 'clsx';
 import { warnDeprecatedProp } from '../shared/utils/deprecation';
-import { getRaaghuLogoUrl } from '../shared/constants/raaghu-logo';
+import { useRaaghuLogoSrc } from '../shared/hooks/useRaaghuLogoSrc';
 import './rds-sidebar.scss';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
@@ -101,7 +101,7 @@ export interface RdsSidebarProps extends Omit<DrawerProps, 'children' | 'compone
   platform?: 'abp-list' | 'anz-list';
   /** @deprecated Use `user.avatarSrc` instead. */
   avatarSrc?: string;
-  /** Source of the logo image shown in the header when expanded (collapsed uses {@link getRaaghuLogoUrl}). */
+  /** Source of the logo image shown in the header when expanded (collapsed uses the theme-aware default logo, see {@link useRaaghuLogoSrc}). */
   avatarCollapsedSrc?: string;
   /** Shows the header with the logo (or custom `logo`). */
   showLogo?: boolean;
@@ -163,7 +163,8 @@ const RdsSidebar = ({
   const resolvedFooter = asReactNode(footer);
 
   const baseMenuItems = items;
-  const defaultLogoSrc = getRaaghuLogoUrl('light');
+  /** Light or dark Raaghu logo to match the active theme. */
+  const defaultLogoSrc = useRaaghuLogoSrc();
 
   const searchQuery = currentSearch.trim().toLowerCase();
   const menuItems = !searchQuery

@@ -316,14 +316,14 @@ export const WithAvatar: Story = {
         <div className={`rds-card__avatar-section${isEditMode ? ' rds-card__avatar-section--editable' : ''}`}>
           <div className="rds-card__avatar-row">
             <RdsAvatar 
-              src="https://images.unsplash.com/photo-1494790108755-2616b612b9ac?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=150&q=80"
+              src="/assets/avatar-jane-doe.svg"
               alt="Jane Doe"
               size="small"
               activityRing={true}
             />
             <div className="rds-card__avatar-info">
               {isEditMode ? (
-                <div className="rds-card__editable-field">
+                <div className="rds-card__editable-field rds-card__editable-field--avatar">
                   <RdsInput
                     value={tempData.avatarName}
                     onChange={(e) => handleInputChange('avatarName', e.target.value)}
@@ -333,6 +333,14 @@ export const WithAvatar: Story = {
                     fullWidth
                     className="rds-card__input--avatar-name"
                   />
+                  <div className="rds-card__edit-actions">
+                    <RdsButton variant="filled" textCase="capitalize" color="primary" size="small" onClick={handleSave}>
+                      Save
+                    </RdsButton>
+                    <RdsButton variant="outlined" textCase="capitalize" color="primary" size="small" onClick={handleCancel}>
+                      Cancel
+                    </RdsButton>
+                  </div>
                   <RdsInput
                     value={tempData.avatarDesignation}
                     onChange={(e) => handleInputChange('avatarDesignation', e.target.value)}
@@ -355,38 +363,13 @@ export const WithAvatar: Story = {
               )}
             </div>
           </div>
-          <div className="rds-card__edit-controls">
-            {isEditingEnabled && (
-              <>
-                {!isEditMode ? (
-                  <div className="rds-card__edit-icon" onClick={handleEditClick} style={{ marginTop: '10px', marginRight: '10px' }}>
-                    <Edit />
-                  </div>
-                ) : (
-                  <div className="rds-card__edit-actions">
-                    <RdsButton
-                      variant="filled"
-                      textCase='capitalize'
-                      color="primary"
-                      size="small"
-                      onClick={handleSave}
-                    >
-                      Save
-                    </RdsButton>
-                    <RdsButton
-                      variant="outlined"
-                      textCase='capitalize'
-                      color="primary"
-                      size="small"
-                      onClick={handleCancel}
-                    >
-                      Cancel
-                    </RdsButton>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
+          {!isEditMode && isEditingEnabled && (
+            <div className="rds-card__edit-controls">
+              <div className="rds-card__edit-icon" onClick={handleEditClick}>
+                <Edit />
+              </div>
+            </div>
+          )}
         </div>
       </RdsCard>
     );
@@ -506,8 +489,8 @@ export const WithImage: Story = {
       <>
         <div className="rds-card__image">
           <img 
-            src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80"
-            alt="Modern living room interior"
+            src="/assets/Image1.png"
+            alt="Colleagues working together at a laptop"
             style={{
               width: '100%',
               height: '200px',

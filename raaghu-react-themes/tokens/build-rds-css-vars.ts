@@ -34,6 +34,7 @@ import {
   syntaxTokens,
   componentStyleTokens,
   componentModeTokens,
+  linkTokens,
 } from './design-tokens';
 import { resolveSemanticPalette } from './semantic-palette';
 
@@ -838,6 +839,7 @@ function sharedCssVars(): Record<string, string> {
     '--rds-comments-input-text': colorTokens.neutral[900],
     '--rds-comments-selected-text': 'color-mix(in srgb, var(--rds-primary-main) 12%, transparent)',
     '--rds-focus-color': 'var(--rds-primary-main)',
+    '--rds-focus-ring': '2px solid var(--rds-primary-main)',
     '--rds-grid-row-selected': 'color-mix(in srgb, var(--rds-primary-main) 12%, transparent)',
     '--rds-font-size-caption': typographyTokens.fontSize.xs,
     '--rds-loader-jump-fill': 'var(--rds-primary-main)',
@@ -1179,6 +1181,15 @@ function sharedCssVars(): Record<string, string> {
   };
 }
 
+function linkColorCssVars(mix: Record<string, string>, shade: 'black' | 'white'): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(mix).map(([color, share]) => [
+      `--rds-link-color-${color}`,
+      `color-mix(in srgb, var(--rds-${color}-main) ${share}, var(--rds-color-${shade}))`,
+    ]),
+  );
+}
+
 function lightThemeCssVars(): Record<string, string> {
   const sem = resolveSemanticPalette('light');
   const p = colorTokens.primary;
@@ -1191,10 +1202,14 @@ function lightThemeCssVars(): Record<string, string> {
   const i = infoPaletteTokens;
 
   return {
+    ...linkColorCssVars(linkTokens.mixLight, 'black'),
+    '--rds-link-visited-color': linkTokens.visitedLight,
     '--rds-primary-main': sem.primary.main,
     '--rds-primary-light': sem.primary.light,
     '--rds-primary-dark': sem.primary.dark,
     '--rds-primary-contrast-text': sem.primary.contrastText,
+    '--rds-primary-rgb': '40,114,220',
+    '--rds-color-primary-rgb': '40,114,220',
     '--rds-surface-primary-darker': p[800],
     '--rds-surface-primary-dark': 'var(--rds-primary-main)',
     '--rds-surface-primary-medium': p[100],
@@ -1328,7 +1343,6 @@ function lightThemeCssVars(): Record<string, string> {
     '--rds-tooltip-color': white,
     '--rds-tooltip-text': white,
     '--rds-tooltip-border': n[900],
-    '--rds-focus-ring': '2px solid var(--rds-primary-main)',
     '--rds-color-hover-bg': 'var(--rds-action-hover)',
     '--rds-color-disabled-bg': 'var(--rds-neutral-50)',
     '--rds-color-disabled-text': 'var(--rds-text-disabled)',
@@ -1350,7 +1364,7 @@ function lightThemeCssVars(): Record<string, string> {
     '--rds-color-primary-hover': 'var(--rds-primary-light)',
     '--rds-color-primary-container': 'color-mix(in srgb, var(--rds-primary-main) 8%, transparent)',
     '--rds-color-primary-container-hover': 'color-mix(in srgb, var(--rds-primary-main) 12%, transparent)',
-    '--rds-color-on-primary-container': 'var(--rds-primary-dark)',
+    '--rds-color-on-primary-container': 'color-mix(in srgb, var(--rds-primary-dark) 70%, var(--rds-color-black))',
     '--rds-color-info': 'var(--rds-info-main)',
     '--rds-color-info-container': 'var(--rds-info-light)',
     '--rds-color-on-info': 'var(--rds-info-contrast-text)',
@@ -1431,6 +1445,8 @@ function darkThemeCssVars(): Record<string, string> {
   const su = colorTokens.success;
 
   return {
+    ...linkColorCssVars(linkTokens.mixDark, 'white'),
+    '--rds-link-visited-color': linkTokens.visitedDark,
     '--rds-primary-main': sem.primary.main,
     '--rds-primary-light': sem.primary.light,
     '--rds-primary-dark': sem.primary.dark,

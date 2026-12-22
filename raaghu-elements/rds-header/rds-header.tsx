@@ -1,6 +1,6 @@
 import { useState, type ComponentProps, type ReactNode, type SyntheticEvent } from 'react';
 import { AppBar as MuiAppBar, IconButton, type AppBarProps, InputBase, Tabs, Tab } from '@mui/material';
-import { ProfileMenu, type ProfileMenuItem } from './ProfileMenu';
+import { ProfileMenu, type ProfileMenuItem } from '../shared/components/ProfileMenu';
 import ClearIcon from '@mui/icons-material/Clear';
 import MenuIcon from '@mui/icons-material/Menu';
 import clsx from 'clsx';

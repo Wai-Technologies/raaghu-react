@@ -43,10 +43,16 @@ const meta: Meta<typeof RdsBreadcrumbs> = {
       description: 'Show icon in breadcrumb items',
     },
     icon: {
-      control: 'text',
-      description: "Icon to display in breadcrumb items: a built-in name ('home', 'folder', 'category', 'business', 'inventory', 'star') or any icon element",
+      control: 'select',
+      options: ['home', 'folder', 'category', 'business', 'inventory', 'star'],
+      description: "Icon shown on every item that does not set its own. Only these names render; any other string falls back to the home icon.",
     },
     separator: { control: { disable: true }, table: { disable: true } },
+    className: { control: false, table: { disable: true } },
+    sx: { control: false, table: { disable: true } },
+    ref: { control: false, table: { disable: true } },
+    title: { control: false, table: { disable: true } },
+    autoIcons: { control: false, table: { disable: true } },
   },
 };
 

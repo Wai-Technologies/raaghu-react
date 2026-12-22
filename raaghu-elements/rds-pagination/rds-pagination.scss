@@ -139,7 +139,8 @@
     opacity: var(--rds-pagination-disabled-opacity, 0.5);
     padding: 0 var(--rds-spacing-sm);
   }
-  .MuiPaginationItem-root:focus-visible {
+  .MuiPaginationItem-root:focus-visible,
+  .MuiPaginationItem-root.Mui-selected:focus-visible {
     outline: var(--rds-pagination-focus-ring-width) solid
       var(--rds-color-primary);
     outline-offset: var(--rds-pagination-focus-ring-offset);

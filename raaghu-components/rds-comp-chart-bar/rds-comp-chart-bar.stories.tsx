@@ -8,8 +8,8 @@ import {
   CHART_SERIES_VARS,
   chartTextColor,
   getCSSVar,
-} from "../chart-utils";
-import { registerChartSubTitle } from "../chart-js-register";
+} from "../chart-shared/chart-utils";
+import { registerChartSubTitle } from "../chart-shared/chart-js-register";
 import RdsCompBarChart from "./rds-comp-chart-bar";
 import "./rds-comp-chart-bar.scss";
 
