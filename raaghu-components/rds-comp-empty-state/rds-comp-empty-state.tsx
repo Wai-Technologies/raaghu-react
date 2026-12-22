@@ -94,7 +94,7 @@ const RdsCompEmptyState = ({
   onButtonClick,
   action,
   animated,
-  animationRenderer: AnimationRenderer,
+  animationRenderer,
   isContinueAnimate,
   titleComponent = "h5",
   className = "",
@@ -113,6 +113,7 @@ const RdsCompEmptyState = ({
   const customImageNode = isCustomImageNode(rawImage) ? rawImage : undefined;
   const imageUrl = typeof rawImage === "string" ? rawImage : undefined;
   const isAnimated = animated ?? isContinueAnimate;
+  const AnimationRenderer = typeof animationRenderer === "function" ? animationRenderer : undefined;
   const isMinimal = variant === "minimal";
   const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)", { noSsr: true });
   const pageIsDark = useSyncExternalStore(subscribeToTheme, isDarkThemeActive, getServerThemeSnapshot);

@@ -9,7 +9,22 @@ const meta: Meta = {
             status: { type: 'stable' },
         layout: 'padded',
     controls: {
-    exclude: ['onChange'],
+    exclude: [
+      'onChange',
+      'onEmojiSelect',
+      'onCategoryChange',
+      'onMoodChange',
+      'onMoreClick',
+      'flagBaseUrl',
+      'localeText',
+      'sx',
+      'className',
+      'id',
+      'aria-label',
+      'style',
+      'ref',
+      'variant',
+    ],
     },
         docs: {
             description: {
@@ -19,9 +34,18 @@ const meta: Meta = {
     },
     tags: ['autodocs', 'stable'],
     argTypes: {
-        className: { control: 'text', description: 'CSS class applied to the emoji generator root.' },
-        sx: { control: 'object', description: 'MUI system styles applied to the emoji generator root.' },
-        ref: { control: false, description: 'React ref to the emoji generator root; assign it in code.' },
+        className: { control: false, table: { disable: true } },
+        sx: { control: false, table: { disable: true } },
+        ref: { control: false, table: { disable: true } },
+        id: { control: false, table: { disable: true } },
+        'aria-label': { control: false, table: { disable: true } },
+        style: { control: false, table: { disable: true } },
+        onCategoryChange: { control: false, table: { disable: true } },
+        onMoodChange: { control: false, table: { disable: true } },
+        onMoreClick: { control: false, table: { disable: true } },
+        onEmojiSelect: { control: false, table: { disable: true } },
+        flagBaseUrl: { control: false, table: { disable: true } },
+        localeText: { control: false, table: { disable: true } },
         type: {
             options: Object.values(EmojiGeneratorType),
             control: { type: "select" },
@@ -47,10 +71,6 @@ const meta: Meta = {
         maxEmojis: {
             control: { type: "number", min: 10, max: 200, step: 10 },
             description: "Maximum number of emojis to display in grid",
-        },
-        flagBaseUrl: {
-            control: { type: "text" },
-            description: "Base URL (folder of 72x72 PNGs named by codepoints) for flag images. Defaults to a pinned Twemoji 14.0.2 CDN URL.",
         },
         quickReactions: {
             control: { type: "object" },
@@ -81,6 +101,25 @@ export const Default: Story = {
         maxEmojis: 80,
     },
     parameters: {
+        controls: {
+            exclude: [
+              'onChange',
+              'onEmojiSelect',
+              'onCategoryChange',
+              'onMoodChange',
+              'onMoreClick',
+              'quickReactions',
+              'flagBaseUrl',
+              'localeText',
+              'sx',
+              'className',
+              'id',
+              'aria-label',
+              'style',
+              'ref',
+              'variant',
+            ],
+        },
         docs: {
             description: {
                 story: 'The default emoji generator with clean interface including search functionality, category tabs, emoji grid, and footer text. This matches the main design shown in your image with a clean, simple layout.',
@@ -101,7 +140,27 @@ export const QuickReactions: Story = {
     },
     parameters: {
         controls: {
-            exclude: ['onChange', 'category', 'showSkinTone', 'showFooter', 'skinTonePickerOpen', 'maxEmojis'],
+            exclude: [
+              'onChange',
+              'onEmojiSelect',
+              'onCategoryChange',
+              'onMoodChange',
+              'onMoreClick',
+              'category',
+              'showSkinTone',
+              'showFooter',
+              'skinTonePickerOpen',
+              'maxEmojis',
+              'flagBaseUrl',
+              'localeText',
+              'sx',
+              'className',
+              'id',
+              'aria-label',
+              'style',
+              'ref',
+              'variant',
+            ],
         },
         docs: {
             description: {

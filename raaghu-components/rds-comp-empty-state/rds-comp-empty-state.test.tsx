@@ -722,4 +722,16 @@ describe('RdsCompEmptyState without an animation renderer', () => {
     expect(screen.getByTestId('emptyStateImage')).toBeInTheDocument();
     expect(screen.queryByTestId('emptyStateLottie')).not.toBeInTheDocument();
   });
+
+  it('shows the static image when animationRenderer is not a function', () => {
+    render(
+      <RdsCompEmptyStateBase
+        label="Nothing here"
+        animated
+        animationRenderer={{} as never}
+      />,
+    );
+    expect(screen.getByTestId('emptyStateImage')).toBeInTheDocument();
+    expect(screen.queryByTestId('emptyStateLottie')).not.toBeInTheDocument();
+  });
 });
