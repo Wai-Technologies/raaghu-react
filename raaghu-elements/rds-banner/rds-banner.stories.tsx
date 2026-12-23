@@ -203,7 +203,10 @@ export const WithActions: Story = {
   },
 };
 
+const NO_ACTION_BUTTONS = { showLink: false, showSecondary: false, showPrimary: false };
+
 export const Interactive: Story = {
+  args: NO_ACTION_BUTTONS,
   render: (args) => {
     const [banners, setBanners] = useState([
       { id: 1, description: 'Welcome to our new dashboard!', color: 'info' as const, visible: true },
@@ -230,17 +233,14 @@ export const Interactive: Story = {
         </Box>
         
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-          {banners.map(banner => (
-            banner.visible && (
-              <RdsBanner
-                key={banner.id}
-                description={banner.description}
-                color={banner.color}
-    variantStyle={(args as any)?.variantStyle ?? 'style1'}
-    style={(args as any)?.style}
-                onClose={() => handleClose(banner.id)}
-              />
-            )
+          {banners.map(({ id, visible, ...banner }) => visible && (
+            <RdsBanner
+              key={id}
+              showTitle={args.title !== undefined}
+              {...banner}
+              {...args}
+              onClose={() => handleClose(id)}
+            />
           ))}
         </Box>
       </Box>
@@ -249,57 +249,30 @@ export const Interactive: Story = {
 };
 
 export const AllTypes: Story = {
-  render: (args) => (
-    <Box sx={{ width: 600, display: 'flex', flexDirection: 'column', gap: 1 }}>
-      <RdsBanner
-        description="This is an info banner with useful information."
-        color="info"
-        variantStyle={(args as any)?.variantStyle ?? 'style1'}
-        style={(args as any)?.style}
-      />
-      <RdsBanner
-        description="This is a success banner for positive feedback."
-        color="success"
-        variantStyle={(args as any)?.variantStyle ?? 'style1'}
-        style={(args as any)?.style}
-      />
-      <RdsBanner
-        description="This is a warning banner to alert users."
-        color="warning"
-        variantStyle={(args as any)?.variantStyle ?? 'style1'}
-        style={(args as any)?.style}
-      />
-      <RdsBanner
-        description="This is an error banner for critical issues."
-        color="error"
-        variantStyle={(args as any)?.variantStyle ?? 'style1'}
-        style={(args as any)?.style}
-      />
-      <RdsBanner
-        Icon
-        description="This is the description of the banner."
-        showDescription
-        showTitle
-        size="medium"
-        style={{
-          borderBottomColor: 'transparent'
-        }}
-        title="Heading Title."
-        color="success"        
-        variantStyle="style1"
-      />
-      <RdsBanner
-        Icon
-        description="This is the description of the banner."
-        showDescription                              
-        showTitle
-        size="medium"
-        title="Heading Title."
-        color="warning"
-        variantStyle="style1"
-      />
-    </Box>
-  ),
+  args: NO_ACTION_BUTTONS,
+  render: (args) => {
+    const titled: RdsBannerProps = {
+      description: 'This is the description of the banner.',
+      showTitle: true,
+      title: 'Heading Title.',
+    };
+    const banners: RdsBannerProps[] = [
+      { description: 'This is an info banner with useful information.', color: 'info' },
+      { description: 'This is a success banner for positive feedback.', color: 'success' },
+      { description: 'This is a warning banner to alert users.', color: 'warning' },
+      { description: 'This is an error banner for critical issues.', color: 'error' },
+      { ...titled, color: 'success' },
+      { ...titled, color: 'warning' },
+    ];
+
+    return (
+      <Box sx={{ width: 600, display: 'flex', flexDirection: 'column', gap: 1 }}>
+        {banners.map((banner, index) => (
+          <RdsBanner key={index} showTitle={args.title !== undefined} {...banner} {...args} />
+        ))}
+      </Box>
+    );
+  },
 };
 
 export const Persistent: Story = {
