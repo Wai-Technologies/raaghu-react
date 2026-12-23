@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState, type ChangeEvent, type JSX } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ChangeEvent, type JSX, type MouseEvent } from 'react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import {
   $createParagraphNode,
@@ -63,6 +63,17 @@ const BLOCK_OPTIONS: { value: BlockType; label: string }[] = [
 const TEXT_FORMATS: TextFormatType[] = ['bold', 'italic', 'underline', 'strikethrough'];
 const IMAGE_ACCEPT = 'image/gif,image/jpeg,image/jpg,image/png';
 const LINK_PREFIX = 'https://';
+
+/**
+ * Stops toolbar buttons from taking focus on mouse down, so the editor keeps its selection.
+ * Without this, a format toggled with a collapsed caret (e.g. Italic) is lost once the
+ * user clicks back into the editor. Text fields and portalled popups keep default behaviour.
+ */
+const keepEditorFocus = (event: MouseEvent<HTMLElement>) => {
+  const target = event.target as HTMLElement;
+  if (target.closest('input, textarea, select, [role="dialog"], [role="listbox"], [role="menu"]')) return;
+  event.preventDefault();
+};
 
 const readAsDataUrl = (file: File) =>
   new Promise<string>((resolve, reject) => {
@@ -180,7 +191,12 @@ export function EditorToolbar({ disabled = false, onImageUpload }: EditorToolbar
   };
 
   return (
-    <Box className="rds-comp-text-editor__toolbar" role="toolbar" aria-label="Text formatting">
+    <Box
+      className="rds-comp-text-editor__toolbar"
+      role="toolbar"
+      aria-label="Text formatting"
+      onMouseDown={keepEditorFocus}
+    >
       <IconButton
         size="small"
         aria-label="Undo"
@@ -301,12 +317,11 @@ export function EditorToolbar({ disabled = false, onImageUpload }: EditorToolbar
         anchorEl={linkAnchor}
         onClose={() => setLinkAnchor(null)}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-        slotProps={{ paper: { className: 'rds-comp-text-editor__link-popover', role: 'dialog', 'aria-label': 'Edit link' } }}
+        slotProps={{ paper: { className: 'rds-comp-text-editor__link-popover', role: 'dialog', 'aria-label': 'Edit link', elevation: 0 } }}
       >
         <Stack
           component="form"
           direction="row"
-          spacing={1}
           className="rds-comp-text-editor__link-form"
           onSubmit={(event) => {
             event.preventDefault();
@@ -317,16 +332,23 @@ export function EditorToolbar({ disabled = false, onImageUpload }: EditorToolbar
             id={linkFieldId}
             size="small"
             label="Link URL"
+            className="rds-comp-text-editor__link-input"
             value={linkUrl}
             onChange={(event) => setLinkUrl(event.target.value)}
             error={trimmedLink !== LINK_PREFIX && !linkValid}
             autoFocus
           />
-          <Button type="submit" size="small" variant="contained" disabled={!linkValid}>
+          <Button
+            type="submit"
+            size="small"
+            variant="contained"
+            className="rds-comp-text-editor__link-action"
+            disabled={!linkValid}
+          >
             Apply
           </Button>
           {isLink && (
-            <Button size="small" onClick={removeLink}>
+            <Button size="small" className="rds-comp-text-editor__link-action" onClick={removeLink}>
               Remove
             </Button>
           )}
