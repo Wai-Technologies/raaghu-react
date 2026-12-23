@@ -51,7 +51,6 @@ const meta: Meta<typeof RdsCompToast> = {
         onClose: { control: false, table: { disable: true }, description: 'Called when the toast closes (timeout or dismiss).' },
         delay: { control: false, table: { disable: true } },
         autohide: { control: false, table: { disable: true } },
-        borderColor: { control: false, table: { disable: true } },
         headerText: { control: false, table: { disable: true } },
         subText: { control: false, table: { disable: true } },
         severity: { control: false, table: { disable: true } },
