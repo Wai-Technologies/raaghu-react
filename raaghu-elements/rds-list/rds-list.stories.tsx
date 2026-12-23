@@ -509,6 +509,8 @@ export const WithCheckbox: Story = {
           status="indeterminate"
           checked={checked.includes(3)}
           variant="square"
+          showText={false}
+          label={item.primary}
         />
       } : item
     );
@@ -535,9 +537,9 @@ export const WithSwitch: Story = {
   args: {
     dividers: true,
     items: [
-      { id: 1, primary: 'Settings', icon: <Switch edge="end" /> },
-      { id: 2, primary: 'Wi-Fi', icon: <Switch edge="end" /> },
-      { id: 3, primary: 'Bluetooth', icon: <Switch edge="end" /> },
+      { id: 1, primary: 'Settings', icon: <Switch edge="end" slotProps={{ input: { 'aria-label': 'Settings' } }} /> },
+      { id: 2, primary: 'Wi-Fi', icon: <Switch edge="end" slotProps={{ input: { 'aria-label': 'Wi-Fi' } }} /> },
+      { id: 3, primary: 'Bluetooth', icon: <Switch edge="end" slotProps={{ input: { 'aria-label': 'Bluetooth' } }} /> },
     ]
   }
 };

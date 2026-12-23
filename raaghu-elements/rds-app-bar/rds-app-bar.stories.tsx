@@ -487,8 +487,8 @@ const DynamicTemplate = (args: any) => {
         searchPlaceholder: 'Search…',
         actions: (
           <>
-            <IconButton color="inherit"><Notifications /></IconButton>
-            <IconButton color="inherit"><AccountCircle /></IconButton>
+            <IconButton color="inherit" aria-label="Notifications"><Notifications /></IconButton>
+            <IconButton color="inherit" aria-label="Account"><AccountCircle /></IconButton>
           </>
         ),
       };
@@ -588,7 +588,7 @@ const DynamicTemplate = (args: any) => {
         logo: logoImg,
         showLogo: config.showLogo,
         actions: (
-          <IconButton color="inherit">
+          <IconButton color="inherit" aria-label="Notifications">
             <Notifications />
           </IconButton>
         ),
@@ -602,7 +602,7 @@ const DynamicTemplate = (args: any) => {
         showLogo: config.showLogo,
         searchPlaceholder: 'Search…',
         actions: (
-          <IconButton color="inherit">
+          <IconButton color="inherit" aria-label="Account">
             <AccountCircle />
           </IconButton>
         ),
@@ -633,8 +633,8 @@ const DynamicTemplate = (args: any) => {
         subHeader: buildSubHeader(),
         actions: (
           <>
-            <IconButton color="inherit"><Notifications /></IconButton>
-            <IconButton color="inherit"><AccountCircle /></IconButton>
+            <IconButton color="inherit" aria-label="Notifications"><Notifications /></IconButton>
+            <IconButton color="inherit" aria-label="Account"><AccountCircle /></IconButton>
           </>
         ),
       };
@@ -773,7 +773,7 @@ const DynamicTemplate = (args: any) => {
             <RdsButton variant="filled" color="primary" textCase="unset" sx={{ minWidth: 100, fontWeight: 500, fontSize: 14, boxShadow: 'none' }}>
               View Plans
             </RdsButton>
-            <IconButton color="default" sx={{ ml: 1 }} className="rds-withmenubutton-settings">
+            <IconButton color="default" sx={{ ml: 1 }} className="rds-withmenubutton-settings" aria-label="Settings">
               <svg width="22" height="22" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M11.45 2.8C11.82 3.21 12.34 3.46 12.89 3.49C13.44 3.52 13.99 3.33 14.4 2.96C14.45 2.91 14.5 2.86 14.55 2.8L15.56 1.69C15.85 1.37 16.23 1.15 16.65 1.05C17.08 0.96 17.52 0.99 17.92 1.16C18.32 1.32 18.65 1.61 18.88 1.98C19.12 2.34 19.23 2.77 19.2 3.2L19.12 4.69C19.11 4.96 19.15 5.24 19.24 5.5C19.33 5.76 19.48 5.99 19.66 6.2C19.84 6.4 20.07 6.57 20.31 6.68C20.56 6.8 20.83 6.87 21.1 6.88C21.17 6.89 21.24 6.89 21.31 6.88L22.8 6.81C23.23 6.79 23.66 6.9 24.03 7.13C24.39 7.36 24.67 7.7 24.84 8.1C25 8.5 25.04 8.94 24.95 9.36C24.85 9.78 24.63 10.16 24.31 10.45L23.2 11.45C22.79 11.82 22.54 12.34 22.51 12.9C22.48 13.45 22.68 13.99 23.05 14.4C23.1 14.46 23.15 14.51 23.2 14.55L24.31 15.56C24.63 15.85 24.85 16.23 24.95 16.65C25.04 17.07 25.01 17.51 24.84 17.91C24.68 18.31 24.39 18.65 24.03 18.88C23.66 19.11 23.23 19.22 22.8 19.2L21.31 19.12C20.76 19.09 20.21 19.29 19.8 19.66C19.39 20.03 19.14 20.55 19.12 21.1C19.11 21.17 19.11 21.24 19.12 21.32L19.19 22.81C19.21 23.24 19.1 23.66 18.87 24.02C18.64 24.39 18.3 24.67 17.9 24.83C17.51 25 17.07 25.03 16.65 24.94C16.23 24.85 15.85 24.63 15.56 24.31L14.56 23.2C14.19 22.79 13.67 22.54 13.11 22.51C12.56 22.49 12.02 22.68 11.61 23.05C11.55 23.1 11.5 23.15 11.45 23.2L10.45 24.31C10.16 24.63 9.78 24.85 9.36 24.95C8.94 25.04 8.5 25.01 8.1 24.84C7.7 24.68 7.36 24.39 7.13 24.03C6.9 23.66 6.79 23.24 6.81 22.81L6.89 21.31C6.91 20.76 6.72 20.22 6.35 19.81C5.98 19.4 5.46 19.15 4.91 19.12C4.84 19.12 4.77 19.12 4.7 19.12L3.2 19.2C2.77 19.22 2.34 19.11 1.98 18.88C1.61 18.65 1.33 18.31 1.16 17.92C0.99 17.52 0.96 17.08 1.05 16.66C1.14 16.24 1.37 15.85 1.69 15.56L2.8 14.56C3.21 14.19 3.46 13.67 3.48 13.12C3.51 12.56 3.32 12.02 2.95 11.61C2.9 11.56 2.85 11.51 2.8 11.46L1.69 10.45C1.37 10.16 1.15 9.78 1.05 9.36C0.96 8.94 0.99 8.5 1.16 8.1C1.32 7.7 1.61 7.37 1.97 7.13C2.34 6.9 2.76 6.79 3.19 6.81L4.69 6.89C5.24 6.92 5.78 6.73 6.19 6.36C6.61 5.99 6.85 5.47 6.88 4.92C6.88 4.84 6.88 4.77 6.88 4.69L6.81 3.2C6.79 2.77 6.9 2.34 7.14 1.98C7.37 1.61 7.7 1.33 8.1 1.17C8.5 1 8.94 0.96 9.36 1.06C9.78 1.15 10.16 1.37 10.45 1.69L11.45 2.8H11.45Z" stroke="currentcolor" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M7.45 13.01C7.45 14.1 7.78 15.18 8.39 16.09C9 17 9.86 17.71 10.88 18.13C11.89 18.55 13.01 18.66 14.08 18.45C15.16 18.24 16.15 17.71 16.92 16.93C17.7 16.15 18.23 15.17 18.44 14.09C18.66 13.01 18.55 11.9 18.13 10.88C17.71 9.87 17 9 16.08 8.39C15.17 7.78 14.1 7.46 13 7.46C11.53 7.46 10.12 8.04 9.08 9.08C8.04 10.12 7.45 11.54 7.45 13.01Z" stroke="currentcolor" strokeLinecap="round" strokeLinejoin="round" />
