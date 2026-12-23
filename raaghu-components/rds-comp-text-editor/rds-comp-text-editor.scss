@@ -148,6 +148,37 @@
   }
 }
 
+// Rendered in a portal, so it sits outside `.rds-comp-text-editor__wrapper`.
+.rds-comp-text-editor__link-popover.MuiPaper-root {
+  box-sizing: border-box;
+  margin-top: var(--rds-spacing-xs);
+  padding: var(--rds-spacing-md);
+  width: calc(var(--rds-spacing-xl) * 12);
+  max-width: calc(100vw - 2 * var(--rds-spacing-md));
+  // Lets the floating field label sit above the input without being clipped.
+  overflow: visible;
+  // Compact shadow; MUI's default popover elevation spreads over the editor text.
+  border: var(--rds-border-width-thin) solid var(--rds-color-border-light);
+  box-shadow: var(--rds-elevation-2);
+}
+
+.rds-comp-text-editor__link-form {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--rds-spacing-sm);
+  margin: 0;
+
+  .rds-comp-text-editor__link-input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .rds-comp-text-editor__link-action {
+    flex: none;
+  }
+}
+
 .rds-comp-text-editor-label {
   display: block;
   margin-bottom: var(--rds-spacing-xs);
