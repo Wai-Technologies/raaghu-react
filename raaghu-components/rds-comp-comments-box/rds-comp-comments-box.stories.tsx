@@ -134,5 +134,7 @@ export const CommentThread: Story = {
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('.rds-comments-box--thread')).toBeTruthy();
     await expect(canvasElement.textContent).toContain('Renne Doe');
+    const replyAvatar = canvasElement.querySelector('.rds-comments-box__reply-box img');
+    await expect(replyAvatar).toHaveAttribute('alt', 'Your avatar');
   },
 };

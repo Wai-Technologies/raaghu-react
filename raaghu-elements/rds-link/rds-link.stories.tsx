@@ -30,66 +30,121 @@ const meta: Meta<typeof RdsLink> = {
 
 export default meta;
 type Story = StoryObj<typeof RdsLink>;
+type LinkArgs = ComponentProps<typeof RdsLink>;
+type WithIconsArgs = Omit<LinkArgs, 'startIcon' | 'endIcon'> & {
+  startIcon?: boolean;
+  endIcon?: boolean;
+};
+
+const linkControls = ['size', 'color', 'underline', 'disabled', 'external'] as const;
+
+const controlProps = (args: object) => {
+  const { color, underline, size, disabled, external } = args as LinkArgs;
+  return { color, underline, size, disabled, external };
+};
+
+const controlsWithout = (...hidden: Array<(typeof linkControls)[number]>) => ({
+  controls: { include: linkControls.filter(name => !hidden.includes(name)) },
+});
 
 export const Default: Story = {
   args: { href: '#link', children: 'View details' },
+  parameters: { controls: { exclude: ['startIcon', 'endIcon'] } },
 };
 
 export const Underline: Story = {
-  render: () => (
+  render: (args) => (
     <RdsBox sx={row}>
-      <RdsLink href="#always">Always</RdsLink>
-      <RdsLink href="#hover" underline="hover">On hover</RdsLink>
-      <RdsLink href="#none" underline="none">None</RdsLink>
+      <RdsLink href="#always" {...controlProps(args)} underline="always">Always</RdsLink>
+      <RdsLink href="#hover" {...controlProps(args)} underline="hover">On hover</RdsLink>
+      <RdsLink href="#none" {...controlProps(args)} underline="none">None</RdsLink>
     </RdsBox>
   ),
+  parameters: controlsWithout('underline'),
 };
 
 export const Colors: Story = {
-  render: () => (
+  render: (args) => (
     <RdsBox sx={row}>
       {(['primary', 'secondary', 'error', 'info', 'success', 'warning', 'inherit'] as const).map(color => (
-        <RdsLink key={color} href={`#${color}`} color={color}>{color}</RdsLink>
+        <RdsLink key={color} href={`#${color}`} {...controlProps(args)} color={color}>{color}</RdsLink>
       ))}
     </RdsBox>
   ),
+  parameters: controlsWithout('color'),
 };
 
 export const Sizes: Story = {
-  render: () => (
+  render: (args) => (
     <RdsBox sx={row}>
-      <RdsLink href="#small" size="small">Small</RdsLink>
-      <RdsLink href="#medium" size="medium">Medium</RdsLink>
-      <RdsLink href="#large" size="large">Large</RdsLink>
+      <RdsLink href="#small" {...controlProps(args)} size="small">Small</RdsLink>
+      <RdsLink href="#medium" {...controlProps(args)} size="medium">Medium</RdsLink>
+      <RdsLink href="#large" {...controlProps(args)} size="large">Large</RdsLink>
     </RdsBox>
   ),
+  parameters: controlsWithout('size'),
 };
 
-export const WithIcons: Story = {
-  render: () => (
+export const WithIcons: StoryObj<WithIconsArgs> = {
+  args: {
+    startIcon: true,
+    endIcon: true,
+  },
+  argTypes: {
+    startIcon: { control: 'boolean' },
+    endIcon: { control: 'boolean' },
+  },
+  render: (args) => (
     <RdsBox sx={row}>
-      <RdsLink href="#back" startIcon={<ArrowBack />}>Back to list</RdsLink>
-      <RdsLink href="#report" endIcon={<Download />}>Download report</RdsLink>
+      <RdsLink
+        href="#back"
+        {...controlProps(args)}
+        startIcon={args.external !== false && args.startIcon ? <ArrowBack /> : undefined}
+        endIcon={null}
+      >
+        Back to list
+      </RdsLink>
+      <RdsLink
+        href="#report"
+        {...controlProps(args)}
+        endIcon={args.external !== false && args.endIcon ? <Download /> : null}
+      >
+        Download report
+      </RdsLink>
     </RdsBox>
   ),
+  parameters: { controls: { include: [...linkControls, 'startIcon', 'endIcon'] } },
 };
 
 export const External: Story = {
   args: { href: 'https://mui.com/material-ui/react-link/', external: true, children: 'MUI Link docs' },
+  render: (args) => (
+    <RdsLink href={args.href} {...controlProps(args)}>
+      {args.children}
+    </RdsLink>
+  ),
+  parameters: { controls: { include: [...linkControls] } },
 };
 
 export const Disabled: Story = {
   args: { href: '#disabled', disabled: true, children: 'Unavailable' },
+  render: (args) => (
+    <RdsLink href={args.href} {...controlProps(args)} disabled={args.disabled ?? true}>
+      {args.children}
+    </RdsLink>
+  ),
+  parameters: { controls: { include: [...linkControls] } },
 };
 
 export const InText: Story = {
-  render: () => (
+  render: (args) => (
     <RdsTypography sx={{ maxWidth: '24rem' }}>
       A link inherits the size of the text around it, so it sits naturally in a sentence. Read the{' '}
-      <RdsLink href="#guide">getting started guide, which wraps across lines when it is long</RdsLink>{' '}
+      <RdsLink href="#guide" {...controlProps(args)}>getting started guide, which wraps across lines when it is long</RdsLink>{' '}
       before you continue.
     </RdsTypography>
   ),
+  parameters: { controls: { include: [...linkControls] } },
 };
 
 const DemoRouterLink = ({ to, children, ...props }: ComponentProps<'a'> & { to: string }) => (
@@ -97,5 +152,6 @@ const DemoRouterLink = ({ to, children, ...props }: ComponentProps<'a'> & { to: 
 );
 
 export const RouterLink: Story = {
-  render: () => <RdsLink component={DemoRouterLink} to="/users">Users</RdsLink>,
+  render: (args) => <RdsLink component={DemoRouterLink} to="/users" {...controlProps(args)}>Users</RdsLink>,
+  parameters: { controls: { include: [...linkControls] } },
 };

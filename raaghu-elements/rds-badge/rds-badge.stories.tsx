@@ -177,12 +177,17 @@ WithAvatar.parameters = {
 export const WithIcon: Story = {
   args: {
     badgeContent: 10,
-    children: (
-      <IconButton>
+    icon: 'None',
+  },
+  render: ({ badgeContent, icon, children, startIcon, endIcon, ...args }) => (
+    <RdsBadge {...args} badgeContent={badgeContent}>
+      <IconButton aria-label={`Notifications, ${badgeContent ?? 0} new`}>
         <Notifications />
       </IconButton>
-    ),
-    icon: 'None',
+    </RdsBadge>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Notifications, 10 new' })).toBeTruthy();
   },
 };
 WithIcon.parameters = {

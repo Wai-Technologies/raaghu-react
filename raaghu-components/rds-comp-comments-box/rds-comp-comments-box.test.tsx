@@ -730,6 +730,12 @@ describe('DropdownMenu Component', () => {
       expect(screen.getByText('07')).toBeInTheDocument();
     });
 
+    it('gives the thread reply avatar an alt attribute', () => {
+      render(<RdsCommentBox state="comment Thread" yourLogo="/assets/your-logo.png" />);
+      const replyAvatar = screen.getAllByTestId('rds-avatar').find(node => node.getAttribute('src') === '/assets/your-logo.png');
+      expect(replyAvatar).toHaveAttribute('alt', 'Your avatar');
+    });
+
     it('submits the draft on Send and Enter', () => {
       const onSubmit = jest.fn();
       render(<RdsCommentBox onSubmit={onSubmit} />);
