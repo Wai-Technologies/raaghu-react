@@ -49,7 +49,7 @@ const controlsWithout = (...hidden: Array<(typeof linkControls)[number]>) => ({
 
 export const Default: Story = {
   args: { href: '#link', children: 'View details' },
-  parameters: { controls: { exclude: ['startIcon', 'endIcon'] } },
+  parameters: { controls: { exclude: ['startIcon', 'endIcon', 'externalLabel'] } },
 };
 
 export const Underline: Story = {
