@@ -519,8 +519,8 @@ describe('RdsAlert', () => {
         const primaryButton = buttons.find((btn) => btn.getAttribute('data-text') === 'Okay');
         const secondaryButton = buttons.find((btn) => btn.getAttribute('data-text') === 'Cancel');
 
-        expect(primaryButton).toHaveAttribute('data-color', severity);
-        expect(secondaryButton).toHaveAttribute('data-color', severity);
+        expect(primaryButton).toHaveAttribute('data-color', severity === 'info' ? 'primary' : severity);
+        expect(secondaryButton).toHaveAttribute('data-color', severity === 'info' ? 'primary' : severity);
         expect(secondaryButton).toHaveClass(`rds-alert__secondary-button--${severity}`);
       },
     );

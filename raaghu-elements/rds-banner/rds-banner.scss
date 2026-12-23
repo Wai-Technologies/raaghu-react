@@ -4,7 +4,6 @@
   --rds-banner-dim-1: 6px;
   --rds-banner-dim-2: 22px;
   --rds-banner-dim-3: 26px;
-  --rds-banner-dim-4: 110px;
 
   display: flex;
   align-items: center;
@@ -220,8 +219,8 @@
   }
   
   @include bp.down(tablet-md) {
-    width: 100vw;
-    max-width: 100vw;
+    width: 100%;
+    max-width: 100%;
     margin: 0;
     padding: var(--rds-spacing-sm);
     border-radius: 0;
@@ -353,12 +352,6 @@
     :global(.MuiAlert-message) {
       width: calc(100% - var(--rds-banner-dim-1));
       gap: var(--rds-banner-mobile-gap-xs);
-    }
-
-    &__close-button {
-      min-width: var(--rds-banner-dim-4);
-      width: var(--rds-size-20);
-      height: var(--rds-size-40);
     }
 
     &__action-container {

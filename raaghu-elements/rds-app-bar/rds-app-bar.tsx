@@ -217,7 +217,7 @@ const RdsAppBar = ({
           aria-selected={isActive}
           onClick={(event) => handleTabChange(event, index)}
           className={clsx('rds-bottom-nav-tab', isActive && 'rds-bottom-nav-tab--active')}
-          style="transparent"
+          variant="transparent"
           size="small"
           layout="text-only"
         >
