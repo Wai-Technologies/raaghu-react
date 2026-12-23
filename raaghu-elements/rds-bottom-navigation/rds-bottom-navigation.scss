@@ -34,8 +34,8 @@ $rds-bottom-navigation-mobile-breakpoint: 568px;
     justify-content: center;
     text-align: center;
     box-sizing: border-box;
-    padding-top: var(--rds-bottom-navigation-action-padding-y);
-    padding-bottom: var(--rds-spacing-md);
+    // Equal top and bottom padding keeps the icon and label centred in the bar.
+    padding-block: var(--rds-spacing-sm);
     padding-inline: var(--rds-bottom-navigation-action-padding-x);
 
     .MuiBottomNavigationAction-label {
@@ -74,8 +74,6 @@ $rds-bottom-navigation-mobile-breakpoint: 568px;
 
   @media (max-width: $rds-bottom-navigation-mobile-breakpoint) {
     .MuiBottomNavigationAction-root {
-      padding-top: var(--rds-bottom-navigation-action-padding-y);
-      padding-bottom: var(--rds-spacing-md);
       padding-inline: var(--rds-spacing-xs);
 
       .MuiBottomNavigationAction-label {
