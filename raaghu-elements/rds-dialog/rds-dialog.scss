@@ -73,9 +73,14 @@
       background: transparent;
     }
 
-    .rds-dialog__button.rds-dialog__button__dismiss {
+    .rds-dialog__button.rds-dialog__button__dismiss,
+    .rds-dialog__button.rds-dialog__button__primary {
       width: var(--rds-dialog-action-button-width);
       height: var(--rds-dialog-action-button-height);
+      margin: 0;
+    }
+
+    .rds-dialog__button.rds-dialog__button__dismiss {
       display: inline-flex;
       justify-content: center;
       align-items: center;
@@ -143,6 +148,7 @@
       }
 
       .rds-dialog__button.rds-dialog__button__dismiss,
+      .rds-dialog__button.rds-dialog__button__primary,
       .rds-dialog__button.rds-dialog__button__primary-link {
         width: 100%;
         max-width: 100%;

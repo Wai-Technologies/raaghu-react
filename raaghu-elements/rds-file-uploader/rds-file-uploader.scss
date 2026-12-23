@@ -18,6 +18,11 @@
     color: var(--rds-text-primary);
   }
 
+  &__side-icon {
+    display: flex;
+    align-items: center;
+  }
+
   &__side-content {
     flex: 1;
     display: flex;
@@ -287,8 +292,7 @@
     border-radius: 0 var(--rds-border-radius)
       var(--rds-border-radius) 0;
     height: var(--rds-file-uploader-filename-height);
-    display: flex;
-    align-items: center;
+    display: block;
     flex: 1 1 auto;
     min-width: 0;
     max-width: 100%;
@@ -296,7 +300,7 @@
     font-weight: var(--rds-font-weight-medium, 500);
     font-size: var(--rds-font-size-md);
     padding-left: var(--rds-spacing-md);
-    line-height: var(--rds-line-height-dense);
+    line-height: var(--rds-file-uploader-filename-height);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

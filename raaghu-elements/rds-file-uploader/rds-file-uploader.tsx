@@ -1,8 +1,8 @@
 import type { ReactNode, SyntheticEvent } from 'react';
-import { Box, Typography } from '@mui/material';
+import RdsBox from '../rds-box/rds-box';
+import RdsTypography from '../rds-typography/rds-typography';
 import type { SxProps, Theme } from '@mui/material/styles';
 import clsx from 'clsx';
-import './rds-file-uploader.scss';
 import RdsFileUploaderStandardView from './RdsFileUploaderStandardView';
 import {
   RdsDropZoneSideIcon,
@@ -11,6 +11,7 @@ import {
   RdsFileList,
   useFileUploader
 } from './RdsFileUploaderComponents';
+import './rds-file-uploader.scss';
 import { warnDeprecatedProp } from '../shared/utils/deprecation';
 import { formatFileSize } from './rds-file-uploader-utils';
 export type { FileWithProgress, FileUploaderVariant, RdsFileUploaderProps as RdsFileUploaderBaseProps, RdsFileUploaderRootProps } from './rds-file-uploader-types';
@@ -156,7 +157,7 @@ const RdsFileUploader = ({
           title={fieldLabel}
         >{children}</RdsFileUploaderStandardView>
       ) : (
-        <Box
+        <RdsBox
           {...rest}
           ref={ref}
           style={styleObject}
@@ -164,15 +165,15 @@ const RdsFileUploader = ({
           sx={[{ width: '100%', maxWidth: '100%', minWidth: 0 }, ...toSxArray(sx)]}
         >
           {showTitle && (
-            <Typography className="rds-file-uploader__form-title" variant="subtitle1">
+            <RdsTypography className="rds-file-uploader__form-title" variant="subtitle1">
               {fieldLabel || 'File Upload'}{isMandatory && <span className="rds-file-uploader__mandatory-asterisk"> *</span>}
-            </Typography>
+            </RdsTypography>
           )}
 
           {placeholderProps.src && files.length === 0 && (
-            <Box sx={{ mb: 2, textAlign: 'center' }}>
+            <RdsBox sx={{ mb: 2, textAlign: 'center' }}>
               <img alt="placeholder" aria-hidden="true" {...placeholderProps} className={clsx('rds-file-uploader__placeholder-img', placeholderProps.className)} />
-            </Box>
+            </RdsBox>
           )}
 
           <input
@@ -209,22 +210,22 @@ const RdsFileUploader = ({
             return <RdsDropZoneDefault {...dropZoneProps} />;
           })()}
 
-          <Box className="rds-file-uploader__hint-row">
-            <Typography
+          <RdsBox className="rds-file-uploader__hint-row">
+            <RdsTypography
               variant="caption"
               className={clsx('rds-file-uploader__error-inline', isMandatory && mandatoryError && 'is-visible')}
             >
               {mandatoryError || 'placeholder'}
-            </Typography>
+            </RdsTypography>
             <div className="rds-file-uploader__hint-wrapper">
-              <Typography
+              <RdsTypography
                 className={clsx('rds-file-uploader__hint', !showHint && 'is-hidden')}
                 variant="caption"
               >
                 {showHint ? hint : ' '}
-              </Typography>
+              </RdsTypography>
             </div>
-          </Box>
+          </RdsBox>
           {showPreview && files.length > 0 && (
             <RdsFileList
               files={files}
@@ -233,7 +234,7 @@ const RdsFileUploader = ({
               formatFileSize={formatFileSize}
             />
           )}
-        </Box>
+        </RdsBox>
       )}
     </>
   );
