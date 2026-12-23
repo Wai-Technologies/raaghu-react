@@ -276,7 +276,7 @@ const defaultColumns = [
     align: 'center' as const,
     sortable: true,
     format: () => (
-      <RdsIconButton color="error">
+      <RdsIconButton color="error" aria-label="Delete row">
         <DeleteIcon />
       </RdsIconButton>
     )
