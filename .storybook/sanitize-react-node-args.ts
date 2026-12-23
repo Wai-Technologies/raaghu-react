@@ -116,6 +116,7 @@ export const sanitizeArrayArgs = <T extends Record<string, unknown>>(
   for (const [key, value] of Object.entries(next)) {
     if (value == null || Array.isArray(value)) continue;
     const typeText = argTypes[key]?.table?.type?.summary;
+    if (typeof value === 'string' && /(^|\| )string( \||$)/.test(typeText ?? '')) continue;
     if (typeof typeText === 'string' && ARRAY_TYPE.test(typeText.trim())) {
       next[key] = undefined;
     }
