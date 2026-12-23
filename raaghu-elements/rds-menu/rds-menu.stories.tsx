@@ -24,6 +24,8 @@ import {
   VideoLibrary,
   Weekend,
 } from '@mui/icons-material';
+import { useMediaQuery } from '@mui/material';
+import { extendedBreakpointTokens } from '../../raaghu-react-themes/tokens/design-tokens';
 import RdsMenu from './rds-menu';
 import './rds-menu.stories.scss';
 import RdsButton from '../rds-button/rds-button';
@@ -526,20 +528,32 @@ const dropdownPlacement = {
   },
 } as const;
 
+const useIsNarrow = () => useMediaQuery(`(max-width:${extendedBreakpointTokens['767']})`, { noSsr: true });
+
 const MegaPanel = ({
   placement,
   children,
   ...props
-}: Pick<MenuProps, 'anchorEl' | 'open' | 'onClose' | 'size' | 'children'> & { placement: 'below' | 'side' }) => (
-  <RdsMenu
-    {...props}
-    {...dropdownPlacement[placement]}
-    className="rds-menu-mega__panel-menu"
-    slotProps={{ paper: { className: `rds-menu-mega__panel rds-menu-mega__panel--${placement}` } }}
-  >
-    {children}
-  </RdsMenu>
-);
+}: Pick<MenuProps, 'anchorEl' | 'open' | 'onClose' | 'size' | 'children'> & { placement: 'below' | 'side' }) => {
+  const isNarrow = useIsNarrow();
+  const resolved = isNarrow ? 'below' : placement;
+  const anchor = props.anchorEl as HTMLElement | null | undefined;
+  const style =
+    isNarrow && anchor
+      ? { maxHeight: `calc(100vh - ${anchor.getBoundingClientRect().bottom}px - var(--rds-spacing-xl))` }
+      : undefined;
+
+  return (
+    <RdsMenu
+      {...props}
+      {...dropdownPlacement[resolved]}
+      className="rds-menu-mega__panel-menu"
+      slotProps={{ paper: { className: `rds-menu-mega__panel rds-menu-mega__panel--${resolved}`, style } }}
+    >
+      {children}
+    </RdsMenu>
+  );
+};
 
 const MegaColumns = ({
   category,
@@ -705,15 +719,7 @@ export const NestedSubmenus: Story = {
     const [exportAnchorEl, setExportAnchorEl] = React.useState<null | HTMLElement>(null);
     const [moreAnchorEl, setMoreAnchorEl] = React.useState<null | HTMLElement>(null);
     const [, setSelectedAction] = React.useState<string>('File > Export > PDF');
-    const [isNarrow, setIsNarrow] = React.useState<boolean>(
-      typeof window !== 'undefined' ? window.innerWidth < 768 : false,
-    );
-
-    React.useEffect(() => {
-      const handleResize = () => setIsNarrow(window.innerWidth < 768);
-      window.addEventListener('resize', handleResize);
-      return () => window.removeEventListener('resize', handleResize);
-    }, []);
+    const isNarrow = useIsNarrow();
 
     // Submenus open to the right, or below their parent on narrow screens.
     const submenuProps = {

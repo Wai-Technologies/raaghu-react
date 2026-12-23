@@ -1,7 +1,33 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ReactElement } from 'react';
 import { expect } from 'storybook/test';
-import { TextField, Select, MenuItem } from '@mui/material';
-import RdsFormControl from './rds-form-control';
+import RdsCheckbox from '../rds-checkbox/rds-checkbox';
+import RdsSelect from '../rds-select/rds-select';
+import RdsTextField from '../rds-text-field/rds-text-field';
+import RdsFormControl, { type RdsFormControlProps } from './rds-form-control';
+
+const renderControl = (field: (args: RdsFormControlProps) => ReactElement) => (args: RdsFormControlProps) => (
+  <RdsFormControl {...args}>
+    {args.group
+      ? ['Option 1', 'Option 2', 'Option 3'].map((option) => (
+          <RdsCheckbox key={option} label={option} size={args.size} disabled={args.disabled} />
+        ))
+      : field(args)}
+  </RdsFormControl>
+);
+
+const textField = (placeholder: string) =>
+  renderControl(({ error, variant, size, fullWidth, disabled }) => (
+    <RdsTextField {...{ placeholder, error, variant, size, fullWidth, disabled }} />
+  ));
+
+const countries = [
+  { value: 'us', label: 'United States' },
+  { value: 'ca', label: 'Canada' },
+  { value: 'uk', label: 'United Kingdom' },
+  { value: 'de', label: 'Germany' },
+  { value: 'gb', label: 'United Kingdom of Great Britain and Northern Ireland' },
+];
 
 const meta: Meta<typeof RdsFormControl> = {
   title: 'Elements/Form Control',
@@ -24,6 +50,7 @@ const meta: Meta<typeof RdsFormControl> = {
     },
   },
   tags: ['autodocs', 'stable'],
+  render: textField('Enter your email'),
   args: {
     label: 'Email Address',
     helperText: "We'll never share your email.",
@@ -105,18 +132,6 @@ export const Default: Story = {
       canvasElement.firstElementChild;
     expect(el).toBeTruthy();
   },
-  render: (args) => (
-    <RdsFormControl {...args}>
-      <TextField
-        error={args.error}
-        placeholder="Enter your email"
-        variant={args.variant}
-        size={args.size}
-        fullWidth={args.fullWidth}
-        disabled={args.disabled}
-      />
-    </RdsFormControl>
-  ),
 };
 
 export const WithTextField: Story = { ...Default };
@@ -126,25 +141,9 @@ export const WithSelect: Story = {
     label: 'Country',
     helperText: 'Select your country',
   },
-  render: (args) => (
-    <RdsFormControl {...args}>
-      <Select
-        defaultValue="uk"
-        variant={args.variant as 'standard' | 'outlined' | 'filled'}
-        size={args.size}
-        fullWidth={args.fullWidth}
-        disabled={args.disabled}
-      >
-        <MenuItem value="us">United States</MenuItem>
-        <MenuItem value="ca">Canada</MenuItem>
-        <MenuItem value="uk">United Kingdom</MenuItem>
-        <MenuItem value="de">Germany</MenuItem>
-        <MenuItem value="gb">
-          United Kingdom of Great Britain and Northern Ireland
-        </MenuItem>
-      </Select>
-    </RdsFormControl>
-  ),
+  render: renderControl(({ error, variant, size, fullWidth, disabled }) => (
+    <RdsSelect options={countries} defaultValue="uk" {...{ error, variant, size, fullWidth, disabled }} />
+  )),
 };
 
 export const Error: Story = {
@@ -153,18 +152,6 @@ export const Error: Story = {
     helperText: 'This field is required.',
     error: true,
   },
-  render: (args) => (
-    <RdsFormControl {...args}>
-      <TextField
-        error={args.error}
-        placeholder="Enter your email"
-        variant={args.variant}
-        size={args.size}
-        fullWidth={args.fullWidth}
-        disabled={args.disabled}
-      />
-    </RdsFormControl>
-  ),
 };
 
 export const Required: Story = {
@@ -174,18 +161,6 @@ export const Required: Story = {
     required: true,
     error: false,
   },
-  render: (args) => (
-    <RdsFormControl {...args}>
-      <TextField
-        error={args.error}
-        placeholder="Enter your email"
-        variant={args.variant}
-        size={args.size}
-        fullWidth={args.fullWidth}
-        disabled={args.disabled}
-      />
-    </RdsFormControl>
-  ),
 };
 
 export const Disabled: Story = {
@@ -195,18 +170,6 @@ export const Disabled: Story = {
     disabled: true,
     error: false,
   },
-  render: (args) => (
-    <RdsFormControl {...args}>
-      <TextField
-        disabled={args.disabled}
-        error={args.error}
-        placeholder="Enter your email"
-        variant={args.variant}
-        size={args.size}
-        fullWidth={args.fullWidth}
-      />
-    </RdsFormControl>
-  ),
 };
 
 export const FullWidth: Story = {
@@ -216,18 +179,7 @@ export const FullWidth: Story = {
     fullWidth: true,
     error: false,
   },
-  render: (args) => (
-    <RdsFormControl {...args}>
-      <TextField
-        fullWidth={args.fullWidth}
-        error={args.error}
-        placeholder="This field takes full width"
-        variant={args.variant}
-        size={args.size}
-        disabled={args.disabled}
-      />
-    </RdsFormControl>
-  ),
+  render: textField('This field takes full width'),
 };
 
 export const Small: Story = {
@@ -237,17 +189,5 @@ export const Small: Story = {
     size: 'small',
     error: false,
   },
-  render: (args) => (
-    <RdsFormControl {...args}>
-      <TextField
-        size={args.size}
-        error={args.error}
-        placeholder="Small sized field"
-        variant={args.variant}
-        fullWidth={args.fullWidth}
-        disabled={args.disabled}
-      />
-    </RdsFormControl>
-  ),
+  render: textField('Small sized field'),
 };
-

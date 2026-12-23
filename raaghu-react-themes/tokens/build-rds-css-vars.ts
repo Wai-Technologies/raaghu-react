@@ -843,7 +843,7 @@ function sharedCssVars(): Record<string, string> {
     '--rds-grid-row-selected': 'color-mix(in srgb, var(--rds-primary-main) 12%, transparent)',
     '--rds-font-size-caption': typographyTokens.fontSize.xs,
     '--rds-loader-jump-fill': 'var(--rds-primary-main)',
-    '--rds-loader-jump-shadow': 'rgba(0,0,0,0.2)',
+    '--rds-loader-jump-shadow': 'color-mix(in srgb, var(--rds-text-primary) 20%, transparent)',
     '--rds-loader-rotate-primary': 'var(--rds-primary-main)',
     '--rds-loader-rotate-secondary': 'color-mix(in srgb, var(--rds-primary-main) 70%, white)',
     '--rds-loader-rotate-tertiary': 'color-mix(in srgb, var(--rds-primary-main) 40%, white)',

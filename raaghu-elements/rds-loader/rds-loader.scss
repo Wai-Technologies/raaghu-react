@@ -17,7 +17,7 @@
   --rds-loader-jump-size: 48px;
   --rds-loader-jump-shadow-height: 5px;
   --rds-loader-jump-shadow-top: 60px;
-  --rds-loader-track-bg: color-mix(in srgb, var(--rds-color-black) 20%, transparent);
+  --rds-loader-track-bg: color-mix(in srgb, var(--rds-text-primary) 20%, transparent);
   --rds-loader-spin-border: 4px;
 }
 
