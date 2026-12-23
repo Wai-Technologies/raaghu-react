@@ -144,7 +144,7 @@
   &__header-content {
     display: flex;
     align-items: flex-start;
-    padding: var(--rds-spacing-lg) var(--rds-spacing-lg) var(--rds-spacing-md) var(--rds-spacing-xs);
+    padding: var(--rds-spacing-lg) var(--rds-spacing-sm) var(--rds-spacing-md) var(--rds-spacing-xs);
     gap: var(--rds-spacing-md);
   }
 
@@ -258,6 +258,8 @@
     align-items: center;
     gap: var(--rds-spacing-md);
     height: var(--rds-toast-dim-2);
+    margin-left: auto;
+    flex-shrink: 0;
   }
 
   &__chat-time {
@@ -290,7 +292,8 @@
   }
 
   &__body {
-    padding: 0 var(--rds-spacing-lg) var(--rds-spacing-md) 2.2rem;
+    padding: 0 var(--rds-spacing-lg) var(--rds-spacing-md)
+      calc(var(--rds-spacing-xs) + var(--rds-size-lg) + var(--rds-spacing-md));
     color: var(--rds-color-on-surface-variant);
     font-size: var(--rds-font-size-sm);
     line-height: var(--rds-line-height-normal);
@@ -303,7 +306,7 @@
   &__body-simple {
     display: flex;
     align-items: center;
-    padding: var(--rds-spacing-lg);
+    padding: var(--rds-spacing-lg) var(--rds-spacing-sm) var(--rds-spacing-lg) var(--rds-spacing-lg);
     gap: var(--rds-spacing-md);
   }
 
@@ -406,11 +409,6 @@
     width: 0;
     min-width: 0;
     max-width: 0;
-  }
-
-  &--chat &__header-content {
-    padding-left: var(--rds-spacing-lg);
-    gap: 0;
   }
 
   &--chat &__body {

@@ -11,9 +11,9 @@ const meta: Meta = {
   },
   tags: ['autodocs', 'stable'],
   argTypes: {
-    className: { control: 'text', description: 'CSS class applied to the truncated text root.' },
-    sx: { control: 'object', description: 'MUI system styles applied to the truncated text root.' },
-    ref: { control: false, description: 'React ref to the truncated text root; assign it in code.' },
+    className: { control: false, table: { disable: true } },
+    sx: { control: false, table: { disable: true } },
+    ref: { control: false, table: { disable: true } },
     children: {
       control: 'text',
       description: 'The content of the text that will be truncated or displayed fully based on the component state.',
@@ -45,5 +45,5 @@ export const Default: Story = {
 } satisfies Story;
 
 Default.parameters = {
-  controls: { include: ['children', 'maxLength', 'showTooltip', 'className', 'sx', 'ref'] },
+  controls: { include: ['children', 'maxLength', 'showTooltip'] },
 };
