@@ -25,7 +25,11 @@ const RdsContainer = ({
   return (
     <MuiContainer
       data-rds-container-padding={applyDefaultPadding ? 'applied' : undefined}
-      style={applyDefaultPadding ? { padding: 'var(--rds-container-padding)' } : undefined}
+      style={
+        applyDefaultPadding
+          ? { [props.disableGutters ? 'paddingBlock' : 'padding']: 'var(--rds-container-padding)' }
+          : undefined
+      }
       sx={[
         padding !== undefined && { padding },
         ...(Array.isArray(sx) ? sx : [sx]),

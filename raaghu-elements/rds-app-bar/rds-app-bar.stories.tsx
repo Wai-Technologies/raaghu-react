@@ -485,7 +485,9 @@ const DynamicTemplate = (args: any) => {
         showLogo: config.showLogo,
         title: '',
         searchPlaceholder: 'Search…',
-        actions: (
+        userName: undefined,
+        userEmail: undefined,
+        endSlot: (
           <>
             <IconButton color="inherit"><Notifications /></IconButton>
             <IconButton color="inherit"><AccountCircle /></IconButton>
@@ -519,7 +521,9 @@ const DynamicTemplate = (args: any) => {
         logo: logoImg,
         showLogo: config.showLogo,
         title: '',
-        actions: (
+        userName: undefined,
+        userEmail: undefined,
+        endSlot: (
           <div className="rds-story-nav-actions">
             <span className="rds-story-nav-action"><HomeIcon /></span>
             <span className="rds-story-nav-action"><CompassIcon /></span>
@@ -546,7 +550,9 @@ const DynamicTemplate = (args: any) => {
         logo: logoImg,
         showLogo: config.showLogo,
         title: '',
-        actions: (
+        userName: undefined,
+        userEmail: undefined,
+        endSlot: (
           <div className="rds-story-nav-actions">
             <span className="rds-story-nav-action"><CameraIcon /></span>
             <span className="rds-story-nav-action"><CompassIcon /></span>
@@ -587,7 +593,9 @@ const DynamicTemplate = (args: any) => {
         title: '',
         logo: logoImg,
         showLogo: config.showLogo,
-        actions: (
+        userName: undefined,
+        userEmail: undefined,
+        endSlot: (
           <IconButton color="inherit">
             <Notifications />
           </IconButton>
@@ -601,7 +609,9 @@ const DynamicTemplate = (args: any) => {
         logo: logoImg,
         showLogo: config.showLogo,
         searchPlaceholder: 'Search…',
-        actions: (
+        userName: undefined,
+        userEmail: undefined,
+        endSlot: (
           <IconButton color="inherit">
             <AccountCircle />
           </IconButton>
@@ -631,7 +641,9 @@ const DynamicTemplate = (args: any) => {
         logo: logoImg,
         showLogo: config.showLogo,
         subHeader: buildSubHeader(),
-        actions: (
+        userName: undefined,
+        userEmail: undefined,
+        endSlot: (
           <>
             <IconButton color="inherit"><Notifications /></IconButton>
             <IconButton color="inherit"><AccountCircle /></IconButton>
@@ -736,7 +748,9 @@ const DynamicTemplate = (args: any) => {
         ...config,
         title: 'Public Site',
         showLogo: config.showLogo,
-        actions: <Button color="inherit">Login</Button>,
+        userName: undefined,
+        userEmail: undefined,
+        endSlot: <Button color="inherit">Login</Button>,
       };
       break;
     case 'withmenubutton':

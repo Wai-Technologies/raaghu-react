@@ -125,6 +125,7 @@ const RdsAlert = ({
   const showPrimary = pick(actions?.primary, 'visible', showPrimaryProp);
 
   const resolvedColor: AlertColor = color ?? severity ?? type ?? 'info';
+  const buttonColor = resolvedColor === 'info' ? 'primary' : resolvedColor;
   const hasElementChildren = isValidElement(children);
   const mainText = description ?? (!hasElementChildren ? children : undefined);
 
@@ -146,7 +147,7 @@ const RdsAlert = ({
       size="small"
       sx={multiline ? undefined : { mr: showPrimary ? 2 : 0 }}
       textCase="capitalize"
-      color={resolvedColor}
+      color={buttonColor}
       onClick={onSecondaryClick}
     >
       {secondaryText}
@@ -157,7 +158,7 @@ const RdsAlert = ({
       className="rds-alert__primary-button"
       variant="filled"
       size="small"
-      color={resolvedColor}
+      color={buttonColor}
       textCase="capitalize"
       onClick={onPrimaryClick}
     >

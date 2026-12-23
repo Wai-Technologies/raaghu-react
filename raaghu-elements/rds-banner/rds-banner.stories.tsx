@@ -204,6 +204,7 @@ export const WithActions: Story = {
 };
 
 export const Interactive: Story = {
+  parameters: { layout: 'padded' },
   render: (args) => {
     const [banners, setBanners] = useState([
       { id: 1, description: 'Welcome to our new dashboard!', color: 'info' as const, visible: true },
@@ -222,7 +223,7 @@ export const Interactive: Story = {
     };
 
     return (
-      <Box sx={{ width: 600 }}>
+      <Box sx={{ maxWidth: 600, mx: 'auto' }}>
         <Box sx={{ mb: 2 }}>
           <Button onClick={resetBanners} variant="outlined" size="small">
             Reset Banners
@@ -249,8 +250,9 @@ export const Interactive: Story = {
 };
 
 export const AllTypes: Story = {
+  parameters: { layout: 'padded' },
   render: (args) => (
-    <Box sx={{ width: 600, display: 'flex', flexDirection: 'column', gap: 1 }}>
+    <Box sx={{ maxWidth: 600, mx: 'auto', display: 'flex', flexDirection: 'column', gap: 1 }}>
       <RdsBanner
         description="This is an info banner with useful information."
         color="info"

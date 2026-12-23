@@ -1,5 +1,7 @@
 import { useId, useRef, type CSSProperties, type ReactNode, type ChangeEvent, type SyntheticEvent, type Dispatch, type SetStateAction, type DragEvent } from 'react';
-import { Box, Typography, IconButton } from '@mui/material';
+import RdsBox from '../rds-box/rds-box';
+import RdsTypography from '../rds-typography/rds-typography';
+import RdsIconButton from '../rds-icon-button/rds-icon-button';
 import type { SxProps, Theme } from '@mui/material/styles';
 import Close from '@mui/icons-material/Close';
 import clsx from 'clsx';
@@ -71,23 +73,23 @@ const { showTitle, mandatory, showHint, showPreview } = viewConfig;
   };
 
   return (
-    <Box
+    <RdsBox
       {...restRootProps}
       className={clsx('rds-file-uploader__standard', className)}
       sx={[{ width: '100%' }, ...toSxArray(sx)]}
     >
       {showTitle && (
-        <Box className="rds-file-uploader__title-row">
-          <Typography id={titleId} className="rds-file-uploader__title" variant="body1" sx={{ fontWeight: 'var(--rds-font-weight-medium)' }}>
+        <RdsBox className="rds-file-uploader__title-row">
+          <RdsTypography id={titleId} className="rds-file-uploader__title" variant="body1" sx={{ fontWeight: 'var(--rds-font-weight-medium)' }}>
             {title || 'File'}
 {mandatory && (
   <span className="rds-file-uploader__mandatory">*</span>
 )}
-          </Typography>
-        </Box>
+          </RdsTypography>
+        </RdsBox>
       )}
 
-      <Box
+      <RdsBox
         className={`rds-file-uploader__input-row${isDragOver && dragAndDrop ? ' rds-file-uploader__input-row--drag-over' : ''}${disabled ? ' rds-file-uploader__input-row--disabled' : ''}`}
         sx={{
           display: 'flex',
@@ -132,23 +134,22 @@ const { showTitle, mandatory, showHint, showPreview } = viewConfig;
           tabIndex={-1}
           className="rds-file-uploader__native-input rds-visually-hidden"
         />
-        <Typography
+        <RdsTypography
           className="rds-file-uploader__filename"
           variant="body2"
           noWrap
+          title={selectedFileName ?? undefined}
           sx={{
             color: selectedFileName ? 'var(--rds-text-primary)' : 'var(--rds-text-secondary)',
-            display: 'flex',
-            alignItems: 'center',
             height: 'var(--rds-file-uploader-filename-height)',
-            lineHeight: 'var(--rds-line-height-dense)',
+            lineHeight: 'var(--rds-file-uploader-filename-height)',
             fontSize: 'var(--rds-font-size-md)',
           }}
         >
           {selectedFileName || 'No file chosen'}
-        </Typography>
+        </RdsTypography>
         {showPreview && selectedFileName && (
-          <IconButton
+          <RdsIconButton
             className="rds-file-uploader__file-remove"
             size="small"
             aria-label={`Remove ${selectedFileName}`}
@@ -161,39 +162,38 @@ const { showTitle, mandatory, showHint, showPreview } = viewConfig;
             sx={{ ml: 'var(--rds-spacing-xs)' }}
           >
             {children ?? <Close />}
-          </IconButton>
+          </RdsIconButton>
         )}
-      </Box>
+      </RdsBox>
 
-      <Box className="rds-file-uploader__hint-row" sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', mt: 'var(--rds-spacing-xs)', minHeight: 'var(--rds-file-uploader-hint-row-height)' }}>
-        <Typography
+      <RdsBox className="rds-file-uploader__hint-row" sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mt: 'var(--rds-spacing-xs)', minHeight: 'var(--rds-file-uploader-hint-row-height)' }}>
+        <RdsBox sx={{ flex: '1 1 auto', minWidth: 0 }}>
+          {mandatory && mandatoryError && (
+            <RdsTypography variant="caption" color="error" sx={{ display: 'block' }}>
+              {mandatoryError}
+            </RdsTypography>
+          )}
+          {fileErrors.map((fwp) => (
+            <RdsTypography
+              key={`${fwp.file.name}-${fwp.file.size}-${fwp.file.lastModified}-error`}
+              variant="caption"
+              color="error"
+              role="alert"
+              sx={{ display: 'block' }}
+            >
+              {fwp.error}
+            </RdsTypography>
+          ))}
+        </RdsBox>
+        <RdsTypography
           className="rds-file-uploader__hint"
           variant="caption"
           sx={{ color: showHint ? 'var(--rds-text-primary)' : 'transparent', fontWeight: 'var(--rds-font-weight-regular)', textAlign: 'right', minWidth: 0 }}
         >
           {showHint ? hintText : '\u00A0'}
-        </Typography>
-      </Box>
-
-   {mandatory && mandatoryError && (
-  <Typography variant="caption" color="error" sx={{ mt: 1 }}>
-    {mandatoryError}
-  </Typography>
-)}
-
-      {fileErrors.map((fwp) => (
-        <Typography
-          key={`${fwp.file.name}-${fwp.file.size}-${fwp.file.lastModified}-error`}
-          variant="caption"
-          color="error"
-          role="alert"
-          sx={{ mt: 1, display: 'block' }}
-        >
-          {fwp.error}
-        </Typography>
-      ))}
-    
-    </Box>
+        </RdsTypography>
+      </RdsBox>
+    </RdsBox>
   );
 };
 export default RdsFileUploaderStandardView;

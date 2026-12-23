@@ -1,5 +1,8 @@
 import { useRef, useState, type ChangeEvent, type SyntheticEvent, type Dispatch, type DragEvent, type SetStateAction } from 'react';
-import { Box, Paper, Typography, IconButton } from '@mui/material';
+import RdsBox from '../rds-box/rds-box';
+import RdsPaper from '../rds-paper/rds-paper';
+import RdsTypography from '../rds-typography/rds-typography';
+import RdsIconButton from '../rds-icon-button/rds-icon-button';
 import RdsButton from '../rds-button/rds-button';
 import CloudUpload from '@mui/icons-material/CloudUpload';
 import Close from '@mui/icons-material/Close';
@@ -189,7 +192,7 @@ export const RdsDropZoneSideIcon = ({
   const dropEnabled = dragAndDrop && !disabled;
 
   return (
-    <Paper
+    <RdsPaper
       variant={mode === 'standard' ? 'elevation' : 'outlined'}
       className={
         `rds-file-uploader__drop-zone rds-file-uploader__drop-zone--side-icon` +
@@ -202,18 +205,18 @@ export const RdsDropZoneSideIcon = ({
       onClick={!disabled ? openFileDialog : undefined}
       sx={{ width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}
     >
-      <Box className="rds-file-uploader__side-content">
-        <Typography className="rds-file-uploader__title rds-file-uploader__title--left" variant="h6" gutterBottom>
+      <RdsBox className="rds-file-uploader__side-content">
+        <RdsTypography className="rds-file-uploader__title rds-file-uploader__title--left" variant="h6" gutterBottom>
           Drag and Drop files or <button type="button" disabled={disabled} className="rds-file-uploader__browse-link rds-file-uploader__browse-link--left" onClick={(e) => { e.stopPropagation(); if (!disabled) openFileDialog(); }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (!disabled) openFileDialog(); } }}>Browse</button>
-        </Typography>
-        <Typography className="rds-file-uploader__info rds-file-uploader__info--left" variant="caption">
+        </RdsTypography>
+        <RdsTypography className="rds-file-uploader__info rds-file-uploader__info--left" variant="caption">
           ({formatAcceptLabel(accept)})
-        </Typography>
-      </Box>
-      <Box sx={{ ml: tokens.space(2), display: 'flex', alignItems: 'center' }}>
+        </RdsTypography>
+      </RdsBox>
+      <RdsBox className="rds-file-uploader__side-icon" sx={{ ml: tokens.space(2) }}>
         <CloudUpload className="rds-file-uploader__icon" fontSize="large" sx={{ color: tokens.cssVar('file-uploader-icon-color') }} />
-      </Box>
-    </Paper>
+      </RdsBox>
+    </RdsPaper>
   );
 };
 
@@ -231,7 +234,7 @@ export const RdsDropZoneWithButton = ({
   const dropEnabled = dragAndDrop && !disabled;
 
   return (
-    <Paper
+    <RdsPaper
       variant={mode === 'standard' ? 'elevation' : 'outlined'}
       className={
         `rds-file-uploader__drop-zone rds-file-uploader__drop-zone--with-upload-btn` +
@@ -253,18 +256,18 @@ export const RdsDropZoneWithButton = ({
         px: 'var(--rds-file-uploader-dropzone-padding-x)',
         py: 'var(--rds-file-uploader-dropzone-padding-y)',
         border: 'var(--rds-file-uploader-dropzone-border-width) dashed var(--rds-color-primary)',
-        background: tokens.color.surface,
+        background: 'var(--rds-background-paper)',
         cursor: disabled ? 'not-allowed' : 'pointer'
       }}
     >
-      <Box className="rds-file-uploader__icon-box">
+      <RdsBox className="rds-file-uploader__icon-box">
         <CloudUpload className="rds-file-uploader__icon" fontSize="large" sx={{ color: tokens.cssVar('file-uploader-icon-color') }} />
-      </Box>
-      <Box className="rds-file-uploader__title-box">
-        <Typography className="rds-file-uploader__title rds-file-uploader__title--inline" variant="h6" gutterBottom>
+      </RdsBox>
+      <RdsBox className="rds-file-uploader__title-box">
+        <RdsTypography className="rds-file-uploader__title rds-file-uploader__title--inline" variant="h6" gutterBottom>
           Drag and Drop files<span className="rds-file-uploader__title-or">or</span>
-        </Typography>
-      </Box>
+        </RdsTypography>
+      </RdsBox>
       <RdsButton
         variant="filled"
         className="rds-file-uploader__upload-btn"
@@ -274,7 +277,7 @@ export const RdsDropZoneWithButton = ({
       >
         Upload Files
       </RdsButton>
-    </Paper>
+    </RdsPaper>
   );
 };
 
@@ -293,7 +296,7 @@ export const RdsDropZoneDefault = ({
   const dropEnabled = dragAndDrop && !disabled;
 
   return (
-    <Paper
+    <RdsPaper
       variant={mode === 'standard' ? 'elevation' : 'outlined'}
       className={
         `rds-file-uploader__drop-zone` +
@@ -312,13 +315,13 @@ export const RdsDropZoneDefault = ({
       }}
     >
       <CloudUpload className="rds-file-uploader__icon" fontSize="large" sx={{ color: tokens.cssVar('file-uploader-icon-color') }} />
-      <Typography className="rds-file-uploader__title" variant="h6" gutterBottom>
+      <RdsTypography className="rds-file-uploader__title" variant="h6" gutterBottom>
         Drag and Drop files or <button type="button" disabled={disabled} className="rds-file-uploader__browse-link" onClick={(e) => { e.stopPropagation(); if (!disabled) openFileDialog(); }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (!disabled) openFileDialog(); } }}>Browse</button>
-      </Typography>
-      <Typography className="rds-file-uploader__info" variant="caption" color="text.secondary">
+      </RdsTypography>
+      <RdsTypography className="rds-file-uploader__info" variant="caption" color="text.secondary">
         ({formatAcceptLabel(accept)})
-      </Typography>
-    </Paper>
+      </RdsTypography>
+    </RdsPaper>
   );
 };
 
@@ -331,34 +334,34 @@ export const RdsFileList = ({
   const tokens = useRdsTokens();
 
   return (
-    <Box className="rds-file-uploader__file-list">
-      <Typography className="rds-file-uploader__file-list-title" variant="subtitle2" gutterBottom>
+    <RdsBox className="rds-file-uploader__file-list">
+      <RdsTypography className="rds-file-uploader__file-list-title" variant="subtitle2" gutterBottom>
         Selected Files ({files.length})
-      </Typography>
+      </RdsTypography>
       {files.map((fileWithProgress, index) => (
-        <Box
+        <RdsBox
           key={`${fileWithProgress.file.name}-${fileWithProgress.file.size}-${fileWithProgress.file.lastModified}`}
           className="rds-file-uploader__file-item"
         >
-          <Box className="rds-file-uploader__file-item-name-wrap">
-            <Typography
+          <RdsBox className="rds-file-uploader__file-item-name-wrap">
+            <RdsTypography
               component="span"
               className="rds-file-uploader__file-item-name"
               title={fileWithProgress.file.name}
               noWrap
             >
               {fileWithProgress.file.name}
-            </Typography>
+            </RdsTypography>
             {fileWithProgress.error && (
-              <Typography component="span" variant="caption" color="error" role="alert" sx={{ display: 'block' }}>
+              <RdsTypography component="span" variant="caption" color="error" role="alert" sx={{ display: 'block' }}>
                 {fileWithProgress.error}
-              </Typography>
+              </RdsTypography>
             )}
-          </Box>
-          <Typography component="span" className="rds-file-uploader__file-item-size">
+          </RdsBox>
+          <RdsTypography component="span" className="rds-file-uploader__file-item-size">
             {formatFileSize(fileWithProgress.file.size)}
-          </Typography>
-          <IconButton
+          </RdsTypography>
+          <RdsIconButton
             aria-label="Remove file"
             className="rds-file-uploader__file-remove"
             size="small"
@@ -366,18 +369,18 @@ export const RdsFileList = ({
             disabled={isUploading}
             sx={{
               flexShrink: 0,
-              color: tokens.color.textMuted,
+              color: 'var(--rds-text-secondary)',
               background: 'transparent',
               borderRadius: tokens.radius.full,
-              '&:hover': { background: tokens.color.divider },
+              '&:hover': { background: 'var(--rds-border-default)' },
               p: tokens.space(0.5),
             }}
           >
-            <Close fontSize="small" sx={{ color: tokens.color.textMuted }} />
-          </IconButton>
-        </Box>
+            <Close fontSize="small" />
+          </RdsIconButton>
+        </RdsBox>
       ))}
-    </Box>
+    </RdsBox>
   );
 };
 

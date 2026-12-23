@@ -5,8 +5,7 @@ import RdsBox from "../rds-box/rds-box";
 import RdsCard from "../rds-card/rds-card";
 import RdsTable from "../rds-table/rds-table";
 import RdsStack from "../rds-stack/rds-stack";
-import { RAAGHU_LOGO_LIGHT_URL } from "../shared/constants/raaghu-logo";
-import { useRaaghuLogoSrc } from "../shared/hooks/useRaaghuLogoSrc";
+import raaghuIcon from "../../stories/assets/raaghu_icon.png";
 
 const DEFAULT_CONTENT = "Raaghu Design System";
 const MULTI_LINE_CONTENT = `${DEFAULT_CONTENT}\nInternal Only`;
@@ -143,29 +142,17 @@ export const Image: Story = {
     },
   },
   args: {
-    image: RAAGHU_LOGO_LIGHT_URL,
+    image: raaghuIcon,
     rotate: DEFAULT_ROTATE,
     gap: [200, 48],
     opacity: 0.4,
     offset: [100, 24],
   },
-  render: (args) => {
-    const themeLogoSrc = useRaaghuLogoSrc();
-    const resolvedImage =
-      args.image && args.image !== RAAGHU_LOGO_LIGHT_URL
-        ? args.image
-        : themeLogoSrc;
-    return (
-      <RdsWatermark
-        {...args}
-        image={resolvedImage || args.image}
-        width={100}
-        height={30}
-      >
-        <SampleSurface />
-      </RdsWatermark>
-    );
-  },
+  render: (args) => (
+    <RdsWatermark {...args} width={40}>
+      <SampleSurface />
+    </RdsWatermark>
+  ),
 };
 
 export const CustomRotationAndGap: Story = {

@@ -50,7 +50,7 @@ const meta: Meta = {
         status: { type: 'stable' },
     layout: 'centered',
     controls: {
-      exclude: ['component', 'slots', 'slotProps', 'children', 'actions', 'onClose'],
+      exclude: ['component', 'slots', 'slotProps', 'children', 'actions', 'onClose', 'onPrimaryClick', 'onSecondaryClick'],
     },
   },
   tags: ['autodocs', 'stable'],
