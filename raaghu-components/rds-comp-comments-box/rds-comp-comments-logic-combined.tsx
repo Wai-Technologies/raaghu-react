@@ -409,7 +409,7 @@ export const RdsCommentBoxLogic = (props: RdsCommentBoxProps) => {
             </RdsBox>
           </RdsBox>
           <RdsBox className="rds-comments-box__reply-box">
-            <RdsAvatar size="small" showName={false} showDesignation={false} className="rds-comments-box__avatar" src={props.yourLogo} />
+            <RdsAvatar size="small" showName={false} showDesignation={false} className="rds-comments-box__avatar" src={props.yourLogo} alt="Your avatar" />
             <TextField
               variant="outlined"
               placeholder={placeholderText || 'Placeholder'}
