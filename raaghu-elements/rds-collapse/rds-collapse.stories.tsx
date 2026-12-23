@@ -11,8 +11,9 @@ const meta: Meta<typeof RdsCollapse> = {
   parameters: {
         status: { type: 'stable' },
     layout: 'centered',
-    // All stories: hide from Controls panel only.
-    controls: { exclude: ['timeout', 'onToggle', 'data-testid'] },
+    // All stories: hide from Controls panel only. `expanded` would override `defaultExpanded`,
+    // and `children` is JSX that can't be edited as an object.
+    controls: { exclude: ['timeout', 'onToggle', 'data-testid', 'expanded', 'children'] },
     // Docs uses ArgTypes so onToggle still appears in Docs (no table.disable).
     docs: {
       page: () => (
@@ -32,6 +33,10 @@ const meta: Meta<typeof RdsCollapse> = {
     expanded: {
       control: 'boolean',
     },
+    defaultExpanded: {
+      control: 'boolean',
+      description: 'Initial expanded state when `expanded` is not given. Defaults to `false`.',
+    },
     hideToggle: {
       control: 'boolean',
     },
@@ -48,6 +53,12 @@ const meta: Meta<typeof RdsCollapse> = {
     slotProps: { control: { disable: true }, table: { disable: true } },
     ref: { control: { disable: true }, table: { disable: true } },
   },
+  args: {
+    defaultExpanded: false,
+    hideToggle: false,
+  },
+  // `defaultExpanded` is only read on mount, so remount when the control changes.
+  render: (args) => <RdsCollapse key={String(args.defaultExpanded)} {...args} />,
 };
 
 export default meta;
@@ -56,7 +67,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: {
     title: 'Collapsible Section',
-    expanded: false,
+    defaultExpanded: false,
     children: (
       <Box className="rds-collapse__story-box">
         <RdsTypography variant="body1" paragraph>
@@ -79,9 +90,9 @@ export const Default: Story = {
 export const Expanded: Story = {
   args: {
     title: 'Initially Expanded',
-    expanded: true,
+    defaultExpanded: true,
     children: (
-      <Box className="rds-collapse__story-box rds-collapse__story-box--primary" sx={{ p: 2, borderRadius: 1 }}>
+      <Box className="rds-collapse__story-box rds-collapse__story-box--primary">
         <RdsTypography variant="body1" paragraph>
           This collapse component starts in an expanded state.
         </RdsTypography>
@@ -95,10 +106,10 @@ export const Expanded: Story = {
 
 export const NoTitle: Story = {
   args: {
-    expanded: false,
+    defaultExpanded: false,
     hideToggle: false,
     children: (
-      <Box className="rds-collapse__story-box rds-collapse__story-box--secondary" sx={{ p: 2, borderRadius: 1 }}>
+      <Box className="rds-collapse__story-box rds-collapse__story-box--secondary">
         <RdsTypography variant="h6" gutterBottom>
           Content without title
         </RdsTypography>
@@ -113,10 +124,10 @@ export const NoTitle: Story = {
 export const NoToggleButton: Story = {
   args: {
     title: 'No Toggle Button',
-    expanded: true,
+    defaultExpanded: true,
     hideToggle: true,
     children: (
-      <Box className="rds-collapse__story-box rds-collapse__story-box--success" sx={{ p: 2, borderRadius: 1 }}>
+      <Box className="rds-collapse__story-box rds-collapse__story-box--success">
         <RdsTypography variant="body1">
           This collapse component has no toggle button and is controlled externally.
         </RdsTypography>
@@ -128,9 +139,9 @@ export const NoToggleButton: Story = {
 export const LongContent: Story = {
   args: {
     title: 'Long Content Example',
-    expanded: false,
+    defaultExpanded: false,
     children: (
-  <Box className="rds-collapse__story-box rds-collapse__story-box--warning">
+      <Box className="rds-collapse__story-box rds-collapse__story-box--warning">
         <RdsTypography variant="h6" gutterBottom>
           Lorem Ipsum
         </RdsTypography>
@@ -147,5 +158,3 @@ export const LongContent: Story = {
     ),
   },
 };
-
-

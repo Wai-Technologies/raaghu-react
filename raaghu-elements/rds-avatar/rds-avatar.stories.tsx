@@ -3,6 +3,16 @@ import RdsAvatar from './rds-avatar';
 import { expect } from 'storybook/test';
 import Person from '@mui/icons-material/Person';
 
+const sampleAvatars = [
+  { title: 'Jane Doe', src: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face' },
+  { title: 'John Smith', src: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face' },
+  { title: 'Ava Lee', src: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop&crop=face' },
+  { title: 'Mike Brown', src: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face' },
+  { title: 'Sarah Wilson', src: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face' },
+];
+
+const stackingOnly = { arg: 'displayStyle', eq: 'stacking' } as const;
+
 const meta: Meta<typeof RdsAvatar> = {
   title: 'Elements/Avatar',
   component: RdsAvatar,
@@ -67,14 +77,22 @@ const meta: Meta<typeof RdsAvatar> = {
       description: 'Show the top status dot. Ignored when status is set; use statusPosition for bottom or both.',
     },
     activeDotBottom: { control: false, table: { disable: true } },
+    avatars: {
+      control: 'object',
+      description: 'Avatars rendered in the stacking layout',
+      if: stackingOnly,
+    },
     max: {
       control: { type: 'number', min: 1, max: 5, step: 1 },
       description: 'Maximum number of avatars to show in stacking mode (1-5)',
+      if: stackingOnly,
     },
     showRemainingCount: {
       control: 'boolean',
       description: 'Show +N indicator for remaining avatars in stacking mode',
+      if: stackingOnly,
     },
+    'data-testid': { control: false, table: { disable: true } },
     slots: { control: { disable: true }, table: { disable: true } },
     slotProps: { control: { disable: true }, table: { disable: true } },
     ref: { control: { disable: true }, table: { disable: true } },
@@ -84,6 +102,12 @@ const meta: Meta<typeof RdsAvatar> = {
       options: ['with-name', 'name-bottom', 'stacking'],
       description: 'Layout style for displaying the avatar (with-name: horizontal layout, name-bottom: vertical layout, stacking: multiple avatars)',
     },
+  } as Meta<typeof RdsAvatar>['argTypes'],
+  args: {
+    avatars: sampleAvatars,
+    max: 3,
+    showRemainingCount: true,
+    activityRing: false,
   },
 };
 
@@ -96,19 +120,10 @@ export const Default: Story = {
     showName: true,
     showDesignation: true,
     displayStyle: 'with-name',
-    avatars: [
-      { title: 'Jane Doe', src: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face' },
-      { title: 'John Smith', src: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face' },
-      { title: 'Ava Lee', src: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop&crop=face' },
-      { title: 'Mike Brown', src: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face' },
-      { title: 'Sarah Wilson', src: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face' },
-    ],
-    max: 3,
   },
   parameters: {
     controls: {
       exclude: [
-        'max',
         'alt',
         'src'
       ]
@@ -128,7 +143,6 @@ export const Fallback: Story = {
   parameters: {
     controls: {
       exclude: [
-        'max',
         'alt',
         'src',
         'showDesignation',
@@ -146,7 +160,6 @@ export const Large: Story = {
   parameters: {
     controls: {
       exclude: [
-        'max',
         'alt',
         'src',
         'showDesignation',
@@ -164,7 +177,6 @@ export const Medium: Story = {
   parameters: {
     controls: {
       exclude: [
-        'max',
         'alt',
         'src',
         'showDesignation',
@@ -184,7 +196,6 @@ export const NameOnBottom: Story = {
   parameters: {
     controls: {
       exclude: [
-        'max',
         'alt',
         'src'
       ]
@@ -234,7 +245,6 @@ export const Small: Story = {
   parameters: {
     controls: {
       exclude: [
-        'max',
         'alt',
         'src',
       ]
@@ -249,7 +259,6 @@ export const WithIcon: Story = {
   parameters: {
     controls: {
       exclude: [
-        'max',
         'alt',
         'src',
         'size',
@@ -275,7 +284,6 @@ export const WithImage: Story = {
   parameters: {
     controls: {
       exclude: [
-        'max',
         'alt',
         'src',
         'description'
@@ -299,7 +307,6 @@ export const WithInitials: Story = {
   parameters: {
     controls: {
       exclude: [
-        'max',
         'alt',
         'src',
         'description'
@@ -318,7 +325,6 @@ export const WithName: Story = {
   parameters: {
     controls: {
       exclude: [
-        'max',
         'alt',
         'src',
         'description'
