@@ -9,7 +9,7 @@ import RdsFormControl, { type RdsFormControlProps } from './rds-form-control';
 const renderControl = (field: (args: RdsFormControlProps) => ReactElement) => (args: RdsFormControlProps) => (
   <RdsFormControl {...args}>
     {args.group
-      ? ['Option 1', 'Option 2', 'Option 3'].map((option) => (
+      ? ['Reading', 'Music', 'Cricket'].map((option) => (
           <RdsCheckbox key={option} label={option} size={args.size} disabled={args.disabled} />
         ))
       : field(args)}
@@ -135,6 +135,14 @@ export const Default: Story = {
 };
 
 export const WithTextField: Story = { ...Default };
+
+export const CheckboxGroup: Story = {
+  args: {
+    label: 'Which hobbies do you have?',
+    helperText: 'Choose one or more.',
+    group: true,
+  },
+};
 
 export const WithSelect: Story = {
   args: {
