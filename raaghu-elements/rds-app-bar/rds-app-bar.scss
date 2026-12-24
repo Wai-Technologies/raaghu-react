@@ -383,7 +383,7 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
 
 .rds-header--primary {
   &.rds-header {
-    --rds-color-on-primary: var(--rds-color-on-surface);
+    --rds-color-on-primary: var(--rds-text-primary);
     background: var(--rds-color-primary);
     color: var(--rds-color-on-primary);
 
@@ -391,6 +391,8 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
     .rds-header__actions,
     .rds-header__logo,
     .rds-header__center-content,
+    .rds-header__menu-button,
+    .rds-header__menu-button .MuiSvgIcon-root,
     .rds-avatar__name,
     #avatarname,
     .rds-avatar__designation,
@@ -900,7 +902,8 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
       border-radius: var(--rds-border-radius-sm);
       min-width: auto;
 
-      &.MuiButton-textPrimary {
+      &.MuiButton-textPrimary,
+      &.rds-header__sub-tab--active {
         background-color: var(--rds-color-primary);
         color: var(--rds-color-white);
         
@@ -913,9 +916,77 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
         }
       }
 
+      &.MuiButton-textInherit {
+        background-color: transparent;
+
+        &:hover,
+        &:focus {
+          background-color: transparent;
+        }
+
+        &:focus-visible {
+          outline: var(--rds-border-width-thin) solid var(--rds-color-primary);
+          outline-offset: var(--rds-spacing-xxs);
+        }
+      }
+
       .MuiSvgIcon-root {
         font-size: var(--rds-font-size-lg);
         margin-right: var(--rds-spacing-xs);
+      }
+    }
+  }
+
+  &.rds-header--mobile-toolbar {
+    .rds-header__sub-tabs:not(.rds-header__sub-tabs--scroll) {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      width: 100%;
+      overflow-x: visible;
+      gap: 0;
+    }
+
+    .rds-header__sub-tabs:not(.rds-header__sub-tabs--scroll) .MuiButton-root {
+      font-size: 0;
+      line-height: 0;
+      flex: 1 1 0;
+      min-width: 0;
+      justify-content: center;
+
+      .MuiButton-icon,
+      .MuiButton-startIcon,
+      .MuiSvgIcon-root {
+        font-size: var(--rds-font-size-lg);
+        margin-right: 0;
+        line-height: 1;
+      }
+    }
+
+    .rds-header__sub-tabs--scroll {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      width: 100%;
+      overflow-x: visible;
+      gap: 0;
+    }
+
+    .rds-header__sub-tabs--scroll .MuiButton-root {
+      flex: 1 1 0;
+      min-width: 0;
+      justify-content: center;
+      font-size: 0;
+      line-height: 0;
+      white-space: nowrap;
+      padding: var(--rds-spacing-compact);
+      overflow: visible;
+
+      .MuiButton-icon,
+      .MuiButton-startIcon,
+      .MuiSvgIcon-root {
+        font-size: var(--rds-font-size-lg);
+        margin-right: 0;
+        flex-shrink: 0;
+        line-height: 1;
       }
     }
   }
@@ -935,11 +1006,17 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
       gap: var(--rds-spacing-sm);
     }
 
-    &__sub-tabs {
-      justify-content: flex-start;
+    &__sub-tabs:not(.rds-header__sub-tabs--scroll) {
+      justify-content: center;
       width: 100%;
       overflow: visible;
       flex-wrap: wrap;
+    }
+
+    &.rds-header--mobile-toolbar &__sub-tabs:not(.rds-header__sub-tabs--scroll) {
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      overflow-x: visible;
     }
 
     &__sub-tabs .MuiButton-root {
@@ -960,6 +1037,11 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
       padding: calc(var(--rds-spacing-sm) - var(--rds-spacing-xs)) var(--rds-spacing-sm);
       font-size: var(--rds-font-size-sm);
       width: 100%;
+    }
+
+    &.rds-header--mobile-toolbar &__sub-tabs:not(.rds-header__sub-tabs--scroll) .MuiButton-root {
+      flex: 1 1 0;
+      justify-content: center;
     }
   }
 
