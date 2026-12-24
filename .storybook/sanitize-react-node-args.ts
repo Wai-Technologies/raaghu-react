@@ -76,6 +76,30 @@ const sanitizeNestedTree = (value: unknown): unknown => {
   return next;
 };
 
+const isRenderableType = (type: unknown): boolean => {
+  if (!isPlainObject(type)) return type != null;
+  if (type.$$typeof === Symbol.for('react.memo')) return isRenderableType(type.type);
+  if (type.$$typeof === Symbol.for('react.forward_ref')) return typeof type.render === 'function';
+  return typeof type.$$typeof === 'symbol';
+};
+
+const itemKey = (item: unknown): unknown =>
+  isPlainObject(item) ? (item.id ?? item.value ?? item.label) : undefined;
+
+export const restoreSerializedElements = (value: unknown, initial: unknown): void => {
+  if (!Array.isArray(value) && !isPlainObject(value)) return;
+  const target = value as Record<string, unknown>;
+  for (const [key, child] of Object.entries(target)) {
+    const id = Array.isArray(value) ? itemKey(child) : undefined;
+    const original =
+      id !== undefined && Array.isArray(initial)
+        ? initial.find((item) => itemKey(item) === id)
+        : (initial as Record<string, unknown> | undefined)?.[key];
+    if (React.isValidElement(child) && !isRenderableType(child.type)) target[key] = original;
+    else restoreSerializedElements(child, original);
+  }
+};
+
 /**
  * Strip Storybook object-control artifacts (`{}`) from ReactNode args so
  * canvases do not crash when users click Controls.

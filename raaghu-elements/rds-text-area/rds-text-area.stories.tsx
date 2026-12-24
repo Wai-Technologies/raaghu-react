@@ -14,19 +14,16 @@ const meta = {
     tags: ['autodocs', 'stable'],
     argTypes: {
         className: {
-            control: 'text',
-            description: 'CSS class applied to the text area container.',
-            table: { category: 'Root props' }
+            table: { disable: true }
         },
         sx: {
-            control: 'object',
-            description: 'MUI system styles applied to the text area container.',
-            table: { category: 'Root props' }
+            table: { disable: true }
         },
         ref: {
-            control: false,
-            description: 'React ref to the textarea element. Assign in code; refs cannot be set through Controls.',
-            table: { category: 'Root props' }
+            table: { disable: true }
+        },
+        localeText: {
+            table: { disable: true }
         },
         variant: {
             control: 'select',

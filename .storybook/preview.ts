@@ -11,6 +11,7 @@ import { RaaghuDocsContainer } from './storybook-docs-theme';
 import './storybook-theme-sync';
 import {
   reactNodeArgTypesEnhancer,
+  restoreSerializedElements,
   sanitizeArrayArgs,
   sanitizeReactNodeArgs,
 } from './sanitize-react-node-args';
@@ -37,6 +38,7 @@ const preview: Preview = {
     },
   },
   argTypesEnhancers: [reactNodeArgTypesEnhancer],
+  loaders: [(context) => restoreSerializedElements(context.args, context.initialArgs)],
   parameters: {
     controls: {
       matchers: {
