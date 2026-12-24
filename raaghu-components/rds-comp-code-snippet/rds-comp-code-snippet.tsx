@@ -176,6 +176,7 @@ const RdsCompCodeSnippet = ({
                       onChange={handleLanguageChange}
                       showUserAvatar={false}
                       showRadio={false}
+                      menuClassName={`rds-comp-code-snippet__language-menu rds-comp-code-snippet__language-menu--${theme}`}
                       size="small"
                     >
                       {selectedLanguage || (languageLabel as string)}
