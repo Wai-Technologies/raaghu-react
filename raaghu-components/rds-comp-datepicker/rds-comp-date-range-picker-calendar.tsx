@@ -82,6 +82,7 @@ const UnitSelect = ({ label, value, options, disabled, onChange }: UnitSelectPro
     options={options.map((option) => ({ value: option, label: typeof option === "number" ? pad(option) : option }))}
     onChange={(event) => onChange(String(event.target.value))}
     SelectDisplayProps={{ "aria-label": label }}
+    MenuProps={{ sx: { zIndex: "var(--rds-z-index-picker-portal)" } }}
   />
 );
 
@@ -301,7 +302,7 @@ const DayCell = ({ day, month, side, draft, previewEnd, today, tabTarget, cfg, o
         )}
         aria-label={cfg.fmt.day(day)}
         aria-current={isToday ? "date" : undefined}
-        disabled={isDayDisabled(day, cfg) || isSpanBlocked(day, start, end, cfg)}
+        disabled={isDayDisabled(day, cfg) || (!isStart && isSpanBlocked(day, start, end, cfg))}
         tabIndex={day.isSame(tabTarget, "day") ? 0 : -1}
         onClick={() => onPick(day)}
         onMouseEnter={() => onHover(day)}

@@ -186,6 +186,12 @@ export const MinMaxAndUnlinked = rangeStory(
     'Dates outside `minDate` and `maxDate` are disabled and presets are clipped to them. The calendars move independently.',
 );
 
+export const DisabledDates = rangeStory(
+    { label: 'Working days', ranges: [], isInvalidDate: (date: Date) => date.getDay() % 6 === 0, showCancel: true },
+    ['label', 'disabled', 'singleDatePicker', 'showCancel', 'autoApply'],
+    'Pass `isInvalidDate` to disable individual days, here weekends. A range cannot start or end on a disabled day.',
+);
+
 export const LimitedRangeLength = rangeStory(
     { label: 'Report window', minSpan: 2, maxSpan: 14, showCancel: true },
     ['label', 'disabled', 'minSpan', 'maxSpan', 'showCancel', 'autoApply'],
