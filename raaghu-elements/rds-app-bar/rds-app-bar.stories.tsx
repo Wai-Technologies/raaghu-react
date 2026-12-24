@@ -311,6 +311,9 @@ const meta: Meta<typeof RdsAppBar> = {
     exclude: ['component', 'onMenuClick', 'actions', 'endSlot', 'centerSlot', 'tabsProps', 'onSearchChange', 'rightActions', 'centerContent', 'tabs', 'tabValue', 'onTabChange', 'subHeader', 'logo'],
   },
   },
+  args: {
+    size: 'medium',
+  },
   tags: ['autodocs', 'stable'],
   argTypes: ({
     size: {
@@ -337,6 +340,10 @@ const meta: Meta<typeof RdsAppBar> = {
       control: 'boolean',
       description: 'Show or hide the search bar',
       defaultValue: true,
+    },
+    searchPlaceholder: {
+      control: 'text',
+      description: 'Placeholder text for the search input',
     },
     color: {
       control: 'select',
@@ -393,49 +400,34 @@ const DynamicTemplate = (args: any) => {
   const [selectedSubTab, setSelectedSubTab] = React.useState(0);
   const [activeMenuTab, setActiveMenuTab] = React.useState(0);
 
+  const subHeaderTabs = [
+    { label: 'Dashboard', icon: <Home /> },
+    { label: 'Activities', icon: <ActivitiesIcon /> },
+    { label: 'Directory', icon: <DirectoryIcon /> },
+    { label: 'Projects', icon: <ProjectsIcon /> },
+    { label: 'Calendar', icon: <CalendarIcon /> },
+  ];
+
   const buildSubHeader = () => (
     <div className="rds-header__sub-header-layout">
-      <div className="rds-header__sub-tabs">
-        <Button
-          variant="text"
-          color={selectedSubTab === 0 ? 'primary' : 'inherit'}
-          startIcon={<Home />}
-          onClick={() => setSelectedSubTab(0)}
-        >
-          Dashboard
-        </Button>
-        <Button
-          variant="text"
-          color={selectedSubTab === 1 ? 'primary' : 'inherit'}
-          startIcon={<ActivitiesIcon />}
-          onClick={() => setSelectedSubTab(1)}
-        >
-          Activities
-        </Button>
-        <Button
-          variant="text"
-          color={selectedSubTab === 2 ? 'primary' : 'inherit'}
-          startIcon={<DirectoryIcon />}
-          onClick={() => setSelectedSubTab(2)}
-        >
-          Directory
-        </Button>
-        <Button
-          variant="text"
-          color={selectedSubTab === 3 ? 'primary' : 'inherit'}
-          startIcon={<ProjectsIcon />}
-          onClick={() => setSelectedSubTab(3)}
-        >
-          Projects
-        </Button>
-        <Button
-          variant="text"
-          color={selectedSubTab === 4 ? 'primary' : 'inherit'}
-          startIcon={<CalendarIcon />}
-          onClick={() => setSelectedSubTab(4)}
-        >
-          Calendar
-        </Button>
+      <div className="rds-header__sub-tabs rds-header__sub-tabs--scroll">
+        {subHeaderTabs.map((tab, index) => {
+          const isActive = selectedSubTab === index;
+          return (
+            <Button
+              key={tab.label}
+              variant="text"
+              color={isActive ? 'primary' : 'inherit'}
+              className={`rds-header__sub-tab${isActive ? ' rds-header__sub-tab--active' : ''}`}
+              aria-label={tab.label}
+              aria-pressed={isActive}
+              startIcon={tab.icon}
+              onClick={() => setSelectedSubTab(index)}
+            >
+              {tab.label}
+            </Button>
+          );
+        })}
       </div>
     </div>
   );
@@ -597,10 +589,10 @@ const DynamicTemplate = (args: any) => {
     case 'headerwithsearch':
       config = {
         ...config,
-        title: '',
+        title: args.title ?? '',
         logo: logoImg,
         showLogo: config.showLogo,
-        searchPlaceholder: 'Search…',
+        searchPlaceholder: args.searchPlaceholder || 'Search…',
         actions: (
           <IconButton color="inherit">
             <AccountCircle />
@@ -628,6 +620,8 @@ const DynamicTemplate = (args: any) => {
     case 'withsubheader':
       config = {
         ...config,
+        title: args.title ?? '',
+        searchPlaceholder: args.searchPlaceholder || 'Search…',
         logo: logoImg,
         showLogo: config.showLogo,
         subHeader: buildSubHeader(),
@@ -841,9 +835,14 @@ const DynamicTemplate = (args: any) => {
   }
 
   const { __wrapTransparent, ...finalConfig } = config;
-  
-  finalConfig.onMenuClick = () => {
-  };
+
+  const showMenuButton = args.showMenuButton !== false;
+  finalConfig.showMenuButton = showMenuButton;
+  if (showMenuButton) {
+    finalConfig.onMenuClick = () => {};
+  } else {
+    delete finalConfig.onMenuClick;
+  }
   
   if (config.__wrapTransparent) {
     return (
@@ -859,6 +858,8 @@ const DynamicTemplate = (args: any) => {
 export const Default: Story = {
   args: {
     size: 'medium',
+    color: 'default',
+    showMenuButton: true,
     variantStyle: 'default',
     userName: 'John Doe',
     userEmail: 'john.doe@example.com',
@@ -883,7 +884,7 @@ export const WithSearch: Story = {
 WithSearch.parameters = { controls: { include: ['color', 'style', 'size', 'showMenuButton', 'title'] } };
 
 export const HeaderDefault: Story = {
-  args: { variantStyle: 'headerDefault', color: 'default' } as any,
+  args: { variantStyle: 'headerDefault', color: 'primary' } as any,
   render: DynamicTemplate,
 };
 HeaderDefault.parameters = { controls: { include: ['color', 'style', 'size', 'showMenuButton', 'title', 'showLogo'] } };
@@ -931,14 +932,39 @@ Transparent.parameters = { controls: { include: ['title', 'showLogo', 'size', 'c
 export const WithLogo: Story = { args: { variantStyle: 'withLogo', color: 'default' } as any, render: DynamicTemplate };
 WithLogo.parameters = { controls: { include: ['title', 'showLogo', 'size', 'color', 'showMenuButton', 'style'] } };
 
-export const HeaderWithSearch: Story = { args: { variantStyle: 'HeaderWithSearch', color: 'default' } as any, render: DynamicTemplate };
+export const HeaderWithSearch: Story = {
+  args: {
+    variantStyle: 'HeaderWithSearch',
+    color: 'default',
+    title: '',
+    searchPlaceholder: 'Search…',
+    showMenuButton: true,
+    showLogo: true,
+    showSearch: true,
+  } as any,
+  render: DynamicTemplate,
+};
 HeaderWithSearch.parameters = { controls: { include: ['title', 'showLogo', 'size', 'color', 'searchPlaceholder', 'showSearch', 'showMenuButton', 'style'] } };
 
 export const WithTabs: Story = { args: { variantStyle: 'withTabs', color: 'default', userName: 'John Doe', userEmail: 'john.doe@example.com' } as any, render: DynamicTemplate };
 WithTabs.parameters = { controls: { include: ['title', 'showLogo', 'size', 'color', 'showMenuButton', 'style', 'userName', 'userEmail'] } };
 
-export const WithSubHeader: Story = { args: { variantStyle: 'withSubHeader', color: 'default' } as any, render: DynamicTemplate };
-WithSubHeader.parameters = { controls: { include: ['title', 'showLogo', 'size', 'color', 'showMenuButton', 'style'] } };
+export const WithSubHeader: Story = {
+  args: {
+    variantStyle: 'withSubHeader',
+    color: 'default',
+    size: 'medium',
+    title: '',
+    searchPlaceholder: 'Search…',
+    showMenuButton: true,
+    showLogo: true,
+    showSearch: true,
+  } as any,
+  render: DynamicTemplate,
+};
+WithSubHeader.parameters = {
+  controls: { include: ['title', 'showLogo', 'size', 'color', 'searchPlaceholder', 'showSearch', 'showMenuButton', 'style'] },
+};
 
 export const WithNotificationBadge: Story = { args: { variantStyle: 'WithNotificationBadge', color: 'default', userName: 'John Doe', userEmail: 'john.doe@example.com' } as any, render: DynamicTemplate };
 WithNotificationBadge.parameters = { controls: { include: ['title', 'showLogo', 'size', 'color', 'showMenuButton', 'style', 'userName', 'userEmail'] } };
