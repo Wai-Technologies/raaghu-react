@@ -83,10 +83,10 @@ const meta: Meta<typeof RdsSlider> = {
       table: { disable: true },
     },
     valueLabelFormat: {
-      control: { disable: true },
+      table: { disable: true },
     },
     scale: {
-      control: { disable: true },
+      table: { disable: true },
     },
     onChange: {
       control: { disable: true },

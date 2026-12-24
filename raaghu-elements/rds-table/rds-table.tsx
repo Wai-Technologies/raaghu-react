@@ -487,7 +487,7 @@ const RdsTable = ({
       </MuiTableContainer>
       {isPaginated && (
         <MuiTablePagination
-          rowsPerPageOptions={rowsPerPageOptions}
+          rowsPerPageOptions={[...new Set([...rowsPerPageOptions, internalPageSize])].sort((a, b) => a - b)}
           component="div"
           count={paginationMode === 'server' ? (resolvedRowCount ?? rows.length) : (resolvedRowCount || rows.length)}
           rowsPerPage={internalPageSize}

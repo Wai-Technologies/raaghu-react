@@ -2,7 +2,7 @@
 import { expect, within } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import React from 'react';
-import RdsTable from './rds-table';
+import RdsTable, { type RdsTableProps } from './rds-table';
 import DeleteIcon from '@mui/icons-material/Delete';
 import RdsProgress from '../rds-progress/rds-progress';
 import RdsAvatar from '../rds-avatar/rds-avatar';
@@ -16,7 +16,7 @@ const meta: Meta<typeof RdsTable> = {
         status: { type: 'stable' },
     layout: 'padded',
     controls: {
-      exclude: ['rows', 'columns','onRowAction','onPageChange','onPageSizeChange','selected','onSelectionChange','selectedRows','onRowSelect','className','component'],
+      exclude: ['rows', 'columns','onRowAction','onPageChange','onPageSizeChange','selected','onSelectionChange','selectedRows','onRowSelect','className','component','onSortChange','onCellSelectionChange','data-testid'],
     },
   },
   tags: ['autodocs', 'stable'],
@@ -42,6 +42,31 @@ const meta: Meta<typeof RdsTable> = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+const TableStory = (args: RdsTableProps) => {
+  const [selected, setSelected] = React.useState<string[]>([]);
+  const [page, setPage] = React.useState(args.page ?? 0);
+  const [pageSize, setPageSize] = React.useState(args.pageSize ?? 10);
+  const isServer = args.paginationMode === 'server';
+  const serverRows = args.rows.slice(0, args.rowCount ?? args.rows.length);
+  return (
+    <RdsTable
+      {...args}
+      rows={isServer && args.paginated ? serverRows.slice(page * pageSize, (page + 1) * pageSize) : args.rows}
+      rowCount={isServer ? args.rowCount ?? args.rows.length : args.rowCount}
+      page={page}
+      pageSize={pageSize}
+      onPageChange={setPage}
+      onPageSizeChange={setPageSize}
+      selected={selected}
+      onSelectionChange={(ids) => setSelected(ids)}
+      defaultSortBy="id"
+      defaultSortDirection="asc"
+    />
+  );
+};
+
+const renderTable = (args: RdsTableProps) => <TableStory key={`${args.page}-${args.pageSize}`} {...args} />;
 
 const defaultTableData = Array.from({ length: 16 }, (_, index) => {
   const id = (index + 1).toString();
@@ -317,18 +342,7 @@ const columns = [
 ];
 
 export const Default: Story = {
-  render: (args) => {
-    const [selected, setSelected] = React.useState<string[]>([]);
-    return (
-      <RdsTable
-        {...args}
-        selected={selected}
-        onSelectionChange={(ids) => setSelected(ids)}
-        defaultSortBy="id"
-        defaultSortDirection="asc"
-      />
-    );
-  },
+  render: renderTable,
   args: {
     rows: defaultTableData,
     columns: defaultColumns,
@@ -342,18 +356,7 @@ export const Default: Story = {
 };
 
 export const SmallSize: Story = {
-  render: (args) => {
-    const [selected, setSelected] = React.useState<string[]>([]);
-    return (
-      <RdsTable
-        {...args}
-        selected={selected}
-        onSelectionChange={(ids) => setSelected(ids)}
-        defaultSortBy="id"
-        defaultSortDirection="asc"
-      />
-    );
-  },
+  render: renderTable,
   args: {
     rows: sampleData,
     columns: columns,
@@ -363,18 +366,7 @@ export const SmallSize: Story = {
 };
 
 export const StickyHeader: Story = {
-  render: (args) => {
-    const [selected, setSelected] = React.useState<string[]>([]);
-    return (
-      <RdsTable
-        {...args}
-        selected={selected}
-        onSelectionChange={(ids) => setSelected(ids)}
-        defaultSortBy="id"
-        defaultSortDirection="asc"
-      />
-    );
-  },
+  render: renderTable,
   args: {
     rows: sampleData,
     columns: columns,
@@ -384,18 +376,7 @@ export const StickyHeader: Story = {
 };
 
 export const LargeDataset: Story = {
-  render: (args) => {
-    const [selected, setSelected] = React.useState<string[]>([]);
-    return (
-      <RdsTable
-        {...args}
-        selected={selected}
-        onSelectionChange={(ids) => setSelected(ids)}
-        defaultSortBy="id"
-        defaultSortDirection="asc"
-      />
-    );
-  },
+  render: renderTable,
   args: {
     rows: Array.from({ length: 20 }, (_, index) => ({
       id: (index + 1).toString(),
@@ -410,18 +391,7 @@ export const LargeDataset: Story = {
 };
 
 export const WithActions: Story = {
-  render: (args) => {
-    const [selected, setSelected] = React.useState<string[]>([]);
-    return (
-      <RdsTable
-        {...args}
-        selected={selected}
-        onSelectionChange={(ids) => setSelected(ids)}
-        defaultSortBy="id"
-        defaultSortDirection="asc"
-      />
-    );
-  },
+  render: renderTable,
   args: {
     rows: sampleData,
     columns: [
@@ -439,18 +409,7 @@ export const WithActions: Story = {
 };
 
 export const Empty: Story = {
-  render: (args) => {
-    const [selected, setSelected] = React.useState<string[]>([]);
-    return (
-      <RdsTable
-        {...args}
-        selected={selected}
-        onSelectionChange={(ids) => setSelected(ids)}
-        defaultSortBy="id"
-        defaultSortDirection="asc"
-      />
-    );
-  },
+  render: renderTable,
   args: {
     rows: [],
     columns: columns,

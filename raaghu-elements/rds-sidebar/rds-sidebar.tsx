@@ -236,6 +236,7 @@ const RdsSidebar = ({
       boxSizing: 'border-box',
       display: 'flex',
       flexDirection: 'column',
+      backgroundImage: 'none',
       height: shouldShowIconsOnly && typeOf === 'fixed' ? '100vh' : '100%',
       ...(embedded && {
         position: 'relative',
