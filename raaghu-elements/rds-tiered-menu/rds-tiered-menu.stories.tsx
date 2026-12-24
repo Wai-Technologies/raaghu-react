@@ -83,7 +83,10 @@ const meta: Meta<typeof RdsTieredMenu> = {
     open: { table: { disable: true } },
     onOpenChange: { table: { disable: true } },
     onSelect: { table: { disable: true } },
+    sx: { table: { disable: true } },
+    ref: { table: { disable: true } },
   },
+  render: (args) => <RdsTieredMenu key={String(args.defaultOpen)} {...args} />,
 };
 
 export default meta;

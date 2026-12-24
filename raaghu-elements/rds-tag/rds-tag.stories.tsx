@@ -100,7 +100,6 @@ export const Removable: Story = {
             key={label}
             {...args}
             label={label}
-            removable
             onDelete={() => setTags((prev) => prev.filter((t) => t !== label))}
           />
         ))}

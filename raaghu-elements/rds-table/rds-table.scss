@@ -537,3 +537,8 @@
     background-color: var(--rds-color-surface-hover);
   }
 }
+
+.rds-table .MuiTablePagination-input .MuiSelect-select.MuiInputBase-input {
+  padding-left: var(--rds-spacing-sm);
+  padding-right: var(--rds-spacing-xl);
+}
