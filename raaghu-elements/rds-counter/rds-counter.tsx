@@ -6,56 +6,30 @@ import clsx from 'clsx';
 import { invokeValueFirstOnChange, warnDeprecatedProp } from '../shared/utils/deprecation';
 import "./rds-counter.scss";
 
-/** Root props are forwarded to the outer `Box` (`className`, `sx`, `ref`, `id`, `aria-*`, `data-*`, event handlers…). */
 export interface RdsCounterProps
   extends Omit<BoxProps, 'children' | 'component' | 'onChange' | 'defaultValue' | 'placeholder' | 'className' | 'sx' | 'ref'> {
-  /** Extra class name applied to the root element. */
   className?: string;
-  /** MUI system styles applied to the root element. */
   sx?: BoxProps['sx'];
-  /** Ref forwarded to the root element. */
   ref?: Ref<HTMLDivElement>;
-  /** Controlled value. When set (even without `onChange`) the counter is controlled. */
   value?: number;
-  /**
-   * Value-first change handler (canonical for custom Raaghu controls).
-   * Signature: `(value, event) => void` — prefer reading `value`.
-   * In-range numbers are emitted while typing. Clearing the field calls `onClear` on blur instead.
-   */
   onChange?: (value: number, event: SyntheticEvent) => void;
-  /** Called on blur when the user has cleared the field. Set `value` to `undefined` to accept it. */
   onClear?: (event: SyntheticEvent) => void;
-  /** Initial value when uncontrolled. */
   defaultValue?: number;
-  /** Minimum allowed value. @default 0 */
   min?: number;
-  /** Maximum allowed value. @default Infinity */
   max?: number;
-  /** Amount added or subtracted by each button click. @default 1 */
   step?: number;
-  /** Disables the counter. @default false */
   disabled?: boolean;
-  /** Size of the counter. @default 'medium' */
   size?: 'small' | 'medium' | 'large';
-  /** Shows an editable input instead of static value text. @default true */
   showInput?: boolean;
-  /** Label shown above (or, in the compact variant, beside) the counter. */
   label?: string;
-  /** Visual variant of the counter. @default 'default' */
   variant?: 'default' | 'compact';
-  /** Placement of the value relative to the buttons. @default 'side-to-side' */
   layout?: 'right-side' | 'side-to-side' | 'bottom';
-  /** Text shown in the input, or as the value, when no value is set. @default '00' */
   placeholder?: string;
   /** @deprecated Use `slotProps.controls.className` instead. */
   controlsClassName?: string;
-  /** Props for the inner parts. `controls` goes on the container of the buttons and value. */
   slotProps?: { controls?: BoxProps };
-  /** Show the label. */
   showTitle?: boolean;
-  /** Marks the field as required: shows the asterisk next to the label and sets `aria-required` on the input. */
   required?: boolean;
-  /** Applies the selected style. @default false */
   selected?: boolean;
   /** @deprecated Use `label` instead. */
   titleText?: string;
@@ -63,7 +37,6 @@ export interface RdsCounterProps
   isMandatory?: boolean;
 }
 
-/** Whether the typed number `n` is in range, or could still get there by typing more digits. */
 const canReachRange = (n: number, min: number, max: number): boolean => {
   if (n >= min && n <= max) return true;
   const positive = n >= 0;
@@ -113,7 +86,6 @@ const RdsCounter = ({
   const isRequired = required ?? isMandatory ?? false;
   const inputId = `rds-counter-${useId()}`;
 
-  /** Only a numeric `value` is controlled (Storybook may pass `{}` for unset object controls). */
   const isControlled = typeof value === 'number';
   const [internalValue, setInternalValue] = useState<number | undefined>(
     typeof defaultValue === 'number' ? defaultValue : undefined
