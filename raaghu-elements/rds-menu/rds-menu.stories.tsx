@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { type CSSProperties } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   ChevronRight,
@@ -36,6 +36,7 @@ import RdsStack from '../rds-stack/rds-stack';
 import RdsTypography from '../rds-typography/rds-typography';
 import RdsDivider from '../rds-divider/rds-divider';
 import RdsChip from '../rds-chip/rds-chip';
+import RdsCollapse from '../rds-collapse/rds-collapse';
 import RdsTextField from '../rds-text-field/rds-text-field';
 
 const meta: Meta = {
@@ -65,7 +66,6 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj<typeof RdsMenu>;
 
-/** Story-only control: tints the pattern menubar (not an RdsMenu prop). */
 const patternColorArgType = {
   control: { type: 'select' },
   options: ['default', 'primary', 'secondary', 'success', 'danger', 'warning', 'info', 'light', 'dark'],
@@ -324,9 +324,6 @@ export const CustomizedMenu: Story = {
   },
 };
 
-// ---------------------------------------------------------------------------
-// Patterns: composed menubar / mega / nested demos built with RdsMenu.
-// ---------------------------------------------------------------------------
 
 type MenuProps = React.ComponentProps<typeof RdsMenu>;
 
@@ -433,11 +430,6 @@ const barClassName = (color?: string, modifier?: string) =>
     .filter(Boolean)
     .join(' ');
 
-/**
- * Shared open/close state for a menubar, plus a ref for the root element.
- * Story-only: it also opens the first trigger once on mount so the canvas shows
- * a menu panel instead of just a closed bar (skipped on the docs page).
- */
 const useMenuBar = (anchorToBar = false) => {
   const rootRef = React.useRef<HTMLDivElement>(null);
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
@@ -513,8 +505,6 @@ const MenuBarNav = ({
   </RdsBox>
 );
 
-// Dropdowns under a horizontal bar open below it, left-aligned to the trigger;
-// a vertical sidebar's panel opens to its right.
 const dropdownPlacement = {
   below: {
     anchorOrigin: { vertical: 'bottom', horizontal: 'left' },
@@ -530,16 +520,27 @@ const MegaPanel = ({
   placement,
   children,
   ...props
-}: Pick<MenuProps, 'anchorEl' | 'open' | 'onClose' | 'size' | 'children'> & { placement: 'below' | 'side' }) => (
-  <RdsMenu
-    {...props}
-    {...dropdownPlacement[placement]}
-    className="rds-menu-mega__panel-menu"
-    slotProps={{ paper: { className: `rds-menu-mega__panel rds-menu-mega__panel--${placement}` } }}
-  >
-    {children}
-  </RdsMenu>
-);
+}: Pick<MenuProps, 'anchorEl' | 'open' | 'onClose' | 'size' | 'children'> & { placement: 'below' | 'side' }) => {
+  const { anchorEl } = props;
+  const sideOffset =
+    placement === 'side' && anchorEl instanceof HTMLElement ? Math.round(anchorEl.getBoundingClientRect().right) : undefined;
+
+  return (
+    <RdsMenu
+      {...props}
+      {...dropdownPlacement[placement]}
+      className="rds-menu-mega__panel-menu"
+      slotProps={{
+        paper: {
+          className: `rds-menu-mega__panel rds-menu-mega__panel--${placement}`,
+          style: sideOffset === undefined ? undefined : ({ '--rds-menu-mega-side-offset': `${sideOffset}px` } as CSSProperties),
+        },
+      }}
+    >
+      {children}
+    </RdsMenu>
+  );
+};
 
 const MegaColumns = ({
   category,
@@ -548,7 +549,7 @@ const MegaColumns = ({
   selected,
   onPick,
   children,
-  ...boxProps // MUI Menu injects tabIndex/autoFocus into its first child
+  ...boxProps
 }: {
   category: MegaCategory;
   columns?: MegaColumn[];
@@ -627,12 +628,33 @@ export const HorizontalMenu: Story = {
   },
 };
 
+const useIsNarrow = () => {
+  const [isNarrow, setIsNarrow] = React.useState<boolean>(
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false,
+  );
+
+  React.useEffect(() => {
+    const handleResize = () => setIsNarrow(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  return isNarrow;
+};
+
+/**
+ * Vertical menu. On wider screens a category's options open in a floating panel beside the
+ * sidebar. On mobile it becomes an accordion: the options open directly below the category
+ * and the other category headers stay visible (above and below). Only one category is open at a time.
+ */
 export const VerticalMenu: Story = {
   ...patternStory,
   render: (args) => {
     const size = args.size || 'medium';
-    // Anchor to the whole sidebar so the panel opens beside it, not over it.
+    const isNarrow = useIsNarrow();
     const { rootRef, anchorEl, activeId, open, close } = useMenuBar(true);
+    const [openIds, setOpenIds] = React.useState<string[]>([megaCategories[0].id]);
+    const toggleAccordion = (id: string) => setOpenIds((current) => (current.includes(id) ? [] : [id]));
     const [selected, setSelected] = React.useState('Furniture > Living Room > Armchair');
     const category = megaCategories.find((c) => c.id === activeId);
 
@@ -641,25 +663,68 @@ export const VerticalMenu: Story = {
         <RdsPaper
           className={barClassName(colorOf(args), 'vertical')}
           elevation={0}
-          role="menubar"
-          aria-orientation="vertical"
+          role={isNarrow ? 'navigation' : 'menubar'}
+          aria-orientation={isNarrow ? undefined : 'vertical'}
           aria-label="Vertical mega menu"
         >
-          <MenuBarNav entries={megaCategories} activeId={activeId} onOpen={open} size={size} vertical />
+          {isNarrow ? (
+            <RdsBox component="ul" className="rds-menu-mega__nav rds-menu-mega__nav--vertical">
+              {megaCategories.map((entry) => {
+                const isActive = openIds.includes(entry.id);
+                const panelId = `rds-menu-mega-panel-${entry.id}`;
+                return (
+                  <li key={entry.id}>
+                    <RdsButton
+                      variant="transparent"
+                      size={size}
+                      textCase="unset"
+                      startIcon={entry.icon}
+                      endIcon={<KeyboardArrowDown fontSize="small" />}
+                      onClick={() => toggleAccordion(entry.id)}
+                      aria-expanded={isActive}
+                      aria-controls={panelId}
+                      className={['rds-menu-mega__trigger', 'rds-menu-mega__trigger--vertical', isActive && 'rds-menu-mega__trigger--active']
+                        .filter(Boolean)
+                        .join(' ')}
+                      sx={{ justifyContent: 'flex-start', alignItems: 'center', '& .MuiButton-endIcon': { marginInlineStart: 'auto' } }}
+                    >
+                      {entry.label}
+                    </RdsButton>
+                    <RdsCollapse hideToggle in={isActive} id={panelId}>
+                      <RdsBox className="rds-menu-mega__accordion-panel">
+                        <MegaColumns
+                          category={entry}
+                          selected={selected}
+                          onPick={(path) => {
+                            setSelected(path);
+                            setOpenIds((current) => current.filter((openId) => openId !== entry.id));
+                          }}
+                        />
+                      </RdsBox>
+                    </RdsCollapse>
+                  </li>
+                );
+              })}
+            </RdsBox>
+          ) : (
+            <MenuBarNav entries={megaCategories} activeId={activeId} onOpen={open} size={size} vertical />
+          )}
         </RdsPaper>
 
-        <MegaPanel placement="side" anchorEl={anchorEl} open={Boolean(anchorEl && category)} onClose={close} size={size}>
-          {category && (
-            <MegaColumns
-              category={category}
-              selected={selected}
-              onPick={(path) => {
-                setSelected(path);
-                close();
-              }}
-            />
-          )}
-        </MegaPanel>
+        {!isNarrow && (
+          <MegaPanel placement="side" anchorEl={anchorEl} open={Boolean(anchorEl && category)} onClose={close} size={size}>
+            {category && (
+              <MegaColumns
+                category={category}
+                selected={selected}
+                onPick={(path) => {
+                  setSelected(path);
+                  close();
+                }}
+              />
+            )}
+          </MegaPanel>
+        )}
       </RdsBox>
     );
   },
@@ -715,7 +780,6 @@ export const NestedSubmenus: Story = {
       return () => window.removeEventListener('resize', handleResize);
     }, []);
 
-    // Submenus open to the right, or below their parent on narrow screens.
     const submenuProps = {
       size,
       marginThreshold: 0,

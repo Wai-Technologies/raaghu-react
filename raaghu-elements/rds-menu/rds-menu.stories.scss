@@ -7,6 +7,7 @@
   --rds-menu-mega-col-min-width: 10.5rem;
   --rds-menu-mega-panel-max-width: 90vw;
   --rds-menu-mega-panel-max-height-mobile: 75vh;
+  --rds-menu-mega-accordion-max-height: 45vh;
   --rds-menu-submenu-min-width: 10.3rem;
 }
 
@@ -36,8 +37,6 @@
     padding: var(--rds-spacing-xs);
   }
 
-  // Filled bar variants. Compound with .MuiPaper-root so bar fills beat MUI Paper's background
-  // (otherwise primary/info bars stay white while label color goes white → invisible UI).
   @each $variant, $bg, $fg in
     (primary, var(--rds-primary-main), var(--rds-neutral-0)),
     (secondary, var(--rds-secondary-main), var(--rds-neutral-0)),
@@ -73,7 +72,6 @@
       color: var(--rds-color-black);
     }
 
-    // Fixed light surface: hover/active tints must stay dark even in the dark theme.
     .rds-menu-mega__trigger:hover:not(:disabled),
     .rds-menu-mega__trigger.rds-button:hover:not(:disabled) {
       background-color: color-mix(in srgb, var(--rds-color-black) 6%, transparent);
@@ -144,14 +142,12 @@
       align-items: center;
       gap: var(--rds-spacing-sm);
 
-      // Start icon + label stay grouped; chevron sits on the trailing edge.
       .MuiButton-endIcon {
         margin-inline-start: auto;
       }
     }
   }
 
-  // Menubar triggers render at regular weight; the 2-class selector beats RdsButton's medium weight.
   .rds-menu-mega__trigger.rds-button,
   .rds-menu-mega__trigger {
     font-weight: var(--rds-font-weight-regular);
@@ -164,7 +160,6 @@
     }
   }
 
-  // Applied via Menu slotProps.paper so portalled paper is scoped without bare .MuiPaper-root.
   &__panel {
     width: max-content;
     max-width: var(--rds-menu-mega-panel-max-width);
@@ -175,9 +170,18 @@
     box-shadow: var(--rds-elevation-3);
   }
 
-  // Side-opening panel (vertical menu): small gap from the sidebar edge.
   &__panel--side {
-    margin-left: var(--rds-spacing-sm);
+    margin-left: calc(var(--rds-border-width-thin) * -1);
+  }
+
+  &__panel.rds-menu-mega__panel--side {
+    max-width: calc(100vw - var(--rds-menu-mega-side-offset, 0rem) - var(--rds-spacing-xl));
+    max-height: calc(100vh - var(--rds-spacing-xl));
+    overflow-y: auto;
+
+    .rds-menu-mega__columns.rds-box {
+      flex-wrap: wrap;
+    }
   }
 
   &__columns,
@@ -198,7 +202,30 @@
     min-width: var(--rds-menu-mega-col-min-width);
   }
 
-  // Column headings are small uppercase labels; the 2-class selector beats RdsTypography's caption size and weight.
+  &__accordion-panel,
+  &__accordion-panel.rds-box {
+    margin: var(--rds-spacing-xs) 0;
+    padding: var(--rds-spacing-xs) var(--rds-spacing-sm) var(--rds-spacing-sm);
+    background-color: var(--rds-background-paper);
+    border-radius: var(--rds-border-radius-sm);
+    max-height: var(--rds-menu-mega-accordion-max-height);
+    overflow-y: auto;
+
+    .rds-menu-mega__columns,
+    .rds-menu-mega__columns.rds-box {
+      flex-direction: column;
+      gap: var(--rds-spacing-sm);
+      min-width: 0;
+      width: 100%;
+    }
+
+    .rds-menu-mega__column,
+    .rds-menu-mega__column.rds-box {
+      min-width: 0;
+      width: 100%;
+    }
+  }
+
   &__column-title,
   &__column-title.rds-typography--caption {
     font-size: var(--rds-font-size-xs);
@@ -209,7 +236,6 @@
     padding: var(--rds-spacing-xs) var(--rds-spacing-sm);
   }
 
-  // Hairline rule under each column title (RdsDivider defaults to a thicker, taller block).
   &__column .rds-divider {
     height: var(--rds-border-width-thin);
     margin: var(--rds-spacing-xs) 0 var(--rds-spacing-sm);
@@ -289,18 +315,8 @@
     min-width: var(--rds-menu-mega-promo-width);
   }
 
-  // Keep the badge hugging its label instead of stretching across the card.
   &__promo-badge {
     align-self: flex-start;
-  }
-
-  &__status,
-  &__status.rds-box {
-    margin-top: var(--rds-spacing-md);
-    display: flex;
-    align-items: center;
-    gap: var(--rds-spacing-sm);
-    flex-wrap: wrap;
   }
 
   &__vertical-layout,
@@ -408,7 +424,6 @@
   }
 }
 
-// Dropdowns that open under a horizontal bar: clear the bar's bottom padding + border.
 .rds-menu-mega__panel--below {
   margin-top: calc(var(--rds-spacing-sm) + var(--rds-border-width-thin));
 }
