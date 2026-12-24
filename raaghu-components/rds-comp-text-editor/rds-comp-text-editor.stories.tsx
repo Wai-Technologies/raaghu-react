@@ -14,17 +14,18 @@ const meta: Meta = {
         className: { control: 'text', description: 'CSS class applied to the text editor root.' },
         sx: { control: 'object', description: 'MUI system styles applied to the text editor root.' },
         ref: { control: false, description: 'React ref to the text editor root; assign it in code.' },
-        state: {
-            options: [
-                "Default"   ,
-                "Active"  ,
-                "Selected",
-                "Disabled" ,
-                "Error"   
-            ],
-            control: { type: "select" },
-            description: "State of the text editor",
-        },
+        state: { table: { disable: true } },
+        disabled: { control: 'boolean', description: 'Disables the editor.' },
+        selected: { control: 'boolean', description: 'Applies the selected style.' },
+        error: { control: 'boolean', description: 'Applies the error style.' },
+        active: { control: 'boolean', description: 'Applies the active style.' },
+        showTitle: { control: 'boolean', description: 'Shows the label above the editor.' },
+        label: { control: 'text', description: 'Label shown above the editor when `showTitle` is true.' },
+        required: { control: 'boolean', description: 'Marks the field as required.' },
+        rows: { control: 'number', description: 'Number of visible text rows used to size the editor.' },
+        resizable: { control: 'boolean', description: 'Whether the editor can be resized by the user.' },
+        placeholder: { control: 'text', description: 'Placeholder text shown when the editor is empty.' },
+        onChange: { description: 'Called with the sanitized HTML value whenever the editor content changes.' },
     },
 } satisfies Meta<typeof RdsCompTextEditor>;
 
@@ -33,7 +34,10 @@ type Story = StoryObj<typeof RdsCompTextEditor>;
 
 export const Default: Story = {
     args: {
-        state: "Default",
+        disabled: false,
+        selected: false,
+        error: false,
+        active: false,
         showTitle: true,
         label:"Label",
         required: false,
@@ -62,4 +66,4 @@ export const Default: Story = {
         });
     },
 } satisfies Story;
-Default.parameters = { controls: { include: ['state', 'showTitle', 'label', 'required','rows','resizable','placeholder','onChange','className','sx','ref'] } };
+Default.parameters = { controls: { include: ['disabled', 'selected', 'error', 'active', 'showTitle', 'label', 'required','rows','resizable','placeholder','onChange','className','sx','ref'] } };

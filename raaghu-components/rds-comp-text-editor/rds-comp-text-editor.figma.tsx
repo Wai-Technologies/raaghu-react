@@ -18,13 +18,10 @@ figma.connect(
       showTitle: figma.boolean("✏️Show Title"),
       label: figma.string("📝Label"),
       required: figma.boolean("❗ Is Mandatory"),
-      state: figma.enum("💡 State", {
-        "Default": "Default",
-        "Active": "Active",
-        "Selected": "Selected",
-        "Disabled": "Disabled",
-        "Error": "Error",
-      }),
+      active: figma.enum("💡 State", { "Active": true }),
+      selected: figma.enum("💡 State", { "Selected": true }),
+      disabled: figma.enum("💡 State", { "Disabled": true }),
+      error: figma.enum("💡 State", { "Error": true }),
 
     },
     example: (props) => <RdsCompTextEditor {...props} />,
