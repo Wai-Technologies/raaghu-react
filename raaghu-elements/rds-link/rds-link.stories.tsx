@@ -4,9 +4,21 @@ import ArrowBack from '@mui/icons-material/ArrowBack';
 import Download from '@mui/icons-material/Download';
 import RdsBox from '../rds-box/rds-box';
 import RdsTypography from '../rds-typography/rds-typography';
-import RdsLink from './rds-link';
+import RdsLink, { type RdsLinkProps } from './rds-link';
 
 const row = { display: 'flex', flexWrap: 'wrap', gap: 'var(--rds-spacing-lg)', alignItems: 'center' };
+
+const iconArgType = {
+  control: 'select' as const,
+  options: ['none', 'arrowBack', 'download'],
+  mapping: { none: undefined, arrowBack: <ArrowBack />, download: <Download /> },
+};
+
+const linkRow = (args: object, links: RdsLinkProps[]) => (
+  <RdsBox sx={row}>
+    {links.map((link) => <RdsLink {...args} {...link} key={link.href} />)}
+  </RdsBox>
+);
 
 const meta: Meta<typeof RdsLink> = {
   title: 'Elements/Link',
@@ -23,7 +35,10 @@ const meta: Meta<typeof RdsLink> = {
     },
     underline: { control: 'select', options: ['always', 'hover', 'none'] },
     size: { control: 'select', options: ['small', 'medium', 'large'] },
+    startIcon: iconArgType,
+    endIcon: iconArgType,
     external: { control: 'boolean' },
+    externalLabel: { control: 'text' },
     disabled: { control: 'boolean' },
   },
 };
@@ -36,42 +51,37 @@ export const Default: Story = {
 };
 
 export const Underline: Story = {
-  render: () => (
-    <RdsBox sx={row}>
-      <RdsLink href="#always">Always</RdsLink>
-      <RdsLink href="#hover" underline="hover">On hover</RdsLink>
-      <RdsLink href="#none" underline="none">None</RdsLink>
-    </RdsBox>
-  ),
+  parameters: { controls: { exclude: ['underline'] } },
+  render: (args) => linkRow(args, [
+    { href: '#always', children: 'Always' },
+    { href: '#hover', underline: 'hover', children: 'On hover' },
+    { href: '#none', underline: 'none', children: 'None' },
+  ]),
 };
 
 export const Colors: Story = {
-  render: () => (
-    <RdsBox sx={row}>
-      {(['primary', 'secondary', 'error', 'info', 'success', 'warning', 'inherit'] as const).map(color => (
-        <RdsLink key={color} href={`#${color}`} color={color}>{color}</RdsLink>
-      ))}
-    </RdsBox>
+  parameters: { controls: { exclude: ['color'] } },
+  render: (args) => linkRow(
+    args,
+    (['primary', 'secondary', 'error', 'info', 'success', 'warning', 'inherit'] as const)
+      .map(color => ({ href: `#${color}`, color, children: color })),
   ),
 };
 
 export const Sizes: Story = {
-  render: () => (
-    <RdsBox sx={row}>
-      <RdsLink href="#small" size="small">Small</RdsLink>
-      <RdsLink href="#medium" size="medium">Medium</RdsLink>
-      <RdsLink href="#large" size="large">Large</RdsLink>
-    </RdsBox>
-  ),
+  parameters: { controls: { exclude: ['size'] } },
+  render: (args) => linkRow(args, [
+    { href: '#small', size: 'small', children: 'Small' },
+    { href: '#medium', size: 'medium', children: 'Medium' },
+    { href: '#large', size: 'large', children: 'Large' },
+  ]),
 };
 
 export const WithIcons: Story = {
-  render: () => (
-    <RdsBox sx={row}>
-      <RdsLink href="#back" startIcon={<ArrowBack />}>Back to list</RdsLink>
-      <RdsLink href="#report" endIcon={<Download />}>Download report</RdsLink>
-    </RdsBox>
-  ),
+  render: (args) => linkRow(args, [
+    { href: '#back', startIcon: args.startIcon ?? <ArrowBack />, children: 'Back to list' },
+    { href: '#report', endIcon: args.endIcon ?? <Download />, children: 'Download report' },
+  ]),
 };
 
 export const External: Story = {
@@ -83,10 +93,10 @@ export const Disabled: Story = {
 };
 
 export const InText: Story = {
-  render: () => (
+  render: (args) => (
     <RdsTypography sx={{ maxWidth: '24rem' }}>
       A link inherits the size of the text around it, so it sits naturally in a sentence. Read the{' '}
-      <RdsLink href="#guide">getting started guide, which wraps across lines when it is long</RdsLink>{' '}
+      <RdsLink {...(args as object)} href="#guide">getting started guide, which wraps across lines when it is long</RdsLink>{' '}
       before you continue.
     </RdsTypography>
   ),
@@ -97,5 +107,5 @@ const DemoRouterLink = ({ to, children, ...props }: ComponentProps<'a'> & { to: 
 );
 
 export const RouterLink: Story = {
-  render: () => <RdsLink component={DemoRouterLink} to="/users">Users</RdsLink>,
+  render: (args) => <RdsLink {...(args as object)} component={DemoRouterLink} to="/users">Users</RdsLink>,
 };

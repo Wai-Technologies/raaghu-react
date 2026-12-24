@@ -3,6 +3,7 @@ import { IconButton as MuiIconButton, type IconButtonProps } from '@mui/material
 import clsx from 'clsx';
 import { warnDeprecatedProp } from '../shared/utils/deprecation';
 import { warnMissingAccessibleName } from '../shared/utils/a11y-warnings';
+import RdsTooltip from '../rds-tooltip/rds-tooltip';
 import './rds-icon-button.scss';
 
 /** Props for {@link RdsIconButton}. Extends MUI `IconButton` props. */
@@ -19,7 +20,7 @@ export interface RdsIconButtonProps extends Omit<IconButtonProps, 'component'> {
   icon?: ReactNode;
 }
 
-/** Icon-only button with filled/outlined icon variants. A string `tooltip` is used as `title` and as the default `aria-label`. */
+/** Icon-only button with filled/outlined icon variants. A string `tooltip` is shown in an `RdsTooltip` and used as the default `aria-label`. */
 const RdsIconButton = ({
   iconOutlined,
   iconFilled,
@@ -68,9 +69,9 @@ const RdsIconButton = ({
     classNameProp,
   );
 
-  return (
+  const button = (
     <MuiIconButton
-      title={tooltip}
+      {...(props.disabled && { title: tooltip })}
       aria-label={typeof tooltip === 'string' ? tooltip : undefined}
       size={size}
       {...props}
@@ -79,6 +80,8 @@ const RdsIconButton = ({
       {buttonContent}
     </MuiIconButton>
   );
+
+  return tooltip ? <RdsTooltip title={tooltip}>{button}</RdsTooltip> : button;
 };
 RdsIconButton.displayName = 'RdsIconButton';
 export default RdsIconButton;

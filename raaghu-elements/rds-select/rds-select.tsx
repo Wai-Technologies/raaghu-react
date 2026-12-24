@@ -85,6 +85,7 @@ const RdsSelect = ({
         fullWidth 
         error={hasError} 
         size={size}
+        variant={props.variant}
         className="rds-select__form-control"
       >
         {!floatingLabel && label && (

@@ -213,6 +213,10 @@
   &__column .rds-divider {
     height: var(--rds-border-width-thin);
     margin: var(--rds-spacing-xs) 0 var(--rds-spacing-sm);
+
+    hr {
+      border-width: var(--rds-border-width-thin) 0 0;
+    }
   }
 
   &__column-item {

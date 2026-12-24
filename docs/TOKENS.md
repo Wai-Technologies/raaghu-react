@@ -1235,7 +1235,7 @@ Total: 1371 variables.
 | `--rds-loader-duration-3s` | `3s` | same |
 | `--rds-loader-duration-5s` | `5s` | same |
 | `--rds-loader-jump-fill` | `var(--rds-primary-main)` | same |
-| `--rds-loader-jump-shadow` | `rgba(0,0,0,0.2)` | same |
+| `--rds-loader-jump-shadow` | `color-mix(in srgb, var(--rds-text-primary) 20%, transparent)` | same |
 | `--rds-loader-rolling-rock-easing` | `cubic-bezier(.79, 0, .47, .97)` | same |
 | `--rds-loader-rotate-delay` | `0.1s` | same |
 | `--rds-loader-rotate-primary` | `var(--rds-primary-main)` | same |
