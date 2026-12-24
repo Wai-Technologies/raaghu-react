@@ -38,6 +38,11 @@ $rds-bottom-navigation-mobile-breakpoint: 568px;
     padding-bottom: var(--rds-spacing-md);
     padding-inline: var(--rds-bottom-navigation-action-padding-x);
 
+    &.Mui-selected,
+    &.Mui-selected .MuiBottomNavigationAction-label {
+      color: var(--rds-bottom-navigation-selected-color);
+    }
+
     .MuiBottomNavigationAction-label {
       display: block;
       font-size: var(--rds-bottom-navigation-label-font-size);
