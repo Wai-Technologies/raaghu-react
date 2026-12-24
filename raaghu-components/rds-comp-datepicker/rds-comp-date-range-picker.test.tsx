@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
@@ -135,6 +135,14 @@ describe('RdsCompDateRangePicker', () => {
     expect(end.getMinutes()).toBe(30);
   });
 
+  it('stays open when a time list opens under the pointer', async () => {
+    setup({ ranges: [], timePicker: true, defaultValue: { start: base, end: base } });
+    await open();
+    fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Start time hour' }));
+    fireEvent.click(document.body);
+    expect(screen.getByRole('dialog', { hidden: true })).toBeInTheDocument();
+  });
+
   it('disables days beyond maxSpan once the start is picked', async () => {
     setup({ ranges: [], maxSpan: 3, defaultValue: { start: base, end: base } });
     await open();
@@ -150,7 +158,18 @@ describe('RdsCompDateRangePicker', () => {
     expect(screen.queryByRole('button', { name: 'Today' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Last 7 Days' })).toBeInTheDocument();
     await userEvent.click(dayIn('left', '2026-06-10'));
+    expect(dayIn('left', '2026-06-10')).toBeEnabled();
     expect(dayIn('left', '2026-06-11')).toBeDisabled();
+    expect(dayIn('left', '2026-06-12')).toBeEnabled();
+    await userEvent.click(dayIn('left', '2026-06-10'));
+    expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
+  });
+
+  it('disables the days isInvalidDate rejects', async () => {
+    setup({ ranges: [], isInvalidDate: (date) => date.getDay() % 6 === 0, defaultValue: { start: base, end: base } });
+    await open();
+    expect(dayIn('left', '2026-06-13')).toBeDisabled();
+    expect(dayIn('left', '2026-06-14')).toBeDisabled();
     expect(dayIn('left', '2026-06-12')).toBeEnabled();
   });
 
