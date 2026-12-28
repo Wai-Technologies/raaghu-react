@@ -169,6 +169,8 @@ const RdsDivider = ({
 
   const lineSx = {
     flex: 1,
+    alignSelf: 'center',
+    height: 0,
     borderColor: dividerLineColor,
     borderWidth: sizeStyles.borderWidth,
   };
