@@ -4,8 +4,10 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type Dispatch,
   type HTMLAttributes,
   type Ref,
+  type SetStateAction,
 } from 'react';
 import clsx from 'clsx';
 import type { SxProps, Theme } from '@mui/material/styles';
@@ -59,6 +61,14 @@ export interface RdsCompDoughnut3DOptions {
 }
 
 type HoverSlice = Pick<Chart3DHoverInfo, 'index' | 'label' | 'value' | 'color'>;
+
+function keepEqual<T>(set: Dispatch<SetStateAction<T>>) {
+  return (next: T) => set((prev) => (isChartDeepEqual(prev, next) ? prev : next));
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), Math.max(max, min));
+}
 
 /** Props for {@link RdsCompDoughnutChart3D}. */
 export interface RdsCompDoughnut3DProps
@@ -144,15 +154,6 @@ function cssSize(value: string | number | undefined): string | undefined {
   return typeof value === 'number' ? `${value}px` : value;
 }
 
-function toColor(
-  colors: string | string[] | undefined,
-  index: number,
-): string | undefined {
-  if (!colors) return undefined;
-  if (typeof colors === 'string') return colors;
-  return colors[index];
-}
-
 function buildSlices(
   labels: unknown,
   dataset: RdsCompDoughnut3DDataset | undefined,
@@ -163,19 +164,12 @@ function buildSlices(
   const count = Math.max(values.length, labelList.length);
 
   return Array.from({ length: count }, (_, index) => {
-    const label =
-      labelList[index] !== undefined && labelList[index] !== null
-        ? String(labelList[index])
-        : `Slice ${index + 1}`;
-    const fromData = toColor(backgrounds, index);
+    const fromData = typeof backgrounds === 'string' ? backgrounds : backgrounds?.[index];
     const value = values[index];
     return {
-      label,
+      label: String(labelList[index] ?? `Slice ${index + 1}`),
       value: Number.isFinite(value) && value > 0 ? value : 0,
-      color:
-        fromData && fromData.trim()
-          ? fromData
-          : CHART_SERIES_VARS[index % CHART_SERIES_VARS.length],
+      color: fromData?.trim() ? fromData : CHART_SERIES_VARS[index % CHART_SERIES_VARS.length],
     };
   });
 }
@@ -197,10 +191,8 @@ function placeTooltip(el: HTMLElement, localX: number, localY: number): void {
 
   const stageRect = stage?.getBoundingClientRect();
   const chartRect = chart?.getBoundingClientRect();
-  const chartLeft =
-    chart && stageRect && chartRect ? chartRect.left - stageRect.left : 0;
-  const chartTop =
-    chart && stageRect && chartRect ? chartRect.top - stageRect.top : 0;
+  const chartLeft = stageRect && chartRect ? chartRect.left - stageRect.left : 0;
+  const chartTop = stageRect && chartRect ? chartRect.top - stageRect.top : 0;
   const chartW = chart?.clientWidth ?? stageW;
   const chartH = chart?.clientHeight ?? stageH;
   const cx = chartLeft + chartW / 2;
@@ -210,58 +202,30 @@ function placeTooltip(el: HTMLElement, localX: number, localY: number): void {
   const ringRight = cx + outerR;
   const ringTop = cy - outerR;
 
-  const viewportW =
-    typeof window !== 'undefined' ? window.innerWidth : stageW;
+  const viewportW = window.innerWidth;
   const stageLeft = stageRect?.left ?? 0;
-  const spaceRightInStage = Math.max(stageW - ringRight - pad, 0);
-  const spaceLeftInStage = Math.max(ringLeft - pad, 0);
-  const spaceRightInView = Math.max(viewportW - (stageLeft + ringRight) - pad, 0);
-  const spaceLeftInView = Math.max(stageLeft + ringLeft - pad, 0);
-  const canRight = Math.min(spaceRightInStage, spaceRightInView) >= tipW;
-  const canLeft = Math.min(spaceLeftInStage, spaceLeftInView) >= tipW;
+  const canRight =
+    Math.max(Math.min(stageW - ringRight, viewportW - (stageLeft + ringRight)) - pad, 0) >= tipW;
+  const canLeft = Math.max(Math.min(ringLeft, stageLeft + ringLeft) - pad, 0) >= tipW;
 
   const preferRight = chartLeft + localX >= cx;
   let left: number;
   let top: number;
   let side: 'left' | 'right' | 'bottom';
 
-  if (preferRight && canRight) {
-    left = ringRight + pad;
-    side = 'right';
-  } else if (!preferRight && canLeft) {
-    left = ringLeft - tipW - pad;
-    side = 'left';
-  } else if (canRight) {
-    left = ringRight + pad;
-    side = 'right';
-  } else if (canLeft) {
-    left = ringLeft - tipW - pad;
-    side = 'left';
-  } else {
-    left = Math.min(
-      Math.max(chartLeft + localX - tipW / 2, pad),
-      Math.max(stageW - tipW - pad, pad),
+  if (canRight || canLeft) {
+    side = canRight && (preferRight || !canLeft) ? 'right' : 'left';
+    top = clamp(chartTop + localY - tipH / 2, pad, stageH - tipH - pad);
+    left = clamp(
+      side === 'right' ? ringRight + pad : ringLeft - tipW - pad,
+      Math.max(pad, pad - stageLeft),
+      Math.min(stageW, viewportW - stageLeft) - tipW - pad,
     );
+  } else {
+    left = clamp(chartLeft + localX - tipW / 2, pad, stageW - tipW - pad);
     top = Math.max(pad, Math.min(ringTop - tipH - pad, stageH - tipH - pad));
     side = 'bottom';
-    el.style.left = `${left}px`;
-    el.style.top = `${top}px`;
-    el.dataset.tooltipSide = side;
-    return;
   }
-
-  const pointerY = chartTop + localY;
-  top = Math.min(
-    Math.max(pointerY - tipH / 2, pad),
-    Math.max(stageH - tipH - pad, pad),
-  );
-
-  const minLeft = Math.max(pad, pad - stageLeft);
-  const maxLeft = Math.min(
-    stageW - tipW - pad,
-    viewportW - tipW - pad - stageLeft,
-  );
-  left = Math.min(Math.max(left, minLeft), Math.max(maxLeft, minLeft));
 
   el.style.left = `${left}px`;
   el.style.top = `${top}px`;
@@ -303,41 +267,17 @@ const RdsCompDoughnutChart3D = ({
 
   const [center, setCenter] = useState<Chart3DCenter | null>(null);
 
-  const handleCalloutsChange = useCallback((next: Chart3DCallout[]) => {
-    setCallouts((prev) => (isChartDeepEqual(prev, next) ? prev : next));
-  }, []);
-
-  const handleCenterChange = useCallback((next: Chart3DCenter | null) => {
-    setCenter((prev) => (isChartDeepEqual(prev, next) ? prev : next));
-  }, []);
-
   const handleHoverChange = useCallback((next: Chart3DHoverInfo | null) => {
+    hoverPointerRef.current = next;
     if (!next) {
-      hoverPointerRef.current = null;
       setHoverSlice(null);
       return;
     }
-    hoverPointerRef.current = { localX: next.localX, localY: next.localY };
+    const { index, label, value, color, localX, localY } = next;
     if (tooltipRef.current) {
-      placeTooltip(tooltipRef.current, next.localX, next.localY);
+      placeTooltip(tooltipRef.current, localX, localY);
     }
-    setHoverSlice((prev) => {
-      if (
-        prev &&
-        prev.index === next.index &&
-        prev.label === next.label &&
-        prev.value === next.value &&
-        prev.color === next.color
-      ) {
-        return prev;
-      }
-      return {
-        index: next.index,
-        label: next.label,
-        value: next.value,
-        color: next.color,
-      };
-    });
+    keepEqual(setHoverSlice)({ index, label, value, color });
   }, []);
 
   useLayoutEffect(() => {
@@ -355,7 +295,6 @@ const RdsCompDoughnutChart3D = ({
   const slices = buildSlices(labels, primaryDataset);
   const sliceTotal = slices.reduce((sum, slice) => sum + slice.value, 0);
   const percentOf = (value: number) => ((value / sliceTotal) * 100).toFixed(1);
-  const hoverPercent = hoverSlice && sliceTotal > 0 ? percentOf(hoverSlice.value) : null;
   const legendVisible = showLegend ?? !showDataLabels;
 
   const describedBy = chartAccessibleDescribedBy(
@@ -365,13 +304,12 @@ const RdsCompDoughnutChart3D = ({
     datasets,
   );
 
-  const headingParts = [title, subtitle].filter(Boolean);
-  const labelParts = [...headingParts, centerText].filter(Boolean);
+  const labelText = [title, subtitle, centerText].filter(Boolean).join(' ');
   const resolvedAriaLabel = resolveChartLabel(
     'RdsCompDoughnutChart3D',
     ariaLabel,
     undefined,
-    labelParts.length ? `3D doughnut chart: ${labelParts.join(' ')}` : '3D doughnut chart',
+    labelText ? `3D doughnut chart: ${labelText}` : '3D doughnut chart',
   );
 
   const resolvedHeight = cssSize(height) ?? SIZE_HEIGHT[size] ?? SIZE_HEIGHT.medium;
@@ -382,13 +320,13 @@ const RdsCompDoughnutChart3D = ({
       alpha,
       extrusion: resolveExtrusion(depth),
       innerSize,
-      autoRotate: options?.autoRotate ?? false,
-      padAngle: options?.padAngle ?? 0,
+      autoRotate: options?.autoRotate,
+      padAngle: options?.padAngle,
       showDataLabels,
       enableHover,
       presetSize: size,
-      onCalloutsChange: handleCalloutsChange,
-      onCenterChange: handleCenterChange,
+      onCalloutsChange: keepEqual(setCallouts),
+      onCenterChange: keepEqual(setCenter),
       onHoverChange: handleHoverChange,
     }),
     [
@@ -402,16 +340,10 @@ const RdsCompDoughnutChart3D = ({
       width,
       showDataLabels,
       enableHover,
-      handleCalloutsChange,
-      handleCenterChange,
-      handleHoverChange,
     ],
   );
 
-  const containerStyle = {
-    height: resolvedHeight,
-    ...(cssSize(width) ? { width: cssSize(width) } : {}),
-  };
+  const containerStyle = { height: resolvedHeight, width: cssSize(width) };
 
   return (
     <RdsBox
@@ -427,77 +359,36 @@ const RdsCompDoughnutChart3D = ({
       overflow="hidden"
       sx={sx}
     >
-      {headingParts.length > 0 && (
-        <RdsBox
-          className="rds-comp-chart-doughnut-3d__header"
-          textAlign="center"
-          width="100%"
-        >
+      {(title || subtitle) && (
+        <div className="rds-comp-chart-doughnut-3d__header">
           {title ? (
             <h3 className="rds-comp-chart-doughnut-3d__title">{title}</h3>
           ) : null}
           {subtitle ? (
             <p className="rds-comp-chart-doughnut-3d__subtitle">{subtitle}</p>
           ) : null}
-        </RdsBox>
+        </div>
       )}
       {legendVisible && sliceTotal > 0 ? (
-        <RdsBox
-          component="ul"
-          className="rds-comp-chart-doughnut-3d__legend"
-          aria-hidden="true"
-          display="flex"
-          flexWrap="wrap"
-          justifyContent="center"
-          alignItems="center"
-          columnGap={{
-            xs: 'var(--rds-spacing-md)',
-            sm: 'var(--rds-spacing-lg)',
-            md: 'var(--rds-spacing-xl)',
-          }}
-          rowGap="var(--rds-spacing-sm)"
-          width="100%"
-          minWidth={0}
-          overflow="hidden"
-          px={{ xs: 'var(--rds-spacing-sm)', sm: 'var(--rds-spacing-none)' }}
-          boxSizing="border-box"
-        >
+        <ul className="rds-comp-chart-doughnut-3d__legend" aria-hidden="true">
           {slices.map((slice, index) => (
-            <RdsBox
-              component="li"
-              key={`${slice.label}-${index}`}
-              className="rds-comp-chart-doughnut-3d__legend-item"
-              display="inline-flex"
-              alignItems="center"
-              gap="var(--rds-spacing-sm)"
-            >
-              <RdsBox
-                component="span"
+            <li key={`${slice.label}-${index}`} className="rds-comp-chart-doughnut-3d__legend-item">
+              <span
                 className="rds-comp-chart-doughnut-3d__swatch"
-                flexShrink={0}
                 style={{ backgroundColor: slice.color }}
               />
-              <RdsBox
-                component="span"
-                className="rds-comp-chart-doughnut-3d__legend-label"
-              >
-                {slice.label}
-              </RdsBox>
-            </RdsBox>
+              <span className="rds-comp-chart-doughnut-3d__legend-label">{slice.label}</span>
+            </li>
           ))}
-        </RdsBox>
+        </ul>
       ) : null}
-      <RdsBox
+      <div
         className={clsx(
           'rds-comp-chart-doughnut-3d__stage',
           showDataLabels && 'rds-comp-chart-doughnut-3d__stage--labels',
         )}
-        position="relative"
-        width="100%"
-        minWidth={0}
-        overflow="visible"
       >
-        <RdsBox
+        <div
           id={id}
           data-testid={id}
           ref={containerRef}
@@ -505,72 +396,36 @@ const RdsCompDoughnutChart3D = ({
           role="img"
           aria-label={resolvedAriaLabel}
           aria-describedby={describedBy}
-          width="100%"
-          minWidth={0}
-          overflow="hidden"
           style={containerStyle}
         />
         {centerText && center && sliceTotal > 0 ? (
-          <RdsBox
-            component="span"
+          <span
             className="rds-comp-chart-doughnut-3d__center-text"
             aria-hidden="true"
-            position="absolute"
-            textAlign="center"
-            style={{
-              left: `${center.x}px`,
-              top: `${center.y}px`,
-              maxWidth: center.width > 0 ? `${center.width}px` : undefined,
-            }}
-            sx={{ pointerEvents: 'none' }}
+            style={{ left: center.x, top: center.y, maxWidth: center.width || undefined }}
           >
             {centerText}
-          </RdsBox>
+          </span>
         ) : null}
         {showDataLabels && sliceTotal > 0 && callouts.length > 0 ? (
           <>
-            <RdsBox
-              className="rds-comp-chart-doughnut-3d__connectors"
-              aria-hidden="true"
-              position="absolute"
-              top={0}
-              right={0}
-              bottom={0}
-              left={0}
-              width="100%"
-              height="100%"
-              sx={{ pointerEvents: 'none' }}
-            >
+            <div className="rds-comp-chart-doughnut-3d__connectors" aria-hidden="true">
               <svg width="100%" height="100%">
                 {callouts.map((callout) => (
                   <polyline
-                    key={`connector-${callout.index}`}
-                    className={clsx(
-                      'rds-comp-chart-doughnut-3d__connector',
-                      hoverSlice?.index === callout.index &&
-                        'rds-comp-chart-doughnut-3d__connector--active',
-                    )}
+                    key={callout.index}
+                    className="rds-comp-chart-doughnut-3d__connector"
                     fill="none"
                     stroke={callout.color}
                     points={`${callout.rimX},${callout.rimY} ${callout.elbowX},${callout.elbowY} ${callout.labelX},${callout.labelY}`}
                   />
                 ))}
               </svg>
-            </RdsBox>
-            <RdsBox
-              className="rds-comp-chart-doughnut-3d__callouts"
-              aria-hidden="true"
-              position="absolute"
-              top={0}
-              right={0}
-              bottom={0}
-              left={0}
-              sx={{ pointerEvents: 'none' }}
-            >
+            </div>
+            <div className="rds-comp-chart-doughnut-3d__callouts" aria-hidden="true">
               {callouts.map((callout) => (
-                <RdsBox
-                  component="span"
-                  key={`callout-${callout.index}`}
+                <span
+                  key={callout.index}
                   className={clsx(
                     'rds-comp-chart-doughnut-3d__callout',
                     callout.alignRight
@@ -579,68 +434,37 @@ const RdsCompDoughnutChart3D = ({
                     hoverSlice?.index === callout.index &&
                       'rds-comp-chart-doughnut-3d__callout--active',
                   )}
-                  position="absolute"
-                  whiteSpace="nowrap"
-                  textAlign={callout.alignRight ? 'left' : 'right'}
-                  style={{
-                    left: `${callout.labelX}px`,
-                    top: `${callout.labelY}px`,
-                  }}
+                  style={{ left: callout.labelX, top: callout.labelY }}
                 >
                   {callout.label}{' '}
-                  <RdsBox component="span" className="rds-comp-chart-doughnut-3d__callout-percent">
+                  <span className="rds-comp-chart-doughnut-3d__callout-percent">
                     {percentOf(callout.value)}%
-                  </RdsBox>
-                </RdsBox>
+                  </span>
+                </span>
               ))}
-            </RdsBox>
+            </div>
           </>
         ) : null}
         {enableHover && hoverSlice ? (
-          <RdsBox
-            ref={tooltipRef}
-            className="rds-comp-chart-doughnut-3d__tooltip"
-            role="tooltip"
-            display="flex"
-            flexDirection="column"
-            gap="var(--rds-spacing-xxs)"
-            position="absolute"
-            zIndex="var(--rds-z-index-tooltip)"
-            sx={{ pointerEvents: 'none' }}
-          >
-            <RdsBox className="rds-comp-chart-doughnut-3d__tooltip-header">
-              {hoverSlice.label}
-            </RdsBox>
-            <RdsBox
-              className="rds-comp-chart-doughnut-3d__tooltip-row"
-              display="inline-flex"
-              alignItems="center"
-              gap="var(--rds-spacing-xs)"
-            >
-              <RdsBox
-                component="span"
+          <div ref={tooltipRef} className="rds-comp-chart-doughnut-3d__tooltip" role="tooltip">
+            <div className="rds-comp-chart-doughnut-3d__tooltip-header">{hoverSlice.label}</div>
+            <div className="rds-comp-chart-doughnut-3d__tooltip-row">
+              <span
                 className="rds-comp-chart-doughnut-3d__tooltip-swatch"
-                flexShrink={0}
                 style={{ backgroundColor: hoverSlice.color }}
               />
-              <RdsBox
-                component="span"
-                className="rds-comp-chart-doughnut-3d__tooltip-series"
-              >
+              <span className="rds-comp-chart-doughnut-3d__tooltip-series">
                 {primaryDataset?.label ?? primaryDataset?.name ?? 'Value'}
                 {': '}
-                <RdsBox
-                  component="span"
-                  className="rds-comp-chart-doughnut-3d__tooltip-value"
-                >
+                <span className="rds-comp-chart-doughnut-3d__tooltip-value">
                   {hoverSlice.value.toLocaleString()}
-                  {hoverPercent != null ? ` (${hoverPercent}%)` : ''}
-                </RdsBox>
-              </RdsBox>
-            </RdsBox>
-          </RdsBox>
+                  {sliceTotal > 0 ? ` (${percentOf(hoverSlice.value)}%)` : ''}
+                </span>
+              </span>
+            </div>
+          </div>
         ) : null}
-      </RdsBox>
+      </div>
       <ChartAccessibleAlternative
         summaryId={accessibleAltId}
         description={description}
