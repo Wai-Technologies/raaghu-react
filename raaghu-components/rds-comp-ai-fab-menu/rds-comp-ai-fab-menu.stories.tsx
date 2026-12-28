@@ -69,11 +69,11 @@ export const Default: Story = {
         placement: "left",
         variant: "circular",
         items: [
-            { label: "New Role", key: "new", icon: "users", iconWidth: "24px", iconHeight: "24px" },
-            { label: "Refresh", key: "refresh", icon: "refresh", iconWidth: "24px", iconHeight: "24px" },
-            { label: "Export to excel", key: "export", icon: "export", iconWidth: "24px", iconHeight: "24px" },
-            { label: "Delete", key: "delete", icon: "delete", iconWidth: "24px", iconHeight: "24px" },
-            { label: "Download", key: "download", icon: "download", iconWidth: "24px", iconHeight: "24px" },
+            { label: "New Role", key: "new", icon: "users" },
+            { label: "Refresh", key: "refresh", icon: "refresh" },
+            { label: "Export to excel", key: "export", icon: "export" },
+            { label: "Delete", key: "delete", icon: "delete" },
+            { label: "Download", key: "download", icon: "download" },
         ]
     },
     play: async ({ canvasElement }) => {

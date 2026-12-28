@@ -164,6 +164,7 @@ function RdsCompAiFabMenu({
   const resolvedColor = requestedColor === "error" ? "danger" : requestedColor;
   const resolvedIcon = icon ?? menuIcon ?? "list";
   const resolvedItems = items ?? listItems ?? [];
+  const itemIconSize = size && { small: 'var(--rds-size-20)', medium: 'var(--rds-size-lg)', large: 'var(--rds-size-28)' }[size];
   const resolvedBordered = bordered ?? isShowBorder;
   const resolvedPlacement = placement ?? alignment ?? "left";
 
@@ -293,6 +294,7 @@ function RdsCompAiFabMenu({
           {...dropdownSlotRest}
           className={clsx(
             "rds-fab-menu__dropdown",
+            size && `rds-fab-menu__dropdown--${size}`,
             resolvedBordered && "rds-fab-menu__dropdown--bordered",
             isMenuOpen && "rds-fab-menu__dropdown--open",
             dropdownClassName
@@ -314,8 +316,8 @@ function RdsCompAiFabMenu({
               {typeof listItem.icon === "string" || listItem.icon === undefined ? (
                 <RdsCompAiIcon
                   name={listItem.icon}
-                  height={listItem.iconHeight}
-                  width={listItem.iconWidth}
+                  height={listItem.iconHeight ?? itemIconSize}
+                  width={listItem.iconWidth ?? itemIconSize}
                   fill={false}
                   stroke={true}
                   position="top-left"
