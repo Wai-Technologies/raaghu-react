@@ -145,7 +145,7 @@ const SidebarTemplate = (args: any) => {
   const variant = isMobile ? 'temporary' : requestedVariant;
   if (isMobile) sidebarArgs.variant = variant;
   const isPermanent = variant === 'permanent';
-  const reserveSidebarColumn = !isMobile && open && (isPermanent || variant === 'temporary' || variant === 'persistent');
+  const reserveSidebarColumn = !isMobile && (isPermanent || open);
 
   useEffect(() => {
     setOpen(!!args.open);
@@ -170,7 +170,7 @@ const SidebarTemplate = (args: any) => {
           position: 'relative',
           flexShrink: 0,
           width: reserveSidebarColumn ? (isPermanent ? 'auto' : sidebarWidth) : 0,
-          minWidth: isPermanent && open ? sidebarWidth : undefined,
+          minWidth: isPermanent ? sidebarWidth : undefined,
           minHeight: 400,
           overflow: 'hidden',
         }}
@@ -196,7 +196,7 @@ const SidebarTemplate = (args: any) => {
           flexWrap: 'wrap',
         }}
       >
-        {!hideToggleButton && (
+        {!hideToggleButton && !isPermanent && (
           <Button
             variant="contained"
             onClick={() => setOpen((prev: boolean) => !prev)}
@@ -246,7 +246,7 @@ export const MailApp = {
     items: mailItems,
     width: 280,
     open: true,
-    variant: 'permanent',
+    variant: 'persistent',
     showLogo: true,
     user: { avatarSrc: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face' },
     showSearch: true,
