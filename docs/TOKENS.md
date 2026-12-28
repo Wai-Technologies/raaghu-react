@@ -651,7 +651,7 @@ Total: 1371 variables.
 | Token | Light | Dark |
 |---|---|---|
 | `--rds-warning-contrast-text` | `#ffffff` | same |
-| `--rds-warning-dark` | `#9A4012` | `#ffee58` |
+| `--rds-warning-dark` | `#9A4012` | same |
 | `--rds-warning-light` | `#fff9c4` | same |
 | `--rds-warning-main` | `#C2510C` | same |
 | `--rds-warning-rgb` | `194,81,12` | same |
