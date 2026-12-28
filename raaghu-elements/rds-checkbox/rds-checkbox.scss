@@ -55,6 +55,12 @@
     }
   }
 
+  .MuiCheckbox-root.Mui-focusVisible::before,
+  .MuiCheckbox-root.Mui-focusVisible .MuiSvgIcon-root {
+    outline: var(--rds-focus-ring);
+    outline-offset: var(--rds-focus-ring-offset);
+  }
+
   &__text-hidden {
     .MuiFormControlLabel-label {
       display: none;

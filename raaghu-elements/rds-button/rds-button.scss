@@ -283,6 +283,10 @@
   padding: var(--rds-spacing-xs) var(--rds-spacing-sm);
 }
 
+.rds-button--has-icon::before {
+  display: none;
+}
+
 .rds-button--has-icon .rds-button__icon {
   line-height: 0;
 }

@@ -967,8 +967,6 @@ export const interactiveTokens = {
   /** Variant text background used for text-buttons hover (semi-transparent blue) */
   variantTextBg: 'rgba(60, 152, 255, 0.04)',
 
-  /** Alert success border (uses primary purple brand) */
-  alertSuccessBorder: '#7825E9',
   /** Alert error background */
   alertErrorBg: '#FFDAD6',
   /** Alert warning background (neutral mid) */
