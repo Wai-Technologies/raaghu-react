@@ -248,6 +248,48 @@ describe('RdsCompDoughnutChart3D', () => {
       expect(container.querySelector('.rds-comp-chart-doughnut-3d__callout')).toBeInTheDocument();
       expect(container.querySelector('.rds-comp-chart-doughnut-3d__legend')).not.toBeInTheDocument();
     });
+
+    it('shows percentages and keeps connector colours in sync', async () => {
+      let container!: HTMLElement;
+      await act(async () => {
+        ({ container } = render(<RdsCompDoughnutChart3D {...defaultProps} showDataLabels />));
+      });
+      expect(container.querySelector('.rds-comp-chart-doughnut-3d__callout')).toHaveTextContent('Label 1 30.0%');
+      const { onCalloutsChange } = createChart3DDoughnutScene.mock.calls[0][0];
+      const scene = createChart3DDoughnutScene.mock.results[0].value;
+      const next = scene.getCallouts().map((c: object) => ({ ...c, color: 'updated' }));
+      await act(async () => onCalloutsChange(next));
+      expect(container.querySelector('polyline')).toHaveAttribute('stroke', 'updated');
+    });
+
+    it('renders center text in the hole', async () => {
+      let container!: HTMLElement;
+      await act(async () => {
+        ({ container } = render(<RdsCompDoughnutChart3D {...defaultProps} centerText="100" />));
+      });
+      const { onCenterChange } = createChart3DDoughnutScene.mock.calls[0][0];
+      await act(async () => onCenterChange({ x: 50, y: 60, width: 40 }));
+      const text = container.querySelector('.rds-comp-chart-doughnut-3d__center-text') as HTMLElement;
+      expect(text).toHaveTextContent('100');
+      expect(text.style.left).toBe('50px');
+    });
+
+    it('ignores invalid values', async () => {
+      let container!: HTMLElement;
+      await act(async () => {
+        ({ container } = render(
+          <RdsCompDoughnutChart3D
+            {...defaultProps}
+            showDataLabels
+            data={{ labels: ['A', 'B'], datasets: [{ data: [Number.NaN, -5] }] }}
+          />,
+        ));
+      });
+      const { slices } = createChart3DDoughnutScene.mock.calls[0][0];
+      expect(slices.map((s: { value: number }) => s.value)).toEqual([0, 0]);
+      expect(container.querySelector('polyline')).not.toBeInTheDocument();
+      expect(container.querySelector('.rds-comp-chart-doughnut-3d__callout')).not.toBeInTheDocument();
+    });
   });
 
   describe('Dark mode', () => {

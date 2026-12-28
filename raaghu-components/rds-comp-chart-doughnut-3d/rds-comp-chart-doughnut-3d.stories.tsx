@@ -29,7 +29,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The **3D Doughnut Chart** represents data as proportional segments of a tilted doughnut with depth. It supports customizable **data**, **title**, **subtitle**, **size** (Small / Medium / Large), **alpha** (tilt), **depth** (extrusion), **innerSize** (hole), **showDataLabels** (colour-name callouts or legend), **enableHover** (slice highlight and tooltip), and **id**. Ideal for dashboards and reports with Raaghu theming and responsive layout.',
+          'The **3D Doughnut Chart** represents data as proportional segments of a tilted doughnut with depth. It supports customizable **data**, **title**, **subtitle**, **centerText**, **size** (Small / Medium / Large), **alpha** (tilt), **depth** (extrusion), **innerSize** (hole), **showDataLabels** (name and percentage callouts or legend), **enableHover** (slice highlight and tooltip), and **id**. Ideal for dashboards and reports with Raaghu theming and responsive layout.',
       },
     },
   },
@@ -53,6 +53,7 @@ const meta = {
     },
     title: { control: 'text', description: 'Chart title.' },
     subtitle: { control: 'text', description: 'Chart subtitle.' },
+    centerText: { control: 'text', description: 'Text shown in the centre of the doughnut hole.' },
     size: {
       control: 'select',
       options: ['small', 'medium', 'large'],
@@ -66,7 +67,7 @@ const meta = {
     showDataLabels: {
       control: 'boolean',
       description:
-        'true = colour-name callouts with connectors; false = colour-name legend (Red / Orange / …).',
+        'true = callouts with name, percentage and connectors; false = colour-name legend (Red / Orange / …).',
     },
     enableHover: {
       control: 'boolean',
@@ -97,6 +98,7 @@ export const Default: Story = {
     id: 'container',
     title: '3D Doughnut Chart',
     subtitle: '',
+    centerText: '100',
     alpha: 45,
     depth: 45,
     innerSize: '35%',

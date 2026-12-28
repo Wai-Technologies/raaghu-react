@@ -70,6 +70,22 @@
     }
   }
 
+  &__callout-percent {
+    display: block;
+    color: var(--rds-text-secondary);
+    font-weight: var(--rds-font-weight-regular);
+  }
+
+  &__center-text {
+    width: max-content;
+    transform: translate(-50%, -50%);
+    color: var(--rds-text-primary);
+    font-size: var(--rds-font-size-md);
+    font-weight: var(--rds-font-weight-bold);
+    line-height: var(--rds-line-height-tight);
+    overflow-wrap: anywhere;
+  }
+
   &__tooltip {
     width: max-content;
     min-width: var(--rds-tooltip-min-width);
@@ -196,6 +212,10 @@
         color-mix(in srgb, var(--rds-background-default) 92%, transparent),
         0 0 var(--rds-spacing-xs)
         var(--rds-background-default);
+    }
+
+    &__center-text {
+      font-size: var(--rds-font-size-xs);
     }
 
     &__tooltip {

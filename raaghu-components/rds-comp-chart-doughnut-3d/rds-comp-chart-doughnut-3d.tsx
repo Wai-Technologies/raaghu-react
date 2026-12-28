@@ -16,11 +16,13 @@ import {
 import {
   resolveExtrusion,
   type Chart3DCallout,
+  type Chart3DCenter,
   type Chart3DDoughnutSlice,
   type Chart3DHoverInfo,
 } from './chart-3d-doughnut';
 import {
   CHART_SERIES_VARS,
+  isChartDeepEqual,
   resolveChartLabel,
   resolveDatasetColors,
 } from '../chart-shared/chart-utils';
@@ -88,6 +90,8 @@ export interface RdsCompDoughnut3DProps
   title?: string;
   /** Visible chart subtitle under the title. */
   subtitle?: string;
+  /** Text shown in the centre of the doughnut hole. */
+  centerText?: string;
   /**
    * 3D tilt angle in degrees.
    * @default 45
@@ -105,7 +109,7 @@ export interface RdsCompDoughnut3DProps
   innerSize?: number | string;
   /**
    * Show colour-name callout labels with coloured connectors
-   * (true = show, false = hide). Uses slice labels (e.g. Red, Orange).
+   * (true = show, false = hide). Shows slice labels with their percentage (e.g. Red 15.0%).
    * @default false
    */
   showDataLabels?: boolean;
@@ -153,7 +157,7 @@ function buildSlices(
   labels: unknown,
   dataset: RdsCompDoughnut3DDataset | undefined,
 ): Chart3DDoughnutSlice[] {
-  const values = dataset?.data ?? [];
+  const values = Array.isArray(dataset?.data) ? dataset.data : [];
   const labelList = Array.isArray(labels) ? labels : [];
   const backgrounds = dataset?.backgroundColor;
   const count = Math.max(values.length, labelList.length);
@@ -164,9 +168,10 @@ function buildSlices(
         ? String(labelList[index])
         : `Slice ${index + 1}`;
     const fromData = toColor(backgrounds, index);
+    const value = values[index];
     return {
       label,
-      value: values[index] ?? 0,
+      value: Number.isFinite(value) && value > 0 ? value : 0,
       color:
         fromData && fromData.trim()
           ? fromData
@@ -276,6 +281,7 @@ const RdsCompDoughnutChart3D = ({
   width,
   title,
   subtitle,
+  centerText,
   alpha = 45,
   depth = 45,
   innerSize = '35%',
@@ -295,22 +301,14 @@ const RdsCompDoughnutChart3D = ({
   const hoverPointerRef = useRef<{ localX: number; localY: number } | null>(null);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
 
+  const [center, setCenter] = useState<Chart3DCenter | null>(null);
+
   const handleCalloutsChange = useCallback((next: Chart3DCallout[]) => {
-    setCallouts((prev) => {
-      if (
-        prev.length === next.length &&
-        prev.every(
-          (c, i) =>
-            c.index === next[i].index &&
-            c.labelX === next[i].labelX &&
-            c.labelY === next[i].labelY &&
-            c.label === next[i].label,
-        )
-      ) {
-        return prev;
-      }
-      return next;
-    });
+    setCallouts((prev) => (isChartDeepEqual(prev, next) ? prev : next));
+  }, []);
+
+  const handleCenterChange = useCallback((next: Chart3DCenter | null) => {
+    setCenter((prev) => (isChartDeepEqual(prev, next) ? prev : next));
   }, []);
 
   const handleHoverChange = useCallback((next: Chart3DHoverInfo | null) => {
@@ -352,14 +350,12 @@ const RdsCompDoughnutChart3D = ({
   }, [hoverSlice]);
 
   const labels = data?.labels;
-  const datasets = data?.datasets ?? [];
+  const datasets = Array.isArray(data?.datasets) ? data.datasets : [];
   const primaryDataset = resolveDatasetColors(datasets)[0];
   const slices = buildSlices(labels, primaryDataset);
-  const sliceTotal = slices.reduce((sum, slice) => sum + Math.max(slice.value, 0), 0);
-  const hoverPercent =
-    hoverSlice && sliceTotal > 0
-      ? ((hoverSlice.value / sliceTotal) * 100).toFixed(1)
-      : null;
+  const sliceTotal = slices.reduce((sum, slice) => sum + slice.value, 0);
+  const percentOf = (value: number) => ((value / sliceTotal) * 100).toFixed(1);
+  const hoverPercent = hoverSlice && sliceTotal > 0 ? percentOf(hoverSlice.value) : null;
   const legendVisible = showLegend ?? !showDataLabels;
 
   const describedBy = chartAccessibleDescribedBy(
@@ -370,11 +366,12 @@ const RdsCompDoughnutChart3D = ({
   );
 
   const headingParts = [title, subtitle].filter(Boolean);
+  const labelParts = [...headingParts, centerText].filter(Boolean);
   const resolvedAriaLabel = resolveChartLabel(
     'RdsCompDoughnutChart3D',
     ariaLabel,
     undefined,
-    headingParts.length ? `3D doughnut chart: ${headingParts.join(' ')}` : '3D doughnut chart',
+    labelParts.length ? `3D doughnut chart: ${labelParts.join(' ')}` : '3D doughnut chart',
   );
 
   const resolvedHeight = cssSize(height) ?? SIZE_HEIGHT[size] ?? SIZE_HEIGHT.medium;
@@ -391,6 +388,7 @@ const RdsCompDoughnutChart3D = ({
       enableHover,
       presetSize: size,
       onCalloutsChange: handleCalloutsChange,
+      onCenterChange: handleCenterChange,
       onHoverChange: handleHoverChange,
     }),
     [
@@ -405,6 +403,7 @@ const RdsCompDoughnutChart3D = ({
       showDataLabels,
       enableHover,
       handleCalloutsChange,
+      handleCenterChange,
       handleHoverChange,
     ],
   );
@@ -442,7 +441,7 @@ const RdsCompDoughnutChart3D = ({
           ) : null}
         </RdsBox>
       )}
-      {legendVisible && slices.length > 0 ? (
+      {legendVisible && sliceTotal > 0 ? (
         <RdsBox
           component="ul"
           className="rds-comp-chart-doughnut-3d__legend"
@@ -511,7 +510,24 @@ const RdsCompDoughnutChart3D = ({
           overflow="hidden"
           style={containerStyle}
         />
-        {showDataLabels && callouts.length > 0 ? (
+        {centerText && center && sliceTotal > 0 ? (
+          <RdsBox
+            component="span"
+            className="rds-comp-chart-doughnut-3d__center-text"
+            aria-hidden="true"
+            position="absolute"
+            textAlign="center"
+            style={{
+              left: `${center.x}px`,
+              top: `${center.y}px`,
+              maxWidth: center.width > 0 ? `${center.width}px` : undefined,
+            }}
+            sx={{ pointerEvents: 'none' }}
+          >
+            {centerText}
+          </RdsBox>
+        ) : null}
+        {showDataLabels && sliceTotal > 0 && callouts.length > 0 ? (
           <>
             <RdsBox
               className="rds-comp-chart-doughnut-3d__connectors"
@@ -571,7 +587,10 @@ const RdsCompDoughnutChart3D = ({
                     top: `${callout.labelY}px`,
                   }}
                 >
-                  {callout.label}
+                  {callout.label}{' '}
+                  <RdsBox component="span" className="rds-comp-chart-doughnut-3d__callout-percent">
+                    {percentOf(callout.value)}%
+                  </RdsBox>
                 </RdsBox>
               ))}
             </RdsBox>

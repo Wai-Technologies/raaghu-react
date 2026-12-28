@@ -32,6 +32,13 @@ export interface Chart3DHoverInfo {
   localY: number;
 }
 
+/** Screen-space centre and width of the doughnut hole. */
+export interface Chart3DCenter {
+  x: number;
+  y: number;
+  width: number;
+}
+
 export interface Chart3DDoughnutSceneOptions {
   slices: Chart3DDoughnutSlice[];
   /** Tilt in degrees. @default 45 */
@@ -58,6 +65,7 @@ export interface Chart3DDoughnutSceneOptions {
    */
   presetSize?: 'small' | 'medium' | 'large';
   onCalloutsChange?: (callouts: Chart3DCallout[]) => void;
+  onCenterChange?: (center: Chart3DCenter | null) => void;
   onHoverChange?: (info: Chart3DHoverInfo | null) => void;
 }
 
@@ -190,7 +198,7 @@ function prefersReducedMotion(): boolean {
 }
 
 function buildArcs(slices: Chart3DDoughnutSlice[], padAngle: number): SliceArc[] {
-  const values = slices.map((s) => Math.max(0, s.value));
+  const values = slices.map((s) => (Number.isFinite(s.value) && s.value > 0 ? s.value : 0));
   const total = values.reduce((sum, v) => sum + v, 0);
   if (total <= 0) return [];
 
@@ -485,7 +493,7 @@ export function createChart3DDoughnutScene(
     const width = container?.clientWidth ?? 0;
     const height = container?.clientHeight ?? 0;
     const isNarrow = width > 0 && width < 420;
-    const labelGap = isNarrow ? 16 : 18;
+    const labelGap = isNarrow ? 30 : 36;
     const edgePad = isNarrow ? 4 : 16;
     const rimClear = isNarrow ? 14 : 8;
     const rimLeft = cx - outerRx - rimClear;
@@ -610,6 +618,13 @@ export function createChart3DDoughnutScene(
     const innerRy = outerRy * (innerRx / Math.max(outerRx, 1));
 
     layout = { cx, cy, outerRx, outerRy, innerRx, innerRy, depthY, arcs };
+    if (opts?.syncLabels !== false) {
+      options.onCenterChange?.(
+        arcs.length
+          ? { x: cx + container.offsetLeft, y: cy + container.offsetTop, width: innerRx * 2 }
+          : null,
+      );
+    }
 
     if (arcs.length === 0) {
       syncCallouts([], true);
@@ -752,10 +767,12 @@ export function createChart3DDoughnutScene(
     update(next) {
       const prevCallouts = options.onCalloutsChange;
       const prevHover = options.onHoverChange;
+      const prevCenter = options.onCenterChange;
       const prevEnableHover = options.enableHover !== false;
       options = {
         ...next,
         onCalloutsChange: next.onCalloutsChange ?? prevCallouts,
+        onCenterChange: next.onCenterChange ?? prevCenter,
         onHoverChange: next.onHoverChange ?? prevHover,
       };
       clearColorCache();
