@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { fn } from 'storybook/test';
 import RdsBox from '../rds-box/rds-box';
 import RdsTypography from '../rds-typography/rds-typography';
 import { extendedBreakpointTokens } from '../../raaghu-react-themes/tokens/design-tokens';
@@ -36,6 +37,10 @@ const meta: Meta<typeof RdsSplitter> = {
     onResize: { table: { disable: true } },
     onResizeEnd: { table: { disable: true } },
     sx: { table: { disable: true } },
+  },
+  args: {
+    onResize: fn(),
+    onResizeEnd: fn(),
   },
 };
 
@@ -147,7 +152,7 @@ export const NestedSplitters: Story = {
           <PanelContent label="Sidebar" />
         </RdsSplitterPanel>
         <RdsSplitterPanel defaultSize={65}>
-          <RdsSplitter orientation="vertical">
+          <RdsSplitter orientation="vertical" onResize={args.onResize} onResizeEnd={args.onResizeEnd}>
             <RdsSplitterPanel defaultSize={50}>
               <PanelContent label="Top Content" />
             </RdsSplitterPanel>

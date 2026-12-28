@@ -66,23 +66,23 @@
     }
   }
 
-  &--horizontal &__bar-wrap {
+  &--horizontal > &__bar-wrap {
     width: var(--rds-spacing-sm);
     flex-direction: column;
   }
 
-  &--horizontal &__bar {
+  &--horizontal > &__bar-wrap > &__bar {
     width: var(--rds-spacing-xxs);
     height: 100%;
     cursor: col-resize;
   }
 
-  &--vertical &__bar-wrap {
+  &--vertical > &__bar-wrap {
     height: var(--rds-spacing-sm);
     flex-direction: row;
   }
 
-  &--vertical &__bar {
+  &--vertical > &__bar-wrap > &__bar {
     height: var(--rds-spacing-xxs);
     width: 100%;
     cursor: row-resize;
@@ -96,12 +96,12 @@
     z-index: calc(var(--rds-z-index-base, 0) + 2);
   }
 
-  &--horizontal &__handle {
+  &--horizontal > &__bar-wrap > &__handle {
     width: var(--rds-spacing-xs);
     height: var(--rds-spacing-lg);
   }
 
-  &--vertical &__handle {
+  &--vertical > &__bar-wrap > &__handle {
     width: var(--rds-spacing-lg);
     height: var(--rds-spacing-xs);
   }
@@ -119,7 +119,7 @@
     z-index: calc(var(--rds-z-index-base, 0) + 2);
   }
 
-  &--horizontal &__controls {
+  &--horizontal > &__bar-wrap > &__controls {
     flex-direction: column;
   }
 
