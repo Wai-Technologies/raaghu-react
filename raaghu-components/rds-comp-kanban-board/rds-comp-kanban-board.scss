@@ -454,8 +454,7 @@
   flex-direction: column;
   gap: var(--rds-spacing-md);
 
-  > *,
-  > .rds-kanban-board__button-container {
+  .rds-kanban-board-container & > * {
     margin: 0;
   }
 }

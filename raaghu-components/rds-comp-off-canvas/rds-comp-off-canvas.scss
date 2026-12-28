@@ -148,6 +148,16 @@
 
 }
 
+.offcanvas-drawer .offcanvas-close-button.rds-icon-button {
+  width: var(--rds-icon-button-lg-size);
+  height: var(--rds-icon-button-lg-size);
+
+  svg {
+    width: var(--rds-icon-button-lg-svg-size);
+    height: var(--rds-icon-button-lg-svg-size);
+  }
+}
+
 .offcanvas-close-button:hover {
 
   background-color: var(--rds-overlay-hover, color-mix(in srgb, var(--rds-color-black) 10%, transparent));
