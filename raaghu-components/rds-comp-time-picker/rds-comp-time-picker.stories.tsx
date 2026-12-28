@@ -14,17 +14,18 @@ const meta: Meta = {
   },
   tags: ["autodocs", 'stable'],
   argTypes: {
-    className: { control: 'text', description: 'CSS class applied to the time picker root.' },
-    sx: { control: 'object', description: 'MUI system styles applied to the time picker root.' },
-    ref: { control: false, description: 'React ref to the time picker root; assign it in code.' },
+    className: { table: { disable: true } },
+    sx: { table: { disable: true } },
+    ref: { table: { disable: true } },
+    onOpen: { table: { disable: true } },
+    onClose: { table: { disable: true } },
     color: {
       options: [
         "primary",
         "secondary",
         "success",
         "error",
-        "warning",
-        "info"
+        "warning"
       ],
       control: { type: "select" },
       defaultValue: "primary",

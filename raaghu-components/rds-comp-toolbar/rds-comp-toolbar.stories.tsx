@@ -58,10 +58,17 @@ const meta: Meta<typeof RdsCompToolbar> = {
                 defaultValue: { summary: 'ToolbarLayout.Primary' },
             },
         },
-        variant: {
-            control: false,
-            table: { disable: true },
-        },
+        variant: { table: { disable: true } },
+        preset: { table: { disable: true } },
+        items: { table: { disable: true } },
+        value: { table: { disable: true } },
+        defaultValue: { table: { disable: true } },
+        onChange: { table: { disable: true } },
+        onAction: { table: { disable: true } },
+        onOptionSelect: { table: { disable: true } },
+        className: { table: { disable: true } },
+        'data-testid': { table: { disable: true } },
+        ref: { table: { disable: true } },
         type: {
             control: {
                 type: 'select',
@@ -75,21 +82,17 @@ const meta: Meta<typeof RdsCompToolbar> = {
                 }
             },
             options: Object.values(ToolbarType),
-            description: 'Type/variant of the toolbar (only available for secondary layout)',
+            description: 'Preset of buttons shown in the toolbar',
             table: {
                 type: { summary: 'ToolbarType' },
                 defaultValue: { summary: 'ToolbarType.FullFeatured' },
             },
-            if: { arg: 'layout', eq: 'secondary' },
         },
         disabled: {
             control: 'boolean',
             description: 'Disables every toolbar button',
         },
-        sx: {
-            control: 'object',
-            description: 'MUI system styles applied to the toolbar root.',
-        },
+        sx: { table: { disable: true } },
     },
     tags: ['autodocs', 'stable'],
 } satisfies Meta<typeof RdsCompToolbar>;

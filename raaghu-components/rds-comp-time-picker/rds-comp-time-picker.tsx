@@ -75,7 +75,9 @@ const RdsCompTimePicker = (props: RdsTimePickerProps) => {
   const legacyStyle = typeof style === 'string' ? style : undefined;
   if (legacyStyle !== undefined) warnDeprecatedProp('RdsCompTimePicker', 'style', '`variant`');
   const pickerStyle = variant ?? legacyStyle ?? 'default';
-  const resolvedColor = color ?? colorVariant;
+  const rawColor = color ?? colorVariant;
+  if (rawColor === 'info') warnDeprecatedProp('RdsCompTimePicker', 'color="info"', '`color="primary"`');
+  const resolvedColor = rawColor === 'info' ? 'primary' : rawColor;
   const nowText = localeText?.now ?? 'NOW';
   const cancelText = localeText?.cancel ?? 'Cancel';
   const clearText = localeText?.clear ?? 'Clear';
