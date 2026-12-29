@@ -6,21 +6,16 @@ import './rds-switch.scss';
 
 type SwitchVariant = 'style1' | 'style2' | 'style3' | 'style4' | 'style5';
 
-/** Props for {@link RdsSwitch}. Extends MUI `SwitchProps` (except `style`/`component`). */
 export interface RdsSwitchProps extends Omit<SwitchProps, 'style' | 'component'> {
-  /** Label text shown next to the switch. */
   label?: string;
-  /** Position of the label relative to the switch. @default 'end' */
   labelPlacement?: 'end' | 'start' | 'top' | 'bottom';
   /** @deprecated Use `labelPlacement` (`end` | `start` | `top` | `bottom`). */
   layout?: 'switch+label' | 'label+switch' | 'toplabel+switch' | 'bottomlabel+switch';
   /** @deprecated Omit `label` instead. */
   showLabel?: boolean;
-  /** Visual variant. */
   variant?: SwitchVariant;
   /** @deprecated Passing a variant string is deprecated; use `variant`. Pass CSSProperties for inline styles. */
   style?: SwitchVariant | CSSProperties;
-  /** Switch color. `'info'` is deprecated; use `'primary'`. @default 'primary' */
   color?: SwitchProps['color'];
 }
 
@@ -36,10 +31,6 @@ const normalizeLayout = (layout?: string): RdsSwitchProps['layout'] | undefined 
   return layout.trim().toLowerCase().replace(/ +/g, '') as RdsSwitchProps['layout'];
 };
 
-/**
- * Switch toggle with optional label, built on MUI `Switch`.
- * Supports controlled (`checked`) and uncontrolled (`defaultChecked`) usage.
- */
 const RdsSwitch = ({
   label,
   labelPlacement,

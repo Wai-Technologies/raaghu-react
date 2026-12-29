@@ -40,6 +40,12 @@
     opacity: var(--rds-switch-disabled-opacity, 0.6);
     pointer-events: none;
   }
+
+  &.MuiSwitch-root:focus-within {
+    border-radius: var(--rds-border-radius-pill);
+    outline: var(--rds-focus-ring);
+    outline-offset: var(--rds-focus-ring-offset);
+  }
 }
 
 .rds-switch--row {

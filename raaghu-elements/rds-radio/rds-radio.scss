@@ -167,6 +167,12 @@
     background-color: transparent;
   }
 
+  .MuiRadio-root:focus-within > span {
+    border-radius: var(--rds-border-radius-full);
+    outline: var(--rds-focus-ring);
+    outline-offset: var(--rds-focus-ring-offset);
+  }
+
   .MuiRadio-root .MuiTouchRipple-root {
     display: none;
   }
