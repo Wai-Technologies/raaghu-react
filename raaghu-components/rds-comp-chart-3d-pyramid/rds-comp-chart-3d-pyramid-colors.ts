@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from "react";
-import { chartPaletteTokens } from "../../raaghu-react-themes/tokens/design-tokens";
+import { chartPaletteTokens } from "../../raaghu-react-themes/tokens/chart-palette-tokens";
 import { chart3dColors } from "../chart-3d-shared/chart-3d-utils";
 import { useChartThemeMode } from "../chart-shared/chart-utils";
 
