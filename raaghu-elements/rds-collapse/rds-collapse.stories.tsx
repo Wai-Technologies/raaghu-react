@@ -1,11 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ArgTypes, Description, Primary, Stories, Subtitle, Title } from '@storybook/addon-docs/blocks';
-import { expect, userEvent } from 'storybook/test';
+import { expect } from 'storybook/test';
 import { Box } from '@mui/material';
-import RdsCollapse from './rds-collapse';
+import RdsCollapse, { type RdsCollapseProps } from './rds-collapse';
 import RdsTypography from '../../raaghu-elements/rds-typography/rds-typography';
 
-const meta: Meta<typeof RdsCollapse> = {
+type CollapseStoryArgs = RdsCollapseProps & { showToggle?: boolean };
+
+const meta: Meta<CollapseStoryArgs> = {
   title: 'Elements/Collapse',
   component: RdsCollapse,
   parameters: {
@@ -13,7 +15,7 @@ const meta: Meta<typeof RdsCollapse> = {
     layout: 'centered',
     // All stories: hide from Controls panel only. `expanded` would override `defaultExpanded`,
     // and `children` is JSX that can't be edited as an object.
-    controls: { exclude: ['timeout', 'onToggle', 'data-testid', 'expanded', 'children'] },
+    controls: { exclude: ['timeout', 'onToggle', 'data-testid', 'expanded', 'children', 'hideToggle'] },
     // Docs uses ArgTypes so onToggle still appears in Docs (no table.disable).
     docs: {
       page: () => (
@@ -22,7 +24,7 @@ const meta: Meta<typeof RdsCollapse> = {
           <Subtitle />
           <Description />
           <Primary />
-          <ArgTypes />
+          <ArgTypes exclude={['showToggle']} />
           <Stories />
         </>
       ),
@@ -37,8 +39,9 @@ const meta: Meta<typeof RdsCollapse> = {
       control: 'boolean',
       description: 'Initial expanded state when `expanded` is not given. Defaults to `false`.',
     },
-    hideToggle: {
+    showToggle: {
       control: 'boolean',
+      description: 'Story control: shows the toggle icon when `true` and hides it when `false` (sets `hideToggle`).',
     },
     // Leave title as on development (follow-up separately); do not change in this PR.
     title: { control: { disable: true }, table: { disable: true } },
@@ -55,10 +58,12 @@ const meta: Meta<typeof RdsCollapse> = {
   },
   args: {
     defaultExpanded: false,
-    hideToggle: false,
+    showToggle: true,
   },
   // `defaultExpanded` is only read on mount, so remount when the control changes.
-  render: (args) => <RdsCollapse key={String(args.defaultExpanded)} {...args} />,
+  render: ({ showToggle = true, ...args }) => (
+    <RdsCollapse key={String(args.defaultExpanded)} {...args} hideToggle={!showToggle} />
+  ),
 };
 
 export default meta;
@@ -79,11 +84,12 @@ export const Default: Story = {
       </Box>
     ),
   },
-  play: async ({ canvas }) => {
-    const button = await canvas.findByRole('button');
-    await expect(button).toBeInTheDocument();
-    await userEvent.click(button);
+  // Only checks the initial state, so the story keeps showing what `defaultExpanded` says.
+  play: async ({ canvas, args }) => {
     await expect(await canvas.findByText('This is the content that can be collapsed and expanded.')).toBeInTheDocument();
+    if (args.showToggle === false) return;
+    const button = await canvas.findByRole('button');
+    await expect(button).toHaveAttribute('aria-expanded', String(Boolean(args.defaultExpanded)));
   },
 };
 
@@ -107,7 +113,7 @@ export const Expanded: Story = {
 export const NoTitle: Story = {
   args: {
     defaultExpanded: false,
-    hideToggle: false,
+    showToggle: true,
     children: (
       <Box className="rds-collapse__story-box rds-collapse__story-box--secondary">
         <RdsTypography variant="h6" component="div" gutterBottom>
@@ -125,7 +131,7 @@ export const NoToggleButton: Story = {
   args: {
     title: 'No Toggle Button',
     defaultExpanded: true,
-    hideToggle: true,
+    showToggle: false,
     children: (
       <Box className="rds-collapse__story-box rds-collapse__story-box--success">
         <RdsTypography variant="body1" component="div">

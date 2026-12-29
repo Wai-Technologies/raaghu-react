@@ -223,6 +223,8 @@ export const Stacking: Story = {
         'alt',
         'activityRing',
         'activeDotTop',
+        'status',
+        'statusPosition',
         'description',
         'name',
         'showDesignation',
