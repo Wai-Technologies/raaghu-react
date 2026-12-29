@@ -34,6 +34,7 @@ import {
   syntaxTokens,
   componentStyleTokens,
   componentModeTokens,
+  linkTokens,
 } from './design-tokens';
 import { resolveSemanticPalette } from './semantic-palette';
 
@@ -1180,6 +1181,15 @@ function sharedCssVars(): Record<string, string> {
   };
 }
 
+function linkColorCssVars(mix: Record<string, string>, shade: 'black' | 'white'): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(mix).map(([color, share]) => [
+      `--rds-link-color-${color}`,
+      `color-mix(in srgb, var(--rds-${color}-main) ${share}, var(--rds-color-${shade}))`,
+    ]),
+  );
+}
+
 function lightThemeCssVars(): Record<string, string> {
   const sem = resolveSemanticPalette('light');
   const p = colorTokens.primary;
@@ -1192,6 +1202,8 @@ function lightThemeCssVars(): Record<string, string> {
   const i = infoPaletteTokens;
 
   return {
+    ...linkColorCssVars(linkTokens.mixLight, 'black'),
+    '--rds-link-visited-color': linkTokens.visitedLight,
     '--rds-primary-main': sem.primary.main,
     '--rds-primary-light': sem.primary.light,
     '--rds-primary-dark': sem.primary.dark,
@@ -1433,6 +1445,8 @@ function darkThemeCssVars(): Record<string, string> {
   const su = colorTokens.success;
 
   return {
+    ...linkColorCssVars(linkTokens.mixDark, 'white'),
+    '--rds-link-visited-color': linkTokens.visitedDark,
     '--rds-primary-main': sem.primary.main,
     '--rds-primary-light': sem.primary.light,
     '--rds-primary-dark': sem.primary.dark,

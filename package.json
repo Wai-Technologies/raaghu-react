@@ -1,6 +1,6 @@
 {
   "name": "@waiin/raaghu-react",
-  "version": "3.0.0",
+  "version": "2.1.0",
   "description": "@waiin/raaghu-react is a React design system from the Raaghu Design System, built on MUI. It uses React, TypeScript, Vite and Storybook to provide customizable application shells, layouts, elements, components, maps and charts.",
   "keywords": [
     "react",

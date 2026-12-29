@@ -386,7 +386,7 @@ export default function RdsCompEventCalendar({
                 } else goTo(day, dayView);
               }}
             >
-              {day.getDate() === 1 ? monthDayFmt.format(day) : day.getDate()}
+              {day.getDate() === 1 && day.getMonth() === date.getMonth() ? monthDayFmt.format(day) : day.getDate()}
             </button>
           ))}
           {layout.bars.map((bar) => renderBar(bar, 1, 1, monthResolver))}

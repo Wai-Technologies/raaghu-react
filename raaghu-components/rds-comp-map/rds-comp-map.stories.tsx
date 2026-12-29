@@ -2,6 +2,19 @@
 import { expect } from 'storybook/test';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import RdsCompMap from './rds-comp-map';
+import { ArgTypes, Description, Primary, Stories, Subtitle, Title } from '@storybook/addon-docs/blocks';
+
+// Props table comes from the meta, so hiding a control on a story keeps its docs row.
+const PropsDocsPage = () => (
+  <>
+    <Title />
+    <Subtitle />
+    <Description />
+    <Primary />
+    <ArgTypes />
+    <Stories />
+  </>
+);
 
 const meta = {
     title: 'Components/Map',
@@ -10,6 +23,7 @@ const meta = {
         status: { type: 'stable' },
         layout: 'padded',
         docs: {
+            page: PropsDocsPage,
             description: {
                 component:
                     'The **Map** component is a visual element for displaying geographic data on a world map using Material-UI theming. It supports customizable titles, color schemes, and country-value pairs to represent data such as population, statistics, or metrics for each country. The component integrates seamlessly with MUI themes and provides responsive design, making it ideal for dashboards, analytics, and any interface where visualizing data by country or region is required. Flexible props allow you to tailor its appearance and behavior for a wide range of use cases in your design system.',
@@ -24,6 +38,23 @@ const meta = {
         title: {
             control: { type: 'text' },
             description: 'Title text displayed above the map',
+        },
+        header: {
+            control: false,
+            description: 'Rich heading node; wins over `title`. Pass it in code.',
+        },
+        highlightedCountries: {
+            control: 'object',
+            description: 'Country codes filled with the info colour, e.g. `["in", "us"]`.',
+            if: { arg: 'variant', neq: 'heatmap' },
+        },
+        valueSuffix: {
+            control: 'text',
+            description: 'Text appended to values in the tooltip and legend, e.g. ` people`.',
+        },
+        ariaLabel: {
+            control: 'text',
+            description: 'Accessible name for the map; falls back to `title`.',
         },
         variant: {
             control: { type: 'select' },
@@ -46,6 +77,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+    // Hidden from the Controls panel only; the docs table still lists them.
+    parameters: { controls: { exclude: ['header', 'className', 'sx'] } },
     play: async ({ canvasElement }) => {
         const el = canvasElement.firstElementChild;
         expect(el).toBeTruthy();
@@ -54,6 +87,9 @@ export const Default: Story = {
         title: 'Map',
         color: '#A478E6',
         variant: 'default',
+        highlightedCountries: [],
+        valueSuffix: '',
+        ariaLabel: '',
         data: [
             { country: 'cn', value: 1389618778 },
             { country: 'in', value: 1311559204 },
