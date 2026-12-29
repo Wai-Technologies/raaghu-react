@@ -22,10 +22,20 @@ import { extendedBreakpointTokens } from '../../raaghu-react-themes/tokens/desig
 import './rds-splitter.scss';
 
 export interface RdsSplitterPanelProps extends HTMLAttributes<HTMLDivElement> {
+  /** Initial size in percent. */
   defaultSize?: number;
+  /** Controlled size in percent. When any panel sets `size`, the layout only changes when the parent updates it. */
   size?: number;
+  /** Minimum size in percent. */
   min?: number;
+  /** Maximum size in percent. */
   max?: number;
+  /**
+   * Shows a collapse button. Collapsing moves the panel's space to the other panels without
+   * exceeding their `max`. If they can't take all of it, the panel shrinks to the smallest size
+   * allowed by its `min` and their remaining capacity. Expanding restores the previous size
+   * within every panel's `min`/`max`.
+   */
   collapsible?: boolean;
   resizable?: boolean;
   children?: ReactNode;
@@ -78,9 +88,18 @@ function computeInitialSizes(panels: ReactElement<RdsSplitterPanelProps>[]): num
   const sum = specified.reduce<number>((acc, value) => acc + (value ?? 0), 0);
   const unset = specified.filter((value) => value === undefined).length;
   const fallback = unset > 0 ? Math.max(0, (100 - sum) / unset) : 0;
-  return specified.map((value, index) =>
-    clamp(value ?? fallback, panels[index].props.min ?? 0, panels[index].props.max ?? 100),
-  );
+  return specified.map((value, index) => {
+    const { min = 0, max = 100, collapsible, size } = panels[index].props;
+    if (collapsible && size === 0) return 0;
+    return clamp(value ?? fallback, min, max);
+  });
+}
+
+const COLLAPSED_THRESHOLD = 0.1;
+
+interface CollapseRecord {
+  restore: number;
+  collapsedAt: number;
 }
 
 const CollapseIcon = ({ expand, vertical }: { expand: boolean; vertical: boolean }) => (
@@ -106,23 +125,32 @@ const RdsSplitter = ({
   ...rest
 }: RdsSplitterProps) => {
   const panels = Children.toArray(children).filter(isSplitterPanel);
-  const panelsRef = useRef(panels);
-  panelsRef.current = panels;
 
-  const [sizes, setSizes] = useState(() => computeInitialSizes(panels));
+  const [internalSizes, setInternalSizes] = useState(() => computeInitialSizes(panels));
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
-  const prevSizesBeforeCollapse = useRef<Record<number, number>>({});
+  const [collapseRecords, setCollapseRecords] = useState<Record<number, CollapseRecord>>({});
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const controlledSignature = panels.map((panel) => panel.props.size ?? '').join(',');
+  const stopDragRef = useRef<(() => void) | null>(null);
+  const isControlled = panels.some((panel) => panel.props.size !== undefined);
+  const layoutKey = panels.map((panel, index) => panel.key ?? index).join('|');
+  const [prevLayoutKey, setPrevLayoutKey] = useState(layoutKey);
   const isNarrow = useMediaQuery(`(max-width:${extendedBreakpointTokens.sm})`, { noSsr: true });
   const vertical = orientation === 'vertical' || isNarrow;
   const resolvedOrientation = vertical ? 'vertical' : 'horizontal';
 
-  useEffect(() => {
-    if (panelsRef.current.some((panel) => panel.props.size !== undefined)) {
-      setSizes(computeInitialSizes(panelsRef.current));
-    }
-  }, [controlledSignature, panels.length]);
+  if (prevLayoutKey !== layoutKey) {
+    setPrevLayoutKey(layoutKey);
+    setInternalSizes(computeInitialSizes(panels));
+    setCollapseRecords({});
+  }
+
+  const sizes = isControlled || prevLayoutKey !== layoutKey ? computeInitialSizes(panels) : internalSizes;
+
+  useEffect(() => () => stopDragRef.current?.(), []);
+
+  const commitSizes = (next: number[]) => {
+    if (!isControlled) setInternalSizes(next);
+  };
 
   const setMergedRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -157,6 +185,7 @@ const RdsSplitter = ({
     const containerSize = vertical ? rect.height : rect.width;
     if (containerSize <= 0) return;
 
+    stopDragRef.current?.();
     const startPos = vertical ? event.clientY : event.clientX;
     const startSizes = [...sizes];
     let latestSizes = startSizes;
@@ -165,17 +194,24 @@ const RdsSplitter = ({
     const handleMove = (moveEvent: PointerEvent) => {
       const currentPos = vertical ? moveEvent.clientY : moveEvent.clientX;
       latestSizes = resizePair(index, ((currentPos - startPos) / containerSize) * 100, startSizes);
-      setSizes(latestSizes);
+      commitSizes(latestSizes);
       onResize?.(latestSizes);
     };
-    const handleUp = () => {
-      setDraggingIndex(null);
-      onResizeEnd?.(latestSizes);
+    const removeListeners = () => {
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleUp);
+      window.removeEventListener('pointercancel', handleUp);
+      stopDragRef.current = null;
     };
+    const handleUp = () => {
+      removeListeners();
+      setDraggingIndex(null);
+      onResizeEnd?.(latestSizes);
+    };
+    stopDragRef.current = removeListeners;
     window.addEventListener('pointermove', handleMove);
     window.addEventListener('pointerup', handleUp);
+    window.addEventListener('pointercancel', handleUp);
   };
 
   const handleKeyDown = (index: number) => (event: KeyboardEvent<HTMLDivElement>) => {
@@ -192,26 +228,71 @@ const RdsSplitter = ({
     if (!delta) return;
     event.preventDefault();
     const updated = resizePair(index, delta, sizes);
-    setSizes(updated);
+    commitSizes(updated);
     onResize?.(updated);
     onResizeEnd?.(updated);
   };
 
+  const isCollapsed = (index: number) => {
+    const size = sizes[index] ?? 0;
+    const record = collapseRecords[index];
+    return size <= COLLAPSED_THRESHOLD || (record !== undefined && Math.abs(size - record.collapsedAt) <= COLLAPSED_THRESHOLD);
+  };
+
   const toggleCollapse = (panelIndex: number, siblingIndex: number) => {
     if (disabled) return;
-    const next = [...sizes];
-    if (next[panelIndex] <= 0.1) {
-      const restored = prevSizesBeforeCollapse.current[panelIndex] ?? 30;
-      const available = next[siblingIndex];
-      const target = Math.min(restored, available);
-      next[panelIndex] = round(target);
-      next[siblingIndex] = round(available - target);
+    const current = sizes[panelIndex];
+    const { min = 0, max = 100 } = panels[panelIndex].props;
+    const expanding = isCollapsed(panelIndex);
+    const others = sizes
+      .map((_, index) => index)
+      .filter((index) => index !== panelIndex && !isCollapsed(index))
+      .sort((a, b) => {
+        if (a === siblingIndex) return -1;
+        if (b === siblingIndex) return 1;
+        return Math.abs(a - panelIndex) - Math.abs(b - panelIndex);
+      });
+
+    const capacity = (index: number) => {
+      const other = panels[index].props;
+      return Math.max(0, expanding ? sizes[index] - (other.min ?? 0) : (other.max ?? 100) - sizes[index]);
+    };
+    const totalCapacity = others.reduce((acc, index) => acc + capacity(index), 0);
+
+    let target: number;
+    if (expanding) {
+      const restored = clamp(collapseRecords[panelIndex]?.restore ?? 30, min, max);
+      target = Math.min(restored, current + totalCapacity);
+      if (target <= current || target < min) return;
     } else {
-      prevSizesBeforeCollapse.current[panelIndex] = next[panelIndex];
-      next[siblingIndex] = round(next[siblingIndex] + next[panelIndex]);
-      next[panelIndex] = 0;
+      const leftover = current - totalCapacity;
+      target = leftover <= 0 ? 0 : Math.max(min, leftover);
+      if (target >= current) return;
     }
-    setSizes(next);
+
+    const next = [...sizes];
+    let remaining = Math.abs(target - current);
+    for (const index of others) {
+      if (remaining <= 0) break;
+      const amount = Math.min(remaining, capacity(index));
+      next[index] = round(sizes[index] + (expanding ? -amount : amount));
+      remaining -= amount;
+    }
+    next[panelIndex] = round(target);
+
+    if (!expanding) {
+      setCollapseRecords((records) => ({
+        ...records,
+        [panelIndex]: { restore: current, collapsedAt: next[panelIndex] },
+      }));
+    } else if (!isControlled) {
+      setCollapseRecords((records) => {
+        const updated = { ...records };
+        delete updated[panelIndex];
+        return updated;
+      });
+    }
+    commitSizes(next);
     onResize?.(next);
     onResizeEnd?.(next);
   };
@@ -235,19 +316,19 @@ const RdsSplitter = ({
         const nextPanel = panels[index + 1];
         const canCollapseLeft = Boolean(panel.props.collapsible);
         const canCollapseRight = Boolean(nextPanel?.props.collapsible);
-        const isLeftCollapsed = currentSize <= 0.1;
-        const isRightCollapsed = (sizes[index + 1] ?? 0) <= 0.1;
+        const isLeftCollapsed = isCollapsed(index);
+        const isRightCollapsed = isCollapsed(index + 1);
 
         return (
           <Fragment key={panel.key ?? index}>
             <RdsBox
               className="rds-splitter__slot"
-              style={{ flexBasis: `${currentSize}%` }}
+              style={{ flexGrow: currentSize }}
             >
               {panel}
             </RdsBox>
             {index < panels.length - 1 && (
-              <RdsBox className="rds-splitter__bar-wrap">
+              <RdsBox className="rds-splitter__bar-wrap" onPointerDown={handlePointerDown(index)}>
                 <RdsBox
                   role="separator"
                   tabIndex={disabled ? -1 : 0}
@@ -258,7 +339,6 @@ const RdsSplitter = ({
                   aria-label={`Resize panel ${index + 1}`}
                   aria-disabled={disabled || undefined}
                   className={clsx('rds-splitter__bar', draggingIndex === index && 'rds-splitter__bar--active')}
-                  onPointerDown={handlePointerDown(index)}
                   onKeyDown={handleKeyDown(index)}
                 />
                 {!(canCollapseLeft || canCollapseRight) && (
@@ -277,6 +357,7 @@ const RdsSplitter = ({
                             size="small"
                             variant="outlined"
                             className="rds-splitter__collapse-btn"
+                            disabled={disabled}
                             aria-label={`${collapsed ? 'Expand' : 'Collapse'} panel ${panelIndex + 1}`}
                             onClick={() => toggleCollapse(panelIndex, siblingIndex)}
                           >
