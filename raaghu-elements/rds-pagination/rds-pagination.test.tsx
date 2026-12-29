@@ -22,8 +22,8 @@ jest.mock('./rds-pagination.helpers', () => ({
     showLegendControl: false,
     showManualInputControl: false,
     showPagination: true,
-    showPrevNext: false,
-    showNextOnly: false,
+    showPrevNext: style === 'Style 10',
+    showNextOnly: style === 'Style 4',
   }),
   calculatePaginationConfig: () => ({
     finalSiblingCount: 1,
@@ -882,5 +882,25 @@ describe('audit fixes', () => {
     await userEvent.click(screen.getByRole('option', { name: '20' }));
     expect(onPageSizeChange).toHaveBeenCalledWith(20);
     expect(screen.getByLabelText(/records per page/i)).toHaveTextContent('20');
+  });
+});
+
+describe('disabled', () => {
+  it('disables page numbers, page size dropdown and page input', () => {
+    renderWithTheme(<RdsPagination totalPages={5} page={3} showPageSize showPageInput disabled />);
+    screen.getAllByRole('button').forEach((button) => expect(button).toBeDisabled());
+    expect(screen.getByRole('combobox')).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByLabelText('Go to page')).toBeDisabled();
+  });
+
+  it('disables the Prev and Next buttons', () => {
+    renderWithTheme(<RdsPagination totalPages={5} page={3} paginationStyle="Style 10" disabled />);
+    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+  });
+
+  it('disables the Next-only button', () => {
+    renderWithTheme(<RdsPagination totalPages={5} page={3} paginationStyle="Style 4" disabled />);
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
   });
 });
