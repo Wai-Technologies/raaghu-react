@@ -73,6 +73,13 @@ export const rdsAppBarSx: AppBarSx[] = [
       '.rds-header__tabs-inline .MuiTab-root:not(.Mui-selected)': {
         color: 'var(--rds-color-on-primary)',
       },
+      '.rds-bottom-navigation .rds-appbar-badge': {
+        background: 'var(--rds-appbar-badge-bg)',
+        color: 'var(--rds-appbar-badge-color)',
+      },
+      '.rds-bottom-navigation .MuiButton-root.MuiButton-contained': {
+        color: 'var(--rds-primary-contrast-text)',
+      },
     },
 
     '&.rds-header--secondary': {
@@ -110,6 +117,13 @@ export const rdsAppBarSx: AppBarSx[] = [
       },
       '.rds-header__tabs-inline .MuiTab-root:not(.Mui-selected)': {
         color: 'var(--rds-color-on-secondary)',
+      },
+      '.rds-bottom-navigation .rds-appbar-badge': {
+        background: 'var(--rds-appbar-badge-bg)',
+        color: 'var(--rds-appbar-badge-color)',
+      },
+      '.rds-bottom-navigation .MuiButton-root.MuiButton-contained': {
+        color: 'var(--rds-primary-contrast-text)',
       },
     },
 
@@ -299,9 +313,6 @@ export const rdsAppBarSx: AppBarSx[] = [
         maxWidth: 'var(--rds-appbar-search-width-lg)',
         marginLeft: 'auto',
         marginRight: 0,
-      },
-      '.rds-header__search-wrapper .rds-header__search': {
-        minWidth: 0,
       },
       '.rds-header__right-actions': {
         marginLeft: 0,

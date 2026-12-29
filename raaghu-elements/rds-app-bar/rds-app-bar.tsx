@@ -127,7 +127,7 @@ const toVariantClass = (variantStyle?: string) =>
   variantStyle ? variantStyle.toLowerCase().replace(/[^a-z0-9]+/g, '') : '';
 
 const getSmallScreenBreakpoint = (variant: string) => {
-  if (variant === 'withnotificationbadge' || variant === 'withmenubutton') return extendedBreakpointTokens['1280'];
+  if (variant === 'withnotificationbadge') return extendedBreakpointTokens['1280'];
   if (TABLET_BOTTOM_NAV_VARIANTS.includes(variant)) return extendedBreakpointTokens['840'];
   return extendedBreakpointTokens['420'];
 };
