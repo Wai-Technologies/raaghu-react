@@ -56,14 +56,8 @@ const meta: Meta<typeof RdsCompToast> = {
         severity: { control: false, table: { disable: true } },
         leadingIcon: { control: false, table: { disable: true } },
         progressWidth: { control: false, table: { disable: true } },
-        autoHideDuration: {
-            control: { type: 'number' },
-            description: 'Auto-hide delay in ms. Leave unset to keep the toast open.',
-        },
-        open: {
-            control: 'boolean',
-            description: 'Controlled visibility. Leave unset for the toast to manage itself.',
-        },
+        autoHideDuration: { control: false, table: { disable: true } },
+        open: { control: false, table: { disable: true } },
         color: {
             options: Object.values(ToastSeverity),
             control: {
@@ -162,6 +156,7 @@ export const Default: Story = {
         layout: ToastLayout.Text,
         position: ToastPosition.TopLeft,
         showDismiss: true,
+        pauseOnHover: true,
         progress: 40,
         filename: "Filename.txt",
         placeholder: "Placeholder Text",
