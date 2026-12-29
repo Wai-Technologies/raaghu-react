@@ -346,6 +346,21 @@
       transform: scale(0.95);
     }
 
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
+
+    &[aria-selected='true'] {
+      background-color: color-mix(in srgb, var(--rds-primary-main) 16%, transparent);
+      border-color: var(--rds-primary-main);
+      box-shadow: 0 0 0 1px var(--rds-primary-light);
+    }
+
+    &[aria-selected='true']:hover {
+      background-color: color-mix(in srgb, var(--rds-primary-main) 22%, transparent);
+    }
+
     &--quick {
       width: var(--rds-size-md);
       height: var(--rds-size-md);
@@ -468,9 +483,14 @@
 
     &__emoji {
       border: var(--rds-border-width-thin) solid transparent;
-      
+
       &:hover {
         border-color: var(--rds-color-primary);
+      }
+
+      &[aria-selected='true'] {
+        border-color: var(--rds-primary-main);
+        background-color: color-mix(in srgb, var(--rds-primary-main) 24%, transparent);
       }
     }
   }

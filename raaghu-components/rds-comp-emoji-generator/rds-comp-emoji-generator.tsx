@@ -438,7 +438,10 @@ const RdsCompEmojiGenerator = ({
                             aria-selected={index === activeEmojiIndex}
                             tabIndex={index === activeEmojiIndex ? 0 : -1}
                             aria-label={getEmojiLabel(e) ?? e}
-                            onClick={(ev) => handleEmojiClick(e, ev)}
+                            onClick={(ev) => {
+                              setActiveEmojiIndex(index);
+                              handleEmojiClick(e, ev);
+                            }}
                             onFocus={() => setActiveEmojiIndex(index)}
                             onKeyDown={(ev: KeyboardEvent<HTMLElement>) => handleEmojiGridKeyDown(ev, e, index)}
                         >

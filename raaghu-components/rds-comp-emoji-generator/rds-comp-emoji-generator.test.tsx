@@ -363,6 +363,15 @@ describe('RdsEmojiGenerator', () => {
       expect(onEmojiSelect).toHaveBeenCalled();
     });
 
+    it('marks the clicked emoji as aria-selected', () => {
+      const { container } = setup();
+      const emojis = container.querySelectorAll('.rds-emoji-generator__grid-container .rds-emoji-generator__emoji');
+      expect(emojis.length).toBeGreaterThan(1);
+      fireEvent.click(emojis[2]);
+      expect(emojis[2]).toHaveAttribute('aria-selected', 'true');
+      expect(emojis[0]).toHaveAttribute('aria-selected', 'false');
+    });
+
     it('should call onEmojiSelect when quick emoji is clicked', () => {
       const onEmojiSelect = jest.fn();
       const { container } = setup({ type: Quick, onEmojiSelect });
