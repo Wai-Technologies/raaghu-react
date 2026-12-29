@@ -12,7 +12,7 @@ const meta: Meta<typeof RdsCollapse> = {
         status: { type: 'stable' },
     layout: 'centered',
     // All stories: hide from Controls panel only.
-    controls: { exclude: ['timeout', 'onToggle', 'data-testid'] },
+    controls: { exclude: ['timeout', 'onToggle', 'data-testid', 'children'] },
     // Docs uses ArgTypes so onToggle still appears in Docs (no table.disable).
     docs: {
       page: () => (
@@ -41,6 +41,10 @@ const meta: Meta<typeof RdsCollapse> = {
     onToggle: {
       control: false,
       description: 'Called when the collapse open state changes.',
+    },
+    children: {
+      control: false,
+      description: 'Content shown when the collapse is expanded.',
     },
     // Not a declared public prop — hide from Docs + Controls.
     'data-testid': { control: false, table: { disable: true } },
