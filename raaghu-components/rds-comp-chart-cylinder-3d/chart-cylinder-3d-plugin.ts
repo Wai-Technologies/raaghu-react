@@ -1,6 +1,5 @@
 import type { Chart, Plugin } from "chart.js";
 import { BarElement } from "chart.js";
-import { extendedBreakpointTokens } from "../../raaghu-react-themes/tokens/design-tokens";
 import {
   CHART_SERIES_VARS,
   chartMutedColor,
@@ -17,10 +16,9 @@ export interface Cylinder3dViewOptions {
 
 const PLUGIN_ID = "rdsCylinder3d";
 
-const CYLINDER_MOBILE_MAX_WIDTH = Number.parseInt(
-  extendedBreakpointTokens["480"],
-  10,
-);
+// Read from the CSS variable: importing design-tokens.ts would bloat the charts bundle.
+const CYLINDER_MOBILE_BREAKPOINT = "--rds-breakpoint-480";
+const CYLINDER_MOBILE_FALLBACK = 480;
 
 const MOBILE_LAYOUT_PADDING_TRBL = [16, 8, 20, 4] as const;
 const PROJECTOR_PAD_LEFT = 8;
@@ -97,7 +95,8 @@ type CylinderChart = Chart<"bar"> & {
 
 function isCylinderMobile(chart: Chart): boolean {
   const w = chart.canvas?.clientWidth || chart.width || 0;
-  return w > 0 && w < CYLINDER_MOBILE_MAX_WIDTH;
+  const maxWidth = Number.parseInt(getCSSVar(CYLINDER_MOBILE_BREAKPOINT), 10);
+  return w > 0 && w < (maxWidth || CYLINDER_MOBILE_FALLBACK);
 }
 
 export function applyCylinderMobileLayout(chart: CylinderChart): boolean {
