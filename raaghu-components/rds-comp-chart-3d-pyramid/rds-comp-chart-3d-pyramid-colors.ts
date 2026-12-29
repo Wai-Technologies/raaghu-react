@@ -1,14 +1,14 @@
 import { useLayoutEffect, useState } from "react";
+import { chartPaletteTokens } from "../../raaghu-react-themes/tokens/design-tokens";
 import { chart3dColors } from "../chart-3d-shared/chart-3d-utils";
 import { useChartThemeMode } from "../chart-shared/chart-utils";
 
-const SERIES_FALLBACK_HEX =
-  "FF638436A2EBFFCE564BC0C0FF9F409966FF28A74517A2B8FFC107FD7E146F42C1DC3545";
 const SERIES_VAR = "var(--rds-chart-series-";
+const SERIES_FALLBACK = chartPaletteTokens.series;
 
 function chartSeriesFallbackColor(seriesNumber: number): string {
-  const index = ((seriesNumber - 1) % 12 + 12) % 12;
-  return `#${SERIES_FALLBACK_HEX.slice(index * 6, index * 6 + 6)}`;
+  const slot = ((seriesNumber - 1) % 12 + 12) % 12 + 1;
+  return SERIES_FALLBACK[slot as keyof typeof SERIES_FALLBACK];
 }
 
 function meshOpaqueColor(resolved: string, customSlot: string | undefined, paletteIndex: number): string {

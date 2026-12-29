@@ -32,7 +32,7 @@ export interface RdsComp3DPyramidDataset {
   label?: string;
   /** One value per slice, first value at the bottom. Negative and non-finite values are drawn as empty slices. */
   data: number[];
-  /** Slice colours, as CSS colours or `var(--rds-…)` references. Defaults to the series palette. */
+  /** Slice colours as CSS colours or `var(--rds-…)` references. One string tints every slice; an array sets each slice. Defaults to the series palette. */
   backgroundColor?: string | string[];
 }
 
@@ -414,11 +414,6 @@ interface SliceMeshProps {
 function SliceMesh({ slice, color, hovered, dimmed, animate, onHover }: SliceMeshProps) {
   const meshRef = useRef<THREE.Mesh>(null);
   const materialRef = useRef<THREE.MeshStandardMaterial>(null);
-
-  useEffect(() => {
-    const material = materialRef.current;
-    if (material && color) material.color.set(color);
-  }, [color]);
 
   const motion = useRef({ pop: hovered ? 1 : 0, opacity: 1 });
   const geometryArgs = useMemo<ConstructorParameters<typeof THREE.CylinderGeometry>>(

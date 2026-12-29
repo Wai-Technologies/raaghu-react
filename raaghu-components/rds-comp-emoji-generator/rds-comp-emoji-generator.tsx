@@ -202,7 +202,8 @@ const RdsCompEmojiGenerator = ({
     const [selectedSkinTone, setSelectedSkinTone] = useState(0);
     const [skinToneAnchorEl, setSkinToneAnchorEl] = useState<HTMLElement | null>(null);
     const [emojiDataReady, setEmojiDataReady] = useState(() => isEmojiDataReady());
-    const [activeEmojiIndex, setActiveEmojiIndex] = useState(0);
+    const [focusedEmojiIndex, setFocusedEmojiIndex] = useState(0);
+    const [selectedEmojiIndex, setSelectedEmojiIndex] = useState<number | null>(null);
     const gridContainerRef = useRef<HTMLDivElement | null>(null);
     const emojiCellRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -216,10 +217,10 @@ const RdsCompEmojiGenerator = ({
         };
     }, []);
 
-    const handleEmojiClick = (e: string, event: SyntheticEvent) => {
-        onEmojiSelect?.(e);
-        onChange?.(event, e);
-    };
+    const handleEmojiClick = useCallback((emoji: string, event: SyntheticEvent) => {
+        onEmojiSelect?.(emoji);
+        onChange?.(event, emoji);
+    }, [onChange, onEmojiSelect]);
 
     const handleCategoryChange = (c: EmojiCategory) => {
         setSelectedCategory(c);
@@ -248,7 +249,8 @@ const RdsCompEmojiGenerator = ({
     );
 
     useEffect(() => {
-        setActiveEmojiIndex(0);
+        setFocusedEmojiIndex(0);
+        setSelectedEmojiIndex(null);
         emojiCellRefs.current = [];
     }, [displayEmojis, currentCategory, searchTerm, mood]);
 
@@ -268,9 +270,14 @@ const RdsCompEmojiGenerator = ({
 
     const focusEmojiAt = useCallback((index: number) => {
         const next = Math.max(0, Math.min(displayEmojis.length - 1, index));
-        setActiveEmojiIndex(next);
+        setFocusedEmojiIndex(next);
         emojiCellRefs.current[next]?.focus();
     }, [displayEmojis.length]);
+
+    const selectEmojiAt = useCallback((index: number, emoji: string, event: SyntheticEvent) => {
+        setSelectedEmojiIndex(index);
+        handleEmojiClick(emoji, event);
+    }, [handleEmojiClick]);
 
     const handleEmojiGridKeyDown = useCallback((e: KeyboardEvent<HTMLElement>, emoji: string, index: number) => {
         const cols = getGridColumnCount();
@@ -294,9 +301,9 @@ const RdsCompEmojiGenerator = ({
             e.preventDefault();
             focusEmojiAt(last);
         } else {
-            handleActivationKey(e, () => handleEmojiClick(emoji, e));
+            handleActivationKey(e, () => selectEmojiAt(index, emoji, e));
         }
-    }, [displayEmojis.length, focusEmojiAt, getGridColumnCount, handleEmojiClick]);
+    }, [displayEmojis.length, focusEmojiAt, getGridColumnCount, selectEmojiAt]);
 
     if (resolvedType === EmojiGeneratorType.QuickReactions) {
         return (
@@ -435,14 +442,11 @@ const RdsCompEmojiGenerator = ({
                             ref={(node: HTMLDivElement | null) => { emojiCellRefs.current[index] = node; }}
                             className="rds-emoji-generator__emoji"
                             role="option"
-                            aria-selected={index === activeEmojiIndex}
-                            tabIndex={index === activeEmojiIndex ? 0 : -1}
+                            aria-selected={index === selectedEmojiIndex}
+                            tabIndex={index === focusedEmojiIndex ? 0 : -1}
                             aria-label={getEmojiLabel(e) ?? e}
-                            onClick={(ev) => {
-                              setActiveEmojiIndex(index);
-                              handleEmojiClick(e, ev);
-                            }}
-                            onFocus={() => setActiveEmojiIndex(index)}
+                            onClick={(ev) => selectEmojiAt(index, e, ev)}
+                            onFocus={() => setFocusedEmojiIndex(index)}
                             onKeyDown={(ev: KeyboardEvent<HTMLElement>) => handleEmojiGridKeyDown(ev, e, index)}
                         >
                             {isFlagEmoji(e) ? (
