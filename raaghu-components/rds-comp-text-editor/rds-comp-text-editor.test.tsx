@@ -280,6 +280,22 @@ describe('RdsCompTextEditor', () => {
       expect(content()).toHaveTextContent('Typed');
     });
 
+    it.each([
+      ['Italic', ['italic'] as const],
+      ['Bold and Italic', ['bold', 'italic'] as const],
+    ])('shows %s text as italic', async (_, formats) => {
+      await renderEditor(defaultProps);
+      const editor = (content() as HTMLElement & { __lexicalEditor: LexicalEditor }).__lexicalEditor;
+      await act(async () => {
+        editor.update(() => {
+          const text = $createTextNode('Styled');
+          formats.forEach((format) => text.toggleFormat(format));
+          $getRoot().clear().append($createParagraphNode().append(text));
+        });
+      });
+      expect(screen.getByText('Styled')).toHaveClass('rds-comp-text-editor__text--italic');
+    });
+
     it('renders without onChange', async () => {
       await expect(renderEditor({ ...defaultProps, onChange: undefined })).resolves.toBeDefined();
     });

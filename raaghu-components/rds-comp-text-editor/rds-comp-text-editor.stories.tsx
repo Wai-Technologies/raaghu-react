@@ -11,8 +11,8 @@ const meta: Meta = {
     },
     tags: ['autodocs', 'stable'],
     argTypes: {
-        className: { control: 'text', description: 'CSS class applied to the text editor root.' },
-        sx: { control: 'object', description: 'MUI system styles applied to the text editor root.' },
+        className: { control: 'text', description: 'CSS class applied to the text editor root.', table: { disable: true } },
+        sx: { control: 'object', description: 'MUI system styles applied to the text editor root.', table: { disable: true } },
         ref: { control: false, description: 'React ref to the text editor root; assign it in code.' },
         state: { table: { disable: true } },
         disabled: { control: 'boolean', description: 'Disables the editor.' },
@@ -26,6 +26,18 @@ const meta: Meta = {
         resizable: { control: 'boolean', description: 'Whether the editor can be resized by the user.' },
         placeholder: { control: 'text', description: 'Placeholder text shown when the editor is empty.' },
         onChange: { description: 'Called with the sanitized HTML value whenever the editor content changes.' },
+        onChange: { table: { disable: true } },
+        state: {
+            options: [
+                "Default"   ,
+                "Active"  ,
+                "Selected",
+                "Disabled" ,
+                "Error"   
+            ],
+            control: { type: "select" },
+            description: "State of the text editor",
+        },
     },
 } satisfies Meta<typeof RdsCompTextEditor>;
 
@@ -64,6 +76,9 @@ export const Default: Story = {
             const html = (args.onChange as ReturnType<typeof fn>).mock.calls.at(-1)?.[0] as string;
             expect(html).toMatch(/Hello React 19/i);
         });
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Bold' }));
     },
 } satisfies Story;
 Default.parameters = { controls: { include: ['disabled', 'selected', 'error', 'active', 'showTitle', 'label', 'required','rows','resizable','placeholder','onChange','className','sx','ref'] } };
+Default.parameters = { controls: { include: ['state', 'showTitle', 'label', 'required', 'rows', 'resizable', 'placeholder'] } };
