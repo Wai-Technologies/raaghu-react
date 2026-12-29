@@ -722,4 +722,22 @@ describe('RdsCompEmptyState without an animation renderer', () => {
     expect(screen.getByTestId('emptyStateImage')).toBeInTheDocument();
     expect(screen.queryByTestId('emptyStateLottie')).not.toBeInTheDocument();
   });
+
+  it('shows the static image when animationRenderer is not a function', () => {
+    render(
+      <RdsCompEmptyStateBase
+        label="Nothing here"
+        animated
+        animationRenderer={{} as never}
+      />,
+    );
+    expect(screen.getByTestId('emptyStateImage')).toBeInTheDocument();
+    expect(screen.queryByTestId('emptyStateLottie')).not.toBeInTheDocument();
+  });
+
+  it('plays a memo-wrapped animationRenderer', async () => {
+    const Memoized = React.memo(lottieAnimationRenderer);
+    render(<RdsCompEmptyStateBase label="Nothing here" animated animationRenderer={Memoized} />);
+    expect(await screen.findByTestId('lottie-animation')).toBeInTheDocument();
+  });
 });

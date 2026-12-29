@@ -3,6 +3,7 @@ import { expect, fireEvent, fn, userEvent, waitFor, within } from 'storybook/tes
 import RdsCompPickList from './rds-comp-pick-list';
 import RdsAvatar from '../../raaghu-elements/rds-avatar/rds-avatar';
 import RdsTypography from '../../raaghu-elements/rds-typography/rds-typography';
+import { ArgTypes, Description, Primary, Stories, Subtitle, Title } from '@storybook/addon-docs/blocks';
 
 interface Country {
   id: string;
@@ -37,32 +38,42 @@ const members: Member[] = [
   { id: 6, name: 'Kenji Sato', role: 'Data analyst' },
 ];
 
+// Props table comes from the meta, so hiding a control on a story keeps its docs row.
+const PropsDocsPage = () => (
+  <>
+    <Title />
+    <Subtitle />
+    <Description />
+    <Primary />
+    <ArgTypes />
+    <Stories />
+  </>
+);
+
+// Set per story: a meta-level filter would also drop rows from the docs table.
+const storyParameters = {
+  controls: {
+    include: [
+      'sourceHeader',
+      'targetHeader',
+      'filter',
+      'selectionMode',
+      'showReorderControls',
+      'dragDrop',
+      'disabled',
+      'size',
+    ],
+  },
+};
+
 const meta = {
   title: 'Components/Pick List',
   component: RdsCompPickList,
   parameters: {
     status: { type: 'stable' },
     layout: 'padded',
-    controls: {
-      include: [
-        'value',
-        'defaultValue',
-        'onChange',
-        'itemTemplate',
-        'sourceHeader',
-        'targetHeader',
-        'filter',
-        'selectionMode',
-        'showReorderControls',
-        'dragDrop',
-        'disabled',
-        'size',
-        'className',
-        'sx',
-        'ref',
-      ],
-    },
     docs: {
+      page: PropsDocsPage,
       description: {
         component:
           'Two lists side by side. Select items and move them with the centre buttons, by drag and drop, by double-click or with Enter; reorder each list with the buttons beside it or by dragging. Dragging a selected item moves all selected items. ' +
@@ -115,6 +126,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  parameters: storyParameters,
   args: {
     defaultValue: { source: countries.slice(0, 7), target: countries.slice(7) },
     sourceHeader: 'Available countries',
@@ -137,6 +149,7 @@ export const Default: Story = {
 };
 
 export const WithFilter: Story = {
+  parameters: storyParameters,
   args: {
     ...Default.args,
     filter: true,
@@ -151,6 +164,7 @@ export const WithFilter: Story = {
 };
 
 export const CustomItemTemplate: Story = {
+  parameters: storyParameters,
   args: {
     defaultValue: { source: members.slice(0, 4), target: members.slice(4) },
     sourceHeader: 'Team members',
@@ -175,6 +189,7 @@ export const CustomItemTemplate: Story = {
 };
 
 export const DragAndDrop: Story = {
+  parameters: storyParameters,
   args: {
     ...Default.args,
     dragDrop: true,
@@ -186,6 +201,7 @@ export const DragAndDrop: Story = {
 };
 
 export const WithoutReorderControls: Story = {
+  parameters: storyParameters,
   args: {
     ...Default.args,
     showReorderControls: false,
@@ -197,6 +213,7 @@ export const WithoutReorderControls: Story = {
 };
 
 export const Disabled: Story = {
+  parameters: storyParameters,
   args: {
     ...Default.args,
     disabled: true,

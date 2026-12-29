@@ -1582,3 +1582,10 @@ export const componentModeTokens = {
     'toast-accent-success-color': 'var(--rds-color-primary, var(--rds-primary-main))',
   },
 } as const;
+
+export const linkTokens = {
+  mixLight: { primary: '95%', secondary: '100%', error: '100%', info: '75%', success: '100%', warning: '95%' },
+  mixDark: { primary: '70%', secondary: '40%', error: '65%', info: '70%', success: '50%', warning: '50%' },
+  visitedLight: '#6a1b9a',
+  visitedDark: '#e1bee7',
+} as const;

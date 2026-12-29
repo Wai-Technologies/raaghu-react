@@ -1,6 +1,13 @@
 import { expect } from 'storybook/test';
 import { StoryObj, Meta } from "@storybook/react-vite";
+import { ArgTypes, Description, Primary, Stories, Title } from "@storybook/addon-docs/blocks";
 import RdsCompEmojiGenerator, { EmojiCategory, EmojiGeneratorType } from "./rds-comp-emoji-generator";
+
+// Excluded per story, not on meta, so the Docs props table still lists them.
+const HIDDEN_CONTROLS = [
+    'onChange', 'onEmojiSelect', 'onCategoryChange', 'onMoodChange', 'onMoreClick',
+    'flagBaseUrl', 'localeText', 'sx', 'className', 'id', 'aria-label', 'style', 'ref', 'variant',
+];
 
 const meta: Meta = {
     title: 'Components/Emoji Generator',
@@ -8,10 +15,17 @@ const meta: Meta = {
     parameters: {
             status: { type: 'stable' },
         layout: 'padded',
-    controls: {
-    exclude: ['onChange'],
-    },
         docs: {
+            // ArgTypes reads meta, which no story's `exclude` filters.
+            page: () => (
+                <>
+                    <Title />
+                    <Description />
+                    <Primary />
+                    <ArgTypes of={meta} />
+                    <Stories />
+                </>
+            ),
             description: {
                 component: 'A comprehensive emoji generator component with category tabs, search functionality, skin tone selector, and emoji grid. Perfect for chat applications, forms, and any interface requiring emoji selection.'
             }
@@ -81,6 +95,7 @@ export const Default: Story = {
         maxEmojis: 80,
     },
     parameters: {
+        controls: { exclude: [...HIDDEN_CONTROLS, 'quickReactions'] },
         docs: {
             description: {
                 story: 'The default emoji generator with clean interface including search functionality, category tabs, emoji grid, and footer text. This matches the main design shown in your image with a clean, simple layout.',
@@ -101,7 +116,7 @@ export const QuickReactions: Story = {
     },
     parameters: {
         controls: {
-            exclude: ['onChange', 'category', 'showSkinTone', 'showFooter', 'skinTonePickerOpen', 'maxEmojis'],
+            exclude: [...HIDDEN_CONTROLS, 'category', 'showSkinTone', 'showFooter', 'skinTonePickerOpen', 'maxEmojis'],
         },
         docs: {
             description: {
