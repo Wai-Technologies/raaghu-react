@@ -252,11 +252,12 @@ export const LabelsOnChart: Story = {
     title: "3D Pie Chart",
     labelMode: "chart",
   },
+  parameters: { viewport: { defaultViewport: "mobile1" } },
   play: async ({ canvasElement }) => {
     const labels = canvasElement.querySelectorAll(".rds-comp-chart-3d-pie__slice-label");
     await expect(labels.length).toBe(colorData.labels.length);
-    await expect(labels[0]?.textContent).toBe("Red");
-    await expect(labels[5]?.textContent).toBe("Purple");
+    await expect(labels[0]?.textContent).toBe("Red: 23.0%");
+    await expect(labels[5]?.textContent).toContain("Purple");
   },
 };
 
@@ -269,6 +270,12 @@ export const LabelsOnChartSmall: Story = {
     labelMode: "chart",
     size: "small",
   },
+  parameters: { viewport: { defaultViewport: "mobile1" } },
+  play: async ({ canvasElement }) => {
+    const labels = canvasElement.querySelectorAll(".rds-comp-chart-3d-pie__slice-label");
+    await expect(labels.length).toBe(colorData.labels.length);
+    await expect(labels[0]?.textContent).toMatch(/^[^:]+:\s*\d+\.\d%$/);
+  },
 };
 
 /** Labels on the chart at the Large size, with the Yellow slice pulled out so its label follows it. */
@@ -280,6 +287,23 @@ export const LabelsOnChartLarge: Story = {
     labelMode: "chart",
     size: "large",
     slicedIndex: 2,
+  },
+  parameters: { viewport: { defaultViewport: "mobile1" } },
+  play: async ({ canvasElement }) => {
+    const labels = [...canvasElement.querySelectorAll(".rds-comp-chart-3d-pie__slice-label")];
+    await expect(labels.length).toBe(colorData.labels.length);
+    const right = labels.filter((node) => node.style.transform.includes("translate(0, -50%)"));
+    const left = labels.filter((node) => node.style.transform.includes("translate(-100%, -50%)"));
+    const expectSideGaps = async (group: Element[]) => {
+      const sorted = [...group].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+      for (let i = 1; i < sorted.length; i += 1) {
+        const prev = sorted[i - 1].getBoundingClientRect();
+        const next = sorted[i].getBoundingClientRect();
+        await expect(next.top - prev.bottom).toBeGreaterThanOrEqual(17);
+      }
+    };
+    await expectSideGaps(right);
+    await expectSideGaps(left);
   },
 };
 

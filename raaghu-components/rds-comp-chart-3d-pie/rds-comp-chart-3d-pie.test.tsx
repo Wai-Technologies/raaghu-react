@@ -219,8 +219,23 @@ describe('RdsComp3DPieChart', () => {
     it('falls back to the series palette when no colours are given', () => {
       renderPie({ data: { labels: ['A', 'B'], datasets: [{ data: [1, 2] }] } });
       const colors = lastMeshes().map(meshColor);
-      expect(colors[0]).toContain('--rds-chart-series-1');
-      expect(colors[1]).toContain('--rds-chart-series-2');
+      expect(colors[0]).toBe('#FF6384');
+      expect(colors[1]).toBe('#36A2EB');
+    });
+
+    it('resolves series var() colours before theme tokens are injected', () => {
+      renderPie({
+        data: {
+          labels: ['A', 'B'],
+          datasets: [
+            {
+              data: [1, 2],
+              backgroundColor: ['var(--rds-chart-series-2)', 'var(--rds-chart-series-6)'],
+            },
+          ],
+        },
+      });
+      expect(lastMeshes().map(meshColor)).toEqual(['#36A2EB', '#9966FF']);
     });
 
     it('resolves var() slice colours from the document tokens', () => {
@@ -514,16 +529,21 @@ describe('RdsComp3DPieChart', () => {
       expect(container.querySelector('.rds-comp-chart-3d-pie__slice-labels')).not.toBeInTheDocument();
     });
 
-    it('puts one label on the chart per slice, using the slice names', () => {
+    it('puts one label on the chart per slice with name and percentage', () => {
       const { container } = renderPie({ sliceLabels: true });
       const labels = Array.from(container.querySelectorAll('.rds-comp-chart-3d-pie__slice-label'));
-      expect(labels.map((label) => label.textContent)).toEqual(['Red', 'Blue', 'Yellow']);
+      expect(labels.map((label) => label.textContent)).toEqual([
+        'Red: 16.7%',
+        'Blue: 33.3%',
+        'Yellow: 50.0%',
+      ]);
     });
 
     it('hides the slice labels from assistive technology', () => {
       const { container } = renderPie({ sliceLabels: true });
       expect(container.querySelector('.rds-comp-chart-3d-pie__slice-labels')).toHaveAttribute('aria-hidden', 'true');
     });
+
 
     it('keeps the colour list when labels are also on the chart', () => {
       const { container } = renderPie({ sliceLabels: true, legend: true });

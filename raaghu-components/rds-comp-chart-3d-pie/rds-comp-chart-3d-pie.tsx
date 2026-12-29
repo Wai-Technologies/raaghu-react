@@ -20,8 +20,9 @@ import * as THREE from "three";
 import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart-shared/chart-accessible-alternative";
 import { CanvasStoreBridge, useCanvasResizeSync } from "../chart-3d-shared/chart-3d-canvas";
 import { easeOutCubic } from "../chart-3d-shared/chart-3d-easing";
-import { chart3dColors, prefersReducedMotion, toCssSize } from "../chart-3d-shared/chart-3d-utils";
+import { prefersReducedMotion, toCssSize } from "../chart-3d-shared/chart-3d-utils";
 import { useChartThemeMode } from "../chart-shared/chart-utils";
+import { pieSwatchStyleColor, usePie3dColors } from "./rds-comp-chart-3d-pie-colors";
 import { pie3dTokens } from "../../raaghu-react-themes/tokens/pie3d-tokens";
 import "./rds-comp-chart-3d-pie.scss";
 
@@ -124,6 +125,8 @@ const LABEL_SCALE_PER_PX = Number(pie3d.labelScalePerPx);
 const LABEL_LEADER_LENGTH = Number(pie3d.labelLeaderLength);
 const LABEL_GAP = Number(pie3d.labelGap);
 const LABEL_TEXT_GAP = Number(pie3d.labelTextGap);
+const LABEL_MIN_SIDE_GAP = Number(pie3d.labelMinSideGap);
+const LABEL_MIN_PIE_SCALE = 0.36;
 const TOOLTIP_OFFSET = Number(pie3d.tooltipOffset);
 const DEFAULT_DEPTH = 0.3;
 const DEFAULT_ALPHA = 45;
@@ -143,8 +146,23 @@ const LABEL_BELOW_DIRECTION = 0.5;
  * Spins the pie in from a smaller size on mount, similar to the sweep-in of 2D pies.
  * Renders nothing; it only drives the group it is given. When `animate` is false the pie is drawn at its final state.
  */
-function PieIntro({ target, animate }: { target: RefObject<THREE.Group | null>; animate: boolean }) {
+function PieIntro({
+  target,
+  animate,
+  onSettled,
+}: {
+  target: RefObject<THREE.Group | null>;
+  animate: boolean;
+  onSettled?: () => void;
+}) {
   const elapsed = useRef(animate ? 0 : INTRO_SECONDS);
+  const settledNotified = useRef(!animate);
+  useEffect(() => {
+    if (!animate && !settledNotified.current) {
+      settledNotified.current = true;
+      onSettled?.();
+    }
+  }, [animate, onSettled]);
   useFrame((state, delta) => {
     const group = target.current;
     if (!group) return;
@@ -152,7 +170,14 @@ function PieIntro({ target, animate }: { target: RefObject<THREE.Group | null>; 
     const eased = easeOutCubic(elapsed.current / INTRO_SECONDS);
     group.rotation.z = -(1 - eased) * Math.PI;
     group.scale.setScalar(INTRO_START_SCALE + (1 - INTRO_START_SCALE) * eased);
-    if (eased < 1) state.invalidate();
+    if (eased < 1) {
+      state.invalidate();
+      return;
+    }
+    if (!settledNotified.current) {
+      settledNotified.current = true;
+      onSettled?.();
+    }
   });
   return null;
 }
@@ -238,6 +263,10 @@ function SliceMesh({
     [slice.shape, depth],
   );
 
+  useEffect(() => {
+    materialRef.current?.color.set(color);
+  }, [color]);
+
   useFrame((state, delta) => {
     const mesh = meshRef.current;
     const material = materialRef.current;
@@ -293,6 +322,8 @@ interface SliceLabelsProjectorProps {
   slices: PieSlice[];
   labels: string[] | undefined;
   depth: number;
+  /** When false, overlay stays hidden (e.g. during the mount intro animation). */
+  introSettled: boolean;
 }
 
 /**
@@ -306,11 +337,15 @@ function SliceLabelsProjector({
   slices,
   labels,
   depth,
+  introSettled,
 }: SliceLabelsProjectorProps) {
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => {
     invalidate();
-  }, [invalidate, slices, labels, depth]);
+  }, [invalidate, slices, labels, depth, introSettled]);
+  useEffect(() => {
+    overlayRef.current?.style.setProperty("visibility", "hidden");
+  }, [overlayRef, slices, labels]);
   useEffect(
     () => () => {
       scaleRef.current?.scale.setScalar(1);
@@ -323,52 +358,125 @@ function SliceLabelsProjector({
     const group = groupRef.current;
     const scaleGroup = scaleRef.current;
     if (!overlay || !group || !scaleGroup) return;
+    if (!introSettled) {
+      overlay.style.visibility = "hidden";
+      return;
+    }
     const { width, height } = state.size;
-    scaleGroup.scale.setScalar(Math.min(LABEL_SCALE, width * LABEL_SCALE_PER_PX));
-    group.updateWorldMatrix(true, false);
-    const toScreen = (x: number, y: number, z: number) => {
-      const point = new THREE.Vector3(x, y, z).applyMatrix4(group.matrixWorld).project(state.camera);
-      return { x: ((point.x + 1) / 2) * width, y: ((1 - point.y) / 2) * height };
-    };
-    const centre = toScreen(0, 0, 0);
+    const maxScale = Math.min(LABEL_SCALE, width * LABEL_SCALE_PER_PX);
 
-    slices.forEach((slice, index) => {
-      const row = overlay.children[index];
+    type Entry = {
+    index: number;
+    side: "left" | "right";
+    edge: { x: number; y: number };
+    elbowY: number;
+    elbowX: number;
+    leaderLength: number;
+    leaderAngle: number;
+    labelW: number;
+    labelH: number;
+  };
+
+    const measure = () => {
+      group.updateWorldMatrix(true, false);
+      const toScreen = (x: number, y: number, z: number) => {
+        const point = new THREE.Vector3(x, y, z).applyMatrix4(group.matrixWorld).project(state.camera);
+        return { x: ((point.x + 1) / 2) * width, y: ((1 - point.y) / 2) * height };
+      };
+      const centre = toScreen(0, 0, 0);
+      const textOffset = LABEL_GAP + LABEL_TEXT_GAP;
+      const entries: Entry[] = [];
+
+      slices.forEach((slice, index) => {
+        const row = overlay.children[index];
+        const label = row?.querySelector<HTMLElement>(".rds-comp-chart-3d-pie__slice-label");
+        if (!label) return;
+        const labelW = label.offsetWidth;
+        const labelH = label.offsetHeight;
+        const front = toScreen(slice.dirX * PIE_RADIUS, slice.dirY * PIE_RADIUS, depth / 2);
+        const back = toScreen(slice.dirX * PIE_RADIUS, slice.dirY * PIE_RADIUS, -depth / 2);
+        const dist = (p: { x: number; y: number }) => Math.hypot(p.x - centre.x, p.y - centre.y);
+        const edge = dist(front) >= dist(back) ? front : back;
+        const dx = edge.x - centre.x;
+        const dy = edge.y - centre.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len;
+        const uy = dy / len;
+        const drop = uy > LABEL_BELOW_DIRECTION ? labelH / 2 + LABEL_GAP : 0;
+        const elbowX = edge.x + ux * LABEL_LEADER_LENGTH;
+        const elbowY = edge.y + uy * LABEL_LEADER_LENGTH + drop;
+        const leaderX = elbowX - edge.x;
+        const leaderY = elbowY - edge.y;
+        const side: "left" | "right" = ux >= 0 ? "right" : "left";
+        entries.push({
+          index,
+          side,
+          edge,
+          elbowX,
+          elbowY,
+          leaderLength: Math.hypot(leaderX, leaderY),
+          leaderAngle: Math.atan2(leaderY, leaderX),
+          labelW,
+          labelH,
+        });
+      });
+
+      const separateSide = (side: "left" | "right") => {
+        const row = entries
+          .filter((entry) => entry.side === side)
+          .sort((a, b) => a.elbowY - b.elbowY);
+        let prevBottom = -Infinity;
+        row.forEach((entry) => {
+          const top = entry.elbowY - entry.labelH / 2;
+          if (top < prevBottom + LABEL_MIN_SIDE_GAP) {
+            entry.elbowY += prevBottom + LABEL_MIN_SIDE_GAP - top;
+          }
+          prevBottom = entry.elbowY + entry.labelH / 2;
+        });
+      };
+      separateSide("left");
+      separateSide("right");
+
+      let fits = true;
+      entries.forEach((entry) => {
+        const textOffset = LABEL_GAP + LABEL_TEXT_GAP;
+        const labelLeft =
+          entry.side === "right" ? entry.elbowX + textOffset : entry.elbowX - textOffset - entry.labelW;
+        const labelRight = labelLeft + entry.labelW;
+        const labelTop = entry.elbowY - entry.labelH / 2;
+        const labelBottom = entry.elbowY + entry.labelH / 2;
+        if (labelLeft < 0 || labelRight > width || labelTop < 0 || labelBottom > height) fits = false;
+      });
+      return { fits, entries, textOffset };
+    };
+
+    let scale = maxScale;
+    scaleGroup.scale.setScalar(scale);
+    let layout = measure();
+    while (!layout.fits && scale > LABEL_MIN_PIE_SCALE) {
+      scale -= 0.025;
+      scaleGroup.scale.setScalar(scale);
+      layout = measure();
+    }
+    if (!layout.fits) scaleGroup.scale.setScalar(scale);
+
+    const { entries, textOffset } = layout;
+    entries.forEach((entry) => {
+      const row = overlay.children[entry.index];
       const leader = row?.querySelector<HTMLElement>(".rds-comp-chart-3d-pie__slice-leader");
       const stub = row?.querySelector<HTMLElement>(".rds-comp-chart-3d-pie__slice-stub");
       const label = row?.querySelector<HTMLElement>(".rds-comp-chart-3d-pie__slice-label");
       if (!leader || !stub || !label) return;
-
-      const front = toScreen(slice.dirX * PIE_RADIUS, slice.dirY * PIE_RADIUS, depth / 2);
-      const back = toScreen(slice.dirX * PIE_RADIUS, slice.dirY * PIE_RADIUS, -depth / 2);
-      const distance = (point: { x: number; y: number }) => Math.hypot(point.x - centre.x, point.y - centre.y);
-      const edge = distance(front) >= distance(back) ? front : back;
-      const dx = edge.x - centre.x;
-      const dy = edge.y - centre.y;
-      const length = Math.hypot(dx, dy) || 1;
-      const ux = dx / length;
-      const uy = dy / length;
-      const labelWidth = label.offsetWidth;
-      const labelHeight = label.offsetHeight;
       const run = LABEL_GAP;
-      const textOffset = run + LABEL_TEXT_GAP;
-
-      const drop = uy > LABEL_BELOW_DIRECTION ? labelHeight / 2 + LABEL_GAP : 0;
-      const elbow = { x: edge.x + ux * LABEL_LEADER_LENGTH, y: edge.y + uy * LABEL_LEADER_LENGTH + drop };
-      const leaderX = elbow.x - edge.x;
-      const leaderY = elbow.y - edge.y;
-      const leaderLength = Math.hypot(leaderX, leaderY);
-
-      let side: "left" | "right" = ux >= 0 ? "right" : "left";
-      if (side === "right" && elbow.x + textOffset + labelWidth > width) side = "left";
-      else if (side === "left" && elbow.x - textOffset - labelWidth < 0) side = "right";
-
-      leader.style.width = `${leaderLength}px`;
-      leader.style.transform = `translate(${edge.x}px, ${edge.y}px) rotate(${Math.atan2(leaderY, leaderX)}rad)`;
+      const leaderY = entry.elbowY - entry.edge.y;
+      const leaderX = entry.elbowX - entry.edge.x;
+      leader.style.width = `${Math.hypot(leaderX, leaderY)}px`;
+      leader.style.transform = `translate(${entry.edge.x}px, ${entry.edge.y}px) rotate(${Math.atan2(leaderY, leaderX)}rad)`;
       stub.style.width = `${run}px`;
-      stub.style.transform = `translate(${side === "right" ? elbow.x : elbow.x - run}px, ${elbow.y}px)`;
-      label.style.transform = `translate(${side === "right" ? elbow.x + textOffset : elbow.x - textOffset}px, ${elbow.y}px) translate(${side === "left" ? "-100%" : "0"}, -50%)`;
+      stub.style.transform = `translate(${entry.side === "right" ? entry.elbowX : entry.elbowX - run}px, ${entry.elbowY}px)`;
+      label.style.transform = `translate(${entry.side === "right" ? entry.elbowX + textOffset : entry.elbowX - textOffset}px, ${entry.elbowY}px) translate(${entry.side === "left" ? "-100%" : "0"}, -50%)`;
     });
+    overlay.style.visibility = "visible";
   });
   return null;
 }
@@ -496,6 +604,7 @@ const RdsComp3DPieChart = ({
   const handleCanvasStore = useCanvasResizeSync(areaRef, `${height}|${width}|${size}|${className}`);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [animate] = useState(() => !prefersReducedMotion());
+  const [pieIntroSettled, setPieIntroSettled] = useState(!animate);
 
   const dataset = data.datasets[0];
   const values = dataset?.data;
@@ -504,21 +613,23 @@ const RdsComp3DPieChart = ({
   const alpha = options?.alpha ?? DEFAULT_ALPHA;
   const slicedIndices = new Set(options?.sliced ?? []);
   const slices = useMemo(() => buildPieSlices(values ?? []), [values]);
-  const customColors = dataset?.backgroundColor;
+  const backgroundColor = dataset?.backgroundColor;
   const valueCount = values?.length ?? 0;
-  const colors = useMemo(
-    () => chart3dColors(valueCount, customColors),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [valueCount, customColors, themeMode],
-  );
+  const colors = usePie3dColors(valueCount, backgroundColor);
+  const swatchColor = (dataIndex: number) =>
+    pieSwatchStyleColor(dataIndex, backgroundColor, colors[dataIndex] ?? "");
+  const sliceLabelText = (slice: PieSlice) => {
+    const name = labels?.[slice.index] ?? `Slice ${slice.index + 1}`;
+    return `${name}: ${slice.percent.toFixed(1)}%`;
+  };
   const legendItems = useMemo(
     () =>
       slices.map((slice) => ({
         index: slice.index,
         label: labels?.[slice.index] ?? `Slice ${slice.index + 1}`,
-        color: colors[slice.index],
+        color: swatchColor(slice.index),
       })),
-    [slices, labels, colors],
+    [slices, labels, colors, backgroundColor],
   );
   const lightIntensity = themeMode === "dark" ? LIGHT_AMBIENT_DARK : LIGHT_AMBIENT;
   const describedBy = chartAccessibleDescribedBy(accessibleAltId, description, labels, data.datasets);
@@ -602,7 +713,11 @@ const RdsComp3DPieChart = ({
                 ))}
               </group>
             </group>
-            <PieIntro target={tiltedRef} animate={animate} />
+            <PieIntro
+              target={tiltedRef}
+              animate={animate}
+              onSettled={sliceLabels ? () => setPieIntroSettled(true) : undefined}
+            />
             {sliceLabels ? (
               <SliceLabelsProjector
                 overlayRef={labelsRef}
@@ -611,6 +726,7 @@ const RdsComp3DPieChart = ({
                 slices={slices}
                 labels={labels}
                 depth={depth}
+                introSettled={pieIntroSettled}
               />
             ) : null}
             <SliceTooltipAnchor
@@ -633,15 +749,13 @@ const RdsComp3DPieChart = ({
               <div key={slice.index} className="rds-comp-chart-3d-pie__slice">
                 <span
                   className="rds-comp-chart-3d-pie__slice-leader"
-                  style={{ backgroundColor: colors[slice.index] }}
+                  style={{ backgroundColor: swatchColor(slice.index) }}
                 />
                 <span
                   className="rds-comp-chart-3d-pie__slice-stub"
-                  style={{ backgroundColor: colors[slice.index] }}
+                  style={{ backgroundColor: swatchColor(slice.index) }}
                 />
-                <span className="rds-comp-chart-3d-pie__slice-label">
-                  {labels?.[slice.index] ?? `Slice ${slice.index + 1}`}
-                </span>
+                <span className="rds-comp-chart-3d-pie__slice-label">{sliceLabelText(slice)}</span>
               </div>
             ))}
           </div>
@@ -662,7 +776,7 @@ const RdsComp3DPieChart = ({
             <div className="rds-comp-chart-3d-pie__tooltip-body">
               <span
                 className="rds-comp-chart-3d-pie__tooltip-swatch"
-                style={{ backgroundColor: colors[hoveredSlice.index] }}
+                style={{ backgroundColor: swatchColor(hoveredSlice.index) }}
                 aria-hidden="true"
               />
               <span>{`${seriesName ? `${seriesName}: ` : ""}${hoveredSlice.percent.toFixed(1)}%`}</span>

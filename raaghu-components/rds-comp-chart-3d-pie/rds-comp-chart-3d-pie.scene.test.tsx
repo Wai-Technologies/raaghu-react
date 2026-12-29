@@ -312,7 +312,15 @@ describe('SliceLabelsProjector', () => {
   const part = (overlay: HTMLElement, index: number, name: string) =>
     overlay.children[index].querySelector<HTMLElement>(`.rds-comp-chart-3d-pie__slice-${name}`) as HTMLElement;
 
-  const LabelsScene = ({ overlay, withLabels = true }: { overlay: HTMLElement; withLabels?: boolean }) => {
+  const LabelsScene = ({
+    overlay,
+    withLabels = true,
+    introSettled = true,
+  }: {
+    overlay: HTMLElement;
+    withLabels?: boolean;
+    introSettled?: boolean;
+  }) => {
     const group = useRef<THREE.Group>(null);
     const scale = useRef<THREE.Group>(null);
     const overlayRef = useRef<HTMLDivElement>(overlay as HTMLDivElement);
@@ -329,6 +337,7 @@ describe('SliceLabelsProjector', () => {
             slices={slices}
             labels={names}
             depth={0.3}
+            introSettled={introSettled}
           />
         ) : null}
       </>
@@ -339,6 +348,15 @@ describe('SliceLabelsProjector', () => {
     const match = element.style.transform.match(/translate\((-?[\d.]+)px, (-?[\d.]+)px\)/);
     return { x: Number(match?.[1]), y: Number(match?.[2]) };
   };
+
+  it('keeps the overlay hidden while the intro animation is still running', async () => {
+    const overlay = buildOverlay();
+    overlay.style.visibility = 'hidden';
+    const view = await mountScene(<LabelsScene overlay={overlay} introSettled={false} />);
+    advance(0.016);
+    expect(overlay.style.visibility).toBe('hidden');
+    await view.unmount();
+  });
 
   it('places every leader, stub and label over the canvas', async () => {
     const overlay = buildOverlay();
@@ -363,12 +381,14 @@ describe('SliceLabelsProjector', () => {
     await view.unmount();
   });
 
-  it('moves a label to the other side when it would run out of the canvas', async () => {
+  it('shrinks the pie instead of flipping a label to the other side when space is tight', async () => {
     const overlay = buildOverlay();
     Object.defineProperty(part(overlay, 0, 'label'), 'offsetWidth', { value: 400, configurable: true });
     const view = await mountScene(<LabelsScene overlay={overlay} />);
     advance(0.016);
-    expect(part(overlay, 0, 'label').style.transform).toContain('translate(-100%, -50%)');
+    expect(part(overlay, 0, 'label').style.transform).toContain('translate(0, -50%)');
+    const scaleNode = view.scene().getObjectByName('scale') as THREE.Group;
+    expect(scaleNode.scale.x).toBeLessThan(LABEL_SCALE);
     await view.unmount();
   });
 
@@ -393,6 +413,7 @@ describe('SliceLabelsProjector', () => {
             slices={bottom.slice(0, 2)}
             labels={names}
             depth={0.3}
+            introSettled
           />
         </>
       );
