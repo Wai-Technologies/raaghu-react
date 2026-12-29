@@ -290,11 +290,13 @@ export const LabelsOnChartLarge: Story = {
   },
   parameters: { viewport: { defaultViewport: "mobile1" } },
   play: async ({ canvasElement }) => {
-    const labels = [...canvasElement.querySelectorAll(".rds-comp-chart-3d-pie__slice-label")];
+    const labels = [
+      ...canvasElement.querySelectorAll<HTMLElement>(".rds-comp-chart-3d-pie__slice-label"),
+    ];
     await expect(labels.length).toBe(colorData.labels.length);
     const right = labels.filter((node) => node.style.transform.includes("translate(0, -50%)"));
     const left = labels.filter((node) => node.style.transform.includes("translate(-100%, -50%)"));
-    const expectSideGaps = async (group: Element[]) => {
+    const expectSideGaps = async (group: HTMLElement[]) => {
       const sorted = [...group].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
       for (let i = 1; i < sorted.length; i += 1) {
         const prev = sorted[i - 1].getBoundingClientRect();
