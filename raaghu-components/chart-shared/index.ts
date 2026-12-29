@@ -5,6 +5,7 @@ export { default as RdsCompDoughnutChart } from '../rds-comp-chart-doughnut/rds-
 export { default as RdsCompDoughnutChart3D } from '../rds-comp-chart-doughnut-3d/rds-comp-chart-doughnut-3d';
 export { default as RdsCompGaugeChart } from '../rds-comp-chart-gauge/rds-comp-chart-gauge';
 export { default as RdsCompBarChart } from '../rds-comp-chart-bar/rds-comp-chart-bar';
+export { default as RdsCompBar3dChart } from '../rds-comp-chart-bar-3d/rds-comp-chart-bar-3d';
 export { default as RdsCompCylinder3dChart } from '../rds-comp-chart-cylinder-3d/rds-comp-chart-cylinder-3d';
 export { default as RdsCompBooleanChart } from '../rds-comp-chart-boolean/rds-comp-chart-boolean';
 export { default as RdsCompMixedChart } from '../rds-comp-chart-mixed/rds-comp-chart-mixed';
@@ -26,6 +27,7 @@ export type {
 } from '../rds-comp-chart-doughnut-3d/rds-comp-chart-doughnut-3d';
 export type { RdsCompGaugeProps } from '../rds-comp-chart-gauge/rds-comp-chart-gauge';
 export type { RdsCompBarChartProps } from '../rds-comp-chart-bar/rds-comp-chart-bar';
+export type { RdsCompBar3dChartProps, Bar3dViewOptions } from '../rds-comp-chart-bar-3d/rds-comp-chart-bar-3d';
 export type {
   RdsCompCylinder3dChartProps,
   Cylinder3dViewOptions,

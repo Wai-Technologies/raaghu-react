@@ -149,7 +149,7 @@ function resolvePaintColor(input: string): string {
   return resolved || seriesFallback || chartMutedColor();
 }
 
-function parseColor(ctx: CanvasRenderingContext2D, input: string): Rgba {
+export function parseColor(ctx: CanvasRenderingContext2D, input: string): Rgba {
   const prev = ctx.fillStyle;
   ctx.fillStyle = "black";
   ctx.fillStyle = input;
@@ -183,11 +183,11 @@ function parseColor(ctx: CanvasRenderingContext2D, input: string): Rgba {
   };
 }
 
-function rgba({ r, g, b, a }: Rgba, alpha = a): string {
+export function rgba({ r, g, b, a }: Rgba, alpha = a): string {
   return `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${alpha})`;
 }
 
-function shade(color: Rgba, amount: number): Rgba {
+export function shade(color: Rgba, amount: number): Rgba {
   const t = amount < 0 ? 0 : 255;
   const p = Math.abs(amount);
   return {
@@ -198,7 +198,19 @@ function shade(color: Rgba, amount: number): Rgba {
   };
 }
 
-function resolveBarColor(chart: Chart<"bar">, datasetIndex: number, index: number): string {
+/** Linear gradient that lights and darkens `base` at each `[offset, shade]` stop. */
+export function createShadedGradient(
+  ctx: CanvasRenderingContext2D,
+  base: Rgba,
+  [x0, y0, x1, y1]: [number, number, number, number],
+  stops: [number, number][],
+): CanvasGradient {
+  const gradient = ctx.createLinearGradient(x0, y0, x1, y1);
+  stops.forEach(([offset, amount]) => gradient.addColorStop(offset, rgba(shade(base, amount))));
+  return gradient;
+}
+
+export function resolveBarColor(chart: Chart<"bar">, datasetIndex: number, index: number): string {
   const dataset = chart.data.datasets[datasetIndex];
   const meta = chart.getDatasetMeta(datasetIndex);
   const el = meta.data[index] as BarElement | undefined;
@@ -328,17 +340,15 @@ function drawCylinder(
   if (bottom - drawTop <= 0) return;
 
   const base = parseColor(ctx, colorStr);
-  const leftC = shade(base, -0.3);
-  const midC = shade(base, 0.08);
-  const rightC = shade(base, -0.14);
   const cap = shade(base, 0.28);
   const capEdge = shade(base, -0.18);
   const foot = shade(base, -0.22);
 
-  const grad = ctx.createLinearGradient(cx - radius, 0, cx + radius, 0);
-  grad.addColorStop(0, rgba(leftC));
-  grad.addColorStop(0.42, rgba(midC));
-  grad.addColorStop(1, rgba(rightC));
+  const grad = createShadedGradient(ctx, base, [cx - radius, 0, cx + radius, 0], [
+    [0, -0.3],
+    [0.42, 0.08],
+    [1, -0.14],
+  ]);
 
   ctx.beginPath();
   ctx.ellipse(
@@ -577,6 +587,21 @@ function drawScene(
   ctx.restore();
 }
 
+/** Replaces Chart.js's flat bar drawing with a custom 3D renderer. */
+export function createScene3dHooks(
+  enabled: boolean,
+  draw: (chart: Chart<"bar">) => void,
+): Pick<Plugin<"bar">, "beforeDatasetDraw" | "afterDatasetsDraw"> {
+  return {
+    beforeDatasetDraw() {
+      return enabled ? false : undefined;
+    },
+    afterDatasetsDraw(chart) {
+      if (enabled) draw(chart as Chart<"bar">);
+    },
+  };
+}
+
 export function createCylinder3dPlugin(
   view: Cylinder3dViewOptions = {},
 ): Plugin<"bar"> {
@@ -598,14 +623,7 @@ export function createCylinder3dPlugin(
         chart.update("none");
       }
     },
-    beforeDatasetDraw() {
-      if (!enabled) return;
-      return false;
-    },
-    afterDatasetsDraw(chart) {
-      if (!enabled) return;
-      drawScene(chart as Chart<"bar">, alpha, beta, depth, viewDistance);
-    },
+    ...createScene3dHooks(enabled, (chart) => drawScene(chart, alpha, beta, depth, viewDistance)),
     afterEvent(chart, args) {
       if (!enabled || args.replay) return;
       const event = args.event;

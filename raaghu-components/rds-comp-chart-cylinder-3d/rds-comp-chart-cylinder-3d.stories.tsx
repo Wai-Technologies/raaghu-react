@@ -2,8 +2,10 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ChartOptions } from "chart.js";
 import RdsBox from "../../raaghu-elements/rds-box/rds-box";
 import { CHART_SERIES_VARS } from "../chart-shared/chart-utils";
-import RdsCompCylinder3dChart from "./rds-comp-chart-cylinder-3d";
+import RdsCompCylinder3dChart, { type RdsCompCylinder3dChartProps } from "./rds-comp-chart-cylinder-3d";
 import "./rds-comp-chart-cylinder-3d.scss";
+
+type StoryArgs = RdsCompCylinder3dChartProps & { showLegend?: boolean };
 
 const AGE_GROUPS = [
   "0-9",
@@ -115,7 +117,7 @@ const reportedCylinderOptions: ChartOptions<"bar"> = {
   },
 };
 
-const meta = {
+const meta: Meta<StoryArgs> = {
   title: "Components/Charts/3D Cylinder Chart",
   component: RdsCompCylinder3dChart,
   parameters: {
@@ -142,6 +144,10 @@ const meta = {
       control: "object",
       description: "3D view (alpha, beta, depth, viewDistance).",
     },
+    showLegend: {
+      control: "boolean",
+      description: "Story-only control that toggles `options.plugins.legend.display`.",
+    },
     description: {
       control: "text",
       description: "Optional visible summary below the chart.",
@@ -154,14 +160,14 @@ const meta = {
     plugins: { control: false, table: { disable: true } },
     ref: { control: false, table: { disable: true } },
   },
-} satisfies Meta<typeof RdsCompCylinder3dChart>;
+};
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  render: (args) => (
+  render: ({ showLegend = false, ...args }) => (
     <RdsBox
       className="rds-comp-chart-cylinder-3d-story"
       display="flex"
@@ -170,13 +176,20 @@ export const Default: Story = {
       justifyContent="center"
       minWidth={0}
     >
-      <RdsCompCylinder3dChart {...args} options={reportedCylinderOptions} />
+      <RdsCompCylinder3dChart
+        {...args}
+        options={{
+          ...reportedCylinderOptions,
+          plugins: { ...reportedCylinderOptions.plugins, legend: { display: showLegend } },
+        }}
+      />
     </RdsBox>
   ),
   args: {
     id: "cylinder-3d-default",
     ariaLabel: "Reported cases by age group",
     height: STORY_CHART_HEIGHT,
+    showLegend: false,
     options: {
       responsive: true,
       maintainAspectRatio: false,
