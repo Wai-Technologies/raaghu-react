@@ -5,7 +5,7 @@ import { Box } from '@mui/material';
 import RdsCollapse, { type RdsCollapseProps } from './rds-collapse';
 import RdsTypography from '../../raaghu-elements/rds-typography/rds-typography';
 
-type CollapseStoryArgs = RdsCollapseProps & { showToggle?: boolean };
+type CollapseStoryArgs = RdsCollapseProps & { showToggle?: boolean; 'data-testid'?: string };
 
 const meta: Meta<CollapseStoryArgs> = {
   title: 'Elements/Collapse',
