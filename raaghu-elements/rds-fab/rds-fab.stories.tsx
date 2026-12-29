@@ -44,6 +44,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: {
     children: <Add />,
+    'aria-label': 'Add',
     className: 'rds-fab-default-dark-override',
   },
 };
@@ -52,6 +53,7 @@ export const Primary: Story = {
   args: {
     color: 'primary',
     children: <Add />,
+    'aria-label': 'Add',
   },
 };
 
@@ -59,6 +61,7 @@ export const Secondary: Story = {
   args: {
     color: 'secondary',
     children: <Favorite />,
+    'aria-label': 'Favorite',
   },
 };
 
@@ -67,6 +70,7 @@ export const Small: Story = {
     size: 'small',
     color: 'primary',
     children: <Add />,
+    'aria-label': 'Add',
   },
 };
 
@@ -75,6 +79,7 @@ export const Large: Story = {
     size: 'large',
     color: 'primary',
     children: <Add />,
+    'aria-label': 'Add',
     disabled: false
   },
 };
@@ -94,7 +99,7 @@ export const Extended: Story = {
           />
         );
       }
-      return <RdsFab {...args} startIcon={<Edit />} />;
+      return <RdsFab {...args} startIcon={<Edit />} aria-label="Edit" />;
   },
 };
 
@@ -103,6 +108,7 @@ export const Disabled: Story = {
     disabled: true,
     color: 'primary',
     children: <Add />,
+    'aria-label': 'Add',
   },
 };
 
@@ -110,6 +116,7 @@ export const Error: Story = {
   args: {
     color: 'error',
     children: <Add />,
+    'aria-label': 'Add',
   },
 };
 
@@ -117,5 +124,6 @@ export const Success: Story = {
   args: {
     color: 'success',
     children: <Add />,
+    'aria-label': 'Add',
   },
 };
