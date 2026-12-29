@@ -37,8 +37,9 @@
     }
     
     &--no-gutters {
-      padding-left: 0;
-      padding-right: 0;
+      // A small inset keeps content off the edges of the list surface.
+      padding-left: var(--rds-spacing-sm);
+      padding-right: var(--rds-spacing-sm);
     }
     
     &--expandable {
@@ -102,6 +103,10 @@
     flex-shrink: 0;
     min-width: var(--rds-size-36);
     margin-right: var(--rds-spacing-xs);
+
+    .rds-switch--row {
+      margin-right: var(--rds-spacing-sm);
+    }
   }
 
   .MuiListItemIcon-root {
@@ -142,6 +147,14 @@
     text-overflow: ellipsis;
   }
 
+  &__secondary-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
   &__action {
     margin-left: var(--rds-spacing-lg);
     display: flex;
@@ -173,7 +186,7 @@
       padding: var(--rds-spacing-xs) var(--rds-spacing-md);
       
       &--no-gutters {
-        padding: var(--rds-spacing-xs) 0;
+        padding: var(--rds-spacing-xs) var(--rds-spacing-sm);
       }
     }
     

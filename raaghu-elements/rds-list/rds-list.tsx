@@ -32,7 +32,7 @@ export interface RdsListProps extends Omit<ListProps, 'component'> {
   variant?: 'simple' | 'button' | 'icon' | 'avatar' | 'dense' | 'firebase';
   /** Vertical alignment of item content. */
   alignItems?: 'flex-start' | 'center';
-  /** Remove horizontal item padding. */
+  /** Reduce horizontal item padding. */
   disableGutters?: boolean;
   /** Render a divider between items. */
   dividers?: boolean;
