@@ -133,13 +133,13 @@ export const Small: Story = {
 
 export const Multiple: Story = {
   render: () => (
-    <RdsBox sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+    <RdsBox sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
       <RdsTag label="React" color="primary" />
       <RdsTag label="TypeScript" color="secondary" />
       <RdsTag label="Material-UI" color="success" />
       <RdsTag label="Removable Tag"  onDelete={() => {}} removable/>
       <RdsTag label="Vite" color="info" variant="outlined" />
-      <RdsTag label="ESLint" color="error" size="small" />
+      <RdsTag label="ESLint" color="error" />
     </RdsBox>
   ),
   parameters: {
