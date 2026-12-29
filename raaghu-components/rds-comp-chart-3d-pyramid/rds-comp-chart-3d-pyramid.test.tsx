@@ -5,7 +5,6 @@ import { axe } from 'jest-axe';
 import { renderToString } from 'react-dom/server';
 import { Canvas } from '@react-three/fiber';
 import RdsComp3DPyramidChart, { type RdsComp3DPyramidProps } from './rds-comp-chart-3d-pyramid';
-import { chartPaletteTokens } from '../../raaghu-react-themes/tokens/design-tokens';
 import { pyramid3dTokens } from '../../raaghu-react-themes/tokens/pyramid3d-tokens';
 
 jest.mock('./rds-comp-chart-3d-pyramid.scss', () => ({}));
@@ -279,8 +278,8 @@ describe('RdsComp3DPyramidChart', () => {
     it('falls back to the series palette when no colours are given', () => {
       renderPyramid({ data: { labels: ['A', 'B'], datasets: [{ data: [1, 2] }] } });
       const colors = lastMeshes().map(meshColor);
-      expect(colors[0]).toBe(chartPaletteTokens.series[1]);
-      expect(colors[1]).toBe(chartPaletteTokens.series[2]);
+      expect(colors[0]).toBe('#FF6384');
+      expect(colors[1]).toBe('#36A2EB');
     });
 
     it('resolves var() slice colours from the document tokens', () => {
@@ -304,10 +303,7 @@ describe('RdsComp3DPyramidChart', () => {
           ],
         },
       });
-      expect(lastMeshes().map(meshColor)).toEqual([
-        chartPaletteTokens.series[2],
-        chartPaletteTokens.series[6],
-      ]);
+      expect(lastMeshes().map(meshColor)).toEqual(['#36A2EB', '#9966FF']);
     });
 
     it('draws a single value as a whole cone', () => {

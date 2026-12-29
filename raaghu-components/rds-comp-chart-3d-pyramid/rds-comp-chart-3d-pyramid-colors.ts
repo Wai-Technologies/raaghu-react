@@ -1,126 +1,54 @@
-import { useSyncExternalStore } from "react";
-import { chartPaletteTokens } from "../../raaghu-react-themes/tokens/design-tokens";
-import { CHART_SERIES_VARS, getCSSVar, useChartThemeMode } from "../chart-shared/chart-utils";
+import { useLayoutEffect, useState } from "react";
+import { chart3dColors } from "../chart-3d-shared/chart-3d-utils";
+import { useChartThemeMode } from "../chart-shared/chart-utils";
 
-const CHART_SERIES_VAR = /^--rds-chart-series-(\d+)$/;
-const VAR_COLOR_REF = /^\s*var\(\s*(--[\w-]+)\s*(?:,\s*([^)]*))?\s*\)\s*$/;
-const VAR_COLOR_IN_STRING = /var\(\s*(--[\w-]+)/;
+const SERIES_FALLBACK_HEX =
+  "FF638436A2EBFFCE564BC0C0FF9F409966FF28A74517A2B8FFC107FD7E146F42C1DC3545";
+const SERIES_VAR = "var(--rds-chart-series-";
 
-function seriesColorFromVarName(varName: string): string {
-  const match = CHART_SERIES_VAR.exec(varName);
-  if (!match) return "";
-  const index = Number(match[1]) as keyof typeof chartPaletteTokens.series;
-  return chartPaletteTokens.series[index] ?? "";
+function chartSeriesFallbackColor(seriesNumber: number): string {
+  const index = ((seriesNumber - 1) % 12 + 12) % 12;
+  return `#${SERIES_FALLBACK_HEX.slice(index * 6, index * 6 + 6)}`;
 }
 
-function opaqueSeriesColor(paletteIndex: number): string {
-  const seriesNumber = (paletteIndex % 12) + 1;
-  const key = seriesNumber as keyof typeof chartPaletteTokens.series;
-  return chartPaletteTokens.series[key] ?? chartPaletteTokens.series[1];
-}
-
-function pyramidSeriesVarRef(dataIndex: number): string {
-  return `var(--rds-chart-series-${(dataIndex % 12) + 1})`;
-}
-
-function ensureOpaqueColor(color: string, paletteIndex: number): string {
-  const trimmed = color.trim();
+function meshOpaqueColor(resolved: string, customSlot: string | undefined, paletteIndex: number): string {
+  const trimmed = resolved.trim();
   if (trimmed && !trimmed.startsWith("var(")) return trimmed;
-  return opaqueSeriesColor(paletteIndex);
+  const fromCustom = customSlot?.trim();
+  if (fromCustom?.startsWith(SERIES_VAR)) {
+    const n = Number(fromCustom.slice(SERIES_VAR.length, fromCustom.indexOf(")")));
+    if (n) return chartSeriesFallbackColor(n);
+  }
+  return chartSeriesFallbackColor((paletteIndex % 12) + 1);
 }
 
-/** @internal Exported for unit tests in this component folder only. */
-export function resolvePyramidCssColor(value: string): string {
-  const trimmed = value.trim();
-  const match = VAR_COLOR_REF.exec(trimmed);
-  if (!match) return trimmed;
-  const varName = match[1];
-  const cssFallback = match[2]?.trim() ?? "";
-  const resolved = getCSSVar(varName, cssFallback);
-  if (resolved && !resolved.startsWith("var(")) return resolved;
-  const seriesFallback = seriesColorFromVarName(varName);
-  if (seriesFallback) return seriesFallback;
-  return cssFallback && !cssFallback.startsWith("var(") ? cssFallback : "";
-}
-
-function pyramidSeriesPalette(): string[] {
-  return CHART_SERIES_VARS.map((v) => {
-    const match = v.match(/var\((--[\w-]+)\)/);
-    if (!match) return v;
-    const varName = match[1];
-    return getCSSVar(varName, seriesColorFromVarName(varName) || v);
-  });
-}
-
-/** @internal Exported for unit tests in this component folder only. */
-export function pyramidSliceColors(count: number, custom: string[] | undefined): string[] {
-  const palette = pyramidSeriesPalette();
-  return Array.from({ length: count }, (_, index) => {
-    const color = custom?.[index];
-    const raw = color ? resolvePyramidCssColor(color) : palette[index % palette.length];
-    return ensureOpaqueColor(raw, index);
-  });
-}
-
-function seriesTokenSnapshot(): string {
-  return getCSSVar("--rds-chart-series-1", seriesColorFromVarName("--rds-chart-series-1"));
-}
-
-function subscribeSeriesTokens(onStoreChange: () => void): () => void {
-  if (typeof window === "undefined") return () => {};
-
-  let rafId = 0;
-  const notify = () => {
-    cancelAnimationFrame(rafId);
-    rafId = requestAnimationFrame(() => onStoreChange());
-  };
-
-  const observer = new MutationObserver(notify);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-theme", "class", "style"],
-  });
-
-  notify();
-
-  return () => {
-    cancelAnimationFrame(rafId);
-    observer.disconnect();
-  };
-}
-
-function usePyramidSeriesTokenSnapshot(): string {
-  return useSyncExternalStore(subscribeSeriesTokens, seriesTokenSnapshot, () => "");
+function pyramidSliceColors(count: number, custom: string[] | undefined): string[] {
+  return chart3dColors(count, custom).map((color, index) =>
+    meshOpaqueColor(color, custom?.[index], index),
+  );
 }
 
 /** Re-reads slice colours when theme mode or injected `--rds-chart-series-*` tokens change. */
-export function usePyramid3dColors(count: number, custom: string[] | undefined): string[] {
-  const themeMode = useChartThemeMode();
-  const seriesTokenSnapshot = usePyramidSeriesTokenSnapshot();
-  void themeMode;
-  void seriesTokenSnapshot;
+export function usePyramid3dColors(
+  count: number,
+  backgroundColor?: string | string[] | undefined,
+): string[] {
+  useChartThemeMode();
+  const [, setRevision] = useState(0);
+  useLayoutEffect(() => {
+    const notify = () => setRevision((r) => r + 1);
+    const observer = new MutationObserver(notify);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme", "style"],
+    });
+    notify();
+    return () => observer.disconnect();
+  }, []);
+  const custom = Array.isArray(backgroundColor)
+    ? backgroundColor
+    : typeof backgroundColor === "string"
+      ? Array.from({ length: count }, () => backgroundColor)
+      : undefined;
   return pyramidSliceColors(count, custom);
-}
-
-export function pyramidSwatchColor(
-  dataIndex: number,
-  custom: string[] | undefined,
-  resolvedMeshColor: string,
-): string {
-  const customColor = custom?.[dataIndex]?.trim();
-  if (customColor && VAR_COLOR_IN_STRING.test(customColor)) return customColor;
-  if (resolvedMeshColor && !resolvedMeshColor.startsWith("var(")) return resolvedMeshColor;
-  return pyramidSeriesVarRef(dataIndex);
-}
-
-export function normalizePyramidBackgroundColors(
-  backgroundColor: string | string[] | undefined,
-  sliceCount: number,
-): string[] | undefined {
-  if (backgroundColor === undefined) return undefined;
-  if (Array.isArray(backgroundColor)) return backgroundColor;
-  if (typeof backgroundColor === "string") {
-    return Array.from({ length: sliceCount }, () => backgroundColor);
-  }
-  return undefined;
 }

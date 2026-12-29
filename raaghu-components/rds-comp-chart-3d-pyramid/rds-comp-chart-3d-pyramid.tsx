@@ -23,11 +23,7 @@ import { easeOutCubic } from "../chart-3d-shared/chart-3d-easing";
 import { placeChart3DTooltip } from "../chart-3d-shared/chart-3d-tooltip-placement";
 import { prefersReducedMotion, toCssSize } from "../chart-3d-shared/chart-3d-utils";
 import { useChartThemeMode } from "../chart-shared/chart-utils";
-import {
-  normalizePyramidBackgroundColors,
-  pyramidSwatchColor,
-  usePyramid3dColors,
-} from "./rds-comp-chart-3d-pyramid-colors";
+import { usePyramid3dColors } from "./rds-comp-chart-3d-pyramid-colors";
 import { pyramid3dTokens } from "../../raaghu-react-themes/tokens/pyramid3d-tokens";
 import "./rds-comp-chart-3d-pyramid.scss";
 
@@ -643,10 +639,14 @@ const RdsComp3DPyramidChart = ({
     [values],
   );
   const valueCount = values?.length ?? 0;
-  const customColors = normalizePyramidBackgroundColors(dataset?.backgroundColor, valueCount);
-  const colors = usePyramid3dColors(valueCount, customColors);
-  const swatchColor = (dataIndex: number) =>
-    pyramidSwatchColor(dataIndex, customColors, colors[dataIndex] ?? "");
+  const colors = usePyramid3dColors(valueCount, dataset?.backgroundColor);
+  const swatchColor = (dataIndex: number) => {
+    const bg = dataset?.backgroundColor;
+    const custom = (Array.isArray(bg) ? bg[dataIndex] : typeof bg === "string" ? bg : undefined)?.trim();
+    if (custom?.startsWith("var(--rds-chart-series-")) return custom;
+    const mesh = colors[dataIndex];
+    return mesh && !mesh.startsWith("var(") ? mesh : `var(--rds-chart-series-${(dataIndex % 12) + 1})`;
+  };
   const nameOf = (index: number) => labels?.[index] ?? `Slice ${index + 1}`;
   const labelTexts = slices.map((slice) => `${nameOf(slice.index)} (${formatValue(slice.value)})`);
   const lightIntensity = themeMode === "dark" ? LIGHT_AMBIENT_DARK : LIGHT_AMBIENT;
