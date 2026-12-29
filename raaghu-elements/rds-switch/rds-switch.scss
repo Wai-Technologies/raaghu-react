@@ -67,6 +67,8 @@
 .rds-switch--style4.MuiFormControlLabel-root,
 .rds-switch--style5.MuiFormControlLabel-root {
   align-items: center;
+  margin-left: 0;
+  gap: var(--rds-spacing-sm);
 }
 
 .rds-switch--style1 .MuiFormControlLabel-label,
