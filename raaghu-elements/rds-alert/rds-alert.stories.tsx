@@ -16,6 +16,7 @@ const meta: Meta<typeof RdsAlert> = {
       exclude: [
         'component', 'slots', 'slotProps', 'variant',
         'type', 'changeIconName', 'content', 'actions',
+        'onLinkClick', 'onSecondaryClick', 'onPrimaryClick',
       ],
     },
   },
@@ -113,6 +114,8 @@ const baseArgs = {
   showLink: true,
   showSecondary: true,
   showPrimary: true,
+  size: 'medium',
+  variantStyle: 'style1',
 } satisfies Partial<RdsAlertProps>;
 
 export const Default: Story = {

@@ -82,7 +82,8 @@
       }
 
       &.selected:not(:disabled) {
-        border-color: var(--rds-primary-main);
+        border-color: var(--rds-time-picker-accent);
+        background-color: color-mix(in srgb, var(--rds-time-picker-accent) 12%, var(--rds-background-paper));
       }
 
       &:disabled {

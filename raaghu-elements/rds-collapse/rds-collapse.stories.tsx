@@ -59,10 +59,10 @@ export const Default: Story = {
     expanded: false,
     children: (
       <Box className="rds-collapse__story-box">
-        <RdsTypography variant="body1" paragraph>
+        <RdsTypography variant="body1" component="div" paragraph>
           This is the content that can be collapsed and expanded.
         </RdsTypography>
-        <RdsTypography variant="body2" color="text.secondary">
+        <RdsTypography variant="body2" component="div" color="text.secondary">
           You can put any content here including text, images, forms, or other components.
         </RdsTypography>
       </Box>
@@ -82,10 +82,10 @@ export const Expanded: Story = {
     expanded: true,
     children: (
       <Box className="rds-collapse__story-box rds-collapse__story-box--primary" sx={{ p: 2, borderRadius: 1 }}>
-        <RdsTypography variant="body1" paragraph>
+        <RdsTypography variant="body1" component="div" paragraph>
           This collapse component starts in an expanded state.
         </RdsTypography>
-        <RdsTypography variant="body2">
+        <RdsTypography variant="body2" component="div">
           Click the arrow button to collapse this content.
         </RdsTypography>
       </Box>
@@ -99,10 +99,10 @@ export const NoTitle: Story = {
     hideToggle: false,
     children: (
       <Box className="rds-collapse__story-box rds-collapse__story-box--secondary" sx={{ p: 2, borderRadius: 1 }}>
-        <RdsTypography variant="h6" gutterBottom>
+        <RdsTypography variant="h6" component="div" gutterBottom>
           Content without title
         </RdsTypography>
-        <RdsTypography variant="body2">
+        <RdsTypography variant="body2" component="div">
           This collapse component has no title, just a toggle button.
         </RdsTypography>
       </Box>
@@ -117,7 +117,7 @@ export const NoToggleButton: Story = {
     hideToggle: true,
     children: (
       <Box className="rds-collapse__story-box rds-collapse__story-box--success" sx={{ p: 2, borderRadius: 1 }}>
-        <RdsTypography variant="body1">
+        <RdsTypography variant="body1" component="div">
           This collapse component has no toggle button and is controlled externally.
         </RdsTypography>
       </Box>
@@ -131,16 +131,16 @@ export const LongContent: Story = {
     expanded: false,
     children: (
   <Box className="rds-collapse__story-box rds-collapse__story-box--warning">
-        <RdsTypography variant="h6" gutterBottom>
+        <RdsTypography variant="h6" component="div" gutterBottom>
           Lorem Ipsum
         </RdsTypography>
-        <RdsTypography variant="body2" paragraph>
+        <RdsTypography variant="body2" component="div" paragraph>
           Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
         </RdsTypography>
-        <RdsTypography variant="body2" paragraph>
+        <RdsTypography variant="body2" component="div" paragraph>
           Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
         </RdsTypography>
-        <RdsTypography variant="body2">
+        <RdsTypography variant="body2" component="div">
           Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
         </RdsTypography>
       </Box>

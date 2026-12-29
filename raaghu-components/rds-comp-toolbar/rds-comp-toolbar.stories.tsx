@@ -1,4 +1,4 @@
-import { expect } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 import { Meta, StoryObj } from "@storybook/react-vite";
 import RdsCompToolbar, { ToolbarLayout, ToolbarType } from "./rds-comp-toolbar";
 
@@ -69,6 +69,12 @@ const meta: Meta<typeof RdsCompToolbar> = {
         className: { table: { disable: true } },
         'data-testid': { table: { disable: true } },
         ref: { table: { disable: true } },
+        variant: {
+            control: false,
+            table: { disable: true },
+        },
+        preset: { control: false, table: { disable: true } },
+        isDisabled: { control: false, table: { disable: true } },
         type: {
             control: {
                 type: 'select',
@@ -83,6 +89,7 @@ const meta: Meta<typeof RdsCompToolbar> = {
             },
             options: Object.values(ToolbarType),
             description: 'Preset of buttons shown in the toolbar',
+            description: 'Type/variant of the toolbar (sets the buttons in both layouts)',
             table: {
                 type: { summary: 'ToolbarType' },
                 defaultValue: { summary: 'ToolbarType.FullFeatured' },
@@ -93,6 +100,18 @@ const meta: Meta<typeof RdsCompToolbar> = {
             description: 'Disables every toolbar button',
         },
         sx: { table: { disable: true } },
+        defaultValue: { control: false, table: { disable: true } },
+        items: { control: false, table: { disable: true } },
+        value: { control: false, table: { disable: true } },
+        onChange: { control: false, table: { disable: true } },
+        onAction: { control: false, table: { disable: true } },
+        onOptionSelect: { control: false, table: { disable: true } },
+        className: { control: false, table: { disable: true } },
+        sx: { control: false, table: { disable: true } },
+        'data-testid': { control: false, table: { disable: true } },
+        ref: { control: false, table: { disable: true } },
+        id: { control: false, table: { disable: true } },
+        style: { control: false, table: { disable: true } },
     },
     tags: ['autodocs', 'stable'],
 } satisfies Meta<typeof RdsCompToolbar>;
@@ -105,6 +124,9 @@ export const Default: Story = {
         layout: ToolbarLayout.Primary,
         type: ToolbarType.FullFeatured,
         disabled: false,
+        onChange: fn(),
+        onAction: fn(),
+        onOptionSelect: fn(),
     },
     play: async ({ canvasElement }) => {
         const buttons = canvasElement.querySelectorAll('button');
