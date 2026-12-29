@@ -11,8 +11,9 @@ const meta: Meta<typeof RdsCollapse> = {
   parameters: {
         status: { type: 'stable' },
     layout: 'centered',
-    // All stories: hide from Controls panel only.
-    controls: { exclude: ['timeout', 'onToggle', 'data-testid', 'children'] },
+    // All stories: hide from Controls panel only. 'expanded' would override 'defaultExpanded',
+    // and 'children' is JSX that can't be edited as an object.
+    controls: { exclude: ['timeout', 'onToggle', 'data-testid', 'expanded', 'children', 'hideToggle'] },
     // Docs uses ArgTypes so onToggle still appears in Docs (no table.disable).
     docs: {
       page: () => (
