@@ -331,6 +331,30 @@ describe('RdsCompAiFabMenu', () => {
     });
   });
 
+  describe('Dropdown size', () => {
+    it.each([
+      ['small', 'var(--rds-size-20)'],
+      ['medium', 'var(--rds-size-lg)'],
+      ['large', 'var(--rds-size-28)'],
+    ] as const)('%s sizes the dropdown and item icons', (size, iconSize) => {
+      const { container } = render(<RdsCompAiFabMenu {...defaultProps} size={size} />);
+      expect(container.querySelector('.rds-fab-menu__dropdown')).toHaveClass(`rds-fab-menu__dropdown--${size}`);
+      expect(screen.getByTestId('icon-refresh')).toHaveAttribute('data-height', iconSize);
+      expect(screen.getByTestId('icon-refresh')).toHaveAttribute('data-width', iconSize);
+    });
+
+    it('uses medium item icons without a size', () => {
+      render(<RdsCompAiFabMenu {...defaultProps} />);
+      expect(screen.getByTestId('icon-refresh')).toHaveAttribute('data-height', 'var(--rds-size-lg)');
+    });
+
+    it('keeps a custom item icon size', () => {
+      const items = [{ key: 'a', label: 'A', icon: 'refresh', iconWidth: '30px', iconHeight: '30px' }];
+      render(<RdsCompAiFabMenu items={items} size="large" />);
+      expect(screen.getByTestId('icon-refresh')).toHaveAttribute('data-height', '30px');
+    });
+  });
+
   describe('Background Type', () => {
     it('renders with circular background by default', () => {
       const { container } = render(
