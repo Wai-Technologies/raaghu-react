@@ -280,7 +280,7 @@
     &--small {
       min-width: var(--rds-ai-fab-menu-dim-1);
 
-      .rds-fab-menu__item {
+      .rds-fab-menu__item:not(.rds-fab-menu__item--compact) {
         padding: var(--rds-spacing-xs) var(--rds-spacing-sm);
       }
 
@@ -292,7 +292,7 @@
     &--large {
       min-width: var(--rds-ai-fab-menu-dim-3);
 
-      .rds-fab-menu__item {
+      .rds-fab-menu__item:not(.rds-fab-menu__item--compact) {
         padding: var(--rds-spacing-md) var(--rds-spacing-lg);
       }
 
