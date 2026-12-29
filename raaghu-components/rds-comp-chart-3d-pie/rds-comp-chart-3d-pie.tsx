@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useId,
   useMemo,
@@ -163,6 +164,12 @@ function PieIntro({
       onSettled?.();
     }
   }, [animate, onSettled]);
+
+  useEffect(() => {
+    if (settledNotified.current) {
+      onSettled?.();
+    }
+  }, [onSettled]);
   useFrame((state, delta) => {
     const group = target.current;
     if (!group) return;
@@ -604,7 +611,8 @@ const RdsComp3DPieChart = ({
   const handleCanvasStore = useCanvasResizeSync(areaRef, `${height}|${width}|${size}|${className}`);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [animate] = useState(() => !prefersReducedMotion());
-  const [pieIntroSettled, setPieIntroSettled] = useState(!animate);
+  const [introComplete, setIntroComplete] = useState(!animate);
+  const handleIntroSettled = useCallback(() => setIntroComplete(true), []);
 
   const dataset = data.datasets[0];
   const values = dataset?.data;
@@ -713,11 +721,7 @@ const RdsComp3DPieChart = ({
                 ))}
               </group>
             </group>
-            <PieIntro
-              target={tiltedRef}
-              animate={animate}
-              onSettled={sliceLabels ? () => setPieIntroSettled(true) : undefined}
-            />
+            <PieIntro target={tiltedRef} animate={animate} onSettled={handleIntroSettled} />
             {sliceLabels ? (
               <SliceLabelsProjector
                 overlayRef={labelsRef}
@@ -726,7 +730,7 @@ const RdsComp3DPieChart = ({
                 slices={slices}
                 labels={labels}
                 depth={depth}
-                introSettled={pieIntroSettled}
+                introSettled={introComplete}
               />
             ) : null}
             <SliceTooltipAnchor
