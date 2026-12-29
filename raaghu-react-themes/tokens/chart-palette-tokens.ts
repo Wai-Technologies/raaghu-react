@@ -1,7 +1,9 @@
 /**
- * Shared chart series + chrome palette.
+ * Shared chart series + chrome palette. Re-exported from design-tokens.ts.
+ * Lives outside design-tokens.ts on purpose: importing design-tokens pulls the full
+ * token module into charts-3d (see pie3d-tokens.ts).
+ *
  * Emitted as --rds-chart-series-* / --rds-chart-axis / --rds-chart-muted.
- * Prefer these over per-file hex in chart components and *.figma.tsx demos.
  */
 export const chartPaletteTokens = {
   dataset: {
