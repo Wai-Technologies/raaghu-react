@@ -100,7 +100,7 @@ export interface RdsCompDoughnut3DProps
   title?: string;
   /** Visible chart subtitle under the title. */
   subtitle?: string;
-  /** Text shown in the centre of the doughnut hole. */
+  /** Text shown in the centre of the doughnut hole. Truncated with an ellipsis when wider than the hole. */
   centerText?: string;
   /**
    * 3D tilt angle in degrees.
