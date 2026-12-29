@@ -58,6 +58,7 @@ const RdsCollapse = ({
   const currentExpanded = isControlled ? expanded : internalExpanded;
   const contentOpen = inProp ?? currentExpanded;
   const hasTitle = typeof title === 'string' && title !== '';
+  const hasHeader = hasTitle || showToggle;
 
   const handleToggle = () => {
     const newExpanded = !currentExpanded;
@@ -67,14 +68,14 @@ const RdsCollapse = ({
 
   return (
     <Box className={clsx('rds-collapse', className)} data-testid={dataTestId}>
-      {(hasTitle || showToggle) && (
+      {hasHeader && (
         <Box
           sx={{
             display: 'flex',
             alignItems: 'center',
-            gap: 1,
+            gap: 'var(--rds-spacing-sm)',
             cursor: showToggle ? 'pointer' : 'default',
-            py: 1,
+            py: 'var(--rds-spacing-sm)',
           }}
           onClick={showToggle ? handleToggle : undefined}
         >
@@ -102,7 +103,7 @@ const RdsCollapse = ({
         </Box>
       )}
       <MuiCollapse {...props} in={contentOpen} id={contentId}>
-        <Box sx={{ pt: hasTitle ? 1 : 0 }}>
+        <Box sx={{ pt: hasHeader ? 'var(--rds-spacing-sm)' : 0 }}>
           {children}
         </Box>
       </MuiCollapse>

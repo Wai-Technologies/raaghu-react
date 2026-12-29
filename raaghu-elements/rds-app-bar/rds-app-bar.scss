@@ -383,7 +383,6 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
 
 .rds-header--primary {
   &.rds-header {
-    --rds-color-on-primary: var(--rds-color-on-surface);
     background: var(--rds-color-primary);
     color: var(--rds-color-on-primary);
 
@@ -391,6 +390,8 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
     .rds-header__actions,
     .rds-header__logo,
     .rds-header__center-content,
+    .rds-header__menu-button,
+    .rds-header__menu-button .MuiSvgIcon-root,
     .rds-avatar__name,
     #avatarname,
     .rds-avatar__designation,
@@ -900,7 +901,8 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
       border-radius: var(--rds-border-radius-sm);
       min-width: auto;
 
-      &.MuiButton-textPrimary {
+      &.MuiButton-textPrimary,
+      &.rds-header__sub-tab--active {
         background-color: var(--rds-color-primary);
         color: var(--rds-color-white);
         
@@ -910,6 +912,20 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
 
         .MuiSvgIcon-root, .MuiButton-startIcon {
           color: var(--rds-color-white);
+        }
+      }
+
+      &.MuiButton-textInherit {
+        background-color: transparent;
+
+        &:hover,
+        &:focus {
+          background-color: transparent;
+        }
+
+        &:focus-visible {
+          outline: var(--rds-border-width-thin) solid var(--rds-color-primary);
+          outline-offset: var(--rds-spacing-xxs);
         }
       }
 
@@ -936,7 +952,7 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
     }
 
     &__sub-tabs {
-      justify-content: flex-start;
+      justify-content: center;
       width: 100%;
       overflow: visible;
       flex-wrap: wrap;

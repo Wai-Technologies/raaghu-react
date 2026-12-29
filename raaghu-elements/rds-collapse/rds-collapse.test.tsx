@@ -80,6 +80,36 @@ describe('RdsCollapse', () => {
     });
   });
 
+  describe('Spacing', () => {
+    const contentBox = (container: HTMLElement) =>
+      container.querySelector('.MuiCollapse-wrapperInner > .MuiBox-root');
+
+    it('uses the spacing token for the header gap and padding', () => {
+      renderWithTheme(<RdsCollapse {...defaultProps} />);
+      expect(screen.getByRole('button').parentElement).toHaveStyle({
+        gap: 'var(--rds-spacing-sm)',
+        paddingTop: 'var(--rds-spacing-sm)',
+        paddingBottom: 'var(--rds-spacing-sm)',
+      });
+    });
+
+    it('adds top padding to the content when a header is shown, even without a title', () => {
+      const { container, rerender } = renderWithTheme(<RdsCollapse {...defaultProps} />);
+      expect(contentBox(container)).toHaveStyle({ paddingTop: 'var(--rds-spacing-sm)' });
+
+      rerender(wrap(<RdsCollapse>{'Content'}</RdsCollapse>));
+      expect(contentBox(container)).toHaveStyle({ paddingTop: 'var(--rds-spacing-sm)' });
+
+      rerender(wrap(<RdsCollapse title="Test Collapse" hideToggle>{'Content'}</RdsCollapse>));
+      expect(contentBox(container)).toHaveStyle({ paddingTop: 'var(--rds-spacing-sm)' });
+    });
+
+    it('adds no top padding to the content when there is no header', () => {
+      const { container } = renderWithTheme(<RdsCollapse hideToggle>{'Content'}</RdsCollapse>);
+      expect(contentBox(container)).toHaveStyle({ paddingTop: '0px' });
+    });
+  });
+
   describe('Collapse Behavior', () => {
     it('should be collapsed by default', () => {
       const { container } = renderWithTheme(<RdsCollapse {...defaultProps} />);

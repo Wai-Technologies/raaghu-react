@@ -2,8 +2,9 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import RdsList from './rds-list';
-import { Avatar, Switch, Paper } from '@mui/material';
+import { Avatar, Paper } from '@mui/material';
 import RdsCheckbox from '../rds-checkbox/rds-checkbox';
+import RdsSwitch from '../rds-switch/rds-switch';
 import HomeIcon from '@mui/icons-material/Home';
 import PersonIcon from '@mui/icons-material/Person';
 import SettingsIcon from '@mui/icons-material/Settings';
@@ -74,7 +75,7 @@ const meta: Meta<typeof RdsList> = {
     },
     disableGutters: {
       control: { type: 'boolean' },
-      description: 'Remove horizontal padding from list items',
+      description: 'Reduce horizontal padding of list items',
     },
     variant: {
       control: { type: 'select' },
@@ -509,6 +510,8 @@ export const WithCheckbox: Story = {
           status="indeterminate"
           checked={checked.includes(3)}
           variant="square"
+          showText={false}
+          label={item.primary}
         />
       } : item
     );
@@ -535,9 +538,9 @@ export const WithSwitch: Story = {
   args: {
     dividers: true,
     items: [
-      { id: 1, primary: 'Settings', icon: <Switch edge="end" /> },
-      { id: 2, primary: 'Wi-Fi', icon: <Switch edge="end" /> },
-      { id: 3, primary: 'Bluetooth', icon: <Switch edge="end" /> },
+      { id: 1, primary: 'Settings', icon: <RdsSwitch aria-label="Settings" /> },
+      { id: 2, primary: 'Wi-Fi', icon: <RdsSwitch aria-label="Wi-Fi" /> },
+      { id: 3, primary: 'Bluetooth', icon: <RdsSwitch aria-label="Bluetooth" /> },
     ]
   }
 };
