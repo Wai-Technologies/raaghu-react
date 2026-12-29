@@ -61,6 +61,8 @@ export const Default: Story = {
             const html = (args.onChange as ReturnType<typeof fn>).mock.calls.at(-1)?.[0] as string;
             expect(html).toMatch(/Hello React 19/i);
         });
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Bold' }));
     },
 } satisfies Story;
 Default.parameters = { controls: { include: ['state', 'showTitle', 'label', 'required', 'rows', 'resizable', 'placeholder'] } };

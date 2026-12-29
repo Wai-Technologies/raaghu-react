@@ -54,8 +54,8 @@ const meta: Meta = {
       description: "Disables the time picker",
     },
     localeText: {
-      control: "object",
-      description: "Overrides for the visible texts (`now`, `cancel`, `clear`, `setTime`, `placeholder`).",
+      control: false,
+      table: { disable: true },
     },
   },
 } satisfies Meta<typeof RdsCompTimePicker>;
@@ -69,13 +69,6 @@ export const Default: Story = {
     variant: "default",
     selected: false,
     disabled: false,
-    localeText: {
-      now: "NOW",
-      cancel: "Cancel",
-      clear: "Clear",
-      setTime: "Set Time",
-      placeholder: "12:00 AM",
-    },
     onChange: fn(),
     onOpen: fn(),
     onClose: fn(),
