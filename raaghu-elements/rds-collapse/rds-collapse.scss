@@ -13,6 +13,7 @@
 }
 
 .rds-collapse__story-box {
+  padding: var(--rds-spacing-md);
   border-radius: var(--rds-border-radius-sm);
   background-color: var(--rds-background-surface);
   color: var(--rds-collapse-story-box-text);

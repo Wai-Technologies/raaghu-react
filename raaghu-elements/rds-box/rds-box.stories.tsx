@@ -81,48 +81,41 @@ export const WithMargin: Story = {
   }
 };
 
+const flexButtonVariants = ['filled', 'outlined', 'transparent'] as const;
+
+const splitItems = (children: unknown) =>
+  String(children ?? '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+
 export const FlexContainer: Story = {
   args: {
-    children: [
-  <RdsButton
-  key="1"
-  color="primary"
-  layout="text-only"
-  shape="rectangle"
-  size="medium"
-  variant="filled"
-  textCase="capitalize"
-  >
-    Button 1
-  </RdsButton>,
- <RdsButton
-  key="2"
-  color="primary"
-  layout="text-only"
-  shape="rectangle"
-  size="medium"
-  variant="outlined"
-  textCase="capitalize"
- >
-   Button 2
- </RdsButton>,
- <RdsButton
-  key="3"
-  color="primary"
-  layout="text-only"
-  shape="rectangle"
-  size="medium"
-  variant="transparent"
-  textCase="capitalize"
- >
-   Button 3
- </RdsButton>
-    ],
+    children: 'Button 1, Button 2, Button 3',
   },
-    argTypes: {
-    children: { control: false },
+  argTypes: {
+    children: {
+      control: { type: 'text' },
+      description: 'Comma-separated button labels, one button per entry',
+    },
   },
-  render: (args) => <RdsBox {...args} className="rds-box--flex-container" />,
+  render: ({ children, ...args }) => (
+    <RdsBox {...args} className="rds-box--flex-container">
+      {splitItems(children).map((label, index) => (
+        <RdsButton
+          key={`${label}-${index}`}
+          color="primary"
+          layout="text-only"
+          shape="rectangle"
+          size="medium"
+          variant={flexButtonVariants[index % flexButtonVariants.length]}
+          textCase="capitalize"
+        >
+          {label}
+        </RdsButton>
+      ))}
+    </RdsBox>
+  ),
   parameters: {
     docs: {
       source: {
@@ -162,19 +155,21 @@ export const FlexContainer: Story = {
 
 export const GridContainer: Story = {
   args: {
-    children: (
-      <>
-        <Typography>Item 1</Typography>
-        <Typography>Item 2</Typography>
-        <Typography>Item 3</Typography>
-        <Typography>Item 4</Typography>
-      </>
-    ),
+    children: 'Item 1, Item 2, Item 3, Item 4',
   },
-    argTypes: {
-    children: { control: false },
+  argTypes: {
+    children: {
+      control: { type: 'text' },
+      description: 'Comma-separated item labels, one grid item per entry',
+    },
   },
-  render: (args) => <RdsBox {...args} className="rds-box--grid-container" />,
+  render: ({ children, ...args }) => (
+    <RdsBox {...args} className="rds-box--grid-container">
+      {splitItems(children).map((label, index) => (
+        <Typography key={`${label}-${index}`}>{label}</Typography>
+      ))}
+    </RdsBox>
+  ),
   parameters: {
     docs: {
       source: {
