@@ -91,6 +91,10 @@
     color: var(--rds-grey-300, var(--rds-spinner-light-color));
   }
 
+  .text-white {
+    color: var(--rds-color-white);
+  }
+
   .text-dark {
     color: var(--rds-grey-900, var(--rds-spinner-dark-color));
   }

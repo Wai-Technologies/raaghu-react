@@ -40,6 +40,10 @@
 
 [data-theme=dark]
 { 
+  .rds-collapse__story-box:not([class*='rds-collapse__story-box--']) {
+    background-color: color-mix(in srgb, var(--rds-color-white) 92%, var(--rds-color-black));
+    * { color: color-mix(in srgb, var(--rds-color-black) 87%, transparent); }
+  }
   .rds-collapse__story-box--warning {
     * { color: color-mix(in srgb, var(--rds-color-black) 87%, transparent); }
   }

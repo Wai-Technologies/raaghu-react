@@ -38,10 +38,12 @@ export const rdsAppBarSx: AppBarSx[] = [
     },
 
     '&.rds-header--primary': {
-      '--rds-color-on-primary': 'var(--rds-color-on-surface)',
       backgroundColor: 'var(--rds-color-primary)',
       color: 'var(--rds-color-on-primary)',
       [contrastTextTargets]: {
+        color: 'var(--rds-color-on-primary)',
+      },
+      '.rds-header__menu-button, .rds-header__menu-button .MuiSvgIcon-root': {
         color: 'var(--rds-color-on-primary)',
       },
       [inActionSlots('.MuiButton-root', '.MuiButton-text', '.MuiIconButton-root')]: {
@@ -63,6 +65,13 @@ export const rdsAppBarSx: AppBarSx[] = [
       },
       '.rds-header__search': {
         color: 'var(--rds-color-on-primary)',
+        '& input, & .MuiInputBase-input': {
+          color: 'var(--rds-color-on-primary)',
+          '&::placeholder': {
+            color: 'var(--rds-color-on-primary)',
+            opacity: 0.75,
+          },
+        },
       },
       '.rds-header__search-clear': {
         color: 'var(--rds-color-on-primary)',
@@ -635,14 +644,23 @@ export const rdsAppBarSx: AppBarSx[] = [
         paddingLeft: 'var(--rds-spacing-compact)',
         paddingRight: 'var(--rds-spacing-compact)',
       },
+      '.rds-header__sub-tabs': {
+        flexWrap: 'nowrap',
+        justifyContent: 'space-between',
+        overflowX: 'visible',
+        width: '100%',
+        gap: 0,
+      },
       '.rds-header__sub-tabs .MuiButton-root': {
-        padding: 'var(--rds-spacing-compact)',
-        minWidth: 'var(--rds-size-36)',
+        flex: '1 1 0',
+        justifyContent: 'center',
+        minWidth: 0,
         width: 'auto',
-        overflow: 'visible',
-        gap: 'var(--rds-spacing-xs)',
+        padding: 'var(--rds-spacing-compact)',
+        fontSize: 0,
+        lineHeight: 0,
         '& .MuiButton-startIcon': { marginRight: 0 },
-        '& .MuiButton-label, & > span:not(.MuiButton-startIcon)': { display: 'none' },
+        '& .MuiSvgIcon-root': { fontSize: 'var(--rds-font-size-lg)' },
       },
     },
     '&.rds-header--mobile-toolbar:not(.rds-header--logosearchtabs-compact):not(.rds-header--logosearchtabsactions-compact):not(.rds-header--logotabsactions-compact)':
@@ -705,27 +723,6 @@ export const rdsAppBarSx: AppBarSx[] = [
     },
 
     [theme.breakpoints.down(bp('420'))]: {
-      '.rds-header__sub-tabs': {
-        display: 'flex',
-        flexWrap: 'nowrap',
-        justifyContent: 'flex-start',
-        gap: 'calc(var(--rds-spacing-sm) - var(--rds-spacing-xs))',
-        marginLeft: 0,
-        width: '100%',
-        overflowX: 'auto',
-        scrollbarWidth: 'none',
-      },
-      '.rds-header__sub-tabs .MuiButton-root': {
-        flex: '0 0 auto',
-        whiteSpace: 'nowrap',
-        padding: 'var(--rds-spacing-compact) var(--rds-spacing-cozy)',
-        fontSize: 'var(--rds-font-size-sm)',
-        minWidth: 'auto',
-        '& .MuiSvgIcon-root': {
-          fontSize: 'var(--rds-font-size-lg)',
-          marginRight: 'var(--rds-spacing-xs)',
-        },
-      },
       '.rds-header__left-actions': {
         marginRight: 'var(--rds-spacing-xs)',
       },
@@ -798,6 +795,44 @@ export const rdsAppBarSx: AppBarSx[] = [
         fontSize: 'var(--rds-font-size-xs)',
       },
     },
+    '&.rds-header--variant-headerwithsearch.rds-header--has-menu-button.rds-header--mobile-toolbar:not(.rds-header--withmenubutton-compact)':
+      {
+        '.rds-header__title:not(:empty)': {
+          maxWidth: '30%',
+          whiteSpace: 'nowrap',
+        },
+        '.rds-header__search-wrapper': {
+          flex: '1 1 auto',
+          minWidth: 'var(--rds-size-3xl)',
+        },
+      },
+    '&.rds-header--variant-withsubheader.rds-header--has-menu-button.rds-header--mobile-toolbar:not(.rds-header--withmenubutton-compact)':
+      {
+        '.rds-header__title:not(:empty)': {
+          maxWidth: '28%',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+        },
+        '.rds-header__search-wrapper': {
+          flex: '1 1 auto',
+          minWidth: 'var(--rds-size-3xl)',
+          maxWidth: 'var(--rds-appbar-search-width-md)',
+        },
+        '.rds-header__search': {
+          width: '100%',
+          minWidth: 0,
+        },
+      },
+    '&.rds-header--variant-headerwithsearch.rds-header--has-menu-button.rds-header--mobile-toolbar-xs:not(.rds-header--withmenubutton-compact)':
+      {
+        '.rds-header__search-wrapper': {
+          display: 'flex',
+          flex: '1 1 auto',
+          minWidth: 'var(--rds-size-3xl)',
+          maxWidth: 'var(--rds-spacing-84)',
+        },
+      },
     '&.rds-header--withmenubutton-narrow.rds-header--mobile-toolbar-xs': {
       '.rds-header__search-wrapper': { display: 'none' },
       '.rds-header__right-actions': { marginLeft: 'auto' },
