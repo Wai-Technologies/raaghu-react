@@ -140,6 +140,11 @@
   &.rds-badge--pill > .rds-badge__badge {
     border-radius: var(--rds-border-radius-xl);
   }
+  &--selected:not(.rds-badge--disabled) > .rds-badge__badge,
+  &--selected:not(.rds-badge--disabled) .MuiBadge-badge {
+    outline: var(--rds-focus-ring);
+    outline-offset: var(--rds-focus-ring-offset);
+  }
   &--disabled > .rds-badge__badge {
     background: var(--rds-neutral-100);
     color: var(--rds-neutral-400);

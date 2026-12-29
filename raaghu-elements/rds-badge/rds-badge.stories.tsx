@@ -43,12 +43,10 @@ function bellIcon() {
 function renderBadge({ startIcon, endIcon, icon, children, ...args }: BadgeStoryArgs) {
   const resolvedIcon = resolveStoryIcon(icon);
 
-  // Overlay stories: icon picker can replace the child; start/end are unused here.
   if (children != null) {
     return <RdsBadge {...args} children={resolvedIcon ?? children} />;
   }
 
-  // With Text (standalone): start/end toggles + icon layout picker.
   return (
     <RdsBadge
       {...args}
@@ -102,6 +100,11 @@ const meta: Meta<BadgeStoryArgs> = {
       description: 'Disables the badge',
       defaultValue: false,
     },
+    selected: {
+      control: 'boolean',
+      description: 'Marks the badge as selected with a focus ring. Ignored while disabled.',
+      defaultValue: false,
+    },
     color: {
       control: { type: 'select' },
       options: ['primary', 'secondary', 'tertiary', 'error', 'warning', 'light', 'success'],
@@ -132,6 +135,7 @@ const meta: Meta<BadgeStoryArgs> = {
     icon: 'None',
     startIcon: false,
     endIcon: false,
+    selected: false,
   },
 };
 
