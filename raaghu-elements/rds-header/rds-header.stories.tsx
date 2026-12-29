@@ -83,8 +83,8 @@ export const LogoSearchActions: Story = {
     searchPlaceholder: 'Search…',
     actions: (
       <>
-        <IconButton color="inherit"><Notifications /></IconButton>
-        <IconButton color="inherit"><AccountCircle /></IconButton>
+        <IconButton color="inherit" aria-label="Notifications"><Notifications /></IconButton>
+        <IconButton color="inherit" aria-label="Account"><AccountCircle /></IconButton>
       </>
     ),
     onSearchChange: () => {},
@@ -116,7 +116,7 @@ export const LogoTabsActions: Story = {
     tabsValue: 0,
     actions: (
       <>
-        <IconButton color="inherit"><Notifications /></IconButton>
+        <IconButton color="inherit" aria-label="Notifications"><Notifications /></IconButton>
         <Avatar sx={{ ml: 1 }}>JD</Avatar>
       </>
     ),
@@ -136,8 +136,8 @@ export const LogoSearchTabsActions: Story = {
     tabsValue: 0,
     actions: (
       <>
-        <IconButton color="inherit"><Notifications /></IconButton>
-        <IconButton color="inherit"><AccountCircle /></IconButton>
+        <IconButton color="inherit" aria-label="Notifications"><Notifications /></IconButton>
+        <IconButton color="inherit" aria-label="Account"><AccountCircle /></IconButton>
       </>
     ),
     onSearchChange: () => {},
@@ -157,8 +157,8 @@ export const LogoSearchTabsActionsSubHeader: Story = {
     tabsValue: 0,
     actions: (
       <>
-        <IconButton color="inherit"><Notifications /></IconButton>
-        <IconButton color="inherit"><AccountCircle /></IconButton>
+        <IconButton color="inherit" aria-label="Notifications"><Notifications /></IconButton>
+        <IconButton color="inherit" aria-label="Account"><AccountCircle /></IconButton>
       </>
     ),
     subHeader: <div>Sub-header content (filters, breadcrumbs, etc.)</div>,
@@ -182,7 +182,7 @@ export const Transparent: Story = {
     color: 'transparent',
     logo: headerThemeLogo,
     actions: (
-      <IconButton color="inherit"><AccountCircle /></IconButton>
+      <IconButton color="inherit" aria-label="Account"><AccountCircle /></IconButton>
     ),
     tabs: ['Home', 'Explore', 'Profile'],
     tabsValue: 0,
@@ -204,7 +204,7 @@ export const WithLogo: Story = {
     title: '',
     logo: headerThemeLogo,
     actions: (
-      <IconButton color="inherit">
+      <IconButton color="inherit" aria-label="Notifications">
         <Notifications />
       </IconButton>
     ),
@@ -222,7 +222,7 @@ export const WithSearch: Story = {
     searchValue: '',
     searchPlaceholder: 'Search…',
     actions: (
-      <IconButton color="inherit">
+      <IconButton color="inherit" aria-label="Account">
         <AccountCircle />
       </IconButton>
     ),
@@ -269,7 +269,7 @@ export const WithNotificationBadge: Story = {
   args: {
     title: 'Header with Badge',
     actions: (
-      <IconButton color="inherit">
+      <IconButton color="inherit" aria-label="Notifications">
         <Badge badgeContent={4} color="error">
           <Notifications />
         </Badge>
@@ -310,13 +310,13 @@ export const WithActions: Story = {
     showMenuButton: true,
     actions: (
       <>
-        <IconButton color="inherit">
+        <IconButton color="inherit" aria-label="Search">
           <Search />
         </IconButton>
-        <IconButton color="inherit">
+        <IconButton color="inherit" aria-label="Notifications">
           <Notifications />
         </IconButton>
-        <IconButton color="inherit">
+        <IconButton color="inherit" aria-label="Account">
           <AccountCircle />
         </IconButton>
       </>

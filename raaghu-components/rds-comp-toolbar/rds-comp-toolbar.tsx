@@ -86,14 +86,17 @@ const RdsCompToolbar = ({
 }: RdsCompToolbarProps) => {
   const layout = variant ?? layoutProp;
   const type = preset ?? typeProp;
-  const [internalFormats, setInternalFormats] = useState<string[]>(defaultValue ?? []);
-  const activeFormats = value ?? internalFormats;
+  const [internalFormats, setInternalFormats] = useState<string[]>(
+    Array.isArray(defaultValue) ? defaultValue : [],
+  );
+  const isControlled = Array.isArray(value);
+  const activeFormats = isControlled ? value : internalFormats;
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const isToolbarDisabled = Boolean(
     resolveDeprecatedProp(disabledProp, isDisabledProp, 'RdsCompToolbar', 'isDisabled', '`disabled`'),
   );
-  const sections = items ?? getToolbarConfig(type).sections;
+  const sections = Array.isArray(items) ? items : getToolbarConfig(type).sections;
 
   const handleRef = useForkRef(toolbarRef, ref);
 
@@ -120,7 +123,7 @@ const RdsCompToolbar = ({
   }, [openDropdown]);
 
   const updateFormats = (next: string[]) => {
-    if (value === undefined) setInternalFormats(next);
+    if (!isControlled) setInternalFormats(next);
     onChange?.(next);
   };
 
@@ -151,7 +154,7 @@ const RdsCompToolbar = ({
   };
 
   const closeDropdown = () => setOpenDropdown(null);
-  const isActive = (format: string) => activeFormats.includes(format);
+  const isActive = (format: string) => Array.isArray(activeFormats) && activeFormats.includes(format);
 
   const renderSection = (section: ToolbarButtonConfig[], sectionIndex: number) => (
     <ToolbarSectionButtons
