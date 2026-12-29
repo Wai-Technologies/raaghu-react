@@ -58,17 +58,6 @@ const meta: Meta<typeof RdsCompToolbar> = {
                 defaultValue: { summary: 'ToolbarLayout.Primary' },
             },
         },
-        variant: { table: { disable: true } },
-        preset: { table: { disable: true } },
-        items: { table: { disable: true } },
-        value: { table: { disable: true } },
-        defaultValue: { table: { disable: true } },
-        onChange: { table: { disable: true } },
-        onAction: { table: { disable: true } },
-        onOptionSelect: { table: { disable: true } },
-        className: { table: { disable: true } },
-        'data-testid': { table: { disable: true } },
-        ref: { table: { disable: true } },
         variant: {
             control: false,
             table: { disable: true },
@@ -88,7 +77,6 @@ const meta: Meta<typeof RdsCompToolbar> = {
                 }
             },
             options: Object.values(ToolbarType),
-            description: 'Preset of buttons shown in the toolbar',
             description: 'Type/variant of the toolbar (sets the buttons in both layouts)',
             table: {
                 type: { summary: 'ToolbarType' },
@@ -99,7 +87,6 @@ const meta: Meta<typeof RdsCompToolbar> = {
             control: 'boolean',
             description: 'Disables every toolbar button',
         },
-        sx: { table: { disable: true } },
         defaultValue: { control: false, table: { disable: true } },
         items: { control: false, table: { disable: true } },
         value: { control: false, table: { disable: true } },
