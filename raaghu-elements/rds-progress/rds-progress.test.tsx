@@ -197,11 +197,20 @@ describe('RdsProgress', () => {
   });
 
   describe('Color Variants', () => {
-    it.each(['primary', 'secondary', 'error', 'info', 'success', 'warning'])('should render with color: %s', (color) => {
+    it.each(['primary', 'secondary', 'error', 'success', 'warning'])('should render with color: %s', (color) => {
       const { container } = renderWithTheme(
         <RdsProgress shape="line" value={50} color={color as any} mode="determinate" />
       );
       expect(container.querySelector(`.rds-progress--${color}`)).toBeInTheDocument();
+    });
+
+    it('maps deprecated info color to primary and warns', () => {
+      const { container } = renderWithTheme(
+        <RdsProgress shape="line" value={50} color="info" mode="determinate" />
+      );
+      expect(container.querySelector('.rds-progress--primary')).toBeInTheDocument();
+      expect(container.querySelector('.rds-progress--info')).not.toBeInTheDocument();
+      expect(warnDeprecatedProp).toHaveBeenCalledWith('RdsProgress', 'color="info"', '`color="primary"`');
     });
   });
 
