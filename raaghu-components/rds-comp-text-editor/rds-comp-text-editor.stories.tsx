@@ -25,19 +25,7 @@ const meta: Meta = {
         rows: { control: 'number', description: 'Number of visible text rows used to size the editor.' },
         resizable: { control: 'boolean', description: 'Whether the editor can be resized by the user.' },
         placeholder: { control: 'text', description: 'Placeholder text shown when the editor is empty.' },
-        onChange: { description: 'Called with the sanitized HTML value whenever the editor content changes.' },
-        onChange: { table: { disable: true } },
-        state: {
-            options: [
-                "Default"   ,
-                "Active"  ,
-                "Selected",
-                "Disabled" ,
-                "Error"   
-            ],
-            control: { type: "select" },
-            description: "State of the text editor",
-        },
+        onChange: { description: 'Called with the sanitized HTML value whenever the editor content changes.', table: { disable: true } },
     },
 } satisfies Meta<typeof RdsCompTextEditor>;
 
