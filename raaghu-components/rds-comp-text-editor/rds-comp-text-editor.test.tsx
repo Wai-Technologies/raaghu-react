@@ -129,13 +129,25 @@ describe('RdsCompTextEditor', () => {
 
   describe('State classes', () => {
     it.each([
-      ['Selected', 'rds-comp-text-editor--selected'],
-      ['Error', 'rds-comp-text-editor--error'],
-      ['Active', 'rds-comp-text-editor--active'],
-      ['Disabled', 'rds-comp-text-editor--disabled'],
-    ])('state %s applies %s', async (state, className) => {
-      const { container } = await renderEditor({ ...defaultProps, state });
+      ['selected', 'rds-comp-text-editor--selected'],
+      ['error', 'rds-comp-text-editor--error'],
+      ['active', 'rds-comp-text-editor--active'],
+      ['disabled', 'rds-comp-text-editor--disabled'],
+    ])('%s prop applies %s', async (prop, className) => {
+      const { container } = await renderEditor({ ...defaultProps, [prop]: true });
       expect(root(container)).toHaveClass(className);
+    });
+
+    it('deprecated state still applies its class and warns', async () => {
+      const { container } = await renderEditor({ ...defaultProps, state: 'Selected' });
+      expect(root(container)).toHaveClass('rds-comp-text-editor--selected');
+      expect(warnDeprecatedProp).toHaveBeenCalledWith('RdsCompTextEditor', 'state', expect.any(String));
+    });
+
+    it('boolean props win over deprecated state', async () => {
+      const { container } = await renderEditor({ state: 'Selected', selected: false, active: true });
+      expect(root(container)).not.toHaveClass('rds-comp-text-editor--selected');
+      expect(root(container)).toHaveClass('rds-comp-text-editor--active');
     });
 
     it('applies no state class without state', async () => {
@@ -145,8 +157,8 @@ describe('RdsCompTextEditor', () => {
       );
     });
 
-    it('error and disabled props win over state', async () => {
-      const { container } = await renderEditor({ state: 'Active', error: true, disabled: true });
+    it('error and disabled props together disable the content', async () => {
+      const { container } = await renderEditor({ error: true, disabled: true });
       expect(root(container)).toHaveClass('rds-comp-text-editor--error', 'rds-comp-text-editor--disabled');
       expect(content()).toHaveAttribute('contenteditable', 'false');
     });
@@ -186,8 +198,8 @@ describe('RdsCompTextEditor', () => {
       expect(content()).toHaveAttribute('contenteditable', 'false');
     });
 
-    it('state Disabled makes the content non-editable', async () => {
-      await renderEditor({ ...defaultProps, state: 'Disabled' });
+    it('disabled makes the content non-editable', async () => {
+      await renderEditor({ ...defaultProps, disabled: true });
       expect(content()).toHaveAttribute('contenteditable', 'false');
     });
   });
