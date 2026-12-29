@@ -44,9 +44,9 @@ const meta: Meta = {
             description: "Type of spinner",
         },
         color: {
-            options: ["primary", "secondary", "success", "error", "warning", "dark"],
+            options: ["primary", "secondary", "success", "error", "warning", "dark", "light", "white"],
             control: { type: "select" },
-            description: "Color of the spinner (`danger` still accepted as an alias of `error`)",
+            description: "Color of the spinner. Use `light` or `white` on dark backgrounds (`danger` still accepted as an alias of `error`)",
         },
         level: {
             options: ["01", "02", "03", "04"],
