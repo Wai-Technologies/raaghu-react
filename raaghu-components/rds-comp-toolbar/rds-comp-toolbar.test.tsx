@@ -743,5 +743,17 @@ describe('RdsCompToolbar', () => {
       render(<RdsCompToolbar preset="misc" />);
       expect(screen.getByRole('toolbar')).toHaveClass('rds-comp-toolbar--misc');
     });
+
+    it('falls back to the type preset when items is not an array', () => {
+      render(<RdsCompToolbar type={ToolbarType.FullFeatured} items={{} as never} />);
+      expect(screen.getByTestId('toolbar-button-bold')).toBeInTheDocument();
+    });
+
+    it('ignores a non-array value control', () => {
+      render(<RdsCompToolbar type={ToolbarType.FullFeatured} value={{} as never} />);
+      const boldButton = screen.getByTestId('toolbar-button-bold');
+      fireEvent.click(boldButton);
+      expect(boldButton).toHaveAttribute('data-is-active', 'true');
+    });
   });
 });
