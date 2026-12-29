@@ -191,7 +191,7 @@ export const WithIcon: Story = {
   },
 };
 WithIcon.parameters = {
-  controls: { exclude: ['shape', 'layout', 'children', ...hideStartEnd] },
+  controls: { exclude: ['shape', 'layout', 'children', 'icon', ...hideStartEnd] },
 };
 
 export const WithText: Story = {

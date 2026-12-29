@@ -99,15 +99,14 @@ export const WithIcons: StoryObj<WithIconsArgs> = {
       <RdsLink
         href="#back"
         {...controlProps(args)}
-        startIcon={args.external !== false && args.startIcon ? <ArrowBack /> : undefined}
-        endIcon={null}
+        startIcon={args.startIcon ? <ArrowBack /> : undefined}
       >
         Back to list
       </RdsLink>
       <RdsLink
         href="#report"
         {...controlProps(args)}
-        endIcon={args.external !== false && args.endIcon ? <Download /> : null}
+        endIcon={args.endIcon ? <Download /> : undefined}
       >
         Download report
       </RdsLink>
