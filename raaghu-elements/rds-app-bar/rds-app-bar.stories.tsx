@@ -410,7 +410,7 @@ const DynamicTemplate = (args: any) => {
 
   const buildSubHeader = () => (
     <div className="rds-header__sub-header-layout">
-      <div className="rds-header__sub-tabs rds-header__sub-tabs--scroll">
+      <div className="rds-header__sub-tabs">
         {subHeaderTabs.map((tab, index) => {
           const isActive = selectedSubTab === index;
           return (
@@ -836,14 +836,9 @@ const DynamicTemplate = (args: any) => {
 
   const { __wrapTransparent, ...finalConfig } = config;
 
-  const showMenuButton = args.showMenuButton !== false;
-  finalConfig.showMenuButton = showMenuButton;
-  if (showMenuButton) {
-    finalConfig.onMenuClick = () => {};
-  } else {
-    delete finalConfig.onMenuClick;
-  }
-  
+  finalConfig.showMenuButton = args.showMenuButton !== false;
+  finalConfig.onMenuClick = finalConfig.showMenuButton ? () => {} : undefined;
+
   if (config.__wrapTransparent) {
     return (
       <div className="rds-story-min-height-container">
@@ -953,7 +948,6 @@ export const WithSubHeader: Story = {
   args: {
     variantStyle: 'withSubHeader',
     color: 'default',
-    size: 'medium',
     title: '',
     searchPlaceholder: 'Search…',
     showMenuButton: true,

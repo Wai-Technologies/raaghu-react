@@ -38,7 +38,6 @@ export const rdsAppBarSx: AppBarSx[] = [
     },
 
     '&.rds-header--primary': {
-      '--rds-color-on-primary': 'var(--rds-text-primary)',
       backgroundColor: 'var(--rds-color-primary)',
       color: 'var(--rds-color-on-primary)',
       [contrastTextTargets]: {
@@ -645,59 +644,23 @@ export const rdsAppBarSx: AppBarSx[] = [
         paddingLeft: 'var(--rds-spacing-compact)',
         paddingRight: 'var(--rds-spacing-compact)',
       },
-      '.rds-header__sub-tabs:not(.rds-header__sub-tabs--scroll)': {
-        justifyContent: 'space-between',
-        width: '100%',
-        overflowX: 'visible',
-        gap: 0,
-        flexWrap: 'nowrap',
-      },
-      '.rds-header__sub-tabs:not(.rds-header__sub-tabs--scroll) .MuiButton-root': {
-        flex: '1 1 0',
-        justifyContent: 'center',
-        padding: 'var(--rds-spacing-compact)',
-        minWidth: 0,
-        width: 'auto',
-        fontSize: 0,
-        lineHeight: 0,
-        '& .MuiButton-startIcon': {
-          marginRight: 0,
-          fontSize: 'var(--rds-font-size-lg)',
-          lineHeight: 1,
-        },
-        '& .MuiButton-icon, & .MuiSvgIcon-root': {
-          fontSize: 'var(--rds-font-size-lg)',
-          lineHeight: 1,
-        },
-      },
-      '.rds-header__sub-tabs--scroll': {
+      '.rds-header__sub-tabs': {
         flexWrap: 'nowrap',
         justifyContent: 'space-between',
         overflowX: 'visible',
         width: '100%',
         gap: 0,
       },
-      '.rds-header__sub-tabs--scroll .MuiButton-root': {
+      '.rds-header__sub-tabs .MuiButton-root': {
         flex: '1 1 0',
         justifyContent: 'center',
         minWidth: 0,
-        padding: 'var(--rds-spacing-compact)',
         width: 'auto',
+        padding: 'var(--rds-spacing-compact)',
         fontSize: 0,
         lineHeight: 0,
-        whiteSpace: 'nowrap',
-        overflow: 'visible',
-        '& .MuiButton-startIcon': {
-          marginRight: 0,
-          fontSize: 'var(--rds-font-size-lg)',
-          flexShrink: 0,
-          lineHeight: 1,
-        },
-        '& .MuiButton-icon, & .MuiSvgIcon-root': {
-          fontSize: 'var(--rds-font-size-lg)',
-          flexShrink: 0,
-          lineHeight: 1,
-        },
+        '& .MuiButton-startIcon': { marginRight: 0 },
+        '& .MuiSvgIcon-root': { fontSize: 'var(--rds-font-size-lg)' },
       },
     },
     '&.rds-header--mobile-toolbar:not(.rds-header--logosearchtabs-compact):not(.rds-header--logosearchtabsactions-compact):not(.rds-header--logotabsactions-compact)':
@@ -760,38 +723,6 @@ export const rdsAppBarSx: AppBarSx[] = [
     },
 
     [theme.breakpoints.down(bp('420'))]: {
-      '.rds-header__sub-tabs--scroll': {
-        display: 'flex',
-        flexWrap: 'nowrap',
-        justifyContent: 'space-between',
-        gap: 0,
-        marginLeft: 0,
-        width: '100%',
-        overflowX: 'visible',
-      },
-      '.rds-header__sub-tabs--scroll .MuiButton-root': {
-        flex: '1 1 0',
-        justifyContent: 'center',
-        minWidth: 0,
-        whiteSpace: 'nowrap',
-        padding: 'var(--rds-spacing-compact)',
-        fontSize: 0,
-        lineHeight: 0,
-        '& .MuiSvgIcon-root': {
-          fontSize: 'var(--rds-font-size-lg)',
-          marginRight: 0,
-          flexShrink: 0,
-        },
-      },
-      '&.rds-header--mobile-toolbar .rds-header__sub-tabs:not(.rds-header__sub-tabs--scroll)': {
-        justifyContent: 'space-between',
-        overflowX: 'visible',
-        gap: 0,
-      },
-      '&.rds-header--mobile-toolbar .rds-header__sub-tabs:not(.rds-header__sub-tabs--scroll) .MuiButton-root': {
-        flex: '1 1 0',
-        justifyContent: 'center',
-      },
       '.rds-header__left-actions': {
         marginRight: 'var(--rds-spacing-xs)',
       },
