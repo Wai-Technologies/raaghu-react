@@ -1511,6 +1511,7 @@ export const componentStyleTokens = {
   'loader-duration-1s': '1s',
   'ai-font-family-code': 'monospace',
   'ai-inline-code-bg-opacity': '8%',
+  'ai-tool-result-max-height': '16rem',
   'ai-caret-height': '1em',
   'ai-stream-duration': '1s',
   'ai-reasoning-max-height': '16rem',

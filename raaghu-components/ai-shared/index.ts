@@ -1,6 +1,8 @@
 export type { RdsAiRole, RdsAiMessageStatus, RdsAiToolStatus, RdsAiPart, RdsAiMessage } from './types';
 export { default as RdsCompAiThreadList } from '../rds-comp-ai-thread-list/rds-comp-ai-thread-list';
 export type { RdsAiThread, RdsCompAiThreadListLabels, RdsCompAiThreadListProps } from '../rds-comp-ai-thread-list/rds-comp-ai-thread-list';
+export { default as RdsCompAiToolCall } from '../rds-comp-ai-tool-call/rds-comp-ai-tool-call';
+export type { RdsCompAiToolCallLabels, RdsCompAiToolCallProps } from '../rds-comp-ai-tool-call/rds-comp-ai-tool-call';
 export { default as RdsCompAiMessageActions } from '../rds-comp-ai-message-actions/rds-comp-ai-message-actions';
 export type {
   RdsAiMessageAction,

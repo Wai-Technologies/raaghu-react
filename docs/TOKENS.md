@@ -752,6 +752,7 @@ Total: 1376 variables.
 | `--rds-ai-inline-code-bg-opacity` | `8%` | same |
 | `--rds-ai-reasoning-max-height` | `16rem` | same |
 | `--rds-ai-stream-duration` | `1s` | same |
+| `--rds-ai-tool-result-max-height` | `16rem` | same |
 | `--rds-ai-typing-action-button-margin-right` | `5px` | same |
 | `--rds-ai-typing-action-button-min-width` | `140px` | same |
 | `--rds-ai-typing-autocomplete-max-width` | `260px` | same |
