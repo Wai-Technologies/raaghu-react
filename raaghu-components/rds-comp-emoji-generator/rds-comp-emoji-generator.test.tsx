@@ -380,6 +380,16 @@ describe('RdsEmojiGenerator', () => {
       expect(emojis[0]).toHaveAttribute('aria-selected', 'false');
     });
 
+    it('keeps the picked emoji selected after a search is cleared', () => {
+      const { container } = setup();
+      const emoji = () => container.querySelectorAll('.rds-emoji-generator__grid-container .rds-emoji-generator__emoji')[2];
+      fireEvent.click(emoji());
+      const search = container.querySelector('input') as HTMLInputElement;
+      fireEvent.change(search, { target: { value: 'zzzz' } });
+      fireEvent.change(search, { target: { value: '' } });
+      expect(emoji()).toHaveAttribute('aria-selected', 'true');
+    });
+
     it('moves focus with arrow keys without changing the selected emoji', () => {
       const { container } = setup();
       const emojis = container.querySelectorAll('.rds-emoji-generator__grid-container .rds-emoji-generator__emoji');

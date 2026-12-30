@@ -278,8 +278,8 @@ describe('RdsComp3DPyramidChart', () => {
     it('falls back to the series palette when no colours are given', () => {
       renderPyramid({ data: { labels: ['A', 'B'], datasets: [{ data: [1, 2] }] } });
       const colors = lastMeshes().map(meshColor);
-      expect(colors[0]).toBe('#FF6384');
-      expect(colors[1]).toBe('#36A2EB');
+      expect(colors[0]).toContain('--rds-chart-series-1');
+      expect(colors[1]).toContain('--rds-chart-series-2');
     });
 
     it('resolves var() slice colours from the document tokens', () => {
@@ -291,19 +291,11 @@ describe('RdsComp3DPyramidChart', () => {
       document.documentElement.style.removeProperty('--rds-test-slice');
     });
 
-    it('resolves series var() colours before theme tokens are injected', () => {
-      renderPyramid({
-        data: {
-          labels: ['A', 'B'],
-          datasets: [
-            {
-              data: [1, 2],
-              backgroundColor: ['var(--rds-chart-series-2)', 'var(--rds-chart-series-6)'],
-            },
-          ],
-        },
-      });
-      expect(lastMeshes().map(meshColor)).toEqual(['#36A2EB', '#9966FF']);
+    it('picks up series tokens injected after the first render', async () => {
+      renderPyramid({ data: { labels: ['A'], datasets: [{ data: [1] }] } });
+      document.documentElement.style.setProperty('--rds-chart-series-1', '#123456');
+      await waitFor(() => expect(lastMeshes().map(meshColor)).toEqual(['#123456']));
+      document.documentElement.style.removeProperty('--rds-chart-series-1');
     });
 
     it('draws a single value as a whole cone', () => {

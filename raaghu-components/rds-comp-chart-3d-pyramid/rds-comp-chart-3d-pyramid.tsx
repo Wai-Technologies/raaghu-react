@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type RefObject,
   type SetStateAction,
+  useSyncExternalStore,
 } from "react";
 import clsx from "clsx";
 import { Box } from "@mui/material";
@@ -21,9 +22,8 @@ import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart
 import { CanvasStoreBridge, useCanvasResizeSync } from "../chart-3d-shared/chart-3d-canvas";
 import { easeOutCubic } from "../chart-3d-shared/chart-3d-easing";
 import { placeChart3DTooltip } from "../chart-3d-shared/chart-3d-tooltip-placement";
-import { prefersReducedMotion, toCssSize } from "../chart-3d-shared/chart-3d-utils";
-import { useChartThemeMode } from "../chart-shared/chart-utils";
-import { usePyramid3dColors } from "./rds-comp-chart-3d-pyramid-colors";
+import { chart3dColors, prefersReducedMotion, toCssSize } from "../chart-3d-shared/chart-3d-utils";
+import { chartSeriesColors, useChartThemeMode } from "../chart-shared/chart-utils";
 import { pyramid3dTokens } from "../../raaghu-react-themes/tokens/pyramid3d-tokens";
 import "./rds-comp-chart-3d-pyramid.scss";
 
@@ -32,8 +32,8 @@ export interface RdsComp3DPyramidDataset {
   label?: string;
   /** One value per slice, first value at the bottom. Negative and non-finite values are drawn as empty slices. */
   data: number[];
-  /** Slice colours as CSS colours or `var(--rds-…)` references. One string tints every slice; an array sets each slice. Defaults to the series palette. */
-  backgroundColor?: string | string[];
+  /** Slice colours, as CSS colours or `var(--rds-…)` references. Defaults to the series palette. */
+  backgroundColor?: string[];
 }
 
 export interface RdsComp3DPyramidData {
@@ -414,7 +414,6 @@ interface SliceMeshProps {
 function SliceMesh({ slice, color, hovered, dimmed, animate, onHover }: SliceMeshProps) {
   const meshRef = useRef<THREE.Mesh>(null);
   const materialRef = useRef<THREE.MeshStandardMaterial>(null);
-
   const motion = useRef({ pop: hovered ? 1 : 0, opacity: 1 });
   const geometryArgs = useMemo<ConstructorParameters<typeof THREE.CylinderGeometry>>(
     () => [
@@ -594,6 +593,12 @@ function SliceTooltipAnchor({ tooltipRef, areaRef, labelsRef, scaleRef, slices, 
   return null;
 }
 
+function subscribeToTokens(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style"] });
+  return () => observer.disconnect();
+}
+
 const RdsComp3DPyramidChart = ({
   data,
   options,
@@ -633,15 +638,14 @@ const RdsComp3DPyramidChart = ({
     () => withMinimumSliceHeight(buildPyramidSlices(values ?? []), MIN_SLICE_SHARE),
     [values],
   );
+  const customColors = dataset?.backgroundColor;
   const valueCount = values?.length ?? 0;
-  const colors = usePyramid3dColors(valueCount, dataset?.backgroundColor);
-  const swatchColor = (dataIndex: number) => {
-    const bg = dataset?.backgroundColor;
-    const custom = (Array.isArray(bg) ? bg[dataIndex] : typeof bg === "string" ? bg : undefined)?.trim();
-    if (custom?.startsWith("var(--rds-chart-series-")) return custom;
-    const mesh = colors[dataIndex];
-    return mesh && !mesh.startsWith("var(") ? mesh : `var(--rds-chart-series-${(dataIndex % 12) + 1})`;
-  };
+  const seriesTokens = useSyncExternalStore(subscribeToTokens, () => chartSeriesColors().join(), () => "");
+  const colors = useMemo(
+    () => chart3dColors(valueCount, customColors),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [valueCount, customColors, themeMode, seriesTokens],
+  );
   const nameOf = (index: number) => labels?.[index] ?? `Slice ${index + 1}`;
   const labelTexts = slices.map((slice) => `${nameOf(slice.index)} (${formatValue(slice.value)})`);
   const lightIntensity = themeMode === "dark" ? LIGHT_AMBIENT_DARK : LIGHT_AMBIENT;
@@ -684,7 +688,7 @@ const RdsComp3DPyramidChart = ({
             <li key={slice.index} className="rds-comp-chart-3d-pyramid__legend-item">
               <span
                 className="rds-comp-chart-3d-pyramid__swatch"
-                style={{ backgroundColor: swatchColor(slice.index) }}
+                style={{ backgroundColor: colors[slice.index] }}
                 aria-hidden="true"
               />
               {nameOf(slice.index)}
@@ -758,11 +762,11 @@ const RdsComp3DPyramidChart = ({
               <div key={slice.index} className="rds-comp-chart-3d-pyramid__slice">
                 <span
                   className="rds-comp-chart-3d-pyramid__slice-leader"
-                  style={{ backgroundColor: swatchColor(slice.index) }}
+                  style={{ backgroundColor: colors[slice.index] }}
                 />
                 <span
                   className="rds-comp-chart-3d-pyramid__slice-stub"
-                  style={{ backgroundColor: swatchColor(slice.index) }}
+                  style={{ backgroundColor: colors[slice.index] }}
                 />
                 <span className="rds-comp-chart-3d-pyramid__slice-label">{labelTexts[order]}</span>
               </div>
@@ -783,7 +787,7 @@ const RdsComp3DPyramidChart = ({
             <div className="rds-comp-chart-3d-pyramid__tooltip-body">
               <span
                 className="rds-comp-chart-3d-pyramid__tooltip-swatch"
-                style={{ backgroundColor: swatchColor(hoveredSlice.index) }}
+                style={{ backgroundColor: colors[hoveredSlice.index] }}
                 aria-hidden="true"
               />
               <span>{`${seriesName ? `${seriesName}: ` : ""}${formatValue(hoveredSlice.value)} (${hoveredSlice.percent.toFixed(1)}%)`}</span>

@@ -119,11 +119,7 @@ function scanLines(files, countLine) {
 // ---------------------------------------------------------------------------------------------
 
 function checkHex() {
-  const allowExact = new Set([
-    'raaghu-react-themes/tokens/design-tokens.ts',
-    // Chart palette hex (bundle-safe split from design-tokens.ts, like pie3d-tokens.ts).
-    'raaghu-react-themes/tokens/chart-palette-tokens.ts',
-  ]);
+  const allowExact = new Set(['raaghu-react-themes/tokens/design-tokens.ts']);
   const allowIncludes = [
     'rds-comp-color-picker/color-picker-components.tsx',
     'rds-comp-color-picker/rds-comp-color-picker.tsx',
