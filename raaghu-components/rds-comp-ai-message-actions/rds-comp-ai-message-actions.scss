@@ -1,0 +1,20 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-message-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rds-spacing-xxs);
+
+  & &__button {
+    color: var(--rds-color-on-surface-variant);
+
+    &[aria-pressed='true'] {
+      color: var(--rds-color-primary);
+    }
+  }
+
+  &__status {
+    @include ai.visually-hidden;
+  }
+}

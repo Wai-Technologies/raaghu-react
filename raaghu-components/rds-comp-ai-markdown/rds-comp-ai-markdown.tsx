@@ -1,4 +1,4 @@
-import { Fragment, memo, useEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react';
+import { Fragment, memo, useMemo, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { Box, Checkbox } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
 import CheckIcon from '@mui/icons-material/Check';
@@ -9,6 +9,7 @@ import RdsButton from '../../raaghu-elements/rds-button/rds-button';
 import RdsIconButton from '../../raaghu-elements/rds-icon-button/rds-icon-button';
 import RdsDivider from '../../raaghu-elements/rds-divider/rds-divider';
 import RdsTypography from '../../raaghu-elements/rds-typography/rds-typography';
+import { useCopy } from '../ai-shared/use-copy';
 import { parseBlocks, renderInline, resolveUrl, toLines, type Block, type InlineOptions } from './markdown-parser';
 import './rds-comp-ai-markdown.scss';
 
@@ -49,24 +50,8 @@ interface MarkdownCodeBlockLabels {
   copied: string;
 }
 
-const COPIED_MS = 2000;
-
 const MarkdownCodeBlock = ({ code, language, labels }: { code: string; language: string; labels: MarkdownCodeBlockLabels }) => {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-    } catch {
-      return;
-    }
-    setCopied(true);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), COPIED_MS);
-  };
+  const { copied, copy } = useCopy();
 
   return (
     <div className="rds-comp-ai-markdown__code-block">
@@ -77,7 +62,7 @@ const MarkdownCodeBlock = ({ code, language, labels }: { code: string; language:
           size="small"
           tooltip={labels.copy}
           icon={copied ? <CheckIcon /> : <ContentCopyIcon />}
-          onClick={copy}
+          onClick={() => copy(code)}
         />
         <span className="rds-comp-ai-markdown__status" role="status">
           {copied ? labels.copied : ''}

@@ -27,6 +27,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiThread` | Message list, scroll anchor, connection state, empty state, footer |
 | `RdsCompAiMessage` | Parts, typing indicator, message actions, error |
 | `RdsCompAiMarkdown` | Markdown text, code block |
+| `RdsCompAiMessageActions` | Copy, like, dislike, regenerate, more |
 | `RdsCompAiStreamingText` | Streaming text |
 | `RdsCompAiTypingIndicator` | Typing indicator |
 | `RdsCompAiReasoning` | Reasoning |
@@ -74,6 +75,25 @@ export interface RdsCompAiMessageProps {
 - User text is plain text, not Markdown.
 - Returning `undefined` from `renderPart` keeps the default rendering.
 - Errors use `RdsAlert`. The empty state uses `RdsCompEmptyState` with `RdsCompAiSuggestions`.
+
+### Message actions
+
+```ts
+export interface RdsCompAiMessageActionsProps {
+  actions?: ('copy' | 'like' | 'dislike' | 'regenerate' | 'more')[];
+  copyText?: string;
+  onCopy?: () => void;
+  reaction?: 'like' | 'dislike' | null;
+  onReactionChange?: (reaction: 'like' | 'dislike' | null) => void;
+  regenerating?: boolean;
+  onRegenerate?: () => void;
+  menuItems?: RdsMenuItem[];
+}
+```
+
+- Like and dislike use `aria-pressed`; only one is active.
+- "Copied" and "Regenerating" are announced through a status region.
+- More shows only when `menuItems` has entries.
 
 ### Markdown
 
