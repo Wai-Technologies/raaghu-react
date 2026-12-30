@@ -17,7 +17,7 @@ const meta: Meta<TimelineStoryArgs> = {
     status: { type: 'stable' },
     layout: 'centered',
     controls: {
-      exclude: ['ref', 'component', 'children'],
+      exclude: ['ref', 'component', 'children', 'showTime', 'alternating'],
     },
   },
   tags: ['autodocs', 'stable'],
@@ -25,10 +25,6 @@ const meta: Meta<TimelineStoryArgs> = {
     position: {
       control: { type: 'select' },
       options: ['left', 'right', 'alternate', 'alternate-reverse'],
-    },
-    showTime: {
-      control: 'boolean',
-      description: "Shows each item's deprecated `time` as opposite content when `opposite` is not set.",
     },
     items: {
       control: 'object',
@@ -55,19 +51,16 @@ const timelineItems: RdsTimelineItem[] = [
     id: 1,
     title: 'Eat',
     description: 'Because you need strength',
-    time: '09:00',
   },
   {
     id: 2,
     title: 'Code',
     description: "Because it's fun",
-    time: '10:30',
   },
   {
     id: 3,
     title: 'Sleep',
     description: 'Because you need rest',
-    time: '22:00',
   },
 ];
 
@@ -97,7 +90,6 @@ export const Default: Story = {
   },
   args: {
     position: 'right',
-    showTime: false,
     items: timelineItems,
   },
   render: renderTimeline([1]),
@@ -106,7 +98,6 @@ export const Default: Story = {
 export const WithIcons: Story = {
   args: {
     position: 'right',
-    showTime: false,
     items: timelineItems,
   },
   render: renderTimeline(allIcons),
@@ -115,7 +106,6 @@ export const WithIcons: Story = {
 export const Alternate: Story = {
   args: {
     position: 'alternate',
-    showTime: false,
     items: timelineItems,
   },
   render: renderTimeline(allIcons),
@@ -124,7 +114,6 @@ export const Alternate: Story = {
 export const Right: Story = {
   args: {
     position: 'right',
-    showTime: false,
     items: timelineItems,
   },
   render: renderTimeline(allIcons),
@@ -137,8 +126,7 @@ export const WithTime: Story = {
   },
   args: {
     position: 'right',
-    showTime: true,
-    items: timelineItems,
+    items: timelineItems.map((item, index) => ({ ...item, opposite: ['09:00', '10:30', '22:00'][index] })),
   },
   render: renderTimeline(allIcons),
 };

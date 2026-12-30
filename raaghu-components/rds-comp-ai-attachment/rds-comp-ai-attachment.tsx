@@ -257,7 +257,7 @@ const RdsCompAiAttachment = (props: RdsCompAiAttachmentProps) => {
                   layout="text"
                   shape="rectangle"
                   size="small"
-                  styleType="primary"
+                  variant="primary"
                   {...badgeRest}
                   color={color ?? badgeRest.colorVariant ?? (badgeColor || "primary")}
                   {...(isValidElement(badgeContent) ? { startIcon: badgeContent } : { badgeContent })}
@@ -318,8 +318,8 @@ const RdsCompAiAttachment = (props: RdsCompAiAttachmentProps) => {
           title={dialog?.title ?? modalTitle}
           actions={
             <>
-              <RdsButton variant="outlined" text="Cancel" onClick={closeModal} />
-              <RdsButton variant="filled" text="Import" onClick={confirmFigma} />
+              <RdsButton variant="outlined" onClick={closeModal}>Cancel</RdsButton>
+              <RdsButton variant="filled" onClick={confirmFigma}>Import</RdsButton>
             </>
           }
         >

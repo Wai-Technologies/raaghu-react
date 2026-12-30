@@ -9,6 +9,7 @@ import '../raaghu-react-themes/src/styles/index.scss';
 import './custom-theme.css';
 import { RaaghuDocsContainer } from './storybook-docs-theme';
 import './storybook-theme-sync';
+import { componentDocsEnhancer, extractComponentDescription } from './component-docs';
 import {
   reactNodeArgTypesEnhancer,
   sanitizeArrayArgs,
@@ -36,7 +37,7 @@ const preview: Preview = {
       },
     },
   },
-  argTypesEnhancers: [reactNodeArgTypesEnhancer],
+  argTypesEnhancers: [reactNodeArgTypesEnhancer, componentDocsEnhancer],
   parameters: {
     controls: {
       matchers: {
@@ -80,8 +81,12 @@ const preview: Preview = {
       },
       test: 'error',
     },
+    jsx: {
+      functionValue: () => '() => {}',
+    },
     docs: {
       container: RaaghuDocsContainer,
+      extractComponentDescription,
     },
   },
   decorators: [
