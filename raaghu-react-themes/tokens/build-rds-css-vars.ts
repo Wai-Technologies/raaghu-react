@@ -338,6 +338,8 @@ function sharedCssVars(): Record<string, string> {
     '--rds-ai-caret-height': componentStyleTokens['ai-caret-height'],
     '--rds-ai-stream-duration': componentStyleTokens['ai-stream-duration'],
     '--rds-ai-reasoning-max-height': componentStyleTokens['ai-reasoning-max-height'],
+    '--rds-ai-source-card-min-width': componentStyleTokens['ai-source-card-min-width'],
+    '--rds-ai-citation-preview-width': componentStyleTokens['ai-citation-preview-width'],
     '--rds-form-control-asterisk-font-weight': String(typographyTokens.fontWeight.semibold),
     '--rds-form-control-fullwidth-margin-right': spacingTokens[9],
     '--rds-placeholder-color-light': alphaTokens.placeholderLight,

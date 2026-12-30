@@ -1515,6 +1515,8 @@ export const componentStyleTokens = {
   'ai-caret-height': '1em',
   'ai-stream-duration': '1s',
   'ai-reasoning-max-height': '16rem',
+  'ai-source-card-min-width': '14rem',
+  'ai-citation-preview-width': '18rem',
   'loader-duration-1-5s': '1.5s',
   'loader-duration-2s': '2s',
   'loader-duration-2-5s': '2.5s',

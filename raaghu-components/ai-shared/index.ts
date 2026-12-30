@@ -18,3 +18,11 @@ export { default as RdsCompAiTypingIndicator } from '../rds-comp-ai-typing-indic
 export type { RdsCompAiTypingIndicatorProps } from '../rds-comp-ai-typing-indicator/rds-comp-ai-typing-indicator';
 export { default as RdsCompAiReasoning } from '../rds-comp-ai-reasoning/rds-comp-ai-reasoning';
 export type { RdsAiReasoningStep, RdsCompAiReasoningProps } from '../rds-comp-ai-reasoning/rds-comp-ai-reasoning';
+export { default as RdsCompAiSources, RdsCompAiInlineCitation } from '../rds-comp-ai-sources/rds-comp-ai-sources';
+export type {
+  RdsAiSource,
+  RdsCompAiInlineCitationLabels,
+  RdsCompAiInlineCitationProps,
+  RdsCompAiSourcesLabels,
+  RdsCompAiSourcesProps,
+} from '../rds-comp-ai-sources/rds-comp-ai-sources';
