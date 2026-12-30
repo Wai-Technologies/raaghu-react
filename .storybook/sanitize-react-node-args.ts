@@ -104,9 +104,17 @@ export const sanitizeReactNodeArgs = <T extends Record<string, unknown>>(args: T
 
 const ARRAY_TYPE = /(\[\]|^(readonly\s+)?Array<.*>)\s*(\|\s*(undefined|null)\s*)*$/;
 
+/** True when a union (or single) type summary includes plain `string`, not only `string[]`. */
+export const typeSummaryAllowsString = (summary: string): boolean =>
+  summary.split('|').some((part) => {
+    const trimmed = part.trim();
+    return trimmed === 'string' || trimmed === 'readonly string';
+  });
+
 /**
  * Array props get an object editor in Controls, which can hand the component
- * `{}` and crash `.map` calls. Drop any non-array value for array-typed props.
+ * `{}` and crash `.map` calls. Drop any non-array value for array-only props.
+ * Union types such as `string | string[]` keep string control values.
  */
 export const sanitizeArrayArgs = <T extends Record<string, unknown>>(
   args: T,
@@ -116,7 +124,10 @@ export const sanitizeArrayArgs = <T extends Record<string, unknown>>(
   for (const [key, value] of Object.entries(next)) {
     if (value == null || Array.isArray(value)) continue;
     const typeText = argTypes[key]?.table?.type?.summary;
-    if (typeof typeText === 'string' && ARRAY_TYPE.test(typeText.trim())) {
+    if (typeof typeText !== 'string') continue;
+    const summary = typeText.trim();
+    if (typeSummaryAllowsString(summary)) continue;
+    if (ARRAY_TYPE.test(summary)) {
       next[key] = undefined;
     }
   }

@@ -626,6 +626,17 @@ export function buildCanvasImageTile(
   );
 }
 
+/** URLs that can be drawn to canvas without cross-origin taint (no CORS preflight). */
+export function isCanvasSafeImageUrl(url: string): boolean {
+  if (url.startsWith("data:") || url.startsWith("blob:")) return true;
+  if (typeof window === "undefined") return false;
+  try {
+    return new URL(url, window.location.href).origin === window.location.origin;
+  } catch {
+    return false;
+  }
+}
+
 export function createWatermarkImage(withCors: boolean): HTMLImageElement {
   const img = new Image();
   img.referrerPolicy = "no-referrer";

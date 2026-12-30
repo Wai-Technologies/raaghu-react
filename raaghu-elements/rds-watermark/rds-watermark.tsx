@@ -25,6 +25,7 @@ import {
   clampOpacity,
   createWatermarkImage,
   fillImageTiles,
+  isCanvasSafeImageUrl,
   resolveWatermarkColorCss,
   resolveWatermarkFontFamily,
   svgImageFallback,
@@ -283,24 +284,20 @@ const RdsWatermark = ({
       return undefined;
     }
 
-    const img = createWatermarkImage(true);
+    const useCanvas = isCanvasSafeImageUrl(image);
+    const img = createWatermarkImage(false);
+
     img.onload = () => {
       if (cancelled) return;
-      const canvasTile = buildCanvasImageTile(img, imageOptions);
-      setImageTile(canvasTile ?? buildDomImageTile(img, imageOptions));
+      if (useCanvas) {
+        const canvasTile = buildCanvasImageTile(img, imageOptions);
+        setImageTile(canvasTile ?? buildDomImageTile(img, imageOptions));
+        return;
+      }
+      setImageTile(buildDomImageTile(img, imageOptions));
     };
     img.onerror = () => {
-      if (cancelled) return;
-      const retry = createWatermarkImage(false);
-      retry.onload = () => {
-        if (cancelled) return;
-        setImageTile(buildDomImageTile(retry, imageOptions));
-      };
-      // Clear the image slot so `content` text (if any) can show via activeTile.
-      retry.onerror = () => {
-        if (!cancelled) setImageTile(null);
-      };
-      retry.src = image;
+      if (!cancelled) setImageTile(null);
     };
     img.src = image;
 
