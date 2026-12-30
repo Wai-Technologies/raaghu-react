@@ -134,6 +134,7 @@ const RdsRange= ({
       resolvedType !== 'one-way' && 'rds-range--two-way',
       props.disabled && 'rds-range--disabled',
       labelDisplay === 'on' && 'rds-range--with-tooltip',
+      label && textLabel && 'rds-range--with-text-label',
       minMaxVisible && 'rds-range--with-labels',
       props.size && `rds-range--${props.size}`,
       props.color && `rds-range--${props.color}`,
@@ -170,7 +171,7 @@ const RdsRange= ({
       sx={[{ width: '100%' }, ...(Array.isArray(sx) ? sx : sx != null ? [sx] : [])]}
     >
       {((label && textLabel) || showValue) && (
-        <Box className="rds-range__header" sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+        <Box className="rds-range__header">
           {label && textLabel && (
             <Typography variant="body2" color="text.secondary" className="rds-range__label">
               {label}
@@ -198,7 +199,7 @@ const RdsRange= ({
         getAriaLabel={isRangeValue ? () => ariaLabel : undefined}
       />
       {minMaxVisible && (
-        <Box className="rds-range__footer" sx={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Box className="rds-range__footer">
           <Typography variant="caption" color="text.secondary" className="rds-range__min-label">
             {formatMinMaxValue(min)}
           </Typography>
