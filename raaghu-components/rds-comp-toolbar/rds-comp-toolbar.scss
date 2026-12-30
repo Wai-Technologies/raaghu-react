@@ -45,6 +45,16 @@
 
   &--full-featured:not(.rds-comp-toolbar--primary) {
     background-color: var(--rds-color-surface-variant);
+
+    .rds-comp-toolbar__row {
+      height: auto;
+    }
+
+    .rds-comp-toolbar__section {
+      flex-wrap: wrap;
+      flex-shrink: 1;
+      max-width: calc(16 * var(--rds-size-xl));
+    }
   }
 
   &--more-text,

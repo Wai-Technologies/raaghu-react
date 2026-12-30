@@ -7,17 +7,12 @@ import './rds-checkbox.scss';
 export interface RdsCheckboxProps extends Omit<CheckboxProps, 'style' | 'component'> {
   /** @deprecated Use `label`. Takes precedence over `label` when both are set. */
   labelText?: string;
-  /** Text shown next to the checkbox. */
   label?: string;
   /** @deprecated Passing a variant string is deprecated; use `variant`. Pass CSSProperties for inline styles. */
   style?: 'square' | 'circular' | CSSProperties;
-  /** Checkbox shape. */
   variant?: 'square' | 'circular';
-  /** Checked state: checked, unchecked or indeterminate. */
   status?: 'checked' | 'unchecked' | 'indeterminate';
-  /** Shows the label text. When hidden, the label is still used as the accessible name. */
   showText?: boolean;
-  /** Inline styles applied to the checkbox root. */
   cssStyle?: CSSProperties;
   /** @deprecated Use `disabled`. */
   isDisabled?: boolean;

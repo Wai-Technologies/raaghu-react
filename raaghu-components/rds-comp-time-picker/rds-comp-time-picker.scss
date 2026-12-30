@@ -45,12 +45,6 @@
     --rds-time-picker-on-accent: var(--rds-warning-contrast-text, var(--rds-neutral-0));
   }
 
-  &.time-picker-variant-info {
-    --rds-time-picker-accent: var(--rds-info-main, var(--rds-info-dark));
-    --rds-time-picker-accent-rgb: var(--rds-info-rgb, 13, 202, 240);
-    --rds-time-picker-on-accent: var(--rds-info-contrast-text, var(--rds-neutral-0));
-  }
-
   .time-input-container {
     position: relative;
     display: inline-flex;
@@ -107,7 +101,6 @@
     .border-success { border-color: var(--rds-semantic-success-main, var(--rds-success-main)); }
     .border-error, .border-danger { border-color: var(--rds-semantic-error-main, var(--rds-error-main)); }
     .border-warning { border-color: var(--rds-semantic-warning-main, var(--rds-warning-main)); }
-    .border-info { border-color: var(--rds-info-dark); }
     .border-light { border-color: var(--rds-border-light); }
     .border-dark { border-color: var(--rds-text-primary); }
 
@@ -163,7 +156,6 @@
       &.border-error,
       &.border-danger { border-color: var(--rds-semantic-error-main, var(--rds-error-main)); }
       &.border-warning { border-color: var(--rds-semantic-warning-main, var(--rds-warning-main)); }
-      &.border-info { border-color: var(--rds-info-dark); }
     }
 
     &.border-primary { border-color: var(--rds-primary-main); }
@@ -470,7 +462,6 @@
         &.bg-success { background-color: var(--rds-semantic-success-main, var(--rds-success-main)); }
         &.bg-error, &.bg-danger { background-color: var(--rds-semantic-error-main, var(--rds-error-main)); }
         &.bg-warning { background-color: var(--rds-semantic-warning-main, var(--rds-warning-main)); }
-        &.bg-info { background-color: var(--rds-info-dark); }
         &.bg-light { background-color: var(--rds-surface-subtle); }
         &.bg-dark { background-color: var(--rds-text-primary); }
 
@@ -479,7 +470,6 @@
         &.text-success { color: var(--rds-semantic-success-main, var(--rds-success-main)); }
         &.text-error, &.text-danger { color: var(--rds-semantic-error-main, var(--rds-error-main)); }
         &.text-warning { color: var(--rds-semantic-warning-main, var(--rds-warning-main)); }
-        &.text-info { color: var(--rds-info-dark); }
         &.text-light { color: var(--rds-text-disabled); }
         &.text-white { color: var(--rds-neutral-0); }
         &.text-dark { color: var(--rds-text-primary); }

@@ -13,7 +13,7 @@ const meta: Meta = {
   argTypes: {
     className: { control: 'text', description: 'CSS class applied to the time picker root.', table: { disable: true } },
     sx: { control: 'object', description: 'MUI system styles applied to the time picker root.', table: { disable: true } },
-    ref: { control: false, description: 'React ref to the time picker root; assign it in code.' },
+    ref: { control: false, description: 'React ref to the time picker root; assign it in code.', table: { disable: true } },
     id: { control: false, table: { disable: true } },
     'aria-label': { control: false, table: { disable: true } },
     value: { control: false, table: { disable: true } },
@@ -27,8 +27,7 @@ const meta: Meta = {
         "secondary",
         "success",
         "error",
-        "warning",
-        "info"
+        "warning"
       ],
       control: { type: "select" },
       defaultValue: "primary",

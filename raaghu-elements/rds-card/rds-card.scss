@@ -208,13 +208,9 @@
     background-color: var(--rds-card-bg-hover, var(--rds-color-gray-200));
   }
   
-  &--selected {
+  &.rds-card--selected {
     background-color: var(--rds-card-selected-bg, var(--rds-color-gray-200));
     box-shadow: var(--rds-elevation-focus);
-    
-    .rds-card__subtext {
-      color: var(--rds-color-primary);
-    }
   }
   
   &--disabled {
@@ -680,7 +676,7 @@
   padding-block: 0;
 }
 
-.rds-card:not(.rds-card--style-outlined):not(.rds-card--style-filled):not([class*="rds-card--elevation"]) {
+.rds-card:not(.rds-card--style-outlined):not(.rds-card--style-filled):not([class*="rds-card--elevation"]):not(.rds-card--selected) {
   --Paper-shadow: none;
   box-shadow: var(--rds-card-shadow);
 }

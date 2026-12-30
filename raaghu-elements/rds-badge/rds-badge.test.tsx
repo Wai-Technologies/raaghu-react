@@ -736,3 +736,25 @@ describe('RdsBadge audit fixes', () => {
     expect(screen.getByTestId('notif-badge')).toHaveClass('rds-badge');
   });
 });
+
+describe('selected', () => {
+  it('adds the selected class to a standalone badge', () => {
+    render(<RdsBadge badgeContent="New" selected data-testid="badge" />);
+    expect(screen.getByTestId('badge')).toHaveClass('rds-badge--selected');
+  });
+
+  it('adds the selected class to an overlay badge', () => {
+    render(<RdsBadge badgeContent={3} selected data-testid="badge"><span>bell</span></RdsBadge>);
+    expect(screen.getByTestId('badge')).toHaveClass('rds-badge--selected');
+  });
+
+  it('is not selected by default', () => {
+    render(<RdsBadge badgeContent={3} data-testid="badge"><span>bell</span></RdsBadge>);
+    expect(screen.getByTestId('badge')).not.toHaveClass('rds-badge--selected');
+  });
+
+  it('does not forward selected to the DOM', () => {
+    render(<RdsBadge badgeContent="New" selected data-testid="badge" />);
+    expect(screen.getByTestId('badge')).not.toHaveAttribute('selected');
+  });
+});

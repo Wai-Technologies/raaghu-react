@@ -32,6 +32,13 @@ export interface Chart3DHoverInfo {
   localY: number;
 }
 
+/** Screen-space centre and width of the doughnut hole. */
+export interface Chart3DCenter {
+  x: number;
+  y: number;
+  width: number;
+}
+
 export interface Chart3DDoughnutSceneOptions {
   slices: Chart3DDoughnutSlice[];
   /** Tilt in degrees. @default 45 */
@@ -58,6 +65,7 @@ export interface Chart3DDoughnutSceneOptions {
    */
   presetSize?: 'small' | 'medium' | 'large';
   onCalloutsChange?: (callouts: Chart3DCallout[]) => void;
+  onCenterChange?: (center: Chart3DCenter | null) => void;
   onHoverChange?: (info: Chart3DHoverInfo | null) => void;
 }
 
@@ -158,21 +166,14 @@ function toHex(r: number, g: number, b: number): string {
   return `#${[r, g, b].map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')}`;
 }
 
-function darkenColor(input: string, amount = 0.22): string {
+function mixColor(input: string, target: number, amount: number): string {
   const rgb = parseRgb(input);
   if (!rgb) return resolveCssColorValue(input);
-  return toHex(rgb[0] * (1 - amount), rgb[1] * (1 - amount), rgb[2] * (1 - amount));
+  const [r, g, b] = rgb.map((c) => c + (target - c) * amount);
+  return toHex(r, g, b);
 }
 
-function mixTowardWhite(input: string, amount = 0.18): string {
-  const rgb = parseRgb(input);
-  if (!rgb) return resolveCssColorValue(input);
-  return toHex(
-    rgb[0] + (255 - rgb[0]) * amount,
-    rgb[1] + (255 - rgb[1]) * amount,
-    rgb[2] + (255 - rgb[2]) * amount,
-  );
-}
+const darkenColor = (input: string, amount: number) => mixColor(input, 0, amount);
 
 function withAlpha(input: string, alpha: number): string {
   const rgb = parseRgb(input);
@@ -190,7 +191,7 @@ function prefersReducedMotion(): boolean {
 }
 
 function buildArcs(slices: Chart3DDoughnutSlice[], padAngle: number): SliceArc[] {
-  const values = slices.map((s) => Math.max(0, s.value));
+  const values = slices.map((s) => (Number.isFinite(s.value) && s.value > 0 ? s.value : 0));
   const total = values.reduce((sum, v) => sum + v, 0);
   if (total <= 0) return [];
 
@@ -212,7 +213,7 @@ function buildArcs(slices: Chart3DDoughnutSlice[], padAngle: number): SliceArc[]
       label: slice.label,
       color,
       sideColor: darkenColor(color, 0.2),
-      hoverColor: mixTowardWhite(color, 0.16),
+      hoverColor: mixColor(color, 255, 0.16),
       value: slice.value,
       start,
       end,
@@ -302,11 +303,7 @@ function hitTestSlice(
   const ordered =
     hoveredIndex === null
       ? arcs
-      : [...arcs].sort((a, b) => {
-          if (a.index === hoveredIndex) return -1;
-          if (b.index === hoveredIndex) return 1;
-          return 0;
-        });
+      : [...arcs].sort((a, b) => Number(b.index === hoveredIndex) - Number(a.index === hoveredIndex));
 
   for (const arc of ordered) {
     const explode = hoveredIndex === arc.index ? HOVER_EXPLODE : 0;
@@ -321,18 +318,11 @@ function hitTestSlice(
     if (r <= 1.02 && r >= innerR * 0.98) return arc;
 
     if (depthY > 0) {
-      const rim = ellipsePoint(ox, oy, outerRx, outerRy, angle);
-      if (y >= rim.y - 1 && y <= rim.y + depthY + 2 && Math.abs(x - rim.x) <= wallPad) {
-        return arc;
-      }
-      const innerRim = ellipsePoint(ox, oy, innerRx, (innerRx / outerRx) * outerRy, angle);
-      if (
-        y >= innerRim.y - 1 &&
-        y <= innerRim.y + depthY + 2 &&
-        Math.abs(x - innerRim.x) <= wallPad
-      ) {
-        return arc;
-      }
+      const onWall = (rx: number, ry: number) => {
+        const rim = ellipsePoint(ox, oy, rx, ry, angle);
+        return y >= rim.y - 1 && y <= rim.y + depthY + 2 && Math.abs(x - rim.x) <= wallPad;
+      };
+      if (onWall(outerRx, outerRy) || onWall(innerRx, (innerRx / outerRx) * outerRy)) return arc;
     }
   }
   return null;
@@ -457,18 +447,15 @@ export function createChart3DDoughnutScene(
     ctx.lineWidth = 1.15;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.beginPath();
-    const o0 = ellipsePoint(ox, oy, outerRx, outerRy, arc.start);
-    ctx.moveTo(o0.x, o0.y);
-    drawEllipseArc(ctx, ox, oy, outerRx, outerRy, arc.start, arc.end);
-    ctx.stroke();
-    if (innerRx > 0) {
+    const strokeArc = (rx: number, ry: number) => {
       ctx.beginPath();
-      const i0 = ellipsePoint(ox, oy, innerRx, innerRy, arc.start);
-      ctx.moveTo(i0.x, i0.y);
-      drawEllipseArc(ctx, ox, oy, innerRx, innerRy, arc.start, arc.end);
+      const p = ellipsePoint(ox, oy, rx, ry, arc.start);
+      ctx.moveTo(p.x, p.y);
+      drawEllipseArc(ctx, ox, oy, rx, ry, arc.start, arc.end);
       ctx.stroke();
-    }
+    };
+    strokeArc(outerRx, outerRy);
+    if (innerRx > 0) strokeArc(innerRx, innerRy);
   };
 
   const syncCallouts = (arcs: SliceArc[], force = false) => {
@@ -485,7 +472,7 @@ export function createChart3DDoughnutScene(
     const width = container?.clientWidth ?? 0;
     const height = container?.clientHeight ?? 0;
     const isNarrow = width > 0 && width < 420;
-    const labelGap = isNarrow ? 16 : 18;
+    const labelGap = isNarrow ? 30 : 36;
     const edgePad = isNarrow ? 4 : 16;
     const rimClear = isNarrow ? 14 : 8;
     const rimLeft = cx - outerRx - rimClear;
@@ -503,11 +490,12 @@ export function createChart3DDoughnutScene(
       const depthClear = isBottom ? depthY * 0.55 + (isNarrow ? 12 : 16) : 0;
       const labelX = alignRight ? elbow.x + labelPad : elbow.x - labelPad;
       const labelY = elbow.y + depthClear;
+      const { index, label, color, value } = arc;
       return {
-        index: arc.index,
-        label: arc.label,
-        color: arc.color,
-        value: arc.value,
+        index,
+        label,
+        color,
+        value,
         rimX: rim.x,
         rimY: rim.y,
         elbowX: elbow.x,
@@ -610,6 +598,13 @@ export function createChart3DDoughnutScene(
     const innerRy = outerRy * (innerRx / Math.max(outerRx, 1));
 
     layout = { cx, cy, outerRx, outerRy, innerRx, innerRy, depthY, arcs };
+    if (opts?.syncLabels !== false) {
+      options.onCenterChange?.(
+        arcs.length
+          ? { x: cx + container.offsetLeft, y: cy + container.offsetTop, width: innerRx * 2 }
+          : null,
+      );
+    }
 
     if (arcs.length === 0) {
       syncCallouts([], true);
@@ -617,12 +612,9 @@ export function createChart3DDoughnutScene(
     }
 
     const hovering = hoveredIndex !== null;
-    const sideOrder = [...arcs].sort((a, b) => {
-      const aPri = hovering && a.index === hoveredIndex ? 1 : 0;
-      const bPri = hovering && b.index === hoveredIndex ? 1 : 0;
-      if (aPri !== bPri) return aPri - bPri;
-      return Math.sin(a.mid) - Math.sin(b.mid);
-    });
+    const hoverRank = (a: SliceArc, b: SliceArc) =>
+      Number(a.index === hoveredIndex) - Number(b.index === hoveredIndex);
+    const sideOrder = [...arcs].sort((a, b) => hoverRank(a, b) || Math.sin(a.mid) - Math.sin(b.mid));
 
     const drawSlice = (arc: SliceArc, faces: 'sides' | 'top') => {
       const hovered = hoveredIndex === arc.index;
@@ -649,13 +641,7 @@ export function createChart3DDoughnutScene(
     };
 
     sideOrder.forEach((arc) => drawSlice(arc, 'sides'));
-    const topOrder = hovering
-      ? [...arcs].sort((a, b) => {
-          if (a.index === hoveredIndex) return 1;
-          if (b.index === hoveredIndex) return -1;
-          return 0;
-        })
-      : arcs;
+    const topOrder = hovering ? [...arcs].sort(hoverRank) : arcs;
     topOrder.forEach((arc) => drawSlice(arc, 'top'));
 
     if (opts?.syncLabels !== false) {
@@ -664,23 +650,13 @@ export function createChart3DDoughnutScene(
   };
 
   const emitHover = (next: number | null, localX = 0, localY = 0) => {
-    if (next === null || !layout) {
-      options.onHoverChange?.(null);
-      return;
-    }
-    const arc = layout.arcs.find((a) => a.index === next);
+    const arc = next === null ? undefined : layout?.arcs.find((a) => a.index === next);
     if (!arc) {
       options.onHoverChange?.(null);
       return;
     }
-    options.onHoverChange?.({
-      index: arc.index,
-      label: arc.label,
-      value: arc.value,
-      color: arc.color,
-      localX,
-      localY,
-    });
+    const { index, label, value, color } = arc;
+    options.onHoverChange?.({ index, label, value, color, localX, localY });
   };
 
   const setHovered = (next: number | null, localX = 0, localY = 0) => {
@@ -750,13 +726,13 @@ export function createChart3DDoughnutScene(
       startLoopIfNeeded();
     },
     update(next) {
-      const prevCallouts = options.onCalloutsChange;
-      const prevHover = options.onHoverChange;
-      const prevEnableHover = options.enableHover !== false;
+      const prev = options;
+      const prevEnableHover = prev.enableHover !== false;
       options = {
         ...next,
-        onCalloutsChange: next.onCalloutsChange ?? prevCallouts,
-        onHoverChange: next.onHoverChange ?? prevHover,
+        onCalloutsChange: next.onCalloutsChange ?? prev.onCalloutsChange,
+        onCenterChange: next.onCenterChange ?? prev.onCenterChange,
+        onHoverChange: next.onHoverChange ?? prev.onHoverChange,
       };
       clearColorCache();
       if (options.enableHover === false && (hoveredIndex !== null || prevEnableHover)) {
