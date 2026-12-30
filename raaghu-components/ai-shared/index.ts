@@ -26,3 +26,9 @@ export type {
   RdsCompAiSourcesLabels,
   RdsCompAiSourcesProps,
 } from '../rds-comp-ai-sources/rds-comp-ai-sources';
+export { default as RdsCompAiApprovalCard } from '../rds-comp-ai-approval-card/rds-comp-ai-approval-card';
+export type {
+  RdsAiApprovalStatus,
+  RdsCompAiApprovalCardLabels,
+  RdsCompAiApprovalCardProps,
+} from '../rds-comp-ai-approval-card/rds-comp-ai-approval-card';
