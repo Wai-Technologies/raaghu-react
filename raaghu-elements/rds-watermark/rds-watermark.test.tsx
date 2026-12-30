@@ -217,6 +217,64 @@ describe("RdsWatermark", () => {
     });
   });
 
+  it("should not set crossOrigin when loading a cross-origin image", async () => {
+    const instances: { crossOrigin: string }[] = [];
+    class TrackingImage {
+      crossOrigin = "";
+      referrerPolicy = "";
+      naturalWidth = 120;
+      naturalHeight = 32;
+      width = 120;
+      height = 32;
+      onload: ((ev: Event) => unknown) | null = null;
+      onerror: ((ev: Event) => unknown) | null = null;
+      constructor() {
+        instances.push(this);
+      }
+      set src(_value: string) {
+        Promise.resolve().then(() => {
+          this.onload?.(new Event("load"));
+        });
+      }
+    }
+    const OriginalImage = global.Image;
+    global.Image = TrackingImage as unknown as typeof Image;
+
+    try {
+      renderWithTheme(
+        <RdsWatermark image="https://example.com/logo.png">Content</RdsWatermark>,
+      );
+      await waitFor(() => {
+        expect(instances.length).toBeGreaterThan(0);
+      });
+      expect(instances.every((img) => img.crossOrigin !== "anonymous")).toBe(true);
+    } finally {
+      global.Image = OriginalImage;
+    }
+  });
+
+  it("should render multiple lines when content contains newline characters", async () => {
+    const fillText = jest.fn();
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    const createContext = getContext as unknown as () => object;
+    HTMLCanvasElement.prototype.getContext = jest.fn(() => ({
+      ...createContext(),
+      fillText,
+    })) as unknown as typeof getContext;
+
+    try {
+      renderWithTheme(
+        <RdsWatermark content={"Line one\nLine two"}>Content</RdsWatermark>,
+      );
+      await waitFor(() => {
+        const drawn = fillText.mock.calls.map(([text]) => text);
+        expect(drawn).toEqual(expect.arrayContaining(["Line one", "Line two"]));
+      });
+    } finally {
+      HTMLCanvasElement.prototype.getContext = getContext;
+    }
+  });
+
   it("should forward a ref to the root element", () => {
     const ref = React.createRef<HTMLDivElement>();
     renderWithTheme(

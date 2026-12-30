@@ -97,10 +97,42 @@ describe('RdsCompEventCalendar', () => {
     expect(onEventChange).not.toHaveBeenCalled();
   });
 
-  it('names the month only on the first of the displayed month', () => {
+  it('shows only the day number for the first of the month in compact mode', () => {
     render(<RdsCompEventCalendar locale="en-US" defaultDate={new Date(2026, 11, 15)} compact />);
+    expect(screen.getByRole('button', { name: 'Tuesday, December 1, 2026' }).textContent).toBe('1');
+    expect(screen.getByRole('button', { name: 'Friday, January 1, 2027' }).textContent).toBe('1');
+  });
+
+  it('names the month only on the first of the displayed month in the full month view', () => {
+    render(<RdsCompEventCalendar locale="en-US" defaultDate={new Date(2026, 11, 15)} compact={false} />);
     expect(screen.getByRole('button', { name: 'Tuesday, December 1, 2026' })).toHaveTextContent('Dec 1');
     expect(screen.getByRole('button', { name: 'Friday, January 1, 2027' }).textContent).toBe('1');
+  });
+
+  it('auto-compacts below the sm breakpoint and shows only the day number on the first of the month', () => {
+    const original = globalThis.ResizeObserver;
+    class NarrowResizeObserver {
+      private cb: ResizeObserverCallback;
+      constructor(cb: ResizeObserverCallback) {
+        this.cb = cb;
+      }
+      observe() {
+        this.cb(
+          [{ contentRect: { width: 375 } } as ResizeObserverEntry],
+          this as unknown as ResizeObserver,
+        );
+      }
+      disconnect() {}
+      unobserve() {}
+    }
+    globalThis.ResizeObserver = NarrowResizeObserver as unknown as typeof ResizeObserver;
+    const { container } = render(<RdsCompEventCalendar locale="en-US" defaultDate={new Date(2026, 11, 15)} />);
+    try {
+      expect(container.querySelector('.rds-comp-event-calendar--compact')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Tuesday, December 1, 2026' }).textContent).toBe('1');
+    } finally {
+      globalThis.ResizeObserver = original;
+    }
   });
 
   it('uses dots and a day list in compact mode', () => {
