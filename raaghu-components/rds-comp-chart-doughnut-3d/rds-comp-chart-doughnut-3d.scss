@@ -114,9 +114,10 @@
     font-size: var(--rds-font-size-md);
     font-weight: var(--rds-font-weight-bold);
     line-height: var(--rds-line-height-tight);
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   &__tooltip {

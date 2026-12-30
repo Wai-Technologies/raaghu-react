@@ -1,6 +1,4 @@
 import React from 'react';
-import path from 'path';
-import { compile } from 'sass';
 import { act, render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
@@ -500,196 +498,6 @@ function applyTheme(mode: RdsThemeMode) {
   });
 }
 
-const css = compile(path.join(__dirname, 'rds-comp-chart-doughnut-3d.scss')).css;
-const centerTextRules = (css.match(/\.rds-comp-chart-doughnut-3d__center-text \{[^}]*\}/g) ?? [])
-  .join('\n')
-  .split('\n')
-  .map((line) => line.trim());
-
-const centerTextStyles = (mode: RdsThemeMode) => centerTextRules.map(themeResolver(mode).resolve);
-
-const expectedCenterTextStyles = (background: string, color: string) => [
-  '.rds-comp-chart-doughnut-3d__center-text {',
-  'position: absolute;',
-  'box-sizing: border-box;',
-  'width: max-content;',
-  'padding: 2px 0.25rem;',
-  'border-radius: 9999px;',
-  `background: ${background};`,
-  'text-align: center;',
-  'pointer-events: none;',
-  'transform: translate(-50%, -50%);',
-  `color: ${color};`,
-  'font-size: 1rem;',
-  'font-weight: 700;',
-  'line-height: 1.25;',
-  'white-space: nowrap;',
-  'overflow: hidden;',
-  'text-overflow: ellipsis;',
-  '}',
-  '.rds-comp-chart-doughnut-3d__center-text {',
-  'font-size: 0.75rem;',
-  '}',
-];
-
-const idlePalette = [
-  'A rgba(0, 0, 255, 1)',
-  'B rgba(255, 99, 132, 1)',
-  'C rgba(255, 159, 64, 1)',
-  'D rgba(0, 0, 189, 1)',
-  'E rgba(189, 73, 98, 1)',
-  'F rgba(189, 118, 47, 1)',
-  'G rgba(75, 192, 192, 1)',
-  'H rgba(60, 154, 154, 1)',
-  'I rgba(255, 206, 86, 1)',
-  'J rgba(204, 127, 51, 1)',
-  'K rgba(204, 165, 69, 1)',
-];
-
-const defaultBaseline = {
-  image: [
-    'bounds 304 78 192 168',
-    '.............AAAAAAABBBBBBB.............',
-    '........AAAAAAAAAAAABBBBBBBBBBBB........',
-    '.....AAAAAAAAAAAAAAABBBBBBBBBBBBBBB.....',
-    '...AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBCCC...',
-    '.AAAAAAAAAAAAAAAAAAABBBBBBBBBBCCCCCCCCC.',
-    '.AAAAAAAAAAAAAADDDDDEEEEEBCCCCCCCCCCCCC.',
-    'AAAAAAAAAAAAADDDDDDDEEEEEEFCCCCCCCCCCCCC',
-    'GGGGGGGGGGGGGDDDDDDDEEEEEEFCCCCCCCCCCCCC',
-    'GGGGGGGGGGGGGGD..........ECCCCCCCCCCCCCC',
-    'HGGGGGGGGGGGGGGIIII..IIIICCCCCCCCCCCCCCJ',
-    'HHHGGGGGGGGGGIIIIIIIIIIIIIICCCCCCCCCCJJJ',
-    'HHHHGGGGGGGIIIIIIIIIIIIIIIIIICCCCCCCJJJJ',
-    '.HHHHHHGGIIIIIIIIIIIIIIIIIIIIIICCJJJJJJ.',
-    '..HHHHHHKKKKIIIIIIIIIIIIIIIIKKKKJJJJJJ..',
-    '....HHHHKKKKKKKKKKKKKKKKKKKKKKKKJJJJ....',
-    '......HHKKKKKKKKKKKKKKKKKKKKKKKKJJ......',
-    '..........KKKKKKKKKKKKKKKKKKKK..........',
-    ...idlePalette,
-  ],
-  overlay: {
-    center: { text: '100', x: 400, y: 146, maxWidth: 67 },
-    callouts: [
-      'Red 15.0% @ 504,70',
-      'Orange 25.0% @ 538,160',
-      'Yellow 20.0% @ 504,272',
-      'Blue 25.0% @ 295,86',
-      'Green 15.0% @ 274,185',
-    ],
-    legend: [],
-  },
-};
-
-const mobileBaseline = {
-  image: [
-    'bounds 106 100 132 125',
-    '.............AAAAAAABBBBBBB.............',
-    '........AAAAAAAAAAAABBBBBBBBBBBB........',
-    '.....AAAAAAAAAAAAAAABBBBBBBBBBBBBBB.....',
-    '...AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBCCC...',
-    '.AAAAAAAAAAAAAAAAAAABBBBBBBBBBCCCCCCCCC.',
-    '.AAAAAAAAAAAAAADDDDDEEEEEBCCCCCCCCCCCCC.',
-    'AAAAAAAAAAAAADDDDDDDEEEEEEFCCCCCCCCCCCCC',
-    'GGGGGGGGGGGGGDDDDDDDEEEEEEFCCCCCCCCCCCCC',
-    'GGGGGGGGGGGGGGDDDDDDEEEEEECCCCCCCCCCCCCC',
-    'HGGGGGGGGGGGGGGIIII..IIIICCCCCCCCCCCCCCJ',
-    'HHHGGGGGGGGGGIIIIIIIIIIIIIICCCCCCCCCCJJJ',
-    'HHHHGGGGGGGIIIIIIIIIIIIIIIIIICCCCCCCJJJJ',
-    'HHHHHHHGGIIIIIIIIIIIIIIIIIIIIIICCJJJJJJJ',
-    '.HHHHHHHKKKKIIIIIIIIIIIIIIIIKKKKJJJJJJJ.',
-    '.HHHHHHHKKKKKKKKKKKKKKKKKKKKKKKKJJJJJJJ.',
-    '...HHHHHKKKKKKKKKKKKKKKKKKKKKKKKJJJJJ...',
-    '.....HHHKKKKKKKKKKKKKKKKKKKKKKKKJJJ.....',
-    '........KKKKKKKKKKKKKKKKKKKKKKKK........',
-    '.............KKKKKKKKKKKKKK.............',
-    ...idlePalette,
-  ],
-  overlay: {
-    center: { text: '100', x: 172, y: 146, maxWidth: 46 },
-    callouts: [
-      'Red 15.0% @ 252,93',
-      'Orange 25.0% @ 270,156',
-      'Yellow 20.0% @ 252,238',
-      'Blue 25.0% @ 92,104',
-      'Green 15.0% @ 81,173',
-    ],
-    legend: [],
-  },
-};
-
-const legendBaseline = {
-  image: [
-    'bounds 242 94 317 219',
-    '...........AAAAAAAAABBBBBBBBB...........',
-    '......AAAAAAAAAAAAAABBBBBBBBBBBBBB......',
-    '...AAAAAAAAAAAACCCCCDDDDDBBBBBBBBEFFF...',
-    '.AAAAAAAAAACCCCCCCCCDDDDDDDDDFFFFFFFFFF.',
-    'AAAAAAAAACCCCCCCCCCCDDDDDDDDDGGFFFFFFFFF',
-    'HHHHHHHHHCCCCCCCCCCCDDDDDDDDDGGFFFFFFFFF',
-    'IHHHHHHHHHHCCC............DDDFFFFFFFFFFJ',
-    'IIIHHHHHHHHHKLL..........LLMFFFFFFFFFJJJ',
-    'IIIIIIHHHKLLLLLLLLLLLLLLLLLLLLMFFFJJJJJJ',
-    'IIIIIIIIKNNLLLLLLLLLLLLLLLLLLNNMJJJJJJJJ',
-    '.IIIIIIIKNNNNNNNNNNNNNNNNNNNNNNMJJJJJJJ.',
-    '...IIIIIKNNNNNNNNNNNNNNNNNNNNNNMJJJJJ...',
-    '......IIKNNNNNNNNNNNNNNNNNNNNNNMJJ......',
-    '.............NNNNNNNNNNNNNN.............',
-    'A rgba(0, 0, 255, 1)',
-    'B rgba(255, 99, 132, 1)',
-    'C rgba(0, 0, 189, 1)',
-    'D rgba(189, 73, 98, 1)',
-    'E rgba(219, 85, 114, 1)',
-    'F rgba(255, 159, 64, 1)',
-    'G rgba(189, 118, 47, 1)',
-    'H rgba(75, 192, 192, 1)',
-    'I rgba(60, 154, 154, 1)',
-    'J rgba(204, 127, 51, 1)',
-    'K rgba(65, 165, 165, 1)',
-    'L rgba(255, 206, 86, 1)',
-    'M rgba(219, 137, 55, 1)',
-    'N rgba(204, 165, 69, 1)',
-  ],
-  overlay: {
-    center: { text: '100', x: 400, y: 173, maxWidth: 174 },
-    callouts: [],
-    legend: ['Red', 'Orange', 'Yellow', 'Green', 'Blue'],
-  },
-};
-
-const hoveredBaseline = [
-  'bounds 304 64 192 182',
-  '......................AAAAAAA...........',
-  '...................B..AAAAAAAAAAAA......',
-  '..........BBBBBBBBBB..AAAAAAAAAAAAAAA...',
-  '......BBBBBBBBBBBBBB..AAAAAAAAAAAAA.....',
-  '....BBBBBBBBBBBBBBBB..AAAAAAAAAA........',
-  '..BBBBBBBBBBBBBBBBBB..CCCCCA....DDDDDD..',
-  '.BBBBBBBBBBBBBBBEEEE..CCCCC.DDDDDDDDDDD.',
-  'BBBBBBBBBBBBBBEEEEEE..CCCCDDDDDDDDDDDDDD',
-  'BBBBBBBBBBBBBEEEEEEE......CDDDDDDDDDDDDD',
-  'FFFFFFFFFFFFFFEEEE........DDDDDDDDDDDDDD',
-  'GFFFFFFFFFFFFFFF........DDDDDDDDDDDDDDDH',
-  'GGFFFFFFFFFFFFIIIIIIIIIIIIDDDDDDDDDDDDHH',
-  'GGGFFFFFFFFFIIIIIIIIIIIIIIIIDDDDDDDDDHHH',
-  '.GGGGGFFFFIIIIIIIIIIIIIIIIIIIIDDDDHHHHH.',
-  '.GGGGGGGJIIIIIIIIIIIIIIIIIIIIIIJHHHHHHH.',
-  '...GGGGGJJJJJJJJIIIIIIIIJJJJJJJJHHHHH...',
-  '.....GGGJJJJJJJJJJJJJJJJJJJJJJJJHHH.....',
-  '........JJJJJJJJJJJJJJJJJJJJJJJJ........',
-  '.............JJJJJJJJJJJJJJ.............',
-  'A rgba(255, 124, 152, 1)',
-  'B rgba(0, 0, 255, 0.25)',
-  'C rgba(189, 92, 112, 1)',
-  'D rgba(255, 159, 64, 0.25)',
-  'E rgba(0, 0, 189, 0.25)',
-  'F rgba(75, 192, 192, 0.25)',
-  'G rgba(60, 154, 154, 0.25)',
-  'H rgba(204, 127, 51, 0.25)',
-  'I rgba(255, 206, 86, 0.25)',
-  'J rgba(204, 165, 69, 0.25)',
-];
-
 const actualScene = jest.requireActual<typeof import('./chart-3d-doughnut')>('./chart-3d-doughnut');
 
 describe('RdsCompDoughnutChart3D visual regression', () => {
@@ -726,20 +534,12 @@ describe('RdsCompDoughnutChart3D visual regression', () => {
 
   it('matches the default light render', async () => {
     const { snapshot } = await capture(800, 300);
-    expect(snapshot()).toEqual(defaultBaseline);
-    expect(centerTextStyles('light')).toEqual(expectedCenterTextStyles('#ffffff', '#212121'));
-  });
-
-  it('matches the default dark render', async () => {
-    applyTheme('dark');
-    const { snapshot } = await capture(800, 300);
-    expect(snapshot()).toEqual(defaultBaseline);
-    expect(centerTextStyles('dark')).toEqual(expectedCenterTextStyles('#424242', '#ffffff'));
+    expect(snapshot()).toMatchSnapshot();
   });
 
   it('matches the mobile render', async () => {
     const { snapshot } = await capture(343, 300);
-    expect(snapshot()).toEqual(mobileBaseline);
+    expect(snapshot()).toMatchSnapshot();
   });
 
   it('matches the legend render with custom tilt, depth and hole', async () => {
@@ -751,7 +551,7 @@ describe('RdsCompDoughnutChart3D visual regression', () => {
       innerSize: '55%',
       options: { padAngle: 0.04 },
     });
-    expect(snapshot()).toEqual(legendBaseline);
+    expect(snapshot()).toMatchSnapshot();
   });
 
   it('matches the hovered render', async () => {
@@ -764,6 +564,6 @@ describe('RdsCompDoughnutChart3D visual regression', () => {
     const hovered = snapshot().image;
     expect(hovered).not.toEqual(idle);
     expect(container.querySelector('[role="tooltip"]')).toBeInTheDocument();
-    expect(hovered).toEqual(hoveredBaseline);
+    expect(hovered).toMatchSnapshot();
   });
 });

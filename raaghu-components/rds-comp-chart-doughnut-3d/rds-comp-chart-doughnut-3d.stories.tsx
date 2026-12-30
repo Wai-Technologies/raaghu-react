@@ -53,7 +53,7 @@ const meta = {
     },
     title: { control: 'text', description: 'Chart title.' },
     subtitle: { control: 'text', description: 'Chart subtitle.' },
-    centerText: { control: 'text', description: 'Text shown in the centre of the doughnut hole. Truncated when wider than the hole.' },
+    centerText: { control: 'text', description: 'Text shown in the centre of the doughnut hole. Wraps to two lines, then truncates.' },
     size: {
       control: 'select',
       options: ['small', 'medium', 'large'],
