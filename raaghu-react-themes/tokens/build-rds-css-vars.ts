@@ -336,6 +336,7 @@ function sharedCssVars(): Record<string, string> {
     '--rds-ai-inline-code-bg-opacity': componentStyleTokens['ai-inline-code-bg-opacity'],
     '--rds-ai-caret-height': componentStyleTokens['ai-caret-height'],
     '--rds-ai-stream-duration': componentStyleTokens['ai-stream-duration'],
+    '--rds-ai-reasoning-max-height': componentStyleTokens['ai-reasoning-max-height'],
     '--rds-form-control-asterisk-font-weight': String(typographyTokens.fontWeight.semibold),
     '--rds-form-control-fullwidth-margin-right': spacingTokens[9],
     '--rds-placeholder-color-light': alphaTokens.placeholderLight,
