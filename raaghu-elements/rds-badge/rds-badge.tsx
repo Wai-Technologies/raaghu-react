@@ -13,29 +13,18 @@ const PALETTE_COLORS: readonly string[] = ['primary', 'secondary', 'tertiary', '
 const STYLE_VARIANTS: readonly string[] = ['primary', 'outline', 'transparent'];
 
 export interface RdsBadgeProps extends Omit<BadgeProps, 'component' | 'variant' | 'color'> {
-  /** MUI badge variant (`standard` | `dot`), or the visual style (`primary` | `outline` | `transparent`). Preferred over `styleType`. */
   variant?: BadgeProps['variant'] | BadgeStyleVariant;
-  /** Disables the badge. */
   disabled?: boolean;
-  /** Icon before the content (standalone badge). Overrides the `layout`-derived icon; `null` hides it. */
+  selected?: boolean;
   startIcon?: ReactNode;
-  /** Icon after the content (standalone badge). Overrides the `layout`-derived icon; `null` hides it. */
   endIcon?: ReactNode;
   children?: ReactNode;
-  /** Badge size. @default 'medium' */
   size?: 'small' | 'medium' | 'large';
-  /** Badge shape. @default 'pill' */
   shape?: 'rectangle' | 'pill';
-  /** Placement of `icon` next to the content. Applies to the standalone badge (no `children`). */
   layout?: 'text' | 'icon' | 'icon-text' | 'text-icon';
-  /** Icon used by the `icon`, `icon-text` and `text-icon` layouts. Defaults to a bell. */
   icon?: ReactNode;
   /** @deprecated Use `variant` (`primary` | `outline` | `transparent`). */
   styleType?: BadgeStyleVariant;
-  /**
-   * Palette used for standalone / BEM styling.
-   * Prefer this over `colorVariant`. `'danger'` is deprecated; use `'error'`.
-   */
   color?: BadgeProps['color'] | BadgePaletteColor;
   /** @deprecated Use `color`. `'danger'` is deprecated; use `'error'`. */
   colorVariant?: BadgePaletteColor;
@@ -55,6 +44,7 @@ const RdsBadge = ({
   endIcon,
   variant,
   disabled,
+  selected,
   styleType,
   colorVariant,
   className,
@@ -97,6 +87,7 @@ const RdsBadge = ({
     `rds-badge--${shape}`,
     `rds-badge--${resolvedStyleType}`,
     `rds-badge--${bemColor || 'primary'}`,
+    selected && 'rds-badge--selected',
     disabled && 'rds-badge--disabled',
     children && typeof badgeContent === 'number' && badgeContent > max && 'rds-badge--wide',
     className,

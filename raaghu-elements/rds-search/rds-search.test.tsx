@@ -391,6 +391,24 @@ describe('RdsSearch', () => {
       expect(handleClear).toHaveBeenCalled();
     });
 
+    it('moves focus back to the input after clearing', () => {
+      renderWithTheme(<RdsSearch value="abc" onChange={jest.fn()} />);
+      const clearButton = screen.getByLabelText('clear');
+      clearButton.focus();
+      fireEvent.click(clearButton);
+      expect(screen.getByRole('textbox')).toHaveFocus();
+    });
+
+    it('clears instead of searching when Enter is pressed on the clear button', () => {
+      const handleSearch = jest.fn();
+      const handleClear = jest.fn();
+      renderWithTheme(<RdsSearch value="abc" onChange={jest.fn()} onSearch={handleSearch} onClear={handleClear} />);
+      fireEvent.keyPress(screen.getByLabelText('clear'), { key: 'Enter', code: 'Enter', charCode: 13 });
+      expect(handleSearch).not.toHaveBeenCalled();
+      fireEvent.keyPress(screen.getByRole('textbox'), { key: 'Enter', code: 'Enter', charCode: 13 });
+      expect(handleSearch).toHaveBeenCalledWith('abc');
+    });
+
     it('should clear input value', () => {
       const handleChange = jest.fn();
       const { rerender } = renderWithTheme(

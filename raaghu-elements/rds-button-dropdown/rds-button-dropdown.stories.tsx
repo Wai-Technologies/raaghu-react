@@ -45,6 +45,11 @@ const meta: Meta<typeof RdsButtonDropdown> = {
       control: 'boolean',
       description: 'Show search input in dropdown',
     },
+    showRadio: {
+      control: 'boolean',
+      description: 'Single-select only: show options as radios (`true`) or as plain highlighted items (`false`). Multi-select always uses checkboxes.',
+      if: { arg: 'multiple', truthy: false },
+    },
     open: {
       control: 'boolean',
       description: 'Whether the dropdown menu is open',

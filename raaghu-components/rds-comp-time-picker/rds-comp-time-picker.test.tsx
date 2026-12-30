@@ -6,6 +6,7 @@ import { axe } from 'jest-axe';
 
 jest.mock('./rds-comp-time-picker.scss', () => ({}));
 jest.mock('../../raaghu-elements/shared/utils/deprecation', () => ({ warnDeprecatedProp: jest.fn() }));
+import { warnDeprecatedProp } from '../../raaghu-elements/shared/utils/deprecation';
 
 jest.mock('@mui/icons-material/AccessTime', () => {
   return () => <span data-testid="access-time-icon">AccessTimeIcon</span>;
@@ -125,8 +126,8 @@ describe('RdsCompTimePicker', () => {
   });
 
   describe('Color Variants', () => {
-    const colorVariants: Array<'primary' | 'secondary' | 'success' | 'error' | 'warning' | 'info'> = 
-      ['primary', 'secondary', 'success', 'error', 'warning', 'info'];
+    const colorVariants: Array<'primary' | 'secondary' | 'success' | 'error' | 'warning'> =
+      ['primary', 'secondary', 'success', 'error', 'warning'];
 
     colorVariants.forEach((color) => {
       it(`should apply color variant ${color}`, () => {
@@ -142,6 +143,12 @@ describe('RdsCompTimePicker', () => {
         const cancelBtn = screen.getByRole('button', { name: /cancel/i });
         expect(cancelBtn).toHaveClass(`cancel-btn`);
       });
+    });
+
+    it('maps deprecated info color to primary and warns', () => {
+      render(<RdsCompTimePicker {...defaultProps} color="info" />);
+      expect(screen.getByPlaceholderText('12:00 AM')).toHaveClass('border-primary');
+      expect(warnDeprecatedProp).toHaveBeenCalledWith('RdsCompTimePicker', 'color="info"', '`color="primary"`');
     });
   });
 
@@ -590,8 +597,8 @@ describe('RdsCompTimePicker', () => {
 
     it('should render successfully with all color variants and styles', () => {
       const styles: Array<'default' | 'compact'> = ['default', 'compact'];
-      const colors: Array<'primary' | 'secondary' | 'success' | 'error' | 'warning' | 'info'> = 
-        ['primary', 'secondary', 'success', 'error', 'warning', 'info'];
+      const colors: Array<'primary' | 'secondary' | 'success' | 'error' | 'warning'> =
+        ['primary', 'secondary', 'success', 'error', 'warning'];
 
       styles.forEach((style) => {
         colors.forEach((color) => {

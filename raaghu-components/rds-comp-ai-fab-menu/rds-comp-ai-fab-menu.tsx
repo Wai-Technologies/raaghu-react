@@ -48,7 +48,7 @@ export interface RdsCompAiFabMenuProps
   color?: "primary" | "secondary" | "success" | "info" | "warning" | "error" | "danger" | "dark" | "light";
   /** @deprecated Use `color` instead. */
   colorVariant?: "primary" | "secondary" | "success" | "info" | "warning" | "error" | "danger" | "dark" | "light";
-  /** Size of the trigger button. */
+  /** Size of the trigger button and dropdown items. */
   size?: "small" | "medium" | "large";
   /** Built-in icon name or custom element shown on the trigger button. */
   icon?: RdsCompAiFabMenuIcon;
@@ -164,6 +164,7 @@ function RdsCompAiFabMenu({
   const resolvedColor = requestedColor === "error" ? "danger" : requestedColor;
   const resolvedIcon = icon ?? menuIcon ?? "list";
   const resolvedItems = items ?? listItems ?? [];
+  const itemIconSize = { small: 'var(--rds-size-20)', medium: 'var(--rds-size-lg)', large: 'var(--rds-size-28)' }[size ?? 'medium'];
   const resolvedBordered = bordered ?? isShowBorder;
   const resolvedPlacement = placement ?? alignment ?? "left";
 
@@ -293,6 +294,7 @@ function RdsCompAiFabMenu({
           {...dropdownSlotRest}
           className={clsx(
             "rds-fab-menu__dropdown",
+            size && `rds-fab-menu__dropdown--${size}`,
             resolvedBordered && "rds-fab-menu__dropdown--bordered",
             isMenuOpen && "rds-fab-menu__dropdown--open",
             dropdownClassName
@@ -314,8 +316,8 @@ function RdsCompAiFabMenu({
               {typeof listItem.icon === "string" || listItem.icon === undefined ? (
                 <RdsCompAiIcon
                   name={listItem.icon}
-                  height={listItem.iconHeight}
-                  width={listItem.iconWidth}
+                  height={listItem.iconHeight ?? itemIconSize}
+                  width={listItem.iconWidth ?? itemIconSize}
                   fill={false}
                   stroke={true}
                   position="top-left"

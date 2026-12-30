@@ -107,13 +107,13 @@ export const WithHeaderActions: Story = {
       showMenuButton: true,
       actions: (
         <>
-          <IconButton color="inherit">
+          <IconButton color="inherit" aria-label="Search">
             <Search />
           </IconButton>
-          <IconButton color="inherit">
+          <IconButton color="inherit" aria-label="Notifications">
             <Notifications />
           </IconButton>
-          <IconButton color="inherit">
+          <IconButton color="inherit" aria-label="Account">
             <AccountCircle />
           </IconButton>
         </>

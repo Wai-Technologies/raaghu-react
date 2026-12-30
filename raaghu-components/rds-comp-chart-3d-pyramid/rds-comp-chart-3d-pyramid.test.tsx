@@ -291,6 +291,13 @@ describe('RdsComp3DPyramidChart', () => {
       document.documentElement.style.removeProperty('--rds-test-slice');
     });
 
+    it('picks up series tokens injected after the first render', async () => {
+      renderPyramid({ data: { labels: ['A'], datasets: [{ data: [1] }] } });
+      document.documentElement.style.setProperty('--rds-chart-series-1', '#123456');
+      await waitFor(() => expect(lastMeshes().map(meshColor)).toEqual(['#123456']));
+      document.documentElement.style.removeProperty('--rds-chart-series-1');
+    });
+
     it('draws a single value as a whole cone', () => {
       renderPyramid({ data: { labels: ['Only'], datasets: [{ data: [5] }] } });
       expect(lastMeshes()).toHaveLength(1);

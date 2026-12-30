@@ -244,7 +244,6 @@
   }
 }
 
-/* Size/shape helpers; fill colors come from IconButton `sx` so they beat MUI defaults */
 .rds-counter .rds-counter__button.MuiIconButton-root {
   border-radius: var(--rds-border-radius);
 }
@@ -519,6 +518,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: var(--rds-spacing-md);
     padding: var(--rds-spacing-sm) 0;
     border-bottom: var(--rds-border-width-thin) solid var(--rds-neutral-light);
   }
