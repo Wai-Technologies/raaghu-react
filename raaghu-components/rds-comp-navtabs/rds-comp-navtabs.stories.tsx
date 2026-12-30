@@ -59,11 +59,12 @@ type Story = StoryObj<typeof RdsCompNavtabs>;
 export const Default: Story = {
     args: {
         items: [
-            { label: "Active", tablink: "#nav-home", ariacontrols: "nav-home", subText: "Active subtext", id: "active" },
-            { label: "Link", tablink: "#nav-profile", ariacontrols: "nav-profile", id: "home" },
-            { label: "Link", tablink: "#nav-contact", ariacontrols: "nav-contact", subText: "Home subtext", id: "about" },
+            { label: "Active", tablink: "#nav-home", ariacontrols: "nav-home", subText: "Active subtext", id: "active", panel: "Home panel content" },
+            { label: "Link", tablink: "#nav-profile", ariacontrols: "nav-profile", id: "home", panel: "Profile panel content" },
+            { label: "Link", tablink: "#nav-contact", ariacontrols: "nav-contact", subText: "Home subtext", id: "about", panel: "Contact panel content" },
             { label: "Disabled", tablink: "#nav-deabled", disabled: true, subText: "Disble subtext", id: "disabled" },
         ],
+        defaultValue: "active",
         variant: "Bottom Select",
         justified: false,
         layout: "Horizontal"

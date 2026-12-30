@@ -1,4 +1,4 @@
-import { useState, type ReactNode, type SyntheticEvent } from 'react';
+import { useId, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { Tabs as MuiTabs, Tab as MuiTab, type TabsProps } from '@mui/material';
 import PersonIcon from '@mui/icons-material/Person';
 import AddIcon from '@mui/icons-material/Add';
@@ -23,6 +23,8 @@ export interface RdsTabItem {
   disabled?: boolean;
   title?: string; 
   level?: number;
+  /** Content for this tab’s panel; requires a unique `id` on the item. */
+  panel?: ReactNode;
 }
 
 export type RdsTabsLayout =
@@ -89,8 +91,9 @@ const RdsTabs = ({
   showRightIcon = false,
   level: _level,
   className,
+  'data-testid': dataTestId,
   ...props
-}:RdsTabsProps) => {
+}: RdsTabsProps & { 'data-testid'?: string }) => {
   if (activeTab !== undefined) warnDeprecatedProp('RdsTabs', 'activeTab', '`value`');
   if (onTabChange !== undefined) warnDeprecatedProp('RdsTabs', 'onTabChange', '`onChange`');
   if (type !== undefined) warnDeprecatedProp('RdsTabs', 'type', '`orientation`');
@@ -106,6 +109,9 @@ const RdsTabs = ({
   const firstEnabledId = tabItems.find((tab) => !tab.disabled)?.id ?? false;
   const [internalValue, setInternalValue] = useState<string | number | false>(firstEnabledId);
   const uncontrolledValue = tabItems.some((tab) => tab.id === internalValue) ? internalValue : firstEnabledId;
+  const currentValue = isControlled ? providedValue : uncontrolledValue;
+  const baseId = useId();
+  const hasPanels = tabItems.some((tab) => tab.panel != null);
 
   const handleChange = (event: SyntheticEvent, newValue: string | number) => {
     if (!isControlled) setInternalValue(newValue);
@@ -133,36 +139,65 @@ const RdsTabs = ({
   });
 
   return (
-    <MuiTabs
-      value={isControlled ? providedValue : uncontrolledValue}
-      onChange={handleChange}
-      orientation={orientation ?? type ?? 'horizontal'}
-      {...props}
-      className={clsx('rds-tabs', `rds-tabs--${layout}`, className)}
-    >
-      {tabsWithIcons.map((tab) => {
-        const labelContent = (
-          <span className="rds-tabs__label">
-            {tab.leftIcon && (
-              <span className="rds-tabs__icon rds-tabs__icon--left">{tab.leftIcon}</span>
-            )}
-            <span>{capitalizeFirstLetter(tab.label)}</span>
-            {tab.rightIcon && (
-              <span className="rds-tabs__icon rds-tabs__icon--right">{tab.rightIcon}</span>
-            )}
-          </span>
-        );
-        return (
-          <MuiTab
-            key={tab.id}
-            value={tab.id}
-            label={labelContent}
-            disabled={tab.disabled}
-            title={tab.title ? capitalizeFirstLetter(tab.title) : capitalizeFirstLetter(tab.label)}
-          />
-        );
-      })}
-    </MuiTabs>
+    <div className={clsx('rds-tabs', `rds-tabs--${layout}`, className)} data-testid={dataTestId}>
+      <MuiTabs
+        value={currentValue}
+        onChange={handleChange}
+        orientation={orientation ?? type ?? 'horizontal'}
+        {...props}
+        className="rds-tabs__tablist"
+      >
+        {tabsWithIcons.map((tab) => {
+          const tabId = `${baseId}-tab-${tab.id}`;
+          const panelId = `${baseId}-panel-${tab.id}`;
+          const labelContent = (
+            <span className="rds-tabs__label">
+              {tab.leftIcon && (
+                <span className="rds-tabs__icon rds-tabs__icon--left">{tab.leftIcon}</span>
+              )}
+              <span>{capitalizeFirstLetter(tab.label)}</span>
+              {tab.rightIcon && (
+                <span className="rds-tabs__icon rds-tabs__icon--right">{tab.rightIcon}</span>
+              )}
+            </span>
+          );
+          return (
+            <MuiTab
+              key={tab.id}
+              id={hasPanels ? tabId : undefined}
+              value={tab.id}
+              label={labelContent}
+              disabled={tab.disabled}
+              title={tab.title ? capitalizeFirstLetter(tab.title) : capitalizeFirstLetter(tab.label)}
+              {...(hasPanels
+                ? { 'aria-controls': panelId, 'aria-selected': tab.id === currentValue }
+                : {})}
+            />
+          );
+        })}
+      </MuiTabs>
+      {hasPanels && (
+        <div className="rds-tabs__panels">
+          {tabsWithIcons.map((tab) => {
+            const tabId = `${baseId}-tab-${tab.id}`;
+            const panelId = `${baseId}-panel-${tab.id}`;
+            const isSelected = tab.id === currentValue;
+            return (
+              <div
+                key={tab.id}
+                role="tabpanel"
+                id={panelId}
+                aria-labelledby={tabId}
+                hidden={!isSelected}
+                className="rds-tabs__panel"
+              >
+                {isSelected ? tab.panel : null}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 };
 RdsTabs.displayName = 'RdsTabs';

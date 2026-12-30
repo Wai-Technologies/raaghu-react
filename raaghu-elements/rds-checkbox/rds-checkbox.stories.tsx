@@ -117,6 +117,7 @@ export const Unchecked: Story = {
 export const WithoutLabel: Story = {
   args: {
     status: 'checked',
+    'aria-label': 'Example checkbox',
   },
   parameters: { controls: { exclude: ['cssStyle', 'slots', 'slotProps', 'component', 'showText'] } },
 };

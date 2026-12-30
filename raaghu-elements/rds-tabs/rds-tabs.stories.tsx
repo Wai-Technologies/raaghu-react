@@ -117,9 +117,14 @@ function TabsStory(args: Story['args']) {
   );
 }
 
+const sampleTabsWithPanels = sampleTabs.map((tab) => ({
+  ...tab,
+  panel: `Panel content for ${tab.label}`,
+}));
+
 export const Default: Story = {
   args: {
-    items: sampleTabs,
+    items: sampleTabsWithPanels,
     value: 0,
     layout: 'filled',
     startIcon: 'Person',

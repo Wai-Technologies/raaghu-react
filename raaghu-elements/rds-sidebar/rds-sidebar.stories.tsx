@@ -117,7 +117,6 @@ const basicItems = [
   { label: 'Profile', icon: <Person />, onClick: () => {} },
   { label: 'Settings', icon: <Settings />, onClick: () => {} },
   { label: 'Requests', icon: <Drafts />,
-    selected: true,
     children: [
       { label: 'New Requests', icon: <Star />, onClick: () => {} },
       { label: 'Pending', icon: <Drafts />, onClick: () => {} },

@@ -34,6 +34,14 @@ describe('RdsCompNavtabs', () => {
       const { container } = render(<RdsCompNavtabs navtabsItems={[]} type="default" />);
       expect(container.firstChild).toBeNull();
     });
+
+    it('exposes tablist semantics and a single selected tab', () => {
+      render(<RdsCompNavtabs items={defaultItems} type="default" value="2" />);
+      expect(screen.getByRole('tablist')).toBeInTheDocument();
+      expect(screen.getByRole('tab', { name: 'Tab One' })).toHaveAttribute('aria-selected', 'false');
+      expect(screen.getByRole('tab', { name: 'Tab Two' })).toHaveAttribute('aria-selected', 'true');
+      expect(screen.queryByRole('tab', { current: 'page' })).not.toBeInTheDocument();
+    });
   });
 
   describe('Variants', () => {
@@ -127,7 +135,7 @@ describe('RdsCompNavtabs', () => {
         <RdsCompNavtabs items={items} type="default" iconOnly id="nav-main" />
       );
       expect(container.querySelector('ul')).toHaveAttribute('id', 'nav-main');
-      const btn = screen.getByRole('button', { name: 'Home' });
+      const btn = screen.getByRole('tab', { name: 'Home' });
       expect(btn).toHaveAttribute('aria-label', 'Home');
       expect(btn.querySelector('.rds-comp-navtabs__icon')).toHaveTextContent('⌂');
       expect(btn).not.toHaveAttribute('data-bs-target');

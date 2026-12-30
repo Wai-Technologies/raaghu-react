@@ -1,5 +1,5 @@
 
-import { useState, type ReactNode, type SyntheticEvent } from 'react';
+import { useId, useState, type ReactNode, type SyntheticEvent } from 'react';
 import {
   Accordion as MuiAccordion,
   AccordionSummary as MuiAccordionSummary,
@@ -97,6 +97,9 @@ const RdsAccordion = ({
   const isDisabled = props.disabled;
   const styleClass = variant ? VARIANT_CLASS[variant] : accordionStyle ?? 'border';
   const resolvedStartIcon = resolveStartIcon(startIcon, showLeftIcon, changeLeftIcon, icon);
+  const accordionBaseId = useId();
+  const headerId = `${accordionBaseId}-header`;
+  const panelId = `${accordionBaseId}-panel`;
 
   const handleChange = (event: SyntheticEvent, expanded: boolean) => {
     if (!isControlled) setUncontrolledExpanded(expanded);
@@ -139,6 +142,9 @@ const RdsAccordion = ({
         <MuiAccordionSummary
           expandIcon={expandIcon !== undefined ? expandIcon : <ExpandMoreIcon />}
           className="rds-accordion__summary"
+          id={headerId}
+          aria-controls={panelId}
+          aria-expanded={isExpanded}
         >
           <div className="rds-accordion__header">
             {resolvedStartIcon != null && (

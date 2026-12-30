@@ -285,6 +285,7 @@ export const HistoryFavoritesTabs = ({
                     <RdsCheckbox
                       className="rds-comp-details-pane__favourite-checkbox"
                       showText={false}
+                      aria-label={`Select ${favouriteCardTitle}`}
                       status={selectedIndexes.includes(idx) ? 'checked' : 'unchecked'}
                       onChange={(e: React.ChangeEvent<HTMLInputElement>) => { e.stopPropagation(); toggleSelection(idx); }}
                     />
@@ -494,6 +495,9 @@ export const SelectionContent = ({
             size="small"
             fullWidth
             className="rds-comp-details-pane__search-field rds-comp-details-pane__search-field--compact"
+            slotProps={{
+              htmlInput: { 'aria-label': 'Search for Agents by Name or # ID' },
+            }}
           />
           
         </div>

@@ -17,6 +17,13 @@ describe('SelectionContent', () => {
     expect(screen.getByText('Ben Cole')).toBeInTheDocument();
   });
 
+  it('exposes an accessible name on the search field', () => {
+    render(<SelectionContent agents={agents} />);
+    expect(
+      screen.getByRole('textbox', { name: 'Search for Agents by Name or # ID' }),
+    ).toBeInTheDocument();
+  });
+
   it('filters agents by name or id from the search field', () => {
     render(<SelectionContent agents={agents} />);
     fireEvent.change(screen.getByPlaceholderText(/Search for Agents/), { target: { value: 'b-2' } });
