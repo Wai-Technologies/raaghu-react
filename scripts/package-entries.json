@@ -9,5 +9,6 @@
   "video": "raaghu-components/rds-comp-video-player/index.ts",
   "map": "raaghu-components/rds-comp-map/index.ts",
   "lottie": "raaghu-components/rds-comp-empty-state/lottie-animation-renderer.tsx",
-  "treegrid": "raaghu-components/rds-comp-custom-tree-grid/index.ts"
+  "treegrid": "raaghu-components/rds-comp-custom-tree-grid/index.ts",
+  "ai": "raaghu-components/ai-shared/index.ts"
 }

@@ -150,6 +150,16 @@
         "default": "./dist/treegrid.cjs"
       }
     },
+    "./ai": {
+      "import": {
+        "types": "./dist/ai.d.mts",
+        "default": "./dist/ai.mjs"
+      },
+      "require": {
+        "types": "./dist/ai.d.ts",
+        "default": "./dist/ai.cjs"
+      }
+    },
     "./raaghu-react-themes/src/styles/index.scss": "./raaghu-react-themes/src/styles/index.scss",
     "./package.json": "./package.json"
   },
@@ -184,6 +194,9 @@
       ],
       "treegrid": [
         "./dist/treegrid.d.ts"
+      ],
+      "ai": [
+        "./dist/ai.d.ts"
       ]
     }
   },
@@ -541,6 +554,21 @@
       "limit": "1 kB",
       "ignore": [
         "lottie-react",
+        "clsx",
+        "@emotion/react",
+        "@emotion/styled",
+        "@mui/icons-material",
+        "@mui/material",
+        "react",
+        "react-dom"
+      ]
+    },
+    {
+      "name": "AI subpath (deps + peers external)",
+      "path": "dist/ai.mjs",
+      "import": "*",
+      "limit": "1 kB",
+      "ignore": [
         "clsx",
         "@emotion/react",
         "@emotion/styled",

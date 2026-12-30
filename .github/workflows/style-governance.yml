@@ -15,7 +15,7 @@ on:
       - 'raaghu-layouts/**/*.{ts,tsx}'
       - 'raaghu-pages/**/*.{ts,tsx}'
   pull_request:
-    branches: [main, development, production]
+    branches: [main, development, production, 'user/sagar/task-assistant-ui-feature-ai-chat-*']
     paths:
       - 'raaghu-elements/**/*.scss'
       - 'raaghu-components/**/*.scss'

@@ -1,0 +1,214 @@
+# AI chat components: design
+
+## Rules
+
+- Built on MUI, SCSS and `--rds-*` tokens, like the rest of Raaghu. No new third-party libraries.
+- Props and callbacks only. No network calls, no AI SDK, no chat state library.
+- Published as `@waiin/raaghu-react/ai`.
+- The existing AI components (`RdsCompAiChatBot`, `RdsCompAiMessageBox`, `RdsCompAiTypingSection`) stay as they are. Their message is a single text string, so the new set is built beside them.
+
+## Message format
+
+Defined in `raaghu-components/ai-shared/types.ts`.
+
+- `parts` are shown in array order.
+- `status` defaults to `complete`.
+- `submitted` means sent, with no content yet. The typing indicator shows.
+- A `text` or `reasoning` part is streaming when the message is `streaming` and the part is last.
+- `stopped` keeps the partial parts.
+- `error` keeps the partial parts and shows `errorText` with a retry button.
+- `custom` renders nothing unless `renderPart` handles it. Later features use it until they get their own part types.
+- The app owns the array and replaces objects as text arrives. Components never mutate it.
+
+## Phase 1 components
+
+| Component | Covers |
+|---|---|
+| `RdsCompAiThread` | Message list, scroll anchor, connection state, empty state, footer |
+| `RdsCompAiMessage` | Parts, typing indicator, message actions, error |
+| `RdsCompAiMarkdown` | Markdown text, streaming text |
+| `RdsCompAiCodeBlock` | Code with copy |
+| `RdsCompAiReasoning` | Reasoning |
+| `RdsCompAiToolCall` | Tool call, tool fallback, tool failure |
+| `RdsCompAiToolGroup` | Tool group |
+| `RdsCompAiComposer` | Input, attachments, send and stop |
+| `RdsCompAiComposerTrigger` | Slash commands, mentions, trigger popover, directive text |
+| `RdsCompAiSuggestions` | Follow-up suggestions |
+| `RdsCompAiThreadList` | Thread list, thread list sidebar, thread search |
+
+All props interfaces also forward `className`, `sx`, `ref` and DOM props to the root. Where a prop name below is also a DOM prop (`onChange`, `onSubmit`, `title`), the listed type wins.
+
+### Thread and message
+
+```ts
+export interface RdsCompAiThreadProps {
+  messages: RdsAiMessage[];
+  connection?: 'online' | 'reconnecting' | 'offline';
+  emptyState?: ReactNode;
+  footer?: ReactNode;
+  participants?: Partial<Record<RdsAiRole, { name: string; avatar?: string }>>;
+  onRetry?: (messageId: string) => void;
+  onRegenerate?: (messageId: string) => void;
+  onFeedback?: (messageId: string, feedback: 'up' | 'down' | null) => void;
+  renderPart?: (part: RdsAiPart, message: RdsAiMessage) => ReactNode | undefined;
+  labels?: Partial<RdsCompAiThreadLabels>;
+}
+
+export interface RdsCompAiMessageProps {
+  message: RdsAiMessage;
+  name?: string;
+  avatar?: string;
+  onRetry?: () => void;
+  onRegenerate?: () => void;
+  onFeedback?: (feedback: 'up' | 'down' | null) => void;
+  renderPart?: (part: RdsAiPart, message: RdsAiMessage) => ReactNode | undefined;
+  labels?: Partial<RdsCompAiMessageLabels>;
+}
+```
+
+- The thread follows new content while near the bottom, stops when the user scrolls up and shows "Jump to latest".
+- A new user message always scrolls into view.
+- Copy is always available on assistant messages. Regenerate and rating appear only when their callback is passed.
+- Actions are hidden while the message is `submitted` or `streaming`.
+- User text is plain text, not Markdown.
+- Returning `undefined` from `renderPart` keeps the default rendering.
+- Errors use `RdsAlert`. The empty state uses `RdsCompEmptyState` with `RdsCompAiSuggestions`.
+
+### Markdown and code block
+
+```ts
+export interface RdsCompAiMarkdownProps {
+  children: string;
+  streaming?: boolean;
+  allowImages?: boolean;
+}
+
+export interface RdsCompAiCodeBlockProps {
+  code: string;
+  language?: string;
+  labels?: Partial<RdsCompAiCodeBlockLabels>;
+}
+```
+
+Raaghu writes its own parser. It returns React elements built on MUI, and never sets inner HTML.
+
+- Supported: headings, paragraphs, bold, italic, strikethrough, inline code, fenced code, links, ordered, unordered and task lists, blockquotes, tables, rules.
+- Anything else, including raw HTML, shows as plain text.
+- Only `http`, `https` and `mailto` links are linked. They open in a new tab with `rel="noopener noreferrer"`.
+- Images show as links unless `allowImages` is set, because an image address can leak chat data to another server.
+- An unclosed code fence renders as code. A half-finished table or link stays plain text until it completes.
+- Code blocks have no syntax colours.
+
+### Reasoning and tools
+
+```ts
+export interface RdsCompAiReasoningProps {
+  text: string;
+  streaming?: boolean;
+  durationMs?: number;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  labels?: Partial<RdsCompAiReasoningLabels>;
+}
+
+export interface RdsCompAiToolCallProps {
+  name: string;
+  title?: string;
+  status: RdsAiToolStatus;
+  input?: unknown;
+  output?: unknown;
+  errorText?: string;
+  children?: ReactNode;
+  onRetry?: () => void;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  labels?: Partial<RdsCompAiToolCallLabels>;
+}
+
+export interface RdsCompAiToolGroupProps {
+  children: ReactNode;
+  count: number;
+  status: RdsAiToolStatus;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  labels?: Partial<RdsCompAiToolGroupLabels>;
+}
+```
+
+- Reasoning opens while streaming and closes when done, unless the user has toggled it.
+- Panels use MUI `Collapse`.
+- `children` on a tool call replaces the default output view.
+
+### Composer, triggers and suggestions
+
+```ts
+export interface RdsCompAiComposerProps {
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  onSubmit: (input: { text: string; files: File[] }) => void;
+  onStop?: () => void;
+  status?: 'ready' | 'submitted' | 'streaming';
+  placeholder?: string;
+  disabled?: boolean;
+  maxRows?: number;
+  allowAttachments?: boolean;
+  accept?: string;
+  maxFileSize?: number;
+  onFileReject?: (files: File[], reason: 'size' | 'type') => void;
+  triggers?: RdsCompAiComposerTriggerConfig[];
+  labels?: Partial<RdsCompAiComposerLabels>;
+}
+
+export interface RdsCompAiComposerTriggerConfig {
+  character: string;
+  items: { id: string; label: string; description?: string }[];
+  onSelect?: (id: string) => void;
+}
+
+export interface RdsCompAiSuggestionsProps {
+  suggestions: { id: string; label: string; prompt?: string }[];
+  onSelect: (prompt: string) => void;
+}
+```
+
+- Enter sends and Shift+Enter adds a line. Enter is ignored during IME composition.
+- While `status` is not `ready`, the send button becomes stop.
+- Text and files clear after `onSubmit`. A controlled `value` is cleared by the app.
+- Typing a trigger `character` opens a popup on MUI `Popper`, usable with the arrow keys, Enter and Escape.
+
+### Thread list
+
+```ts
+export interface RdsCompAiThreadListProps {
+  threads: { id: string; title: string; updatedAt?: Date; pinned?: boolean }[];
+  activeId?: string;
+  onSelect: (id: string) => void;
+  onCreate?: () => void;
+  onRename?: (id: string, title: string) => void;
+  onDelete?: (id: string) => void;
+  searchable?: boolean;
+  labels?: Partial<RdsCompAiThreadListLabels>;
+}
+```
+
+A sidebar is this list inside `RdsDrawer`, not a separate component.
+
+## Styling and accessibility
+
+- BEM blocks `rds-comp-ai-*`, tokens only, light and dark.
+- Animations use duration tokens and stop under `prefers-reduced-motion`.
+- The message list is not a live region. A hidden status element announces "Reply ready" and errors once.
+- Every icon button has a label, and actions are reachable by keyboard, not only on hover.
+- All built-in English text is overridable through `labels`.
+
+## Files
+
+```
+raaghu-components/ai-shared/index.ts          /ai exports
+raaghu-components/ai-shared/types.ts          message format
+raaghu-components/rds-comp-ai-{name}/         tsx, scss, stories, test
+```

@@ -2,10 +2,11 @@
 
 > React 19 + MUI design system: about 110 exported components (elements, composite components, layouts, charts, AI chat UI) themed through `--rds-*` CSS variables with light and dark modes.
 
-Import from the package root, wrap the app in `RaaghuThemeProvider` and import `@waiin/raaghu-react/styles.css`. Charts, the 3D pie and pyramid charts, the date picker, the text editor, Kanban, timeline, video, map, the Lottie renderer and the tree grid come from subpaths (`/charts`, `/charts-3d`, `/date`, `/editor`, `/kanban`, `/timeline`, `/video`, `/map`, `/lottie`, `/treegrid`) and need their optional peer packages; see the README table. Style only with `var(--rds-*)` tokens.
+Import from the package root, wrap the app in `RaaghuThemeProvider` and import `@waiin/raaghu-react/styles.css`. Charts, the 3D pie and pyramid charts, the date picker, the text editor, Kanban, timeline, video, map, the Lottie renderer, the tree grid and the AI chat types come from subpaths (`/charts`, `/charts-3d`, `/date`, `/editor`, `/kanban`, `/timeline`, `/video`, `/map`, `/lottie`, `/treegrid`, `/ai`); those with optional peer packages need them; see the README table. Style only with `var(--rds-*)` tokens.
 
 ## Docs
 
+- [docs/AI_CHAT_DESIGN.md](docs/AI_CHAT_DESIGN.md): AI chat components, message format and props
 - [.claude/CLAUDE.md](.claude/CLAUDE.md) (also `.cursor/rules/raaghu-design-system.mdc`): usage, component selection guide, token and prop rules for contributors
 - [docs/TOKENS.md](docs/TOKENS.md): token reference table
 - [docs/CSS_ARCHITECTURE.md](docs/CSS_ARCHITECTURE.md): SCSS structure, BEM naming, override order
