@@ -144,7 +144,7 @@ function darkSemanticPalette(): SemanticPalette {
     warning: {
       main: w[200],
       light: w[100],
-      dark: w[400],
+      dark: w[750],
       contrastText: white,
     },
     success: {
