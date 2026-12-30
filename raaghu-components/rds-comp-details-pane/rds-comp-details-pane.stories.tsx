@@ -46,7 +46,7 @@ export const Default: Story = {
         favouritesTabLabel: "Favourites",
         addtoscreen: "Add to Screen",
         addtofolder: "Add to Folder",
-        variant: "Favourites",
+        variant: "Favourites - New Folder",
         estateTitle: "Serene Studio Housing",
         estateDescription: "This studio room is located in Major city. The famous Amazon and Amazonia beaches are approximately 10 minutes walk from here. The room has a kitchenette with basic utensils for cooking. There is a private attached bathroom. We have a smart tv for your entertainment. We provide complimentary Wi-Fi to our guests who also want to work.",
         carouselImages: [

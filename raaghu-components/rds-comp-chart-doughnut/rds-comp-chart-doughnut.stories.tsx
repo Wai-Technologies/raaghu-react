@@ -108,10 +108,10 @@ export const Default: Story = {
                 legend: {
                     position: "top",
                 },
-               title: {
-    display: true,
-    text: "Boolean Chart",
-},
+                title: {
+                    display: true,
+                    text: "Doughnut Chart",
+                },
             },
         },
     },

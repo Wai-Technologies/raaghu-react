@@ -8,6 +8,7 @@ import RdsProgress from '../rds-progress/rds-progress';
 import RdsAvatar from '../rds-avatar/rds-avatar';
 import RdsBadge from '../rds-badge/rds-badge';
 import RdsIconButton from '../rds-icon-button/rds-icon-button';
+import RdsButton from '../rds-button/rds-button';
 
 const meta: Meta<typeof RdsTable> = {
   title: 'Elements/Table',
@@ -426,12 +427,21 @@ export const WithActions: Story = {
     rows: sampleData,
     columns: [
       ...columns,
-      { 
-        id: 'actions', 
-        label: 'Actions', 
+      {
+        id: 'actions',
+        label: 'Actions',
         minWidth: 150,
-        format: () => 'Edit | Delete',
-        sortable: false
+        sortable: false,
+        format: () => (
+          <div className="rds-table__actions">
+            <RdsButton variant="transparent" color="primary" size="small" textCase="unset">
+              Edit
+            </RdsButton>
+            <RdsButton variant="transparent" color="error" size="small" textCase="unset">
+              Delete
+            </RdsButton>
+          </div>
+        ),
       },
     ],
     selectable: false,

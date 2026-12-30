@@ -65,7 +65,7 @@ const RdsCompAiMessageBox = memo(({
             alt={avatarAlt}
             displayStyle="with-name"
             showDesignation
-            showName={false}
+            showName
             src={avatarSrc}
             description={children ?? message}
             name={name}

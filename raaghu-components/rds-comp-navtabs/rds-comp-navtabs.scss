@@ -40,6 +40,22 @@
         display: inline-block;
       }
     }
+
+    &--justified {
+      display: flex;
+      width: 100%;
+
+      .nav-item {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+
+      .nav-link {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+      }
+    }
     
     &--vertical {
       flex-direction: column;

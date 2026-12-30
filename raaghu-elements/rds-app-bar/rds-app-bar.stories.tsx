@@ -5,6 +5,7 @@ import RdsAppBar from './rds-app-bar';
 import { Button, IconButton, Avatar, Box, Divider, Typography, Drawer, List, ListItem, ListItemIcon, ListItemText, ListItemButton } from '@mui/material';
 import { Menu, MenuItem } from '@mui/material';
 import RdsButton from '../rds-button/rds-button';
+import RdsBadge from '../rds-badge/rds-badge';
 import React from 'react';
 import { useTheme } from '@mui/material/styles';
 import './rds-app-bar.scss';
@@ -193,6 +194,30 @@ const LanguageMenu = () => {
     </>
   );
 };
+
+const STORY_TABS = ['Home', 'News', 'Marketplace', 'Jobs'];
+
+const StoryNavButton = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <IconButton color="inherit" size="small" aria-label={label} className="rds-story-nav-action">
+    {children}
+  </IconButton>
+);
+
+const StoryNavActions = ({ icons }: { icons: Array<{ label: string; icon: React.ReactNode }> }) => (
+  <div className="rds-story-nav-actions">
+    {icons.map(({ label, icon }) => (
+      <StoryNavButton key={label} label={label}>{icon}</StoryNavButton>
+    ))}
+  </div>
+);
+
+const NotificationBadgeButton = () => (
+  <IconButton color="inherit" aria-label="Notifications">
+    <RdsBadge badgeContent={4} color="error">
+      <Notifications />
+    </RdsBadge>
+  </IconButton>
+);
 
 const ChatBubbleIconSmall = () => (
   <IconButton size="small" color="inherit" aria-label="chat">
@@ -476,7 +501,7 @@ const DynamicTemplate = (args: any) => {
         logo: logoImg,
         showLogo: config.showLogo,
         title: '',
-        searchPlaceholder: 'Search…',
+        searchPlaceholder: args.searchPlaceholder || 'Search…',
         actions: (
           <>
             <IconButton color="inherit" aria-label="Notifications"><Notifications /></IconButton>
@@ -491,17 +516,20 @@ const DynamicTemplate = (args: any) => {
         logo: logoImg,
         showLogo: config.showLogo,
         title: ' ',
+        tabs: STORY_TABS,
         endSlot: <ProfileMenu name="John Doe" email="john.doe@example.com" />,
         userName: undefined,
         userEmail: undefined,
         overflowContent: (
-          <div style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-around', width: '100%' }}>
-            <HomeIcon />
-            <CompassIcon />
-            <VideoIcon />
-            <HeartIcon />
-            <BellIcon />
-          </div>
+          <StoryNavActions
+            icons={[
+              { label: 'Home', icon: <HomeIcon /> },
+              { label: 'Discover', icon: <CompassIcon /> },
+              { label: 'Videos', icon: <VideoIcon /> },
+              { label: 'Favorites', icon: <HeartIcon /> },
+              { label: 'Notifications', icon: <BellIcon /> },
+            ]}
+          />
         ),
       };
       break;
@@ -511,24 +539,32 @@ const DynamicTemplate = (args: any) => {
         logo: logoImg,
         showLogo: config.showLogo,
         title: '',
-        actions: (
+        tabs: STORY_TABS,
+        showSearch: false,
+        endSlot: (
           <div className="rds-story-nav-actions">
-            <span className="rds-story-nav-action"><HomeIcon /></span>
-            <span className="rds-story-nav-action"><CompassIcon /></span>
-            <span className="rds-story-nav-action"><VideoIcon /></span>
-            <span className="rds-story-nav-action"><HeartIcon /></span>
-            <span className="rds-story-nav-action"><BellIcon /></span>
+            <StoryNavActions
+              icons={[
+                { label: 'Home', icon: <HomeIcon /> },
+                { label: 'Discover', icon: <CompassIcon /> },
+                { label: 'Videos', icon: <VideoIcon /> },
+                { label: 'Favorites', icon: <HeartIcon /> },
+                { label: 'Notifications', icon: <BellIcon /> },
+              ]}
+            />
             <ProfileMenu name={args.userName || 'John Doe'} email={args.userEmail || 'john.doe@example.com'} />
           </div>
         ),
         overflowContent: (
-          <div style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-around', width: '100%' }}>
-            <HomeIcon />
-            <CompassIcon />
-            <VideoIcon />
-            <HeartIcon />
-            <BellIcon />
-          </div>
+          <StoryNavActions
+            icons={[
+              { label: 'Home', icon: <HomeIcon /> },
+              { label: 'Discover', icon: <CompassIcon /> },
+              { label: 'Videos', icon: <VideoIcon /> },
+              { label: 'Favorites', icon: <HeartIcon /> },
+              { label: 'Notifications', icon: <BellIcon /> },
+            ]}
+          />
         ),
       };
       break;
@@ -538,23 +574,28 @@ const DynamicTemplate = (args: any) => {
         logo: logoImg,
         showLogo: config.showLogo,
         title: '',
+        tabs: STORY_TABS,
         actions: (
-          <div className="rds-story-nav-actions">
-            <span className="rds-story-nav-action"><CameraIcon /></span>
-            <span className="rds-story-nav-action"><CompassIcon /></span>
-            <span className="rds-story-nav-action"><VideoIcon /></span>
-            <span className="rds-story-nav-action"><HeartIcon /></span>
-            <span className="rds-story-nav-action"><BellIcon /></span>
-          </div>
+          <StoryNavActions
+            icons={[
+              { label: 'Camera', icon: <CameraIcon /> },
+              { label: 'Discover', icon: <CompassIcon /> },
+              { label: 'Videos', icon: <VideoIcon /> },
+              { label: 'Favorites', icon: <HeartIcon /> },
+              { label: 'Notifications', icon: <BellIcon /> },
+            ]}
+          />
         ),
         overflowContent: (
-          <div style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-around', width: '100%' }}>
-            <CameraIcon />
-            <CompassIcon />
-            <VideoIcon />
-            <HeartIcon />
-            <BellIcon />
-          </div>
+          <StoryNavActions
+            icons={[
+              { label: 'Camera', icon: <CameraIcon /> },
+              { label: 'Discover', icon: <CompassIcon /> },
+              { label: 'Videos', icon: <VideoIcon /> },
+              { label: 'Favorites', icon: <HeartIcon /> },
+              { label: 'Notifications', icon: <BellIcon /> },
+            ]}
+          />
         ),
       };
       break;
@@ -650,6 +691,7 @@ const DynamicTemplate = (args: any) => {
               <div className="rds-appbar-separator" />
               <Button variant="text" color="inherit" className={`rds-appbar-tab-btn${activeMenuTab === 3 ? ' rds-appbar-tab-btn-active' : ''}`} onClick={() => setActiveMenuTab(3)}>Jobs</Button>
             </div>
+            <NotificationBadgeButton />
           </div>
         ),
         overflowContent: (
@@ -658,6 +700,7 @@ const DynamicTemplate = (args: any) => {
             <Button variant="text" color="inherit" size="small">News</Button>
             <Button variant="text" color="inherit" size="small">Marketplace</Button>
             <Button variant="text" color="inherit" size="small">Jobs</Button>
+            <NotificationBadgeButton />
           </div>
         ),
       };
@@ -885,7 +928,7 @@ export const HeaderDefault: Story = {
 HeaderDefault.parameters = { controls: { include: ['color', 'style', 'size', 'showMenuButton', 'title', 'showLogo'] } };
 
 export const LogoSearchActions: Story = {
-  args: { variantStyle: 'logoSearchActions', color: 'default' } as any,
+  args: { variantStyle: 'logoSearchActions', color: 'default', searchPlaceholder: 'Search…' } as any,
   render: DynamicTemplate,
 };
 LogoSearchActions.parameters = { controls: { include: ['showLogo', 'title', 'searchPlaceholder', 'color', 'size', 'showMenuButton', 'showSearch', 'style'] } };

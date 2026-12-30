@@ -137,7 +137,7 @@ WithDisabledOptions.parameters = { controls: { include: ['label','options','valu
 
 export const WithSelectedValue: Story = {
   render: (args) => {
-    const [selected, setSelected] = useState(args.value ?? undefined);
+    const [selected, setSelected] = useState(args.value ?? 'option1');
     return (
       <RdsRadio
         {...args}
@@ -148,8 +148,12 @@ export const WithSelectedValue: Story = {
   },
   args: {
     label: 'Pre-selected Option',
-    options:  [{ label: 'Option 1', value: 'option1' }],
-    value: undefined,
+    options: [
+      { label: 'Option 1', value: 'option1' },
+      { label: 'Option 2', value: 'option2' },
+      { label: 'Option 3', value: 'option3' },
+    ],
+    value: 'option1',
   },
 };
 WithSelectedValue.parameters = { controls: { include: ['label','options','value', 'row','layout','disabled'] } };
