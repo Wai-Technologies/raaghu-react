@@ -35,10 +35,9 @@ const MAX_DEPTH = 24;
 const MAX_EXTRA_STRENGTH = 0.8;
 const LIGHT_SHADE = 0.35;
 const DARK_SHADE = -0.3;
-const SHADOW_SHADE = -0.5;
-const SHADOW_ALPHA = 0.3;
-/** Shadow offset as a fraction of the bar's thickness at `MAX_DEPTH`. */
-const SHADOW_RATIO = 0.3;
+const SIDE_SHADE = -0.45;
+/** Extrusion length as a fraction of the bar's thickness at `MAX_DEPTH`. */
+const EXTRUDE_RATIO = 0.5;
 
 type Skipped = Partial<Record<"top" | "right" | "bottom" | "left", boolean>>;
 
@@ -66,7 +65,6 @@ function drawBar3d(
   color: string,
   depth: number,
   light: number,
-  pixelRatio: number,
 ) {
   const props = bar.getProps(["x", "y", "base", "width", "height", "horizontal"], false);
   const { base, horizontal } = props;
@@ -84,7 +82,7 @@ function drawBar3d(
     depth <= DEFAULT_DEPTH
       ? depth / DEFAULT_DEPTH
       : 1 + ((depth - DEFAULT_DEPTH) / (MAX_DEPTH - DEFAULT_DEPTH)) * MAX_EXTRA_STRENGTH;
-  const shadow = ((thickness * SHADOW_RATIO * depth) / MAX_DEPTH) * pixelRatio;
+  const extrude = (thickness * EXTRUDE_RATIO * depth) / MAX_DEPTH;
   const gradient = createShadedGradient(
     ctx,
     fill,
@@ -97,11 +95,13 @@ function drawBar3d(
     ],
   );
 
-  if (shadow > 0) {
-    ctx.shadowColor = rgba(shade(fill, SHADOW_SHADE), SHADOW_ALPHA * fill.a);
-    ctx.shadowOffsetX = horizontal ? 0 : shadow / 2;
-    ctx.shadowOffsetY = horizontal ? shadow / 2 : 0;
-    ctx.shadowBlur = shadow;
+  if (extrude > 0) {
+    ctx.beginPath();
+    for (let step = extrude; step > 0; step -= 1) {
+      ctx.roundRect(left + step, top - step, width, height, corners);
+    }
+    ctx.fillStyle = rgba(shade(fill, SIDE_SHADE));
+    ctx.fill();
   }
   ctx.beginPath();
   ctx.roundRect(left, top, width, height, corners);
@@ -118,20 +118,10 @@ function drawBars3d(chart: Chart<"bar">, depth: number, light: number) {
     meta.data.forEach((element, index) => {
       if (!(element instanceof BarElement) || dataset.data[index] == null) return;
       if (typeof element.options.backgroundColor !== "string") {
-        ctx.save();
-        ctx.shadowColor = "transparent";
         element.draw(ctx);
-        ctx.restore();
         return;
       }
-      drawBar3d(
-        ctx,
-        element,
-        resolveBarColor(chart, datasetIndex, index),
-        depth,
-        light,
-        chart.currentDevicePixelRatio || 1,
-      );
+      drawBar3d(ctx, element, resolveBarColor(chart, datasetIndex, index), depth, light);
     });
   });
   ctx.restore();

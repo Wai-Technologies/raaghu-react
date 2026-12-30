@@ -96,17 +96,17 @@ describe("RdsCompBar3dChart", () => {
   it("shades each bar while keeping its rounded shape", () => {
     const { ctx, drawn } = drawScene({ depth: 10, alpha: 0 });
     expect(drawn).toBe(false);
-    expect(ctx.roundRect).toHaveBeenCalledTimes(2);
     expect(ctx.roundRect).toHaveBeenCalledWith(10, 42, 90, 16, [0, 8, 8, 0]);
     expect(ctx.createLinearGradient).toHaveBeenCalledWith(0, 42, 0, 58);
   });
 
-  it("deepens the shading and shadow across the whole depth range", () => {
+  it("extrudes and shades further as depth grows", () => {
     const mid = drawScene({ depth: 16 }).ctx;
     const high = drawScene({ depth: 24 }).ctx;
-    expect(high.shadowBlur).toBeGreaterThan(mid.shadowBlur);
+    expect(high.roundRect).toHaveBeenCalledWith(18, 34, 90, 16, [0, 8, 8, 0]);
+    expect(mid.roundRect).not.toHaveBeenCalledWith(18, 34, 90, 16, [0, 8, 8, 0]);
     expect(high.addColorStop.mock.calls[1][1]).not.toBe(mid.addColorStop.mock.calls[1][1]);
-    expect(drawScene({ depth: 0 }).ctx.shadowBlur).toBeUndefined();
+    expect(drawScene({ depth: 0 }).ctx.roundRect).toHaveBeenCalledTimes(2);
   });
 
   it("supports vertical bars and translucent colours", () => {
