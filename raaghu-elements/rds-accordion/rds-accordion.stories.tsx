@@ -119,7 +119,31 @@ export const Expanded: Story = {
   render: (args) => <ControlledAccordion {...args} />,
 };
 
+const longAccordionContent = (
+  <>
+    <RdsTypography variant="body1" component="p" gutterBottom>
+      This accordion demonstrates longer body content so you can see how the panel expands and wraps
+      multiple lines of text in a real layout, not just a single short placeholder string.
+    </RdsTypography>
+    <RdsTypography variant="body2" color="text.secondary" component="p" gutterBottom>
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et
+      dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
+      ex ea commodo consequat.
+    </RdsTypography>
+    <RdsTypography variant="body2" color="text.secondary" component="p">
+      Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+      Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est
+      laborum.
+    </RdsTypography>
+  </>
+);
+
 export const LongContent: Story = {
-  args: { ...baseArgs, title: 'Accordion with Long Content' },
+  args: {
+    ...baseArgs,
+    title: 'Accordion with Long Content',
+    defaultExpanded: true,
+    children: longAccordionContent,
+  },
   render: (args) => <ControlledAccordion {...args} />,
 };

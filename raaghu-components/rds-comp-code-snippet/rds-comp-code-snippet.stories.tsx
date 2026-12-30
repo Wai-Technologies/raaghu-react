@@ -111,6 +111,10 @@ const meta: Meta<typeof RdsCompCodeSnippet> = {
       control: { type: 'boolean' },
       description: 'Whether to show line numbers',
     },
+    maxHeight: {
+      control: 'text',
+      description: 'Max height of the code area (for example `80px` or `400px`). When set, overflow scrolls and Show more appears.',
+    },
     sx: {
       control: 'object',
       description: 'MUI system styles applied to the code snippet root.',
@@ -127,8 +131,10 @@ export const Default: Story = {
     theme: "light",
     type: "multiLine",
     codeLines: false,
+    maxHeight: '400px',
     sampleCodeSnippets,
   },
+  parameters: { controls: { include: ['code', 'language', 'theme', 'type', 'codeLines', 'maxHeight', 'className', 'sx'] } },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.firstChild).toBeTruthy();
   },

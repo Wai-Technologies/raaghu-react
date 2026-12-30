@@ -36,6 +36,7 @@ const meta: Meta = {
         variant: {
             options: ["dropdown", "selector"],
             control: { type: "select" },
+            description: 'Calendar header style when the picker is open (`dropdown` shows month/year dropdowns; `selector` uses steppers).',
         },
         layout: {
             options: ["Default", "Month Picker", "Year Picker", "Multi Month"],
@@ -66,7 +67,7 @@ type Story = StoryObj<typeof RdsCompDatepicker>;
 
 export const Default: Story = {
     args: {
-        type: "Custom",
+        type: "Default",
         showTitle: true,
         datePickerLabel: "Date",
         required: true,
@@ -147,7 +148,7 @@ const rangeStory = (args: RdsCompDateRangePickerProps, controls: RangeProp[], de
 });
 
 export const AdvancedDateRange = rangeStory(
-    { label: 'Date range', showCancel: true, clearable: true },
+    { label: 'Date range', showCancel: true, clearable: true, alwaysShowCalendars: false },
     ['label', 'placeholder', 'required', 'disabled', 'clearable', 'showCancel', 'showClearButton', 'showCustomRangeLabel', 'alwaysShowCalendars', 'opens', 'drops'],
     'Dual linked calendars with quick-select ranges (Today to Last Month), a Custom Range entry, Apply and Cancel actions, and a clear button in the field.',
 );

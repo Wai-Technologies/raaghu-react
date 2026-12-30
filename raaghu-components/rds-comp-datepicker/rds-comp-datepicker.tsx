@@ -314,7 +314,18 @@ const RdsDatepicker = ({
 
     return (
         <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale={locale}>
-            <Box {...restProps} ref={ref} className={clsx('rds-datepicker', selected && 'rds-datepicker--selected', className)} sx={sx}>
+            <Box
+                {...restProps}
+                ref={ref}
+                className={clsx(
+                    'rds-datepicker',
+                    selected && 'rds-datepicker--selected',
+                    datePickerStyleType === DatePickerStyleType.Dropdown && 'rds-datepicker--style-dropdown',
+                    datePickerStyleType === DatePickerStyleType.Selector && 'rds-datepicker--style-selector',
+                    className,
+                )}
+                sx={sx}
+            >
                 <label
                     className={clsx("rds-datepicker__label", !showTitle && "rds-datepicker__label--hidden")}
                     aria-hidden={!showTitle}

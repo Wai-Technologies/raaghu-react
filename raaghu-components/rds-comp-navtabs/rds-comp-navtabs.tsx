@@ -143,7 +143,7 @@ const RdsCompNavtabs = ({
       type === "tabs" && "text-primary",
       isVerticalLayout && ["col-12", "d-block", "rds-comp-navtabs__nav--vertical"],
       fill && "nav-fill",
-      justified && "nav-justified",
+      justified && "rds-comp-navtabs__nav--justified",
       iconOnly && ["nav-icon-only", "rds-comp-navtabs__nav--icon-align"]
     );
   }, [fill, iconOnly, id, justified, layout, variant, type]);

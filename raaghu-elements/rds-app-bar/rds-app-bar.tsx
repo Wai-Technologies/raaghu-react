@@ -392,6 +392,21 @@ const RdsAppBar = ({
               onChange={handleTabChange}
               textColor="primary"
               indicatorColor="primary"
+              variant={
+                isLogoSearchTabs || isLogoSearchTabsActions || isLogoTabsActions
+                  ? 'scrollable'
+                  : tabsProps?.variant
+              }
+              scrollButtons={
+                isLogoSearchTabs || isLogoSearchTabsActions || isLogoTabsActions
+                  ? 'auto'
+                  : tabsProps?.scrollButtons
+              }
+              allowScrollButtonsMobile={
+                isLogoSearchTabs || isLogoSearchTabsActions || isLogoTabsActions
+                  ? true
+                  : tabsProps?.allowScrollButtonsMobile
+              }
             >
               {tabs.map((tab, index) =>
                 typeof tab === 'string' ? (

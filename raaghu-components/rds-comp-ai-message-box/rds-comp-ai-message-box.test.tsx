@@ -101,10 +101,10 @@ describe('RdsCompAiMessageBox', () => {
       expect(avatar).toHaveAttribute('data-src', avtarUrl);
     });
 
-    it('passes showName as false to avatar', () => {
+    it('passes showName so the sender name is visible', () => {
       render(<RdsCompAiMessageBox {...defaultProps} />);
       const avatar = screen.getByTestId('rds-avatar');
-      expect(avatar).toHaveAttribute('data-show-name', 'false');
+      expect(avatar).toHaveAttribute('data-show-name', 'true');
     });
 
     it('passes displayStyle "with-name" to avatar', () => {

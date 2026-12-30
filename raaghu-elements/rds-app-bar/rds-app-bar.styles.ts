@@ -370,6 +370,22 @@ export const rdsAppBarSx: AppBarSx[] = [
       },
     },
 
+    '&.rds-header--variant-logosearchtabs, &.rds-header--variant-logosearchtabsactions, &.rds-header--variant-logotabsactions':
+      {
+        '.rds-header__tabs-inline': {
+          flexShrink: 1,
+          minWidth: 0,
+          maxWidth: '100%',
+        },
+        '.rds-header__search-wrapper': {
+          flexShrink: 0,
+          minWidth: 'var(--rds-appbar-search-width-lg)',
+        },
+        '.rds-header__actions, .rds-header__right-actions': {
+          flexShrink: 0,
+        },
+      },
+
     '&.rds-header--logosearchtabs-compact, &.rds-header--logotabsactions-compact': {
       '.rds-profile-menu__button .MuiBox-root, .rds-profile-menu__button .rds-profile-menu__name-lg, .rds-profile-menu__button .rds-profile-menu__email, .rds-avatar__info, .rds-profile-menu__button .rds-profile-menu__chevron':
         {

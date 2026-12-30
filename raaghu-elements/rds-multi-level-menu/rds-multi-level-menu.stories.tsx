@@ -44,6 +44,7 @@ const meta = {
     selected: {
       control: 'boolean',
       description: 'Selects the first item when using the selectable variant',
+      if: { arg: 'variant', eq: 'selectable' },
     },
   },
 } satisfies Meta<typeof RdsMultiLevelMenu>;
@@ -105,10 +106,11 @@ export const Default:Story ={
 }
 
 export const Selectable: Story = {
+  render: Default.render,
   args: {
     items: options,
     variant: 'selectable',
     size: 'medium',
-    selected: false,
+    selected: true,
   },
 };

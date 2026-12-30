@@ -96,10 +96,17 @@ export const Delete_Button: Story = {
   },
 };
 export const FilledVariant: Story = {
+  render: (args) => (
+    <RdsIconButton
+      {...args}
+      variant="standard"
+      iconOutlined={<FavoriteBorderIcon />}
+      iconFilled={<FavoriteIcon />}
+      tooltip="Filled Icon"
+    />
+  ),
   args: {
     variant: 'standard',
-    iconOutlined: <FavoriteBorderIcon />,
-    iconFilled: <FavoriteIcon />,
     tooltip: 'Filled Icon',
   },
 };
@@ -112,10 +119,17 @@ export const Large: Story = {
 };
 
 export const OutlinedVariant: Story = {
+  render: (args) => (
+    <RdsIconButton
+      {...args}
+      variant="outlined"
+      iconOutlined={<FavoriteBorderIcon />}
+      iconFilled={<FavoriteIcon />}
+      tooltip="Outlined Icon"
+    />
+  ),
   args: {
     variant: 'outlined',
-    iconOutlined: <FavoriteBorderIcon />,
-    iconFilled: <FavoriteIcon />,
     tooltip: 'Outlined Icon',
   },
 };
