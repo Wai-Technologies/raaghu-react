@@ -33,6 +33,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiReasoning` | Reasoning, thinking steps |
 | `RdsCompAiSources`, `RdsCompAiInlineCitation` | Sources, inline citation |
 | `RdsCompAiApprovalCard` | Approval card |
+| `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiReasoning` | Reasoning |
 | `RdsCompAiToolCall` | Tool call, tool fallback, tool failure |
 | `RdsCompAiToolGroup` | Tool group |
@@ -185,6 +186,21 @@ export interface RdsCompAiApprovalCardProps {
 
 - "Always allow" shows only when `onAlwaysAllow` is set.
 - Buttons stay disabled while a returned promise is pending.
+
+### Follow-up suggestions
+
+```ts
+export interface RdsCompAiFollowUpSuggestionsProps {
+  suggestions: { id: string; title: string; prompt: string; label?: string }[];
+  onSuggestionClick: (suggestion: RdsAiSuggestion) => void;
+  variant?: 'pills' | 'list';
+  scrollable?: boolean;
+  selectedId?: string;
+  disabled?: boolean;
+}
+```
+
+- Renders nothing for an empty list. `scrollable` applies to pills only.
 
 ### Reasoning
 

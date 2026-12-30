@@ -32,3 +32,8 @@ export type {
   RdsCompAiApprovalCardLabels,
   RdsCompAiApprovalCardProps,
 } from '../rds-comp-ai-approval-card/rds-comp-ai-approval-card';
+export { default as RdsCompAiFollowUpSuggestions } from '../rds-comp-ai-follow-up-suggestions/rds-comp-ai-follow-up-suggestions';
+export type {
+  RdsAiSuggestion,
+  RdsCompAiFollowUpSuggestionsProps,
+} from '../rds-comp-ai-follow-up-suggestions/rds-comp-ai-follow-up-suggestions';
