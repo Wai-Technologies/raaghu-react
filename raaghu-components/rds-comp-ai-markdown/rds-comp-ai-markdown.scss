@@ -1,13 +1,10 @@
+@use '../ai-shared/text' as ai;
+
 .rds-comp-ai-markdown {
+  @include ai.text;
   display: flex;
   flex-direction: column;
   gap: var(--rds-spacing-sm);
-  min-width: 0;
-  color: var(--rds-color-on-surface);
-  font-family: var(--rds-font-family);
-  font-size: var(--rds-font-size-sm);
-  line-height: var(--rds-line-height-relaxed);
-  overflow-wrap: anywhere;
 
   & &__paragraph {
     margin: 0;
@@ -79,10 +76,7 @@
   }
 
   &__inline-code {
-    padding: var(--rds-spacing-xxs) var(--rds-spacing-xs);
-    border-radius: var(--rds-radius-md);
-    background: color-mix(in srgb, var(--rds-color-on-surface) 8%, transparent);
-    font-family: monospace;
+    @include ai.inline-code;
   }
 
   &__code-block {
@@ -115,7 +109,7 @@
     margin: 0;
     padding: var(--rds-spacing-sm) var(--rds-spacing-md) var(--rds-spacing-md);
     overflow-x: auto;
-    font-family: monospace;
+    font-family: var(--rds-ai-font-family-code);
     overflow-wrap: normal;
 
     code {

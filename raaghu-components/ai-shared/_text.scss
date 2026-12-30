@@ -1,0 +1,15 @@
+@mixin text {
+  min-width: 0;
+  color: var(--rds-color-on-surface);
+  font-family: var(--rds-font-family);
+  font-size: var(--rds-font-size-sm);
+  line-height: var(--rds-line-height-relaxed);
+  overflow-wrap: anywhere;
+}
+
+@mixin inline-code {
+  padding: var(--rds-spacing-xxs) var(--rds-spacing-xs);
+  border-radius: var(--rds-radius-md);
+  background: color-mix(in srgb, var(--rds-color-on-surface) var(--rds-ai-inline-code-bg-opacity), transparent);
+  font-family: var(--rds-ai-font-family-code);
+}
