@@ -204,6 +204,30 @@ describe('RdsCompDateRangePicker', () => {
     expect(screen.getByRole('grid', { name: /August 2026/ })).toBeInTheDocument();
   });
 
+  it('shows one month at a time on narrow screens', async () => {
+    const original = window.matchMedia;
+    window.matchMedia = jest.fn().mockImplementation((query: string) => ({
+      matches: query.includes('max-width'),
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    }));
+    try {
+      setup({ ranges: [], defaultValue: { start: base, end: base } });
+      await open();
+      expect(screen.getByRole('grid', { name: /June 2026/ })).toBeInTheDocument();
+      expect(screen.queryByRole('grid', { name: /July 2026/ })).not.toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Next month' }));
+      expect(screen.getByRole('grid', { name: /July 2026/ })).toBeInTheDocument();
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
   it('shows each date once and leaves other-month cells empty', async () => {
     setup({ ranges: [], defaultValue: { start: base, end: base } });
     await open();

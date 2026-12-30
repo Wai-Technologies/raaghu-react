@@ -371,6 +371,36 @@ describe('RdsDatepicker', () => {
       expect(onChange).toHaveBeenCalledWith([start, end]);
     });
 
+    it('shows both dates in the field after a range preset', () => {
+      jest.useFakeTimers({ now: new Date(2026, 11, 29, 12) });
+      const selectedDate = jest.fn();
+      setup({ type: 'Custom', selectedDate });
+      fireEvent.click(openButton());
+      fireEvent.click(screen.getByRole('button', { name: 'Last 7 days' }));
+      expect(getInput().value).toBe('12/23/2026 - 12/29/2026');
+      fireEvent.change(getInput(), { target: { value: '12/25/2026' } });
+      fireEvent.blur(getInput());
+      expect(getInput().value).toBe('12/25/2026');
+    });
+
+    it('clears the old end date when the parent sets a different value', () => {
+      jest.useFakeTimers({ now: new Date(2026, 11, 29, 12) });
+      const { rerender } = setup({ type: 'Custom' });
+      fireEvent.click(openButton());
+      fireEvent.click(screen.getByRole('button', { name: 'Last 7 days' }));
+      rerender(<RdsDatepicker type="Custom" value={new Date(2027, 1, 10)} />);
+      expect(getInput().value).toBe('02/10/2027');
+    });
+
+    it('keeps the range when the parent passes the same start date back', () => {
+      jest.useFakeTimers({ now: new Date(2026, 11, 29, 12) });
+      const { rerender } = setup({ type: 'Custom' });
+      fireEvent.click(openButton());
+      fireEvent.click(screen.getByRole('button', { name: 'Last 7 days' }));
+      rerender(<RdsDatepicker type="Custom" value={new Date(2026, 11, 23)} />);
+      expect(getInput().value).toBe('12/23/2026 - 12/29/2026');
+    });
+
     it('Today and Yesterday presets set the selection and the menu header', () => {
       jest.useFakeTimers({ now: new Date(2025, 0, 10, 12) });
       const customDate = jest.fn();

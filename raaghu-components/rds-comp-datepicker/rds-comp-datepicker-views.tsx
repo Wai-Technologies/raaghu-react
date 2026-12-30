@@ -38,7 +38,7 @@ const resolveInputAriaLabel = (props: DatepickerSharedProps): string | undefined
   return label || "Select date";
 };
 
-const useTypedDate = (date: Date | null, onDate: (date: Date | null) => void, props: DatepickerSharedProps) => {
+const useTypedDate = (date: Date | null, onDate: (date: Date | null) => void, props: DatepickerSharedProps, endDate?: Date | null) => {
   const [draft, setDraft] = useState<string | null>(null);
   const onChange = (event: ChangeEvent<HTMLInputElement>) => {
     const raw = event.target.value;
@@ -53,7 +53,8 @@ const useTypedDate = (date: Date | null, onDate: (date: Date | null) => void, pr
     if (props.maxDate && parsed.isAfter(props.maxDate, "day")) return;
     onDate(parsed.toDate());
   };
-  return { value: draft ?? formatFieldDate(date), onChange, onBlur: () => setDraft(null) };
+  const shown = date && endDate && !dayjs(date).isSame(endDate, "day") ? `${formatFieldDate(date)} - ${formatFieldDate(endDate)}` : formatFieldDate(date);
+  return { value: draft ?? shown, onChange, onBlur: () => setDraft(null) };
 };
 
 interface PopperPanelProps {
@@ -220,7 +221,7 @@ const CustomTypeView = ({
   const [rangeOpen, setRangeOpen] = useState(false);
   const [customItemEl, setCustomItemEl] = useState<HTMLLIElement | null>(null);
   const customButtonRef = useRef<HTMLButtonElement | null>(null);
-  const typed = useTypedDate(startDate, onSingleChange, props);
+  const typed = useTypedDate(startDate, onSingleChange, props, endDate);
   const prefix = props.idPrefix;
   const rangeVisible = rangeOpen && isDropdownOpen && !props.isDisabled;
 

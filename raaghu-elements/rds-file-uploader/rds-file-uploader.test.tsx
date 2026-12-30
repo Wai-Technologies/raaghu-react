@@ -754,3 +754,26 @@ describe('RdsFileUploader additive renames', () => {
     expect(onDrop).not.toHaveBeenCalled();
   });
 });
+
+describe('drop zone text follows dragAndDrop', () => {
+  const actual = jest.requireActual('./RdsFileUploaderComponents') as typeof import('./RdsFileUploaderComponents');
+  const props = { mode: 'default' as const, isDragOver: false, disabled: false, onDrop: jest.fn(), onDragOver: jest.fn(), onDragLeave: jest.fn(), openFileDialog: jest.fn() };
+
+  it.each(['RdsDropZoneDefault', 'RdsDropZoneSideIcon'] as const)('%s offers only Browse files when drag and drop is off', (name) => {
+    const Zone = actual[name];
+    const { rerender } = render(<Zone {...props} dragAndDrop={false} />);
+    expect(screen.queryByText(/drag and drop/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Browse files' })).toBeInTheDocument();
+    rerender(<Zone {...props} dragAndDrop />);
+    expect(screen.getByText(/drag and drop files or/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Browse' })).toBeInTheDocument();
+  });
+
+  it('RdsDropZoneWithButton hides the drag text when drag and drop is off', () => {
+    const { rerender } = render(<actual.RdsDropZoneWithButton {...props} dragAndDrop={false} />);
+    expect(screen.queryByText(/drag and drop/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Upload Files' })).toBeInTheDocument();
+    rerender(<actual.RdsDropZoneWithButton {...props} dragAndDrop />);
+    expect(screen.getByText(/drag and drop files/i)).toBeInTheDocument();
+  });
+});

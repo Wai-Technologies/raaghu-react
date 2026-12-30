@@ -204,7 +204,7 @@ export const RdsDropZoneSideIcon = ({
     >
       <Box className="rds-file-uploader__side-content">
         <Typography className="rds-file-uploader__title rds-file-uploader__title--left" variant="h6" gutterBottom>
-          Drag and Drop files or <button type="button" disabled={disabled} className="rds-file-uploader__browse-link rds-file-uploader__browse-link--left" onClick={(e) => { e.stopPropagation(); if (!disabled) openFileDialog(); }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (!disabled) openFileDialog(); } }}>Browse</button>
+          {dragAndDrop && 'Drag and Drop files or '}<button type="button" disabled={disabled} className="rds-file-uploader__browse-link rds-file-uploader__browse-link--left" onClick={(e) => { e.stopPropagation(); if (!disabled) openFileDialog(); }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (!disabled) openFileDialog(); } }}>{dragAndDrop ? 'Browse' : 'Browse files'}</button>
         </Typography>
         <Typography className="rds-file-uploader__info rds-file-uploader__info--left" variant="caption">
           ({formatAcceptLabel(accept)})
@@ -260,11 +260,13 @@ export const RdsDropZoneWithButton = ({
       <Box className="rds-file-uploader__icon-box">
         <CloudUpload className="rds-file-uploader__icon" fontSize="large" sx={{ color: tokens.cssVar('file-uploader-icon-color') }} />
       </Box>
-      <Box className="rds-file-uploader__title-box">
-        <Typography className="rds-file-uploader__title rds-file-uploader__title--inline" variant="h6" gutterBottom>
-          Drag and Drop files<span className="rds-file-uploader__title-or">or</span>
-        </Typography>
-      </Box>
+      {dragAndDrop && (
+        <Box className="rds-file-uploader__title-box">
+          <Typography className="rds-file-uploader__title rds-file-uploader__title--inline" variant="h6" gutterBottom>
+            Drag and Drop files<span className="rds-file-uploader__title-or">or</span>
+          </Typography>
+        </Box>
+      )}
       <RdsButton
         variant="filled"
         className="rds-file-uploader__upload-btn"
@@ -313,7 +315,7 @@ export const RdsDropZoneDefault = ({
     >
       <CloudUpload className="rds-file-uploader__icon" fontSize="large" sx={{ color: tokens.cssVar('file-uploader-icon-color') }} />
       <Typography className="rds-file-uploader__title" variant="h6" gutterBottom>
-        Drag and Drop files or <button type="button" disabled={disabled} className="rds-file-uploader__browse-link" onClick={(e) => { e.stopPropagation(); if (!disabled) openFileDialog(); }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (!disabled) openFileDialog(); } }}>Browse</button>
+        {dragAndDrop && 'Drag and Drop files or '}<button type="button" disabled={disabled} className="rds-file-uploader__browse-link" onClick={(e) => { e.stopPropagation(); if (!disabled) openFileDialog(); }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (!disabled) openFileDialog(); } }}>{dragAndDrop ? 'Browse' : 'Browse files'}</button>
       </Typography>
       <Typography className="rds-file-uploader__info" variant="caption" color="text.secondary">
         ({formatAcceptLabel(accept)})

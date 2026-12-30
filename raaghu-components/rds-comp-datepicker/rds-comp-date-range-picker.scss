@@ -1,6 +1,7 @@
 @use '../../raaghu-react-themes/tokens/breakpoints' as bp;
 
 $compact-width: 576;
+$one-month-width: 840;
 
 .rds-date-range-picker {
   --rds-datepicker-field-width: 22rem;
@@ -48,11 +49,20 @@ $compact-width: 576;
     color: var(--rds-color-text);
     background-color: var(--rds-color-background);
     font-size: var(--rds-font-size-sm);
+
+    @include bp.down($one-month-width) {
+      max-height: 80dvh;
+    }
   }
 
   &__body {
     display: flex;
     align-items: stretch;
+    min-height: 0;
+
+    @include bp.down($one-month-width) {
+      overflow-y: auto;
+    }
 
     @include bp.down($compact-width) {
       flex-direction: column;
@@ -113,7 +123,7 @@ $compact-width: 576;
     align-items: flex-start;
     padding: var(--rds-date-range-picker-calendars-padding);
 
-    @include bp.down($compact-width) {
+    @include bp.down($one-month-width) {
       flex-direction: column;
     }
   }
@@ -129,7 +139,7 @@ $compact-width: 576;
     padding-inline-start: var(--rds-date-range-picker-calendar-gap);
     border-inline-start: var(--rds-border-width-thin) solid var(--rds-color-border);
 
-    @include bp.down($compact-width) {
+    @include bp.down($one-month-width) {
       margin-inline-start: 0;
       padding-inline-start: 0;
       margin-top: var(--rds-date-range-picker-stack-gap);
