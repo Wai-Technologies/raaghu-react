@@ -144,7 +144,11 @@ const RdsDatepicker = ({
         setPrevEditValue(editValue);
         if (editValue || value !== undefined) {
             const newDate = toDate(editValue);
-            updatePickerState({ startDate: newDate, dropdownDisplayValue: newDate ? formatDisplayDate(newDate, locale) : "" });
+            updatePickerState((prev) => ({
+                startDate: newDate,
+                endDate: newDate && newDate.toDateString() === prev.startDate?.toDateString() ? prev.endDate : null,
+                dropdownDisplayValue: newDate ? formatDisplayDate(newDate, locale) : "",
+            }));
         }
     }
 
