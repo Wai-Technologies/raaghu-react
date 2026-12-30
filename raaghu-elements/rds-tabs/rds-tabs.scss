@@ -472,3 +472,11 @@
     fill: currentColor;
   }
 }
+
+@media (forced-colors: active) {
+  .rds-tabs[class*='rds-tabs--'] .MuiTab-root.Mui-selected:not(.Mui-disabled) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

@@ -77,7 +77,7 @@ const RdsCompPolarAreaChart = ({
       labels: resolved.labels,
       datasets: resolved.datasets,
       options,
-      themeAxes: [],
+      themeAxes: ["r"],
       onCreate: (chart) => applyCanvasSize(chart.canvas, canvasHeight, width),
     },
     [resolved.labels, options, resolved.datasets, canvasHeight, width, id]

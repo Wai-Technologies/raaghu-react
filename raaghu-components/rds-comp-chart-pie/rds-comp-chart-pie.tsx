@@ -73,6 +73,15 @@ const RdsCompPieChart = ({
     resolved.datasets,
   );
 
+  const pieRadius = radius ?? options?.radius;
+  const fitRadius =
+    typeof pieRadius === "number" && (height !== undefined || width !== undefined)
+      ? ({ chart }: { chart: { chartArea?: { width: number; height: number } } }) =>
+          chart.chartArea
+            ? Math.min(pieRadius, Math.max(0, Math.min(chart.chartArea.width, chart.chartArea.height) / 2))
+            : pieRadius
+      : radius;
+
   const { canvasRef } = useChart(
     {
       type: "pie",
@@ -80,7 +89,7 @@ const RdsCompPieChart = ({
       datasets: resolved.datasets,
       options,
       themeAxes: [],
-      overrides: radius !== undefined ? { radius } : undefined,
+      overrides: fitRadius !== undefined ? ({ radius: fitRadius } as ChartOptions<"pie">) : undefined,
       onCreate: (chart) => applyCanvasSize(chart.canvas, height, width),
     },
     [resolved.labels, options, resolved.datasets, radius, id, height, width]

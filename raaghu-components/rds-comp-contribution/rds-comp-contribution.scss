@@ -4,7 +4,7 @@
   --rds-contribution-dim-1: 414px;
   --rds-contribution-dim-2: 834px;
 
-  --rds-comp-contribution-panel-stroke: color-mix(in srgb, var(--rds-color-white) 60%, transparent);
+  --rds-comp-contribution-panel-stroke: color-mix(in srgb, var(--rds-background-default) 60%, transparent);
 
   display: block;
   width: 100%;
@@ -69,7 +69,7 @@
     rx: 2;
     ry: 2;
     transition: all var(--rds-transition-duration-short, 0.15s) var(--rds-transition-timing, ease);
-    stroke: var(--rds-comp-contribution-panel-stroke, color-mix(in srgb, var(--rds-color-white) 60%, transparent));
+    stroke: var(--rds-comp-contribution-panel-stroke);
     stroke-width: 0.5;
     shape-rendering: geometricPrecision;
     

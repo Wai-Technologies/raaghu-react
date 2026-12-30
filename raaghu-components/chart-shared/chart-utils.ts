@@ -243,7 +243,7 @@ export function createCenterTextPlugin<TType extends ChartType = ChartType>({
 /** Loose view of Chart.js options used internally while writing theme colours. */
 type ChartScaleConfig = {
   grid?: { color?: string };
-  ticks?: { color?: string };
+  ticks?: { color?: string; backdropColor?: string };
   border?: { color?: string };
   title?: { color?: string };
 };
@@ -299,6 +299,7 @@ export function applyChartThemeColors<TOptions extends object>(
       scales[axis].ticks.color  = textColor;
       scales[axis].border.color = textColor;
       scales[axis].title.color  = textColor;
+      if (axis === 'r') scales[axis].ticks.backdropColor ??= 'transparent';
     });
   }
 
