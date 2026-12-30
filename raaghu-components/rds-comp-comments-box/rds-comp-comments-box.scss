@@ -531,6 +531,15 @@
         background: var(--rds-primary-dark) ;
       }
 
+      &.Mui-disabled {
+        background: var(--rds-button-primary-bg-disabled);
+        cursor: not-allowed;
+
+        .rds-comments-box__send-icon {
+          color: var(--rds-button-primary-text-disabled);
+        }
+      }
+
       .rds-comments-box__send-icon {
         display: inline-flex;
         width: var(--rds-comments-box-dim-2);

@@ -174,10 +174,11 @@ const RdsCompESignature = ({
     selectedColor: defaultPenColor ?? eSignaturePenColors.black,
     isHovered: false,
     showLengthError: false,
+    showEmptyError: false,
     hasDrawn: false,
     typedSignature: '',
   });
-  const { isDrawing, selectedColor, isHovered, showLengthError, hasDrawn, typedSignature } = uiState;
+  const { isDrawing, selectedColor, isHovered, showLengthError, showEmptyError, hasDrawn, typedSignature } = uiState;
   const updateUiState = useCallback((updates: Partial<typeof uiState>) => {
     setUiState((prev) => ({ ...prev, ...updates }));
   }, []);
@@ -268,7 +269,7 @@ const RdsCompESignature = ({
         onSignatureChange?.(null);
         return;
       }
-      updateUiState({ typedSignature: value, hasDrawn: true, showLengthError: false });
+      updateUiState({ typedSignature: value, hasDrawn: true, showLengthError: false, showEmptyError: false });
       paintTypedSignature(value, selectedColor);
       if (canvasRef.current) onSignatureChange?.(canvasRef.current.toDataURL());
     },
@@ -277,7 +278,7 @@ const RdsCompESignature = ({
 
   const startDrawing = useCallback((e: ClientPoint) => {
     if (disabled) return;
-    updateUiState({ isDrawing: true, hasDrawn: true, typedSignature: '' });
+    updateUiState({ isDrawing: true, hasDrawn: true, typedSignature: '', showEmptyError: false });
     const canvas = canvasRef.current;
     if (canvas) {
       const point = getCanvasPoint(canvas, e);
@@ -355,8 +356,12 @@ const RdsCompESignature = ({
   }, [evaluateSignatureLength, onSignatureChange, redraw, updateUiState]);
 
   const handleSave = useCallback(() => {
+    if (required && !hasDrawn) {
+      updateUiState({ showEmptyError: true });
+      return;
+    }
     if (canvasRef.current) onSave?.(canvasRef.current.toDataURL());
-  }, [onSave]);
+  }, [hasDrawn, onSave, required, updateUiState]);
 
   const selectColor = (e: SyntheticEvent, color: string) => {
     updateUiState({ selectedColor: color });
@@ -376,8 +381,8 @@ const RdsCompESignature = ({
     "rds-e-signature",
     disabled && "rds-e-signature--disabled",
     isHovered && !disabled && "rds-e-signature--hover",
-    showLengthError && !disabled && mode === "draw" && "rds-e-signature--error"
-  ), [disabled, isHovered, mode, showLengthError, type]);
+    (showLengthError || showEmptyError) && !disabled && mode === "draw" && "rds-e-signature--error"
+  ), [disabled, isHovered, mode, showEmptyError, showLengthError, type]);
 
   const renderDrawMode = () => (
     <Box className="rds-e-signature__draw-container">
@@ -478,6 +483,12 @@ const RdsCompESignature = ({
         <Typography className="rds-e-signature__error" role="alert">
           <span className="rds-e-signature__error-icon" aria-hidden>!</span>
           Signature not clear. Please draw again.
+        </Typography>
+      )}
+      {showEmptyError && !disabled && (
+        <Typography className="rds-e-signature__error" role="alert">
+          <span className="rds-e-signature__error-icon" aria-hidden>!</span>
+          Please add your signature
         </Typography>
       )}
       {disabled && footerText && (

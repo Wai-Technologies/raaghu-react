@@ -127,6 +127,55 @@ describe('RdsCarousel', () => {
     });
   });
 
+  describe('pause button', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.runOnlyPendingTimers();
+      jest.useRealTimers();
+    });
+
+    it('is not shown when auto-play is off', () => {
+      setup();
+      expect(screen.queryByRole('button', { name: 'Pause slideshow' })).not.toBeInTheDocument();
+    });
+
+    it('pauses and resumes auto-play', () => {
+      setup({ autoPlay: true, autoPlayInterval: 1000 });
+      fireEvent.click(screen.getByRole('button', { name: 'Pause slideshow' }));
+      act(() => { jest.advanceTimersByTime(3000); });
+      expect(slide(1)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Play slideshow' }));
+      act(() => { jest.advanceTimersByTime(1500); });
+      expect(slide(2)).toBeInTheDocument();
+    });
+
+    it('keeps playing when the mouse leaves after Play', () => {
+      const { container } = setup({ autoPlay: true, autoPlayInterval: 1000 });
+      const root = container.firstChild as Element;
+      fireEvent.mouseEnter(root);
+      const toggle = screen.getByRole('button', { name: 'Pause slideshow' });
+      act(() => { toggle.focus(); });
+      fireEvent.click(toggle);
+      fireEvent.click(toggle);
+      fireEvent.mouseLeave(root);
+      act(() => { jest.advanceTimersByTime(1500); });
+      expect(slide(2)).toBeInTheDocument();
+      fireEvent.mouseEnter(root);
+      act(() => { jest.advanceTimersByTime(3000); });
+      expect(slide(2)).toBeInTheDocument();
+    });
+
+    it('still pauses on hover', () => {
+      const { container } = setup({ autoPlay: true, autoPlayInterval: 1000 });
+      fireEvent.mouseEnter(container.firstChild as Element);
+      act(() => { jest.advanceTimersByTime(3000); });
+      expect(slide(1)).toBeInTheDocument();
+    });
+  });
+
   describe('AutoPlay', () => {
     beforeEach(() => {
       jest.useFakeTimers();

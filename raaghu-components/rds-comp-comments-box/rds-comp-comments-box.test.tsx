@@ -57,7 +57,7 @@ describe('RdsCommentBox', () => {
       expect(screen.getByTestId('rds-avatar')).toBeInTheDocument();
       expect(screen.getByTestId('rds-avatar')).toHaveTextContent('JD');
       expect(screen.getByRole('textbox')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'send comment' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'send comment' })).toBeDisabled();
     });
 
     it('renders with default avatar initials when not provided', () => {
@@ -746,6 +746,22 @@ describe('DropdownMenu Component', () => {
       fireEvent.change(input, { target: { value: 'Next' } });
       fireEvent.keyDown(input, { key: 'Enter' });
       expect(onSubmit).toHaveBeenCalledWith('Next');
+    });
+  });
+
+  describe('empty draft', () => {
+    it('disables Send while the comment is empty or only spaces', async () => {
+      render(<RdsCommentBox {...defaultProps} />);
+      const sendButton = screen.getByRole('button', { name: 'send comment' });
+      expect(sendButton).toBeDisabled();
+      await userEvent.type(screen.getByRole('textbox'), '   ');
+      expect(sendButton).toBeDisabled();
+    });
+
+    it('enables Send as soon as text is typed', async () => {
+      render(<RdsCommentBox {...defaultProps} />);
+      await userEvent.type(screen.getByRole('textbox'), 'a');
+      expect(screen.getByRole('button', { name: 'send comment' })).toBeEnabled();
     });
   });
 });
