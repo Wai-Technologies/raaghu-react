@@ -146,7 +146,6 @@
 		right: var(--rds-spacing-0);
 		bottom: var(--rds-spacing-0);
 		left: var(--rds-spacing-0);
-		visibility: hidden;
 		pointer-events: none;
 	}
 
@@ -176,7 +175,8 @@
 		color: var(--rds-text-primary);
 		font-size: var(--rds-font-size-sm);
 		font-weight: var(--rds-font-weight-semibold);
-		white-space: nowrap;
+		white-space: pre;
+		line-height: var(--rds-line-height-tight);
 
 		@include bp.down(sm) {
 			font-size: var(--rds-font-size-2xs);

@@ -12,7 +12,6 @@ export const pie3dTokens = {
   labelLeaderLength: '14',
   labelGap: '6',
   labelTextGap: '4',
-  labelMinSideGap: '18',
   tooltipOffset: '10',
   introDuration: '1000ms',
   introStartScale: '0.4',

@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { chartSeriesColors, getCSSVar } from "../chart-shared/chart-utils";
 
 export function resolveCssColor(value: string): string {
@@ -20,4 +21,14 @@ export function chart3dColors(count: number, custom: string[] | undefined): stri
 
 export function toCssSize(value: string | number | undefined): string | undefined {
   return typeof value === "number" ? `${value}px` : value;
+}
+
+function subscribeToTokens(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style"] });
+  return () => observer.disconnect();
+}
+
+export function useSeriesTokens(): string {
+  return useSyncExternalStore(subscribeToTokens, () => chartSeriesColors().join(), () => "");
 }
