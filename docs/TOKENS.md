@@ -949,7 +949,7 @@ Total: 1371 variables.
 | `--rds-card-disabled-bg` | `var(--rds-color-gray-300)` | `#4C4C4C` |
 | `--rds-card-hover-offset` | `-2px` | same |
 | `--rds-card-indicator-bg` | `var(--rds-color-gray-700)` | same |
-| `--rds-card-selected-bg` | `var(--rds-surface-neutral-light)` | `var(--rds-surface-neutral-medium)` |
+| `--rds-card-selected-bg` | `color-mix(in srgb, var(--rds-primary-main) 6%, var(--rds-color-surface))` | `color-mix(in srgb, var(--rds-primary-main) 12%, var(--rds-background-default))` |
 | `--rds-card-shadow-base` | `#102d56` | same |
 | `--rds-card-surface-filled` | `var(--rds-surface-primary-light)` | same |
 | `--rds-card-text-disabled` | `var(--rds-color-disabled-text)` | same |
