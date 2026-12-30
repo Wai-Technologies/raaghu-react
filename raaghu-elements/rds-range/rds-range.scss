@@ -8,7 +8,9 @@
   --rds-range-disabled-opacity: 0.6;
   display: block;
   position: relative;
+  box-sizing: border-box;
   width: 100%;
+  min-width: var(--rds-range-max-width-xs);
 
   @include bp.down(sm) {
     max-width: var(--rds-range-max-width-sm);
@@ -19,14 +21,65 @@
 
   &__header {
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
+    gap: var(--rds-spacing-sm);
+    width: 100%;
     margin-bottom: var(--rds-spacing-sm);
+    position: relative;
+    z-index: 1;
+  }
+
+  &__label {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__value {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    white-space: nowrap;
   }
 
   &__footer {
     display: flex;
+    align-items: center;
     justify-content: space-between;
+    gap: var(--rds-spacing-sm);
+    width: 100%;
     margin-top: var(--rds-spacing-xs);
+  }
+
+  &__min-label {
+    flex: 0 0 auto;
+  }
+
+  &__max-label {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    text-align: end;
+  }
+
+  &__slider {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  &--with-tooltip {
+    .rds-range__slider {
+      padding-top: var(--rds-spacing-md);
+    }
+  }
+
+  // Label row plus always-on value tooltip needs extra space so text does not sit on the track.
+  &--with-tooltip#{&}--with-text-label {
+    .rds-range__header {
+      margin-bottom: var(--rds-spacing-lg);
+    }
+
+    .rds-range__slider {
+      padding-top: var(--rds-spacing-lg);
+    }
   }
 
   &--disabled {
@@ -36,12 +89,12 @@
 }
 
 @include bp.between(mobile-sm, 568) {
-  .rds-range .MuiSlider-root {
-    width: var(--rds-range-slider-width-mobile);
+  .rds-range .rds-range__slider {
+    min-width: var(--rds-range-slider-width-mobile);
   }
 }
 @include bp.between(mobile-lg, 896) {
-  .rds-range .MuiSlider-root {
-    width: var(--rds-range-slider-width-tablet);
+  .rds-range .rds-range__slider {
+    min-width: var(--rds-range-slider-width-tablet);
   }
 }
