@@ -11,7 +11,7 @@ const meta: Meta<CollapseStoryArgs> = {
   title: 'Elements/Collapse',
   component: RdsCollapse,
   parameters: {
-        status: { type: 'stable' },
+    status: { type: 'stable' },
     layout: 'centered',
     // All stories: hide from Controls panel only. `expanded` would override `defaultExpanded`,
     // and `children` is JSX that can't be edited as an object.
@@ -49,6 +49,10 @@ const meta: Meta<CollapseStoryArgs> = {
     onToggle: {
       control: false,
       description: 'Called when the collapse open state changes.',
+    },
+    children: {
+      control: false,
+      description: 'Content shown when the collapse is expanded.',
     },
     // Not a declared public prop — hide from Docs + Controls.
     'data-testid': { control: false, table: { disable: true } },

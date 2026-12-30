@@ -514,10 +514,10 @@ describe('RdsComp3DPieChart', () => {
       expect(container.querySelector('.rds-comp-chart-3d-pie__slice-labels')).not.toBeInTheDocument();
     });
 
-    it('puts one label on the chart per slice, using the slice names', () => {
+    it('puts one label on the chart per slice, using the slice names and shares', () => {
       const { container } = renderPie({ sliceLabels: true });
       const labels = Array.from(container.querySelectorAll('.rds-comp-chart-3d-pie__slice-label'));
-      expect(labels.map((label) => label.textContent)).toEqual(['Red', 'Blue', 'Yellow']);
+      expect(labels.map((label) => label.textContent)).toEqual([expect.stringMatching(/^Red\n\d+\.\d%$/), expect.stringMatching(/^Blue\n\d+\.\d%$/), expect.stringMatching(/^Yellow\n\d+\.\d%$/)]);
     });
 
     it('hides the slice labels from assistive technology', () => {

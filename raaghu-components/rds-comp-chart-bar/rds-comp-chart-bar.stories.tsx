@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { Chart, ChartEvent, Plugin } from "chart.js";
+import type { Chart, ChartDataset, ChartEvent, ChartOptions, Plugin } from "chart.js";
 import { expect } from "storybook/test";
 import { extendedBreakpointTokens } from "../../raaghu-react-themes/tokens/design-tokens";
 import { isDarkMode } from "../../raaghu-react-themes/src/provider/theme-utils";
@@ -40,6 +40,48 @@ type HistoricChart = Chart<"bar"> & {
   $rdsHistoricMobile?: boolean;
 };
 
+type LegendPosition = "top" | "left" | "bottom" | "right" | "center" | "chartArea";
+
+type HistoricPrefsBar = Partial<
+  Pick<HistoricPrefs, "categoryPercentage" | "barPercentage" | "maxBarThickness" | "barThickness">
+>;
+
+type HistoricPrefs = {
+  legendPosition: LegendPosition;
+  legendLabels: Record<string, unknown>;
+  labelPad: number | undefined;
+  categoryPercentage: number;
+  barPercentage: number;
+  maxBarThickness: number | undefined;
+  barThickness: number | "flex" | undefined;
+  xTitleDisplay: boolean;
+};
+
+/** Consumer settings read from each raw options object before layout adjusts them. */
+const historicPrefs = new WeakMap<object, HistoricPrefs>();
+
+function readHistoricPrefs(chart: Chart<"bar">): HistoricPrefs {
+  const raw = (chart.config.options ?? chart.options) as ChartOptions<"bar">;
+  const cached = historicPrefs.get(raw);
+  if (cached) return cached;
+  const legend = raw.plugins?.legend ?? {};
+  const bar = (raw.datasets?.bar ?? {}) as HistoricPrefsBar;
+  const x = (raw.scales?.x ?? {}) as { title?: { display?: boolean } };
+  const labels = { ...(legend.labels ?? {}) } as Record<string, unknown>;
+  const prefs: HistoricPrefs = {
+    legendPosition: (legend.position as LegendPosition | undefined) ?? "right",
+    legendLabels: labels,
+    labelPad: labels.padding as number | undefined,
+    categoryPercentage: bar.categoryPercentage ?? HISTORIC_CATEGORY_PERCENTAGE,
+    barPercentage: bar.barPercentage ?? HISTORIC_BAR_PERCENTAGE,
+    maxBarThickness: "maxBarThickness" in bar ? bar.maxBarThickness : HISTORIC_BAR_THICKNESS,
+    barThickness: bar.barThickness,
+    xTitleDisplay: x.title?.display ?? true,
+  };
+  historicPrefs.set(raw, prefs);
+  return prefs;
+}
+
 type LegendHitBox = { left: number; top: number; width: number; height: number };
 type LegendWithHitBoxes = NonNullable<Chart<"bar">["legend"]> & {
   legendHitBoxes?: LegendHitBox[];
@@ -68,6 +110,20 @@ function colorWithAlpha(input: string, alpha: number): string {
   const rgb = /^rgba?\((\d+),\s*(\d+),\s*(\d+)/i.exec(resolved);
   if (rgb) return `rgba(${rgb[1]}, ${rgb[2]}, ${rgb[3]}, ${alpha})`;
   return resolved;
+}
+
+type BarDataset = ChartDataset<"bar">;
+
+/** Dataset fills as given by the consumer, captured before hover highlighting. */
+const datasetFills = new WeakMap<BarDataset, unknown>();
+
+function seriesColorAt(dataset: BarDataset, datasetIndex: number, index: number): string {
+  if (!datasetFills.has(dataset)) datasetFills.set(dataset, dataset.backgroundColor);
+  const fill = datasetFills.get(dataset);
+  const color = Array.isArray(fill) ? (fill[index] ?? fill[0]) : fill;
+  const fallback =
+    HISTORIC_SOLID[datasetIndex] ?? CHART_SERIES_VARS[datasetIndex % CHART_SERIES_VARS.length];
+  return resolveCssColor(typeof color === "string" && color ? color : fallback);
 }
 
 function formatMillions(value: number): string {
@@ -187,9 +243,7 @@ function showHistoricTooltip(
   const yearLabel = dataset.label ?? "";
   const raw = dataset.data[point.index];
   const value = typeof raw === "number" ? raw : Number(raw);
-  const seriesColor = resolveCssColor(
-    HISTORIC_SOLID[point.datasetIndex] ?? HISTORIC_SOLID[0],
-  );
+  const seriesColor = seriesColorAt(dataset, point.datasetIndex, point.index);
 
   const accent = el.querySelector(
     ".rds-comp-chart-bar__hover-tooltip-accent",
@@ -232,31 +286,39 @@ function showHistoricTooltip(
   }
 }
 
+function paintSeries(chart: HistoricChart, series: number | null): void {
+  chart.data.datasets.forEach((dataset, datasetIndex) => {
+    const fills = dataset.data.map((_, index) => {
+      const solid = seriesColorAt(dataset, datasetIndex, index);
+      return series === null || datasetIndex === series
+        ? solid
+        : colorWithAlpha(solid, INACTIVE_OPACITY);
+    });
+    dataset.backgroundColor = fills;
+    dataset.hoverBackgroundColor = fills;
+    dataset.borderColor = fills;
+    dataset.hoverBorderColor = fills;
+  });
+}
+
 function applyHistoricSeriesHighlight(
   chart: HistoricChart,
   series: number | null,
 ): void {
   if (chart.$rdsActiveSeries === series) return;
   chart.$rdsActiveSeries = series;
-
-  chart.data.datasets.forEach((dataset, datasetIndex) => {
-    const solid = resolveCssColor(HISTORIC_SOLID[datasetIndex] ?? HISTORIC_SOLID[0]);
-    const fill =
-      series === null || datasetIndex === series
-        ? solid
-        : colorWithAlpha(solid, INACTIVE_OPACITY);
-    const fills = dataset.data.map(() => fill);
-    dataset.backgroundColor = fills;
-    dataset.hoverBackgroundColor = fills;
-    dataset.borderColor = fills;
-    dataset.hoverBorderColor = fills;
-  });
-
+  paintSeries(chart, series);
   chart.update("none");
 }
 
 const historicSeriesHover: Plugin<"bar"> = {
   id: "rdsHistoricSeriesHover",
+  beforeUpdate(chart) {
+    const historic = chart as HistoricChart;
+    if (chart.data.datasets.some((dataset) => !datasetFills.has(dataset))) {
+      paintSeries(historic, historic.$rdsActiveSeries ?? null);
+    }
+  },
   afterEvent(chart, args) {
     if (args.replay) return;
     const eventType = args.event?.type;
@@ -276,8 +338,11 @@ const historicSeriesHover: Plugin<"bar"> = {
 
 function applyHistoricMobileLayout(chart: HistoricChart): boolean {
   const mobile = chart.width > 0 && chart.width < HISTORIC_MOBILE_MAX_WIDTH;
+  const prefs = readHistoricPrefs(chart);
   const legend = chart.options.plugins?.legend;
-  const desiredLegendPosition = mobile ? "bottom" : "right";
+  const desiredLegendPosition =
+    mobile && prefs.legendPosition === "right" ? "bottom" : prefs.legendPosition;
+  const sideLegend = desiredLegendPosition === "right" || desiredLegendPosition === "left";
   const needsUpdate =
     chart.$rdsHistoricMobile !== mobile ||
     legend?.position !== desiredLegendPosition;
@@ -296,17 +361,18 @@ function applyHistoricMobileLayout(chart: HistoricChart): boolean {
     : chartTextColor();
 
   if (legend) {
-    legend.display = true;
+    legend.display ??= true;
     legend.position = desiredLegendPosition;
-    legend.align = mobile ? "center" : "start";
+    legend.align = mobile || !sideLegend ? "center" : "start";
     legend.fullSize = true;
     legend.labels = {
-      padding: mobile ? 12 : 16,
       boxWidth: 10,
       boxHeight: 10,
       usePointStyle: true,
       pointStyle: "circle",
       font: { size: mobile ? 11 : 12 },
+      ...prefs.legendLabels,
+      padding: mobile ? (prefs.labelPad ?? 16) - 4 : (prefs.labelPad ?? 16),
       color: legendTextColor,
     };
   }
@@ -330,16 +396,16 @@ function applyHistoricMobileLayout(chart: HistoricChart): boolean {
       : { right: 56, top: 8, bottom: 8, left: 8 };
   }
 
-  const barOpts = chart.options.datasets?.bar;
+  const barOpts = chart.options.datasets?.bar as HistoricPrefsBar | undefined;
   if (barOpts) {
-    barOpts.maxBarThickness = HISTORIC_BAR_THICKNESS;
+    barOpts.maxBarThickness = prefs.maxBarThickness;
     barOpts.categoryPercentage = mobile
-      ? HISTORIC_CATEGORY_PERCENTAGE - 0.06
-      : HISTORIC_CATEGORY_PERCENTAGE;
+      ? Math.max(prefs.categoryPercentage - 0.06, 0.1)
+      : prefs.categoryPercentage;
     barOpts.barPercentage = mobile
-      ? HISTORIC_BAR_PERCENTAGE - 0.05
-      : HISTORIC_BAR_PERCENTAGE;
-    barOpts.barThickness = undefined;
+      ? Math.max(prefs.barPercentage - 0.05, 0.1)
+      : prefs.barPercentage;
+    barOpts.barThickness = prefs.barThickness;
   }
 
   if (xScale && typeof xScale === "object") {
@@ -356,7 +422,7 @@ function applyHistoricMobileLayout(chart: HistoricChart): boolean {
         : {}),
     };
     if (xScale.title) {
-      xScale.title.display = !mobile;
+      xScale.title.display = mobile ? false : prefs.xTitleDisplay;
       xScale.title.align = mobile ? "center" : "end";
       xScale.title.font = { size: mobile ? 11 : 12 };
       xScale.title.color = legendTextColor;
@@ -490,6 +556,7 @@ function getOrCreateHistoricTooltip(chart: Chart<"bar">): HTMLDivElement {
 }
 
 const meta = {
+  excludeStories: ["historicPlugins"],
   title: "Components/Charts/Bar Chart",
   component: RdsCompBarChart,
   parameters: {
@@ -888,7 +955,7 @@ export const Vertical: Story = {
 
 const HISTORIC_PILL_RADIUS = 8;
 
-const historicPlugins: Plugin<"bar">[] = [
+export const historicPlugins: Plugin<"bar">[] = [
   historicMobileLayout,
   historicSeriesHover,
   historicBarValueLabels,

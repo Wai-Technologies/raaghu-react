@@ -76,10 +76,23 @@ export const rdsAppBarSx: AppBarSx[] = [
       '.rds-header__search-clear': {
         color: 'var(--rds-color-on-primary)',
       },
+      '.rds-header__toolbar .rds-appbar-badge': {
+        background: 'transparent',
+        color: 'var(--rds-color-on-primary)',
+      },
+      '.rds-header__tabs-inline .MuiTab-root:not(.Mui-selected)': {
+        color: 'var(--rds-color-on-primary)',
+      },
+      '.rds-bottom-navigation .rds-appbar-badge': {
+        background: 'var(--rds-appbar-badge-bg)',
+        color: 'var(--rds-appbar-badge-color)',
+      },
+      '.rds-bottom-navigation .MuiButton-root.MuiButton-contained': {
+        color: 'var(--rds-primary-contrast-text)',
+      },
     },
 
     '&.rds-header--secondary': {
-      '--rds-color-on-secondary': 'var(--rds-color-on-surface)',
       backgroundColor: 'var(--rds-color-secondary)',
       color: 'var(--rds-color-on-secondary)',
       [contrastTextTargets]: {
@@ -107,6 +120,20 @@ export const rdsAppBarSx: AppBarSx[] = [
       },
       '.rds-header__search-clear': {
         color: 'var(--rds-color-on-secondary)',
+      },
+      '.rds-header__toolbar .rds-appbar-badge': {
+        background: 'transparent',
+        color: 'var(--rds-color-on-secondary)',
+      },
+      '.rds-header__tabs-inline .MuiTab-root:not(.Mui-selected)': {
+        color: 'var(--rds-color-on-secondary)',
+      },
+      '.rds-bottom-navigation .rds-appbar-badge': {
+        background: 'var(--rds-appbar-badge-bg)',
+        color: 'var(--rds-appbar-badge-color)',
+      },
+      '.rds-bottom-navigation .MuiButton-root.MuiButton-contained': {
+        color: 'var(--rds-primary-contrast-text)',
       },
     },
 
@@ -303,6 +330,10 @@ export const rdsAppBarSx: AppBarSx[] = [
       },
       '.rds-appbar-actions-group': {
         gap: 'var(--rds-spacing-xs)',
+      },
+      '.rds-header__search-wrapper .rds-header__search': {
+        width: '100%',
+        minWidth: 0,
       },
       '.rds-withmenubutton-settings': {
         display: 'inline-flex',
@@ -607,6 +638,9 @@ export const rdsAppBarSx: AppBarSx[] = [
         fontSize: 'var(--rds-font-size-md)',
         margin: '0 var(--rds-spacing-xs)',
       },
+      '.rds-header__title:empty': {
+        display: 'none',
+      },
       '.rds-header__logo': {
         minWidth: 0,
       },
@@ -626,6 +660,9 @@ export const rdsAppBarSx: AppBarSx[] = [
         width: '100%',
         minWidth: 0,
         maxWidth: 'none',
+      },
+      '.rds-header__search input, .rds-header__search input::placeholder': {
+        fontSize: 'var(--rds-font-size-md)',
       },
       '.rds-header__right-actions': {
         marginRight: 0,
