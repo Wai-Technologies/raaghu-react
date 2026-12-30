@@ -26,8 +26,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 |---|---|
 | `RdsCompAiThread` | Message list, scroll anchor, connection state, empty state, footer |
 | `RdsCompAiMessage` | Parts, typing indicator, message actions, error |
-| `RdsCompAiMarkdown` | Markdown text, streaming text |
-| `RdsCompAiCodeBlock` | Code with copy |
+| `RdsCompAiMarkdown` | Markdown text, streaming text, code block |
 | `RdsCompAiReasoning` | Reasoning |
 | `RdsCompAiToolCall` | Tool call, tool fallback, tool failure |
 | `RdsCompAiToolGroup` | Tool group |
@@ -74,30 +73,25 @@ export interface RdsCompAiMessageProps {
 - Returning `undefined` from `renderPart` keeps the default rendering.
 - Errors use `RdsAlert`. The empty state uses `RdsCompEmptyState` with `RdsCompAiSuggestions`.
 
-### Markdown and code block
+### Markdown
 
 ```ts
 export interface RdsCompAiMarkdownProps {
   children: string;
   streaming?: boolean;
-  allowImages?: boolean;
-}
-
-export interface RdsCompAiCodeBlockProps {
-  code: string;
-  language?: string;
-  labels?: Partial<RdsCompAiCodeBlockLabels>;
+  allowedImageOrigins?: string[];
+  labels?: Partial<RdsCompAiMarkdownLabels>;
 }
 ```
 
-Raaghu writes its own parser. It returns React elements built on MUI, and never sets inner HTML.
+Raaghu uses its own parser. It returns React elements built on MUI, and never sets inner HTML.
 
 - Supported: headings, paragraphs, bold, italic, strikethrough, inline code, fenced code, links, ordered, unordered and task lists, blockquotes, tables, rules.
-- Anything else, including raw HTML, shows as plain text.
+- Not supported: raw HTML, footnotes, reference links, indented code blocks, headings underlined with `=` or `-`. These show as plain text.
 - Only `http`, `https` and `mailto` links are linked. They open in a new tab with `rel="noopener noreferrer"`.
-- Images show as links unless `allowImages` is set, because an image address can leak chat data to another server.
+- Images from another origin load only after a click, unless the origin is in `allowedImageOrigins`.
 - An unclosed code fence renders as code. A half-finished table or link stays plain text until it completes.
-- Code blocks have no syntax colours.
+- Code blocks show the language and a copy button, without syntax colours. The code block is part of this component.
 
 ### Reasoning and tools
 
