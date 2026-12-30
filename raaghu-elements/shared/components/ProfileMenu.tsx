@@ -100,9 +100,7 @@ export const ProfileMenu = ({
               showName={!isSmallScreen}
               size="small"
             />
-            {!isSmallScreen && (
-              <ExpandMore className="rds-profile-menu__chevron" fontSize="small" aria-hidden />
-            )}
+            <ExpandMore className="rds-profile-menu__chevron" fontSize="small" aria-hidden />
           </>
         ) : (
           <>

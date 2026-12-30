@@ -25,6 +25,7 @@ import {
   clampOpacity,
   createWatermarkImage,
   fillImageTiles,
+  isCanvasSafeImageUrl,
   resolveWatermarkColorCss,
   resolveWatermarkFontFamily,
   svgImageFallback,
@@ -194,7 +195,6 @@ const RdsWatermark = ({
       rotate,
       gapX,
       gapY,
-      // Shape only — overlay `background-color` + mask tint the mark live.
       color: MASK_INK,
       fontSize: resolvedFontSize,
       fontWeight: resolvedFontWeight,
@@ -217,7 +217,6 @@ const RdsWatermark = ({
     ],
   );
 
-  // Keep a text tile ready whenever content exists so a failed image can fall back.
   useEffect(() => {
     if (disabled || lines.length === 0) {
       setTextTile(null);
@@ -283,24 +282,16 @@ const RdsWatermark = ({
       return undefined;
     }
 
-    const img = createWatermarkImage(true);
+    const useCanvas = isCanvasSafeImageUrl(image);
+    const img = createWatermarkImage();
+
     img.onload = () => {
       if (cancelled) return;
-      const canvasTile = buildCanvasImageTile(img, imageOptions);
-      setImageTile(canvasTile ?? buildDomImageTile(img, imageOptions));
+      const tile = useCanvas ? buildCanvasImageTile(img, imageOptions) : null;
+      setImageTile(tile ?? buildDomImageTile(img, imageOptions));
     };
     img.onerror = () => {
-      if (cancelled) return;
-      const retry = createWatermarkImage(false);
-      retry.onload = () => {
-        if (cancelled) return;
-        setImageTile(buildDomImageTile(retry, imageOptions));
-      };
-      // Clear the image slot so `content` text (if any) can show via activeTile.
-      retry.onerror = () => {
-        if (!cancelled) setImageTile(null);
-      };
-      retry.src = image;
+      if (!cancelled) setImageTile(null);
     };
     img.src = image;
 
@@ -309,7 +300,6 @@ const RdsWatermark = ({
     };
   }, [disabled, image, width, height, rotate, gapX, gapY]);
 
-  // Prefer a loaded image tile; otherwise use text content.
   const activeTile = disabled ? null : (imageTile ?? textTile);
 
   useEffect(() => {
