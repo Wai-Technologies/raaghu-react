@@ -144,7 +144,7 @@ const RdsSplitter = ({
     setCollapseRecords({});
   }
 
-  const sizes = isControlled || prevLayoutKey !== layoutKey ? computeInitialSizes(panels) : internalSizes;
+  const sizes = isControlled ? computeInitialSizes(panels) : internalSizes;
 
   useEffect(() => () => stopDragRef.current?.(), []);
 
@@ -244,7 +244,7 @@ const RdsSplitter = ({
     const current = sizes[panelIndex];
     const { min = 0, max = 100 } = panels[panelIndex].props;
     const expanding = isCollapsed(panelIndex);
-    const others = sizes
+    const open = sizes
       .map((_, index) => index)
       .filter((index) => index !== panelIndex && !isCollapsed(index))
       .sort((a, b) => {
@@ -252,6 +252,7 @@ const RdsSplitter = ({
         if (b === siblingIndex) return 1;
         return Math.abs(a - panelIndex) - Math.abs(b - panelIndex);
       });
+    const others = open.length ? open : [siblingIndex];
 
     const capacity = (index: number) => {
       const other = panels[index].props;

@@ -100,13 +100,13 @@ export const ThreePanels: Story = {
   render: (args) => (
     <RdsBox sx={storyFrameSx(240, 360)}>
       <RdsSplitter {...args}>
-        <RdsSplitterPanel>
+        <RdsSplitterPanel defaultSize={30}>
           <PanelContent label="Left Panel" />
         </RdsSplitterPanel>
-        <RdsSplitterPanel>
+        <RdsSplitterPanel defaultSize={40}>
           <PanelContent label="Center Panel" />
         </RdsSplitterPanel>
-        <RdsSplitterPanel>
+        <RdsSplitterPanel defaultSize={30}>
           <PanelContent label="Right Panel" />
         </RdsSplitterPanel>
       </RdsSplitter>

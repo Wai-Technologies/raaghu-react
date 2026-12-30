@@ -235,6 +235,21 @@ describe('RdsSplitter', () => {
     bases.forEach((basis) => expect(basis).toBeCloseTo(100 / 3));
   });
 
+  it('hands the space back to a collapsed sibling when no other panel is open', () => {
+    const onResize = jest.fn();
+    renderWithTheme(
+      <RdsSplitter onResize={onResize}>
+        <RdsSplitterPanel defaultSize={40} collapsible>Left</RdsSplitterPanel>
+        <RdsSplitterPanel defaultSize={60} collapsible>Right</RdsSplitterPanel>
+      </RdsSplitter>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse panel 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse panel 2' }));
+    expect(onResize).toHaveBeenLastCalledWith([100, 0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Expand panel 2' }));
+    expect(onResize).toHaveBeenLastCalledWith([0, 100]);
+  });
+
   it('keeps a controlled size as the source of truth', () => {
     const onResize = jest.fn();
     renderWithTheme(
