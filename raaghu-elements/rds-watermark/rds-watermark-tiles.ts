@@ -637,10 +637,9 @@ export function isCanvasSafeImageUrl(url: string): boolean {
   }
 }
 
-export function createWatermarkImage(withCors: boolean): HTMLImageElement {
+export function createWatermarkImage(): HTMLImageElement {
   const img = new Image();
   img.referrerPolicy = "no-referrer";
-  if (withCors) img.crossOrigin = "anonymous";
   return img;
 }
 

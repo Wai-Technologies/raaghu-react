@@ -195,7 +195,6 @@ const RdsWatermark = ({
       rotate,
       gapX,
       gapY,
-      // Shape only — overlay `background-color` + mask tint the mark live.
       color: MASK_INK,
       fontSize: resolvedFontSize,
       fontWeight: resolvedFontWeight,
@@ -218,7 +217,6 @@ const RdsWatermark = ({
     ],
   );
 
-  // Keep a text tile ready whenever content exists so a failed image can fall back.
   useEffect(() => {
     if (disabled || lines.length === 0) {
       setTextTile(null);
@@ -285,16 +283,12 @@ const RdsWatermark = ({
     }
 
     const useCanvas = isCanvasSafeImageUrl(image);
-    const img = createWatermarkImage(false);
+    const img = createWatermarkImage();
 
     img.onload = () => {
       if (cancelled) return;
-      if (useCanvas) {
-        const canvasTile = buildCanvasImageTile(img, imageOptions);
-        setImageTile(canvasTile ?? buildDomImageTile(img, imageOptions));
-        return;
-      }
-      setImageTile(buildDomImageTile(img, imageOptions));
+      const tile = useCanvas ? buildCanvasImageTile(img, imageOptions) : null;
+      setImageTile(tile ?? buildDomImageTile(img, imageOptions));
     };
     img.onerror = () => {
       if (!cancelled) setImageTile(null);
@@ -306,7 +300,6 @@ const RdsWatermark = ({
     };
   }, [disabled, image, width, height, rotate, gapX, gapY]);
 
-  // Prefer a loaded image tile; otherwise use text content.
   const activeTile = disabled ? null : (imageTile ?? textTile);
 
   useEffect(() => {

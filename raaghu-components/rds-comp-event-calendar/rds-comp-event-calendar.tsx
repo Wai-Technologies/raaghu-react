@@ -174,7 +174,6 @@ export default function RdsCompEventCalendar({
   useLayoutEffect(() => {
     const el = rootRef.current;
     if (!el || typeof ResizeObserver === 'undefined' || compactProp !== undefined) return undefined;
-    applyAutoCompact(el.getBoundingClientRect().width);
     const observer = new ResizeObserver(([entry]) => applyAutoCompact(entry.contentRect.width));
     observer.observe(el);
     return () => observer.disconnect();
