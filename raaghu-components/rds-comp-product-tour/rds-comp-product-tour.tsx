@@ -137,7 +137,7 @@ const RdsCompProductTour: FC<RdsCompProductTourProps> = ({
     }
 
     const currentIndicator = `${effectiveSlides && effectiveSlides.length ? currentIndex + 1 : 0}/${totalSlides}`;
-    const isFirstStep = currentIndex <= 0;
+    const isFirstStep = totalSlides > 0 && currentIndex <= 0;
     const isLastStep = totalSlides > 0 && currentIndex >= totalSlides - 1;
 
     const goNext = useCallback(() => {
