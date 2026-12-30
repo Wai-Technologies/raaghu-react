@@ -280,9 +280,9 @@ describe('RdsSidebar', () => {
       expect(screen.getByText('Settings').closest('[role="button"]')).toHaveAttribute('aria-expanded');
     });
 
-    it('should have list semantics', () => {
+    it('should expose a navigation landmark for menu items', () => {
       setup();
-      expect(screen.getAllByRole('list').length).toBeGreaterThan(0);
+      expect(screen.getByRole('navigation', { name: 'Sidebar navigation' })).toBeInTheDocument();
     });
   });
 

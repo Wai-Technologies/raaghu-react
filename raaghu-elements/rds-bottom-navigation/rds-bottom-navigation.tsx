@@ -25,6 +25,8 @@ export interface RdsBottomNavigationProps extends Omit<BottomNavigationProps, 'c
   onItemChange?: (value: string) => void;
   /** Shows the label of every item. When `false`, item labels are hidden. Defaults to `false`. */
   showLabels?: boolean;
+  /** Accessible name for the navigation landmark. @default 'Bottom navigation' */
+  navigationLabel?: string;
 }
 
 const RdsBottomNavigation = ({
@@ -32,6 +34,7 @@ const RdsBottomNavigation = ({
   activeValue,
   onItemChange,
   showLabels = false,
+  navigationLabel = 'Bottom navigation',
   value,
   onChange,
   'data-testid': dataTestId,
@@ -45,11 +48,13 @@ const RdsBottomNavigation = ({
     onChange?.(event, newValue);
   };
 
+  const selectedValue = value ?? activeValue;
+
   return (
-    <div className="rds-bottom-navigation" data-testid={dataTestId}>
+    <nav className="rds-bottom-navigation" aria-label={navigationLabel} data-testid={dataTestId}>
       <MuiBottomNavigation
         {...props}
-        value={value ?? activeValue}
+        value={selectedValue}
         onChange={handleChange}
         showLabels={showLabels}
       >
@@ -62,10 +67,11 @@ const RdsBottomNavigation = ({
             disabled={item.disabled}
             showLabel={showLabels}
             aria-label={item.label}
+            aria-current={item.value === selectedValue ? 'page' : undefined}
           />
         ))}
       </MuiBottomNavigation>
-    </div>
+    </nav>
   );
 };
 

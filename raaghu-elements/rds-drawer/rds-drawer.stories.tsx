@@ -31,12 +31,8 @@ const meta: Meta<typeof RdsDrawer> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const drawerContent = (
-  <div style={{ width: 250, padding: '16px' }}>
-    <RdsTypography variant="h6" gutterBottom>
-      Drawer Content
-    </RdsTypography>
-    <List>
+const drawerList = (
+  <List>
       <ListItem>
         <ListItemText primary="Item 1" />
       </ListItem>
@@ -50,6 +46,11 @@ const drawerContent = (
         <ListItemText primary="Item 4" />
       </ListItem>
     </List>
+);
+
+const drawerContent = (
+  <div style={{ width: 250, padding: '16px' }}>
+    {drawerList}
   </div>
 );
 
@@ -59,11 +60,13 @@ export const Default: Story = {
     triggerText: 'Open Drawer',
     anchor: 'left',
     centerTrigger: true,
+    title: 'Drawer Content',
+    showCloseButton: true,
     children: drawerContent,
   },
 };
 Default.parameters = {
-  controls: { include: ['showTrigger', 'triggerText', 'anchor', 'children', 'variant', 'centerTrigger'] },
+  controls: { include: ['showTrigger', 'triggerText', 'anchor', 'children', 'variant', 'centerTrigger', 'title', 'showCloseButton'] },
 };
 
 export const Right: Story = {
@@ -141,15 +144,9 @@ export const Interactive: Story = {
     triggerText: 'Open Drawer',
     anchor: 'left',
     centerTrigger: true,
+    title: 'Interactive Drawer',
     showCloseButton: true,
-    closeButtonText: 'Close Drawer',
-    children: (
-      <div style={{ width: 250, padding: '16px' }}>
-        <RdsTypography variant="h6" gutterBottom>
-          Interactive Drawer
-        </RdsTypography>
-      </div>
-    ),
+    children: <div style={{ width: 250, padding: '16px' }} />,
   },
 };
 Interactive.parameters = {

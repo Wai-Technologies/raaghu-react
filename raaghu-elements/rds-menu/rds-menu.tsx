@@ -103,8 +103,9 @@ const RdsMenu = ({
   items = [],
   size,
   children,
+  'aria-label': ariaLabel = 'Menu',
   ...props
-}: RdsMenuProps) => {
+}: RdsMenuProps & { 'aria-label'?: string }) => {
   const dense = size === 'small';
   if (items.some((item) => item.color === 'danger')) warnDeprecatedProp('RdsMenu', 'items[].color="danger"', '`color: "error"`');
   const menuClassName = clsx('rds-menu', size && `rds-menu--${size}`, props.className);
@@ -123,6 +124,7 @@ const RdsMenu = ({
               ...legacy,
               ...resolved,
               dense,
+              'aria-label': (resolved as { 'aria-label'?: string })['aria-label'] ?? legacy['aria-label'] ?? ariaLabel,
               className: clsx(menuListClassName, legacy.className, resolved.className),
               sx: sx.flatMap((x) => (Array.isArray(x) ? x : x ? [x] : [])),
             };
@@ -139,7 +141,7 @@ const RdsMenu = ({
             );
           }
           if (item.divider) {
-            return <Divider key={item.id} className="rds-menu__divider" />;
+            return <Divider key={item.id} component="li" className="rds-menu__divider" aria-hidden />;
           }
           const colorKey = item.color === 'error' ? 'danger' : item.color;
           return (

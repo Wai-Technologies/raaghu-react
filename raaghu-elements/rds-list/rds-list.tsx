@@ -281,7 +281,13 @@ const RdsList = ({
         sectionChildren.push(renderListItem(item));
         if (idx < sectionItems.length - 1 && !hasChildren) {
           sectionChildren.push(
-            <Divider component="li" className="rds-list__divider" key={`divider-${item.id}`} />
+            <Divider
+              component="li"
+              role="separator"
+              aria-hidden
+              className="rds-list__divider"
+              key={`divider-${item.id}`}
+            />
           );
         }
       });

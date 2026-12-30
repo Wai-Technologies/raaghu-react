@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { type CSSProperties, type MouseEvent, type ReactNode, type Ref, useCallback, useMemo, useState } from "react";
+import { type CSSProperties, type MouseEvent, type ReactNode, type Ref, useCallback, useId, useMemo, useState } from "react";
 import { Box, type SxProps, type Theme } from "@mui/material";
 import "./rds-comp-navtabs.scss";
 import RdsBadge from "../../raaghu-elements/rds-badge/rds-badge";
@@ -45,6 +45,8 @@ export type RdsCompNavTabItem = {
   disabled?: boolean;
   id: string | number;
   count?: number;
+  /** Panel content for this tab; shown when the tab is selected. */
+  panel?: ReactNode;
   /** Accent color for the tab badge/count. `danger` is accepted as an alias of `error` via consumers. */
   color?: "primary" | "secondary" | "tertiary" | "danger" | "error" | "warning" | "info" | "light" | "success";
   /** @deprecated Use `color`. */
@@ -167,7 +169,11 @@ const RdsCompNavtabs = ({
   }, [activeNavTabId, layout, variant, type]);
 
   const navClasses = useMemo(() => getNavClasses(), [getNavClasses]);
+  const tabsBaseId = useId();
 
+  const resolvePanelId = (navtabsItem: RdsCompNavTabItem) =>
+    navtabsItem.ariacontrols ?? `${tabsBaseId}-panel-${navtabsItem.id}`;
+  const resolveTabId = (navtabsItem: RdsCompNavTabItem) => `${tabsBaseId}-tab-${navtabsItem.id}`;
   if (navtabsItemsResolved.length === 0) {
     return null;
   }
@@ -177,21 +183,27 @@ const RdsCompNavtabs = ({
       <ul
         className={navClasses}
         id={id}
+        role="tablist"
       >
-        {navtabsItemsResolved.map((navtabsItem) => (
+        {navtabsItemsResolved.map((navtabsItem) => {
+          const isActive = navtabsItem.id === activeNavTabId;
+          return (
           <li
             className={clsx(
               "nav-item py-0 cursor-pointer rds-comp-navtabs__nav-item",
               navtabsItem.disabled && "rds-comp-navtabs__nav-item--disabled"
             )}
             key={navtabsItem.id}
+            role="presentation"
           >
             <button
               type="button"
+              role="tab"
+              id={resolveTabId(navtabsItem)}
               className={getNavLinkClasses(navtabsItem)}
-              aria-current="page"
+              aria-selected={isActive}
               aria-label={iconOnly ? navtabsItem.label : undefined}
-              aria-controls={navtabsItem.ariacontrols}
+              aria-controls={resolvePanelId(navtabsItem)}
               disabled={Boolean(navtabsItem.disabled)}
               onClick={(event) => handleTabClick(event, navtabsItem.id)}
             >
@@ -217,8 +229,25 @@ const RdsCompNavtabs = ({
               )}
             </button>
           </li>
-        ))}
+        );})}
       </ul>
+      <div className="rds-comp-navtabs__panels">
+        {navtabsItemsResolved.map((navtabsItem) => {
+          const isActive = navtabsItem.id === activeNavTabId;
+          return (
+            <div
+              key={`panel-${navtabsItem.id}`}
+              role="tabpanel"
+              id={resolvePanelId(navtabsItem)}
+              aria-labelledby={resolveTabId(navtabsItem)}
+              hidden={!isActive}
+              className="rds-comp-navtabs__panel"
+            >
+              {isActive ? navtabsItem.panel : null}
+            </div>
+          );
+        })}
+      </div>
       {children}
     </Box>
   );

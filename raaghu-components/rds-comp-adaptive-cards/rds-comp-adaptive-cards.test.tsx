@@ -127,8 +127,16 @@ jest.mock('../../raaghu-elements/rds-typography/rds-typography', () => {
 });
 
 jest.mock('../../raaghu-elements/rds-avatar/rds-avatar', () => {
-  return function MockRdsAvatar({ src, name, className, ...props }: any) {
-    return <img src={src || undefined} className={className} alt={name || 'avatar'} data-testid="rds-avatar-standalone" {...props} />;
+  return function MockRdsAvatar({ src, name, className, alt, ...props }: any) {
+    return (
+      <img
+        src={src || undefined}
+        className={className}
+        alt={alt ?? name ?? 'avatar'}
+        data-testid="rds-avatar-standalone"
+        {...props}
+      />
+    );
   };
 });
 
@@ -665,7 +673,7 @@ describe('RdsCompAdaptiveCards', () => {
           showHeader={true}
         />
       );
-      const avatar = screen.getByAltText('avatar');
+      const avatar = screen.getByAltText('User');
       expect(avatar).toHaveAttribute('src', 'avatar.png');
     });
   });

@@ -260,7 +260,7 @@ export function FootballScorecardCard({
         <RdsStack className="rds-adaptive-cards__football-header" alignItems="center">
           <RdsStack direction="row" spacing={1} alignItems="center" justifyContent="space-between" className="rds-adaptive-cards__football-header-row">
             <div className="rds-adaptive-cards__football-header-left">
-              <RdsAvatar src={leagueAvatar} className="rds-adaptive-cards__football-league-avatar" />
+              <RdsAvatar src={leagueAvatar} alt={leagueName} className="rds-adaptive-cards__football-league-avatar" />
               <RdsTypography
                 variant="subtitle1"
                 className="rds-adaptive-cards__football-league"
@@ -430,7 +430,7 @@ export function ActivityUpdateCard({ avatar, name, date, cardText, radioOptions 
   return (
     <RdsStack spacing={2} className="rds-adaptive-cards__activity-update">
       <RdsStack direction="row" spacing={2} alignItems="center" className="rds-adaptive-cards__activity-update-header">
-        <RdsAvatar src={avatar} className="rds-adaptive-cards__activity-update-avatar" />
+        <RdsAvatar src={avatar} alt={name} className="rds-adaptive-cards__activity-update-avatar" />
         <RdsStack>
           <RdsTypography variant="subtitle1" className="rds-adaptive-cards__activity-update-name">{name}</RdsTypography>
           <RdsTypography variant="body2" color="text.secondary" className="rds-adaptive-cards__activity-update-date">{date}</RdsTypography>

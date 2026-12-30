@@ -52,7 +52,7 @@ describe('RdsBottomNavigation', () => {
   describe('Basic Rendering', () => {
     it('should render wrapper and MUI BottomNavigation without crashing', () => {
       const { container } = setup();
-      expect(container.querySelector('.rds-bottom-navigation')).toBeInTheDocument();
+      expect(container.querySelector('nav.rds-bottom-navigation')).toBeInTheDocument();
       expect(container.querySelector('.MuiBottomNavigation-root')).toBeInTheDocument();
     });
 

@@ -44,6 +44,15 @@ describe('RdsAccordion', () => {
       const { container } = render(<RdsAccordion {...defaultProps} />);
       expect(container.querySelector('.rds-accordion__details')).toBeInTheDocument();
     });
+
+    it('links the summary button to the details panel', () => {
+      render(<RdsAccordion {...defaultProps} />);
+      const summary = screen.getByRole('button', { name: /Accordion Title/i });
+      const controls = summary.getAttribute('aria-controls');
+      expect(controls).toBeTruthy();
+      expect(document.getElementById(controls!)).toBeInTheDocument();
+      expect(summary).toHaveAttribute('aria-expanded', 'false');
+    });
   });
 
   describe('Title Display', () => {

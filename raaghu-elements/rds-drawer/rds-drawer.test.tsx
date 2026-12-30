@@ -117,24 +117,22 @@ describe('RdsDrawer', () => {
   describe('Close Button', () => {
     it('should not show close button by default', () => {
       setup({ showCloseButton: false });
-      expect(screen.queryAllByText('Close Drawer').length).toBe(0);
+      expect(screen.queryByRole('button', { name: 'Close drawer' })).not.toBeInTheDocument();
     });
 
     it('should show close button when showCloseButton is true', () => {
       setup({ showCloseButton: true });
-      expect(screen.getByText('Close Drawer')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Close drawer' })).toBeInTheDocument();
     });
 
-    it('should display custom close button text', () => {
+    it('should use a custom close icon accessible name', () => {
       setup({ showCloseButton: true, closeButtonText: 'Custom Close' });
-      expect(screen.getByText('Custom Close')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Custom Close' })).toBeInTheDocument();
     });
 
-    it('should accept close button props', () => {
-      setup({ showCloseButton: true, closeButtonProps: { color: 'error' } });
-      const closeButtonCall = MockRdsButton.mock.calls.find(call => call[0]?.children === 'Close Drawer');
-      expect(closeButtonCall).toBeDefined();
-      expect(closeButtonCall[0]).toHaveProperty('color', 'error');
+    it('should accept close button slot props', () => {
+      setup({ showCloseButton: true, slotProps: { closeButton: { className: 'rds-drawer-close-custom' } } });
+      expect(document.querySelector('.rds-drawer-close-custom')).toBeInTheDocument();
     });
   });
 
@@ -182,7 +180,7 @@ describe('RdsDrawer', () => {
     it('should call onClose with correct arguments when close button is clicked', () => {
       const onClose = jest.fn();
       setup({ showCloseButton: true, onClose });
-      fireEvent.click(screen.getByText('Close Drawer'));
+      fireEvent.click(screen.getByRole('button', { name: 'Close drawer' }));
       expect(onClose).toHaveBeenCalledWith({}, 'buttonClick');
     });
 
@@ -216,7 +214,7 @@ describe('RdsDrawer', () => {
     it('should wrap children with close button when showCloseButton is true', () => {
       setup({ showCloseButton: true });
       expect(screen.getByText('Drawer Content')).toBeInTheDocument();
-      expect(screen.getByText('Close Drawer')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Close drawer' })).toBeInTheDocument();
     });
   });
 
@@ -291,7 +289,21 @@ describe('RdsDrawer', () => {
 
     it('should render close button that is keyboard accessible', () => {
       setup({ showCloseButton: true, closeButtonText: 'Close Navigation' });
-      expect(screen.getByText('Close Navigation')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Close Navigation' })).toBeInTheDocument();
+    });
+
+    it('labels the close button for screen readers', () => {
+      setup({ showCloseButton: true });
+      expect(screen.getByRole('button', { name: 'Close drawer' })).toBeInTheDocument();
+    });
+
+    it('associates the drawer modal with the title via aria-labelledby', () => {
+      setup({ title: 'Drawer Title', variant: 'temporary' });
+      const title = screen.getByRole('heading', { name: 'Drawer Title' });
+      const titleId = title.getAttribute('id');
+      expect(titleId).toBeTruthy();
+      const labelledModal = document.querySelector(`[aria-labelledby="${titleId}"]`);
+      expect(labelledModal).toBeInTheDocument();
     });
   });
 });
@@ -512,12 +524,12 @@ describe('RdsDrawer additive renames', () => {
 
   it('applies slotProps.trigger and slotProps.closeButton', () => {
     render(
-      <RdsDrawer showTrigger showCloseButton defaultOpen slotProps={{ trigger: { children: 'Go' }, closeButton: { children: 'Done' } }}>
+      <RdsDrawer showTrigger showCloseButton defaultOpen slotProps={{ trigger: { children: 'Go' }, closeButton: { 'aria-label': 'Done' } }}>
         c
       </RdsDrawer>
     );
     expect(screen.getByText('Go')).toBeInTheDocument();
-    expect(screen.getByText('Done')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument();
     expect(warnDeprecatedProp).not.toHaveBeenCalled();
   });
 

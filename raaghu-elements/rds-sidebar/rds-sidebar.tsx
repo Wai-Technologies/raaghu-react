@@ -105,6 +105,8 @@ export interface RdsSidebarProps extends Omit<DrawerProps, 'children' | 'compone
   avatarCollapsedSrc?: string;
   /** Shows the header with the logo (or custom `logo`). */
   showLogo?: boolean;
+  /** Accessible name for the primary navigation landmark. @default 'Sidebar navigation' */
+  navigationLabel?: string;
   container?: Element | (() => Element | null) | null;
   /**
    * Embeds the drawer in document flow (relative paper, full height) for flex layouts
@@ -135,6 +137,7 @@ const RdsSidebar = ({
   avatarSrc,
   avatarCollapsedSrc,
   showLogo,
+  navigationLabel = 'Sidebar navigation',
   container,
   layout,
   embedded = false,
@@ -333,6 +336,7 @@ const RdsSidebar = ({
             {resolvedHeader ?? (layout === 'toolbar' ? (
               shouldShowIconsOnly ? (
                 <RdsAvatar
+                  alt={userName || 'User profile'}
                   src={resolvedAvatarSrc}
                 />
               ) : (
@@ -384,12 +388,14 @@ const RdsSidebar = ({
             </div>
           </>
         )}
+        <nav aria-label={navigationLabel} className="rds-sidebar__nav">
         <List className="rds-sidebar__nav-list">
           {menuItems.map((item) => {
             const itemIcon = asReactNode(item.icon);
             const hasChildren = !!(item.children && item.children.length);
             const itemHref = !hasChildren ? (item.href || item.path) : undefined;
             const key = itemKey(item);
+            const itemSelected = isItemSelected(item);
             const listItemButton = (
               <ListItemButton
                 {...(itemHref ? { component: 'a' as const, href: itemHref } : {})}
@@ -401,9 +407,10 @@ const RdsSidebar = ({
                   }
                 }}
                 disabled={item.disabled}
-                selected={isItemSelected(item)}
+                selected={itemSelected}
                 className={navButtonClasses}
                 aria-expanded={hasChildren ? !!openMap[key] : undefined}
+                aria-current={itemSelected && !hasChildren ? 'page' : undefined}
                 aria-label={shouldShowIconsOnly ? item.label : undefined}
                 sx={{
                   minHeight: 'var(--rds-sidebar-nav-min-height)',
@@ -444,13 +451,15 @@ const RdsSidebar = ({
                       {item.children!.map((child) => {
                         const childIcon = asReactNode(child.icon);
                         const childHref = child.href || child.path;
+                        const childSelected = isItemSelected(child);
                         const childListItemButton = (
                           <ListItemButton
                             {...(childHref ? { component: 'a' as const, href: childHref } : {})}
                             onClick={child.onClick}
                             disabled={child.disabled}
-                            selected={isItemSelected(child)}
+                            selected={childSelected}
                             className={navButtonClasses}
+                            aria-current={childSelected ? 'page' : undefined}
                             aria-label={shouldShowIconsOnly ? `${item.label} - ${child.label}` : undefined}
                             sx={{
                                 minHeight: 'var(--rds-sidebar-child-nav-min-height)',
@@ -490,6 +499,7 @@ const RdsSidebar = ({
             );
           })}
         </List>
+        </nav>
         <div className="rds-sidebar__footer">
           <hr className="rds-sidebar__footer-divider" />
         </div>
@@ -507,6 +517,7 @@ const RdsSidebar = ({
               />
             ) : (
               <RdsAvatar
+                alt={userName || 'User profile'}
                 src={resolvedAvatarSrc}
               />
             ))}

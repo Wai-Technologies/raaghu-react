@@ -1,5 +1,6 @@
 import { useState, useId, type ReactNode, type ComponentProps } from 'react';
-import { Drawer as MuiDrawer, type DrawerProps } from '@mui/material';
+import { Drawer as MuiDrawer, IconButton, type DrawerProps, type IconButtonProps } from '@mui/material';
+import CloseIcon from '@mui/icons-material/Close';
 import RdsButton from '../rds-button/rds-button';
 import { warnDeprecatedProp } from '../shared/utils/deprecation';
 import './rds-drawer.scss';
@@ -8,6 +9,7 @@ type DrawerCloseEvent = Parameters<NonNullable<DrawerProps['onClose']>>[0];
 type DrawerCloseReason = Parameters<NonNullable<DrawerProps['onClose']>>[1];
 
 type DrawerButtonProps = Partial<ComponentProps<typeof RdsButton>>;
+type DrawerCloseButtonProps = Partial<IconButtonProps>;
 
 export interface RdsDrawerProps extends Omit<DrawerProps, 'component' | 'slotProps'> {
   children: ReactNode;
@@ -31,12 +33,12 @@ export interface RdsDrawerProps extends Omit<DrawerProps, 'component' | 'slotPro
   triggerButtonProps?: DrawerButtonProps;
   /** Shows a close button inside the drawer. @default false */
   showCloseButton?: boolean;
-  /** Text of the built-in close button. @default 'Close Drawer' */
+  /** Accessible name of the header close icon; visible label is not shown. @default 'Close drawer' */
   closeButtonText?: string;
   /** @deprecated Use `slotProps.closeButton` instead. */
   closeButtonProps?: DrawerButtonProps;
   /** MUI Drawer slot props, plus `trigger` and `closeButton` for the built-in buttons. */
-  slotProps?: DrawerProps['slotProps'] & { trigger?: DrawerButtonProps; closeButton?: DrawerButtonProps };
+  slotProps?: DrawerProps['slotProps'] & { trigger?: DrawerButtonProps; closeButton?: DrawerCloseButtonProps };
   /** Centers the trigger button inside its wrapper. @default false */
   centerTrigger?: boolean;
   /** Class name of the trigger wrapper; defaults to 'rds-drawer-trigger-wrapper' when `centerTrigger` is set. */
@@ -46,6 +48,8 @@ export interface RdsDrawerProps extends Omit<DrawerProps, 'component' | 'slotPro
    * such as app-shell — avoids SCSS `!important` fights with MUI fixed positioning.
    */
   embedded?: boolean;
+  /** Visible drawer title; wired to the modal via `aria-labelledby` when set. */
+  title?: ReactNode;
 }
 
 const RdsDrawer = ({
@@ -60,7 +64,7 @@ const RdsDrawer = ({
   defaultOpen = false,
   triggerButtonProps,
   showCloseButton = false,
-  closeButtonText = 'Close Drawer',
+  closeButtonText = 'Close drawer',
   closeButtonProps,
   slotProps,
   centerTrigger = false,
@@ -70,6 +74,8 @@ const RdsDrawer = ({
   open,
   onClose,
   id,
+  title,
+  ModalProps: modalPropsFromConsumer,
   ...props
 }: RdsDrawerProps) => {
   if (position !== undefined) warnDeprecatedProp('RdsDrawer', 'position', '`anchor`');
@@ -82,6 +88,7 @@ const RdsDrawer = ({
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const actualOpen = isControlled ? open : internalOpen;
   const generatedId = useId();
+  const titleId = useId();
 
   const handleToggle = () => {
     if (!isControlled) setInternalOpen((prev) => !prev);
@@ -107,24 +114,34 @@ const RdsDrawer = ({
   };
 
   const renderDrawerContent = () => {
-    if (showCloseButton) {
+    const headerClose = showCloseButton ? (
+      <IconButton
+        aria-label={closeButtonText}
+        onClick={() => handleClose({}, 'buttonClick')}
+        className="rds-drawer__close-button"
+        size="small"
+        {...closeButtonSlot}
+      >
+        <CloseIcon fontSize="small" />
+      </IconButton>
+    ) : null;
+
+    if (title != null || showCloseButton) {
       return (
-        <div>
+        <div className="rds-drawer__content">
+          {(title != null || showCloseButton) && (
+            <div className="rds-drawer__header">
+              {title != null ? (
+                <h2 id={titleId} className="rds-drawer__title">
+                  {title}
+                </h2>
+              ) : (
+                <span className="rds-drawer__title-spacer" />
+              )}
+              {headerClose}
+            </div>
+          )}
           {children}
-          <div className='rds-drawer-close-button'>
-            <RdsButton
-              children={closeButtonText}
-              onClick={() => handleClose({}, 'buttonClick')}
-              color="primary"
-              layout="text-only"
-              shape="rectangle"
-              size="medium"
-              variant="filled"
-              textCase="unset"
-              {...closeButtonProps}
-              {...closeButtonSlot}
-            />
-          </div>
         </div>
       );
     }
@@ -137,6 +154,10 @@ const RdsDrawer = ({
     <MuiDrawer
       {...props}
       slotProps={slotProps && drawerSlotProps}
+      ModalProps={{
+        ...modalPropsFromConsumer,
+        ...(title != null ? { 'aria-labelledby': titleId } : {}),
+      }}
       id={drawerId}
       anchor={drawerAnchor}
       variant={variant}
