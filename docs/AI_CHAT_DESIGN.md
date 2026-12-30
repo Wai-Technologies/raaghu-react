@@ -26,7 +26,8 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 |---|---|
 | `RdsCompAiThread` | Message list, scroll anchor, connection state, empty state, footer |
 | `RdsCompAiMessage` | Parts, typing indicator, message actions, error |
-| `RdsCompAiMarkdown` | Markdown text, streaming text, code block |
+| `RdsCompAiMarkdown` | Markdown text, code block |
+| `RdsCompAiStreamingText` | Streaming text |
 | `RdsCompAiReasoning` | Reasoning |
 | `RdsCompAiToolCall` | Tool call, tool fallback, tool failure |
 | `RdsCompAiToolGroup` | Tool group |
@@ -92,6 +93,20 @@ Raaghu uses its own parser. It returns React elements built on MUI, and never se
 - Images from another origin load only after a click, unless the origin is in `allowedImageOrigins`.
 - An unclosed code fence renders as code. A half-finished table or link stays plain text until it completes.
 - Code blocks show the language and a copy button, without syntax colours. The code block is part of this component.
+
+### Streaming text
+
+```ts
+export interface RdsCompAiStreamingTextProps {
+  children: string;
+  streaming?: boolean;
+}
+```
+
+- Plain text with inline code; no other markdown.
+- Words that arrive while streaming start in the primary colour and fade to the text colour.
+- A caret shows while streaming and is hidden from screen readers. The text is not a live region.
+- Reduced motion turns off the fade and the blinking.
 
 ### Reasoning and tools
 

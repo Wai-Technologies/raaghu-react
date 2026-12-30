@@ -1,0 +1,43 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-streaming-text.rds-typography {
+  @include ai.text;
+  white-space: pre-wrap;
+}
+
+.rds-comp-ai-streaming-text__code {
+  @include ai.inline-code;
+}
+
+.rds-comp-ai-streaming-text__new {
+  animation: rds-comp-ai-streaming-text-fade var(--rds-ai-stream-duration) var(--rds-motion-easing-out);
+}
+
+.rds-comp-ai-streaming-text__caret {
+  display: inline-block;
+  width: var(--rds-spacing-xxs);
+  height: var(--rds-ai-caret-height);
+  margin-inline-start: var(--rds-spacing-xxs);
+  vertical-align: text-bottom;
+  background: var(--rds-color-primary);
+  animation: rds-comp-ai-streaming-text-blink var(--rds-ai-stream-duration) steps(1) infinite;
+}
+
+@keyframes rds-comp-ai-streaming-text-fade {
+  from {
+    color: var(--rds-color-primary);
+  }
+}
+
+@keyframes rds-comp-ai-streaming-text-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rds-comp-ai-streaming-text__new,
+  .rds-comp-ai-streaming-text__caret {
+    animation: none;
+  }
+}
