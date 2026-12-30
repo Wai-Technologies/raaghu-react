@@ -334,6 +334,7 @@ function sharedCssVars(): Record<string, string> {
     '--rds-code-color': surfaceTokens.codeColor,
     '--rds-ai-font-family-code': componentStyleTokens['ai-font-family-code'],
     '--rds-ai-inline-code-bg-opacity': componentStyleTokens['ai-inline-code-bg-opacity'],
+    '--rds-ai-tool-result-max-height': componentStyleTokens['ai-tool-result-max-height'],
     '--rds-ai-caret-height': componentStyleTokens['ai-caret-height'],
     '--rds-ai-stream-duration': componentStyleTokens['ai-stream-duration'],
     '--rds-form-control-asterisk-font-weight': String(typographyTokens.fontWeight.semibold),

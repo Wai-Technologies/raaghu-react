@@ -162,8 +162,6 @@ export interface RdsCompAiToolCallProps {
   input?: unknown;
   output?: unknown;
   errorText?: string;
-  children?: ReactNode;
-  onRetry?: () => void;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
