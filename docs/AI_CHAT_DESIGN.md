@@ -28,6 +28,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiMessage` | Parts, typing indicator, message actions, error |
 | `RdsCompAiMarkdown` | Markdown text, code block |
 | `RdsCompAiStreamingText` | Streaming text |
+| `RdsCompAiTypingIndicator` | Typing indicator |
 | `RdsCompAiReasoning` | Reasoning |
 | `RdsCompAiToolCall` | Tool call, tool fallback, tool failure |
 | `RdsCompAiToolGroup` | Tool group |
@@ -107,6 +108,19 @@ export interface RdsCompAiStreamingTextProps {
 - Words that arrive while streaming start in the primary colour and fade to the text colour.
 - A caret shows while streaming and is hidden from screen readers. The text is not a live region.
 - Reduced motion turns off the fade and the blinking.
+
+### Typing indicator
+
+```ts
+export interface RdsCompAiTypingIndicatorProps {
+  variant?: 'bubble' | 'bare';
+  size?: 'small' | 'medium' | 'large';
+  label?: string;
+}
+```
+
+- Three dots bouncing in turn, with `role="status"` and a changeable label.
+- Reduced motion keeps the dots still.
 
 ### Reasoning and tools
 

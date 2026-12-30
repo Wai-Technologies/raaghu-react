@@ -5,3 +5,5 @@ export { default as RdsCompAiMarkdown } from '../rds-comp-ai-markdown/rds-comp-a
 export type { RdsCompAiMarkdownLabels, RdsCompAiMarkdownProps } from '../rds-comp-ai-markdown/rds-comp-ai-markdown';
 export { default as RdsCompAiStreamingText } from '../rds-comp-ai-streaming-text/rds-comp-ai-streaming-text';
 export type { RdsCompAiStreamingTextProps } from '../rds-comp-ai-streaming-text/rds-comp-ai-streaming-text';
+export { default as RdsCompAiTypingIndicator } from '../rds-comp-ai-typing-indicator/rds-comp-ai-typing-indicator';
+export type { RdsCompAiTypingIndicatorProps } from '../rds-comp-ai-typing-indicator/rds-comp-ai-typing-indicator';
