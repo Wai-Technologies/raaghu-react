@@ -38,9 +38,12 @@ describe('ProfileMenu audit fixes', () => {
     expect(screen.getByText('Developer')).toBeInTheDocument();
   });
 
-  it('renders the menu arrow next to the user name', () => {
+  it('keeps the menu arrow and hides the user name on small screens', () => {
+    const matchMedia = window.matchMedia;
+    window.matchMedia = (query: string) => ({ ...matchMedia(query), matches: true });
     const { container } = render(<ProfileMenu name="Jane Doe" email="jane@example.com" />);
-    expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+    expect(screen.queryByText('Jane Doe')).not.toBeInTheDocument();
     expect(container.querySelector('.rds-profile-menu__chevron')).toBeInTheDocument();
+    window.matchMedia = matchMedia;
   });
 });
