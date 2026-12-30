@@ -21,7 +21,7 @@ Total: 1371 variables.
 | Token | Light | Dark |
 |---|---|---|
 | `--rds-background-default` | `#fafafa` | `#212121` |
-| `--rds-background-disabled` | `var(--rds-color-disabled-bg)` | — |
+| `--rds-background-disabled` | `var(--rds-color-disabled-bg)` | same |
 | `--rds-background-hover` | `var(--rds-action-hover)` | same |
 | `--rds-background-light` | `#ffffff` | same |
 | `--rds-background-neutral-50` | `#fafafa` | same |
@@ -768,8 +768,8 @@ Total: 1371 variables.
 | `--rds-alert-padding-sm` | `0.25rem 0.5rem` | same |
 | `--rds-alert-style-border-width` | `1.5px` | same |
 | `--rds-alert-style1-shadow` | `0px 12px 20px -4px rgba(0, 0, 0, 0.15)` | same |
-| `--rds-alert-success-bg` | `color-mix(in srgb, var(--rds-primary-main) 12%, transparent)` | `rgba(31, 118, 48, 0.15)` |
-| `--rds-alert-success-border` | `#7825E9` | `#1F7630` |
+| `--rds-alert-success-bg` | `color-mix(in srgb, var(--rds-success-main) 12%, transparent)` | `rgba(31, 118, 48, 0.15)` |
+| `--rds-alert-success-border` | `#1F7630` | same |
 | `--rds-alert-success-text` | `#1D5E2A` | `#31B64A` |
 | `--rds-alert-warning-bg` | `#FED99B` | `rgba(160, 120, 0, 0.15)` |
 | `--rds-alert-warning-border` | `#C2510C` | same |
@@ -868,7 +868,7 @@ Total: 1371 variables.
 | `--rds-border-dark` | `#bdbdbd` | `#757575` |
 | `--rds-border-dark-elevated` | `#5a5a5a` | — |
 | `--rds-border-default` | `#e0e0e0` | `#646464` |
-| `--rds-border-disabled` | `var(--rds-border-light)` | — |
+| `--rds-border-disabled` | `var(--rds-border-light)` | `#646464` |
 | `--rds-border-focus` | `var(--rds-primary-main)` | — |
 | `--rds-border-hover` | `#bdbdbd` | same |
 | `--rds-border-light` | `#eeeeee` | `#424242` |
@@ -926,13 +926,13 @@ Total: 1371 variables.
 | `--rds-button-secondary-bg-disabled` | `#f5f5f5` | `#424242` |
 | `--rds-button-secondary-bg-hover` | `#EBDCFF` | `transparent` |
 | `--rds-button-secondary-border` | `#2534E9` | `var(--rds-primary-main)` |
-| `--rds-button-secondary-border-active` | `#1827BB` | `color-mix(in srgb, var(--rds-primary-main) 85%, white)` |
+| `--rds-button-secondary-border-active` | `var(--rds-primary-main)` | `color-mix(in srgb, var(--rds-primary-main) 85%, white)` |
 | `--rds-button-secondary-border-disabled` | `#e0e0e0` | `#646464` |
 | `--rds-button-secondary-border-hover` | `#1827BB` | `color-mix(in srgb, var(--rds-primary-main) 85%, white)` |
 | `--rds-button-secondary-text` | `#7825E9` | `var(--rds-primary-main)` |
-| `--rds-button-secondary-text-active` | `#7825E9` | `var(--rds-primary-main)` |
+| `--rds-button-secondary-text-active` | `var(--rds-primary-main)` | same |
 | `--rds-button-secondary-text-disabled` | `#A875FF` | `#757575` |
-| `--rds-button-text-bg-active` | `rgba(0, 0, 0, 0.54)` | `color-mix(in srgb, var(--rds-primary-main) 15%, transparent)` |
+| `--rds-button-text-bg-active` | `color-mix(in srgb, var(--rds-primary-main) 12%, transparent)` | `color-mix(in srgb, var(--rds-primary-main) 15%, transparent)` |
 | `--rds-button-text-bg-hover` | `rgba(0, 0, 0, 0.04)` | `color-mix(in srgb, var(--rds-primary-main) 10%, transparent)` |
 | `--rds-button-text-color` | `var(--rds-primary-main)` | same |
 | `--rds-button-text-color-active` | `var(--rds-primary-dark)` | `color-mix(in srgb, var(--rds-primary-main) 85%, white)` |

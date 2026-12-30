@@ -133,7 +133,7 @@
 
   &--disabled {
     .rds-input__field {
-      background-color: var(--rds-background-surface);
+      background-color: var(--rds-background-disabled);
       color: var(--rds-text-disabled);
       cursor: not-allowed;
     }
@@ -143,7 +143,7 @@
     }
 
     .MuiOutlinedInput-notchedOutline {
-      border-color: var(--rds-border-light);
+      border-color: var(--rds-border-disabled);
       border-width: var(--rds-input-border-width-thin);
     }
   }
@@ -297,8 +297,8 @@
       .MuiFilledInput-root,
       .MuiInputBase-root,
       .rds-input__field {
-        border-bottom: var(--rds-input-border-width-thick) solid var(--rds-border-light);
-        background-color: var(--rds-background-surface);
+        border-bottom: var(--rds-input-border-width-thick) solid var(--rds-border-disabled);
+        background-color: var(--rds-background-disabled);
         color: var(--rds-text-disabled);
         cursor: not-allowed;
       }
@@ -349,11 +349,11 @@
     }
 
     .MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline {
-      border-color: var(--rds-border-light);
+      border-color: var(--rds-border-disabled);
     }
 
     .MuiInputBase-root.Mui-disabled {
-      background-color: var(--rds-background-surface);
+      background-color: var(--rds-background-disabled);
       color: var(--rds-text-disabled);
     }
   }
