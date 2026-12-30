@@ -6,7 +6,6 @@ import { Button, IconButton, Avatar, Box, Divider, Typography, Drawer, List, Lis
 import { Menu, MenuItem } from '@mui/material';
 import RdsButton from '../rds-button/rds-button';
 import React from 'react';
-import { useTheme } from '@mui/material/styles';
 import './rds-app-bar.scss';
 import './rds-app-bar.stories.scss';
 import { useRaaghuLogoSrc } from '../shared/hooks/useRaaghuLogoSrc';
@@ -207,12 +206,10 @@ const ChatBubbleIconSmall = () => (
 
 const AdminProfileMenu = ({ name = 'Admin User', email = 'admin@example.com', onLogout }: { name?: string; email?: string; onLogout?: () => void }) => {
   const [open, setOpen] = React.useState(false);
-  const theme = useTheme();
-  const avatarTextColor = theme?.palette?.mode === 'dark' ? theme.palette.common.white : undefined;
   return (
     <>
       <Button className="rds-admin-profile__button" color="inherit" onClick={() => setOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 8, textTransform: 'none' }}>
-        <Avatar sx={{ width: 32, height: 32, color: avatarTextColor }}>AU</Avatar>
+        <Avatar sx={{ width: 32, height: 32 }}>AU</Avatar>
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1 }}>
           <Typography sx={{ fontSize: 13, fontWeight: 600 }}>Hi, {name.toLowerCase()}</Typography>
           <Typography sx={{ fontSize: 11, color: 'inherit' }}>{email}</Typography>
@@ -231,7 +228,7 @@ const AdminProfileMenu = ({ name = 'Admin User', email = 'admin@example.com', on
           </Box>
 
           <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-            <Avatar sx={{ width: 80, height: 80, color: avatarTextColor }}>AU</Avatar>
+            <Avatar sx={{ width: 80, height: 80 }}>AU</Avatar>
             <Typography sx={{ fontWeight: 700, textTransform: 'lowercase' }}>{name}</Typography>
             <Typography sx={{ fontSize: 12, color: 'inherit' }}>{email}</Typography>
           </Box>

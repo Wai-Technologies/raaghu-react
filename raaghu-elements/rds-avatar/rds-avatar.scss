@@ -218,7 +218,10 @@
   &--primary {
     .rds-avatar__ring { border-color: var(--rds-color-primary); }
     .rds-avatar__dot { background: var(--rds-color-primary); }
-    .MuiAvatar-root { background-color: var(--rds-color-primary); }
+    .MuiAvatar-root {
+      background-color: var(--rds-color-primary);
+      color: var(--rds-primary-contrast-text);
+    }
   }
   &--secondary {
     .rds-avatar__ring { border-color: var(--rds-color-secondary); }
