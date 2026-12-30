@@ -8,6 +8,14 @@
   --rds-text-field-focus-ring-width: 2px;
   --rds-text-field-icon-color-dark: var(--rds-neutral-0);
 
+  .MuiInput-root {
+    background-color: transparent;
+  }
+
+  .MuiOutlinedInput-root:not(:hover, .Mui-focused, .Mui-error, .Mui-disabled) .MuiOutlinedInput-notchedOutline {
+    border-color: var(--rds-border-strong);
+  }
+
   &__helper-text {
     display: block;
     width: 100%;
