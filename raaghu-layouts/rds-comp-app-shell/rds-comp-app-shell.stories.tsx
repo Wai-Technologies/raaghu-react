@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from 'storybook/test';
 import { Box } from '@mui/material';
 import RdsCompAppShell, { AppShellDisplayType } from "./rds-comp-app-shell";
+import { VARIANT_DISPLAY_TYPE, type AppShellVariant } from "./shell-types";
 import RdsAppBar from "../../raaghu-elements/rds-app-bar/rds-app-bar";
 import { BrowserRouter } from "react-router-dom";
 import "./rds-comp-app-shell.scss";
@@ -39,6 +40,9 @@ const meta: Meta<typeof RdsCompAppShell> = {
   },
   tags: ["autodocs", 'stable'],
   argTypes: {
+    header: { table: { disable: true } },
+    sidebar: { table: { disable: true } },
+    onSidebarOpenChange: { table: { disable: true } },
     className: { control: 'text', description: 'CSS class applied to the application shell root.' },
     sx: { control: 'object', description: 'MUI system styles applied to the application shell root.' },
     ref: { control: false, description: 'React ref to the application shell root; assign it in code.' },
@@ -65,6 +69,7 @@ type Story = StoryObj<typeof RdsCompAppShell>;
 
 const AppShellStory = (args: any) => {
   const logoSrc = useRaaghuLogoSrc();
+  const displayType = VARIANT_DISPLAY_TYPE[args.variant as AppShellVariant] ?? args.displayType;
   const [mobileSidebarOpen, setMobileSidebarOpen] = React.useState(false);
   const [mobileToolbarOpen, setMobileToolbarOpen] = React.useState(false);
   const [selectedTab, setSelectedTab] = React.useState(0);
@@ -93,7 +98,7 @@ const AppShellStory = (args: any) => {
   };
 
   const renderTopbar = () => {
-    if (args.displayType === AppShellDisplayType.TopNav) {
+    if (displayType === AppShellDisplayType.TopNav) {
       return (
         <RdsAppBar
           actions={<><BellIcon /><ProfileMenu email="john.doe@example.com" name="John Doe"/></>}
@@ -151,7 +156,7 @@ const AppShellStory = (args: any) => {
       );
     }
 
-    if (args.displayType === AppShellDisplayType.SideNav) {
+    if (displayType === AppShellDisplayType.SideNav) {
       return (
         <RdsAppBar
           color="default"
@@ -178,14 +183,14 @@ const AppShellStory = (args: any) => {
               src={logoSrc}
             />
           }
-          showLogo={args.displayType !== AppShellDisplayType.Default}
+          showLogo={displayType !== AppShellDisplayType.Default}
           showMenuButton={true}
           onMenuClick={handleMobileSidebarToggle}
           tabsProps={{ value: selectedTab, onChange: (_, value) => handleTabChange(value) }}
           tabs={["HOME", "NEWS", "MARKETPLACE", "JOBS"]}
           title=""
           endSlot={
-            (args.displayType === AppShellDisplayType.TriPane || args.displayType === AppShellDisplayType.DoubleNav) ? (
+            (displayType === AppShellDisplayType.TriPane || displayType === AppShellDisplayType.DoubleNav) ? (
               <button 
                 className="rds-toolbar-toggle-btn"
                 onClick={handleMobileToolbarToggle}
@@ -232,7 +237,7 @@ const AppShellStory = (args: any) => {
       },
     ];
 
-    if (args.displayType === AppShellDisplayType.SideNav) {
+    if (displayType === AppShellDisplayType.SideNav) {
       return (
         <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'stretch', width: '100%' }} className="rds-appshell-side-nav-layout">
           {mobileSidebarOpen && (
@@ -277,7 +282,7 @@ const AppShellStory = (args: any) => {
       );
     }
 
-    if (args.displayType === AppShellDisplayType.DoubleNav) {
+    if (displayType === AppShellDisplayType.DoubleNav) {
       return (
         <div className="double-nav-sidebar rds-story-double-nav-layout">
           <div className="rds-story-double-nav-content">
@@ -318,7 +323,7 @@ const AppShellStory = (args: any) => {
       );
     }
 
-    if (args.displayType === AppShellDisplayType.TriPane) {
+    if (displayType === AppShellDisplayType.TriPane) {
       return (
         <div className="tripane-sidebar rds-story-tripane-layout">
           <div>
@@ -357,14 +362,14 @@ const AppShellStory = (args: any) => {
           items={sidebarItems}
           variant="permanent" embedded
           layout="raaghu"
-          showLogo={args.displayType !== AppShellDisplayType.Default}
+          showLogo={displayType !== AppShellDisplayType.Default}
         />
       </BrowserRouter>
     );
   };
 
   const renderChildren = () => {
-    if (args.displayType === AppShellDisplayType.TopNav) {
+    if (displayType === AppShellDisplayType.TopNav) {
       return (
         <div className="rds-story-topnav-content">
           <div className="rds-appshell-add-layout-center">Add Layout</div>
@@ -372,7 +377,7 @@ const AppShellStory = (args: any) => {
       );
     }
 
-    if (args.displayType === AppShellDisplayType.SideNav) {
+    if (displayType === AppShellDisplayType.SideNav) {
       return (
         <>
           <div className="sidenav-mobile-content">
@@ -389,7 +394,7 @@ const AppShellStory = (args: any) => {
       );
     }
 
-    if (args.displayType === AppShellDisplayType.Relaxing) {
+    if (displayType === AppShellDisplayType.Relaxing) {
       return (
         <div className="rds-story-relaxing-layout">
           {mobileSidebarOpen && (
@@ -447,7 +452,7 @@ const AppShellStory = (args: any) => {
       );
     }
 
-    if (args.displayType === AppShellDisplayType.DoubleNav || args.displayType === AppShellDisplayType.TriPane) {
+    if (displayType === AppShellDisplayType.DoubleNav || displayType === AppShellDisplayType.TriPane) {
       return (
         <>
           {mobileSidebarOpen && (
@@ -457,33 +462,33 @@ const AppShellStory = (args: any) => {
             />
           )}
           
-          <div className={args.displayType === AppShellDisplayType.DoubleNav ? "doublenav-mobile-content" : "tripane-mobile-content"}>
+          <div className={displayType === AppShellDisplayType.DoubleNav ? "doublenav-mobile-content" : "tripane-mobile-content"}>
             <div className="rds-appshell-add-layout-flex-center">
               <span className="rds-appshell-add-layout-text">Add Layout</span>
             </div>
           </div>
           
-          <div className={`${args.displayType === AppShellDisplayType.DoubleNav ? 'doublenav' : 'tripane'}-mobile-toolbar ${mobileToolbarOpen ? 'open' : ''}`}>
-            <div className={`${args.displayType === AppShellDisplayType.DoubleNav ? 'doublenav' : 'tripane'}-toolbar-content`}>
+          <div className={`${displayType === AppShellDisplayType.DoubleNav ? 'doublenav' : 'tripane'}-mobile-toolbar ${mobileToolbarOpen ? 'open' : ''}`}>
+            <div className={`${displayType === AppShellDisplayType.DoubleNav ? 'doublenav' : 'tripane'}-toolbar-content`}>
               <RdsCompDetailsPane
-                className={args.displayType === AppShellDisplayType.TriPane ? "rds-comp-details-pane--flush-toolbar" : "rds-comp-details-pane--flush"}
+                className={displayType === AppShellDisplayType.TriPane ? "rds-comp-details-pane--flush-toolbar" : "rds-comp-details-pane--flush"}
                 headerSubText="Agent Information"
-                headerText={args.displayType === AppShellDisplayType.TriPane ? "Toolbar" : "Bayshore Transportation System"}
-                variant={args.displayType === AppShellDisplayType.TriPane ? "Toolbar" : "Selection"}
-                figmaIconSrc={args.displayType === AppShellDisplayType.TriPane ? "assets/figma.png" : undefined}
-                storybookIconSrc={args.displayType === AppShellDisplayType.TriPane ? "assets/storybook.png" : undefined}
+                headerText={displayType === AppShellDisplayType.TriPane ? "Toolbar" : "Bayshore Transportation System"}
+                variant={displayType === AppShellDisplayType.TriPane ? "Toolbar" : "Selection"}
+                figmaIconSrc={displayType === AppShellDisplayType.TriPane ? "assets/figma.png" : undefined}
+                storybookIconSrc={displayType === AppShellDisplayType.TriPane ? "assets/storybook.png" : undefined}
               />
             </div>
           </div>
           
           {mobileToolbarOpen && (
             <div 
-              className={`${args.displayType === AppShellDisplayType.DoubleNav ? 'doublenav' : 'tripane'}-toolbar-backdrop`}
+              className={`${displayType === AppShellDisplayType.DoubleNav ? 'doublenav' : 'tripane'}-toolbar-backdrop`}
               onClick={handleMobileToolbarToggle}
             />
           )}
           
-          {(args.displayType === AppShellDisplayType.DoubleNav || args.displayType === AppShellDisplayType.TriPane) && !mobileSidebarOpen && !mobileToolbarOpen && (
+          {(displayType === AppShellDisplayType.DoubleNav || displayType === AppShellDisplayType.TriPane) && !mobileSidebarOpen && !mobileToolbarOpen && (
             <div className="rds-footer-navigation rds-footer-navigation--docked MuiBottomNavigation-root">
               <div style={{ 
                 display: 'flex', 
@@ -545,11 +550,12 @@ const AppShellStory = (args: any) => {
 
   return (
     <RdsCompAppShell
-      displayType={args.displayType}
-      sidebarOpen={mobileSidebarOpen}
+      displayType={displayType}
+      closeSidebarLabel={args.closeSidebarLabel}
+      sidebarOpen={args.sidebarOpen ?? mobileSidebarOpen}
       onSidebarOpenChange={handleMobileSidebarToggle}
       header={renderTopbar()}
-      sidebar={args.displayType !== AppShellDisplayType.TopNav ? renderSidebar() : undefined}
+      sidebar={displayType !== AppShellDisplayType.TopNav ? renderSidebar() : undefined}
       className={args.className}
       sx={args.sx}
      

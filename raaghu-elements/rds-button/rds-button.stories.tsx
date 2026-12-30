@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import RdsButton from './rds-button';
 
+const ICON_LAYOUT = { arg: 'layout', neq: 'text-only' };
+const ICON_NAMES = ['add', 'delete', 'save', 'edit', 'close', 'arrow-forward', 'arrow-back', 'circle', 'chevron_left', 'chevron_right', 'chevron_up', 'chevron_down'];
+
 const meta: Meta<typeof RdsButton> = {
   title: 'Elements/Button',
   component: RdsButton,
@@ -55,18 +58,24 @@ const meta: Meta<typeof RdsButton> = {
     showLeftIcon: {
       control: 'boolean',
       description: 'Control to show/hide left icon (Add icon)',
+      if: ICON_LAYOUT,
     },
     showRightIcon: {
       control: 'boolean',
       description: 'Control to show/hide right icon (Save icon)',
+      if: ICON_LAYOUT,
     },
     changeLeftIcon: {
-      control: 'text',
-      description: 'Icon name or React component for the left side. Available icon names: add, delete, save, edit, close, arrow-forward, arrow-back, circle, chevron',
+      control: 'select',
+      options: ICON_NAMES,
+      description: 'Icon on the left side',
+      if: ICON_LAYOUT,
     },
     changeRightIcon: {
-     control: 'text', 
-      description: 'Icon name or React component for the right side. Available icon names: add, delete, save, edit, close, arrow-forward, arrow-back, circle, chevron',
+      control: 'select',
+      options: ICON_NAMES,
+      description: 'Icon on the right side',
+      if: ICON_LAYOUT,
     },
   },
 };

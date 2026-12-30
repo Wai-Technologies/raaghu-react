@@ -231,7 +231,9 @@ export const Stacking: Story = {
         'showName',
         'color',
         'displayStyle',
-        'avatars'
+        'avatars',
+        'status',
+        'statusPosition'
       ]
     },
   },

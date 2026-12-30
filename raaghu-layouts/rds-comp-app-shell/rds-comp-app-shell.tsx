@@ -2,21 +2,12 @@ import { ReactNode, ReactElement, Ref, HTMLAttributes, useState, useEffect, useC
 import { Box, type SxProps, type Theme } from "@mui/material";
 import clsx from "clsx";
 import "./rds-comp-app-shell.scss";
-import { AppShellDisplayType } from "./shell-types";
+import { AppShellDisplayType, VARIANT_DISPLAY_TYPE, type AppShellVariant } from "./shell-types";
 export { AppShellDisplayType } from "./shell-types";
 import { GetShellLayoutCss } from "./shell-layout";
 import { warnDeprecatedProp } from "../../raaghu-elements/shared/utils/deprecation";
 
-export type AppShellVariant = 'default' | 'top-nav' | 'side-nav' | 'double-nav' | 'tri-pane' | 'relaxing';
-
-const VARIANT_DISPLAY_TYPE: Record<AppShellVariant, AppShellDisplayType> = {
-  default: AppShellDisplayType.Default,
-  'top-nav': AppShellDisplayType.TopNav,
-  'side-nav': AppShellDisplayType.SideNav,
-  'double-nav': AppShellDisplayType.DoubleNav,
-  'tri-pane': AppShellDisplayType.TriPane,
-  relaxing: AppShellDisplayType.Relaxing,
-};
+export type { AppShellVariant };
 
 export interface RdsCompAppShellProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'ref'> {
   /** Figma layout name. `variant` takes precedence. */
