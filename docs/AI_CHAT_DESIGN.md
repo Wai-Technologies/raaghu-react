@@ -32,6 +32,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiTypingIndicator` | Typing indicator |
 | `RdsCompAiReasoning` | Reasoning, thinking steps |
 | `RdsCompAiSources`, `RdsCompAiInlineCitation` | Sources, inline citation |
+| `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiReasoning` | Reasoning |
 | `RdsCompAiToolCall` | Tool call, tool fallback, tool failure |
 | `RdsCompAiToolGroup` | Tool group |
@@ -163,6 +164,21 @@ export interface RdsCompAiInlineCitationProps {
 
 - Unsafe addresses show as plain text. No site icons are fetched; pass `icon` to show one.
 - The preview opens on hover, focus or tap and closes with Escape.
+
+### Follow-up suggestions
+
+```ts
+export interface RdsCompAiFollowUpSuggestionsProps {
+  suggestions: { id: string; title: string; prompt: string; label?: string }[];
+  onSuggestionClick: (suggestion: RdsAiSuggestion) => void;
+  variant?: 'pills' | 'list';
+  scrollable?: boolean;
+  selectedId?: string;
+  disabled?: boolean;
+}
+```
+
+- Renders nothing for an empty list. `scrollable` applies to pills only.
 
 ### Reasoning
 

@@ -15,7 +15,7 @@ const BUDGETS = {
   tarballBytes: 1_450_000,
   unpackedBytes: 6_000_000,
   fileCount: 1_150,
-  cssBytes: 1_000_000,
+  cssBytes: 1_050_000,
   largestFileBytes: 200_000,
 };
 

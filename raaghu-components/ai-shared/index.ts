@@ -26,3 +26,8 @@ export type {
   RdsCompAiSourcesLabels,
   RdsCompAiSourcesProps,
 } from '../rds-comp-ai-sources/rds-comp-ai-sources';
+export { default as RdsCompAiFollowUpSuggestions } from '../rds-comp-ai-follow-up-suggestions/rds-comp-ai-follow-up-suggestions';
+export type {
+  RdsAiSuggestion,
+  RdsCompAiFollowUpSuggestionsProps,
+} from '../rds-comp-ai-follow-up-suggestions/rds-comp-ai-follow-up-suggestions';
