@@ -79,6 +79,40 @@
     }
   }
 
+  & &__button--unread .MuiListItemText-primary {
+    font-weight: var(--rds-font-weight-semibold);
+  }
+
+  &__running {
+    display: flex;
+    flex-shrink: 0;
+    margin-inline-start: var(--rds-spacing-xs);
+    color: var(--rds-color-on-surface-variant);
+    font-size: var(--rds-font-size-sm);
+  }
+
+  &__unread {
+    flex-shrink: 0;
+    width: var(--rds-spacing-sm);
+    height: var(--rds-spacing-sm);
+    margin-inline-start: var(--rds-spacing-xs);
+    border-radius: 50%;
+    background: var(--rds-color-primary);
+  }
+
+  & &__archived {
+    justify-content: flex-start;
+    width: 100%;
+    padding-inline: var(--rds-spacing-sm);
+    color: var(--rds-color-on-surface-variant);
+    font-size: var(--rds-font-size-xs);
+    font-weight: var(--rds-font-weight-regular);
+  }
+
+  &__chevron--closed {
+    transform: rotate(-90deg);
+  }
+
   &__empty {
     padding: var(--rds-spacing-sm);
     color: var(--rds-color-on-surface-variant);
@@ -86,7 +120,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    & &__skeleton {
+    & &__skeleton,
+    &__running .MuiCircularProgress-root,
+    &__running .MuiCircularProgress-circle {
       animation: none;
     }
   }

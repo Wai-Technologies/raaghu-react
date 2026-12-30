@@ -1,11 +1,14 @@
-import { useId, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type Ref } from 'react';
-import { Box, IconButton, List, ListItem, ListItemButton, ListItemText, Menu, MenuItem, Skeleton, TextField, Typography } from '@mui/material';
+import { useEffect, useId, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type Ref } from 'react';
+import { Box, CircularProgress, Collapse, IconButton, List, ListItem, ListItemButton, ListItemText, TextField, Typography } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
 import AddIcon from '@mui/icons-material/Add';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import clsx from 'clsx';
 import RdsButton from '../../raaghu-elements/rds-button/rds-button';
 import RdsSearch from '../../raaghu-elements/rds-search/rds-search';
+import RdsMenu from '../../raaghu-elements/rds-menu/rds-menu';
+import RdsSkeleton from '../../raaghu-elements/rds-skeleton/rds-skeleton';
 import './rds-comp-ai-thread-list.scss';
 
 export interface RdsAiThread {
@@ -13,6 +16,9 @@ export interface RdsAiThread {
   title?: string;
   updatedAt?: Date;
   pinned?: boolean;
+  unread?: boolean;
+  running?: boolean;
+  archived?: boolean;
 }
 
 export interface RdsCompAiThreadListLabels {
@@ -24,7 +30,12 @@ export interface RdsCompAiThreadListLabels {
   actions: (title: string) => string;
   rename: string;
   renameField: string;
+  archive: string;
+  unarchive: string;
   delete: string;
+  archived: string;
+  unread: string;
+  running: string;
   pinned: string;
   today: string;
   yesterday: string;
@@ -39,6 +50,8 @@ export interface RdsCompAiThreadListProps extends Omit<HTMLAttributes<HTMLDivEle
   onSelect: (id: string) => void;
   onCreate?: () => void;
   onRename?: (id: string, title: string) => void;
+  onArchive?: (id: string) => void;
+  onUnarchive?: (id: string) => void;
   onDelete?: (id: string) => void;
   searchable?: boolean;
   loading?: boolean;
@@ -56,7 +69,12 @@ const DEFAULT_LABELS: RdsCompAiThreadListLabels = {
   actions: (title) => `Actions for ${title}`,
   rename: 'Rename',
   renameField: 'Chat name',
+  archive: 'Archive',
+  unarchive: 'Unarchive',
   delete: 'Delete',
+  archived: 'Archived',
+  unread: 'Unread',
+  running: 'Running',
   pinned: 'Pinned',
   today: 'Today',
   yesterday: 'Yesterday',
@@ -87,12 +105,19 @@ const groupThreads = (threads: RdsAiThread[]) => {
   return [...groups];
 };
 
+const focusRow = (root: Element, id?: string) => {
+  const row = Array.from(root.querySelectorAll<HTMLElement>('[data-thread-id]')).find((el) => el.dataset.threadId === id);
+  (row ?? root.querySelector<HTMLElement>('button, input'))?.focus();
+};
+
 const RdsCompAiThreadList = ({
   threads,
   activeId,
   onSelect,
   onCreate,
   onRename,
+  onArchive,
+  onUnarchive,
   onDelete,
   searchable = false,
   loading = false,
@@ -107,14 +132,26 @@ const RdsCompAiThreadList = ({
   const [menu, setMenu] = useState<{ anchor: HTMLElement; thread: RdsAiThread } | null>(null);
   const [draft, setDraft] = useState<{ id: string; title: string } | null>(null);
   const [renaming, setRenaming] = useState<RdsAiThread | null>(null);
+  const [refocus, setRefocus] = useState<{ root: Element; id?: string } | null>(null);
+  const [archivedOpen, setArchivedOpen] = useState(false);
   const editing = useRef(false);
+  const renamed = useRef<{ root: Element; id: string } | null>(null);
+
+  useEffect(() => {
+    if (draft || !renamed.current) return;
+    focusRow(renamed.current.root, renamed.current.id);
+    renamed.current = null;
+  }, [draft]);
 
   const search = searchable ? query.trim().toLowerCase() : '';
   const titleOf = (thread?: RdsAiThread) => thread?.title?.trim() || labels.untitled;
-  const visible = threads.filter((thread) => titleOf(thread).toLowerCase().includes(search));
+  const matches = threads.filter((thread) => titleOf(thread).toLowerCase().includes(search));
+  const visible = matches.filter((thread) => !thread.archived);
+  const archived = sortThreads(matches.filter((thread) => thread.archived));
+  const showArchived = archivedOpen || (!!search && archived.length > 0);
   const dated = threads.some((thread) => thread.updatedAt || thread.pinned);
   const headingId = useId();
-  const hasActions = !!(onRename || onDelete);
+  const hasActions = !!(onRename || onArchive || onDelete);
 
   const startRename = (thread: RdsAiThread) => {
     setRenaming(thread);
@@ -142,11 +179,46 @@ const RdsCompAiThreadList = ({
     if (event.key !== 'Enter' && event.key !== 'Escape') return;
     event.preventDefault();
     event.stopPropagation();
+    const root = event.currentTarget.closest('.rds-comp-ai-thread-list');
+    if (root && draft) renamed.current = { root, id: draft.id };
     finishRename(event.key === 'Enter');
   };
 
   const openMenu = (thread: RdsAiThread) => (event: MouseEvent<HTMLButtonElement>) =>
     setMenu({ anchor: event.currentTarget, thread });
+
+  const moveThread = (action: (id: string) => void) => {
+    if (!menu) return;
+    const root = menu.anchor.closest('.rds-comp-ai-thread-list');
+    if (root) {
+      const ids = Array.from(root.querySelectorAll<HTMLElement>('[data-thread-id]'), (el) => el.dataset.threadId);
+      const index = ids.indexOf(menu.thread.id);
+      setRefocus({ root, id: ids[index + 1] ?? ids[index - 1] });
+    }
+    action(menu.thread.id);
+    setMenu(null);
+  };
+
+  const handleMenuExited = () => {
+    showRenameField();
+    if (!refocus) return;
+    focusRow(refocus.root, refocus.id);
+    setRefocus(null);
+  };
+
+  const menuThread = menu?.thread;
+  const menuItems = [
+    ...(menuThread?.archived && onUnarchive
+      ? [{ id: 'unarchive', label: labels.unarchive, onClick: () => moveThread(onUnarchive) }]
+      : []),
+    ...(onRename ? [{ id: 'rename', label: labels.rename, onClick: () => menuThread && startRename(menuThread) }] : []),
+    ...(!menuThread?.archived && onArchive
+      ? [{ id: 'archive', label: labels.archive, onClick: () => moveThread(onArchive) }]
+      : []),
+    ...(onDelete
+      ? [{ id: 'delete', label: labels.delete, color: 'error', onClick: () => moveThread(onDelete) }]
+      : []),
+  ];
 
   const renderThread = (thread: RdsAiThread) =>
     draft?.id === thread.id ? (
@@ -169,7 +241,7 @@ const RdsCompAiThreadList = ({
         className="rds-comp-ai-thread-list__item"
         disablePadding
         secondaryAction={
-          hasActions && (
+          (hasActions || (thread.archived && !!onUnarchive)) && (
             <IconButton size="small" edge="end" aria-label={labels.actions(titleOf(thread))} onClick={openMenu(thread)}>
               <MoreVertIcon fontSize="small" />
             </IconButton>
@@ -177,12 +249,19 @@ const RdsCompAiThreadList = ({
         }
       >
         <ListItemButton
-          className="rds-comp-ai-thread-list__button"
+          className={clsx('rds-comp-ai-thread-list__button', thread.unread && 'rds-comp-ai-thread-list__button--unread')}
+          data-thread-id={thread.id}
           selected={thread.id === activeId}
           aria-current={thread.id === activeId ? 'true' : undefined}
           onClick={() => onSelect(thread.id)}
         >
           <ListItemText primary={titleOf(thread)} slotProps={{ primary: { noWrap: true, title: titleOf(thread) } }} />
+          {thread.running && (
+            <span className="rds-comp-ai-thread-list__running" role="img" aria-label={labels.running}>
+              <CircularProgress size="var(--rds-font-size-sm)" color="inherit" aria-hidden />
+            </span>
+          )}
+          {thread.unread && <span className="rds-comp-ai-thread-list__unread" role="img" aria-label={labels.unread} />}
         </ListItemButton>
       </ListItem>
     );
@@ -214,15 +293,20 @@ const RdsCompAiThreadList = ({
       {loading ? (
         <div className="rds-comp-ai-thread-list__loading" role="status" aria-label={labels.loading}>
           {Array.from({ length: 5 }, (_, index) => (
-            <Skeleton key={index} className="rds-comp-ai-thread-list__skeleton" variant="rounded" />
+            <RdsSkeleton key={index} className="rds-comp-ai-thread-list__skeleton" variant="rounded" />
           ))}
         </div>
-      ) : visible.length === 0 ? (
+      ) : visible.length === 0 && archived.length === 0 ? (
         <Typography className="rds-comp-ai-thread-list__empty" role="status">
           {search ? labels.noResults : labels.empty}
         </Typography>
       ) : (
         <div className="rds-comp-ai-thread-list__items">
+          {visible.length === 0 && !search && (
+            <Typography className="rds-comp-ai-thread-list__empty" role="status">
+              {labels.empty}
+            </Typography>
+          )}
           {groupThreads(visible).map(([group, items]) => (
             <div key={group}>
               {dated && (
@@ -235,31 +319,40 @@ const RdsCompAiThreadList = ({
               </List>
             </div>
           ))}
+          {archived.length > 0 && (
+            <div>
+              <RdsButton
+                className="rds-comp-ai-thread-list__archived"
+                variant="transparent"
+                textCase="unset"
+                showLeftIcon
+                changeLeftIcon={<ExpandMoreIcon className={clsx(!showArchived && 'rds-comp-ai-thread-list__chevron--closed')} />}
+                aria-expanded={showArchived}
+                onClick={() => setArchivedOpen(!showArchived)}
+              >
+                {`${labels.archived} (${archived.length})`}
+              </RdsButton>
+              <Collapse in={showArchived} unmountOnExit>
+                <List aria-label={labels.archived} disablePadding>
+                  {archived.map(renderThread)}
+                </List>
+              </Collapse>
+            </div>
+          )}
         </div>
       )}
-      {hasActions && (
-        <Menu
+      {(hasActions || onUnarchive) && (
+        <RdsMenu
           anchorEl={menu?.anchor}
           open={!!menu}
           onClose={() => setMenu(null)}
-          disableRestoreFocus={!!(renaming || draft)}
+          disableRestoreFocus={!!(renaming || draft || refocus)}
+          items={menuItems}
           slotProps={{
             paper: { className: 'rds-comp-ai-thread-list__menu' },
-            transition: { onExited: showRenameField },
+            transition: { onExited: handleMenuExited },
           }}
-        >
-          {onRename && <MenuItem onClick={() => menu && startRename(menu.thread)}>{labels.rename}</MenuItem>}
-          {onDelete && (
-            <MenuItem
-              onClick={() => {
-                if (menu) onDelete(menu.thread.id);
-                setMenu(null);
-              }}
-            >
-              {labels.delete}
-            </MenuItem>
-          )}
-        </Menu>
+        />
       )}
     </Box>
   );

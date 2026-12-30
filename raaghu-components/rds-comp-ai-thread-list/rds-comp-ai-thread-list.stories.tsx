@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import RdsCompAiThreadList, { type RdsAiThread, type RdsCompAiThreadListProps } from './rds-comp-ai-thread-list';
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000);
@@ -26,6 +26,8 @@ const Controlled = (args: RdsCompAiThreadListProps) => {
         setActiveId(id);
       }}
       onRename={(id, title) => setThreads((list) => list.map((t) => (t.id === id ? { ...t, title } : t)))}
+      onArchive={(id) => setThreads((list) => list.map((t) => (t.id === id ? { ...t, archived: true } : t)))}
+      onUnarchive={(id) => setThreads((list) => list.map((t) => (t.id === id ? { ...t, archived: false } : t)))}
       onDelete={(id) => setThreads((list) => list.filter((t) => t.id !== id))}
     />
   );
@@ -47,9 +49,58 @@ export default meta;
 type Story = StoryObj<typeof RdsCompAiThreadList>;
 
 export const Default: Story = {
-  args: { threads: THREADS, activeId: '1', searchable: true },
+  args: { threads: THREADS, activeId: '1' },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.firstChild).toBeTruthy();
+  },
+};
+
+export const WithSearch: Story = {
+  args: { threads: THREADS, activeId: '1', searchable: true },
+};
+
+export const NoSearchResult: Story = {
+  args: { threads: THREADS, searchable: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Search chats' }), 'invoice');
+    await expect(canvas.getByRole('status')).toHaveTextContent('No matching chats');
+  },
+};
+
+export const Rename: Story = {
+  args: { threads: THREADS, activeId: '1' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole('button', { name: 'Actions for Token naming rules' }));
+    await userEvent.click(await page.findByRole('menuitem', { name: 'Rename' }));
+    await expect(await canvas.findByRole('textbox', { name: 'Chat name' })).toHaveFocus();
+  },
+};
+
+export const ArchivedSection: Story = {
+  args: {
+    threads: [
+      ...THREADS,
+      { id: '4', title: 'Old migration plan', updatedAt: daysAgo(20), archived: true },
+      { id: '5', title: 'Trial feedback summary', updatedAt: daysAgo(40), archived: true },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Archived (2)' }));
+    await expect(await canvas.findByRole('list', { name: 'Archived' })).toBeInTheDocument();
+  },
+};
+
+export const UnreadAndRunning: Story = {
+  args: {
+    threads: [
+      { id: '1', title: 'Summarise the sprint review', updatedAt: daysAgo(0), running: true },
+      { id: '2', title: 'Accessibility audit results', updatedAt: daysAgo(0), unread: true },
+      { id: '3', title: 'Token naming rules', updatedAt: daysAgo(1) },
+    ],
   },
 };
 

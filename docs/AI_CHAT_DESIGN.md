@@ -184,11 +184,13 @@ export interface RdsCompAiSuggestionsProps {
 
 ```ts
 export interface RdsCompAiThreadListProps {
-  threads: { id: string; title?: string; updatedAt?: Date; pinned?: boolean }[];
+  threads: { id: string; title?: string; updatedAt?: Date; pinned?: boolean; unread?: boolean; running?: boolean; archived?: boolean }[];
   activeId?: string;
   onSelect: (id: string) => void;
   onCreate?: () => void;
   onRename?: (id: string, title: string) => void;
+  onArchive?: (id: string) => void;
+  onUnarchive?: (id: string) => void;
   onDelete?: (id: string) => void;
   searchable?: boolean;
   loading?: boolean;

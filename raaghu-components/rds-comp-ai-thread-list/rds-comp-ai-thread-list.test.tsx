@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
 import RdsCompAiThreadList from './rds-comp-ai-thread-list';
@@ -109,6 +109,70 @@ describe('RdsCompAiThreadList', () => {
     const { container } = render(
       <RdsCompAiThreadList threads={threads} onSelect={jest.fn()} onCreate={jest.fn()} onDelete={jest.fn()} searchable />,
     );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('RdsCompAiThreadList archive, status and focus', () => {
+  const list = [
+    { id: '1', title: 'First', updatedAt: new Date('2026-03-03') },
+    { id: '2', title: 'Second', updatedAt: new Date('2026-02-02'), unread: true, running: true },
+    { id: '3', title: 'Stored', updatedAt: new Date('2026-01-01'), archived: true },
+  ];
+
+  it('keeps archived chats in a section that opens and closes', async () => {
+    render(<RdsCompAiThreadList threads={list} onSelect={jest.fn()} />);
+    const toggle = screen.getByRole('button', { name: 'Archived (1)' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Stored')).not.toBeInTheDocument();
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('list', { name: 'Archived' })).toHaveTextContent('Stored');
+    fireEvent.click(toggle);
+    await waitFor(() => expect(screen.queryByText('Stored')).not.toBeInTheDocument());
+  });
+
+  it('opens the archived section for a matching search', () => {
+    render(<RdsCompAiThreadList threads={list} onSelect={jest.fn()} searchable />);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search chats' }), { target: { value: 'stor' } });
+    expect(screen.getByRole('list', { name: 'Archived' })).toHaveTextContent('Stored');
+  });
+
+  it('archives and unarchives', () => {
+    const onArchive = jest.fn();
+    const onUnarchive = jest.fn();
+    render(<RdsCompAiThreadList threads={list} onSelect={jest.fn()} onArchive={onArchive} onUnarchive={onUnarchive} />);
+    openAction('First', 'Archive');
+    expect(onArchive).toHaveBeenCalledWith('1');
+    fireEvent.click(screen.getByRole('button', { name: 'Archived (1)', hidden: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Actions for Stored', hidden: true }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Unarchive' }));
+    expect(onUnarchive).toHaveBeenCalledWith('3');
+  });
+
+  it('announces unread and running chats', () => {
+    render(<RdsCompAiThreadList threads={list} onSelect={jest.fn()} />);
+    const row = screen.getByRole('button', { name: /^Second/ });
+    expect(row).toHaveAccessibleName(/Running/);
+    expect(row).toHaveAccessibleName(/Unread/);
+  });
+
+  it('moves focus to the renamed chat', async () => {
+    render(<RdsCompAiThreadList threads={list} onSelect={jest.fn()} onRename={jest.fn()} />);
+    openAction('First', 'Rename');
+    fireEvent.keyDown(await screen.findByRole('textbox', { name: 'Chat name' }), { key: 'Escape' });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'First', hidden: true })).toHaveFocus());
+  });
+
+  it('moves focus to the next chat after delete', async () => {
+    render(<RdsCompAiThreadList threads={list} onSelect={jest.fn()} onDelete={jest.fn()} />);
+    openAction('First', 'Delete');
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Second/, hidden: true })).toHaveFocus());
+  });
+
+  it('has no accessibility violations with marks and the archive open', async () => {
+    const { container } = render(<RdsCompAiThreadList threads={list} onSelect={jest.fn()} onArchive={jest.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Archived (1)' }));
     expect(await axe(container)).toHaveNoViolations();
   });
 });
