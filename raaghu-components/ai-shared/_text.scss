@@ -20,3 +20,19 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+@mixin code-block {
+  @include text;
+  max-height: var(--rds-ai-tool-result-max-height);
+  overflow-y: auto;
+  padding: var(--rds-spacing-sm);
+  border-radius: var(--rds-radius-md);
+  background: var(--rds-color-surface-hover);
+  font-family: var(--rds-ai-font-family-code);
+  white-space: pre-wrap;
+
+  &:focus-visible {
+    outline: var(--rds-focus-ring);
+    outline-offset: var(--rds-focus-ring-offset);
+  }
+}

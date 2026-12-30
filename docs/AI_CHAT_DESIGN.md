@@ -32,6 +32,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiTypingIndicator` | Typing indicator |
 | `RdsCompAiReasoning` | Reasoning, thinking steps |
 | `RdsCompAiSources`, `RdsCompAiInlineCitation` | Sources, inline citation |
+| `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiReasoning` | Reasoning |
 | `RdsCompAiToolCall` | Tool call, tool fallback, tool failure |
 | `RdsCompAiToolGroup` | Tool group |
@@ -163,6 +164,27 @@ export interface RdsCompAiInlineCitationProps {
 
 - Unsafe addresses show as plain text. No site icons are fetched; pass `icon` to show one.
 - The preview opens on hover, focus or tap and closes with Escape.
+
+### Approval card
+
+```ts
+export interface RdsCompAiApprovalCardProps {
+  title: string;
+  subtitle?: string;
+  description?: ReactNode;
+  icon?: ReactNode;
+  command?: string;
+  details?: { label: string; value: ReactNode }[];
+  status?: 'request' | 'running' | 'done' | 'denied';
+  variant?: 'default' | 'destructive';
+  onAllowOnce: () => void | Promise<void>;
+  onAlwaysAllow?: () => void | Promise<void>;
+  onDeny: () => void | Promise<void>;
+}
+```
+
+- "Always allow" shows only when `onAlwaysAllow` is set.
+- Buttons stay disabled while a returned promise is pending.
 
 ### Reasoning
 
