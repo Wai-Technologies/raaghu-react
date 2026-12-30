@@ -39,8 +39,8 @@ export const Default: Story = {
     maxLength: 16,
   },
   play: async ({ canvas }) => {
-    const [text] = await canvas.findAllByText(/This is a sample/);
-    await expect(text).toBeInTheDocument();
+    const text = await canvas.findByText('This is a sample...');
+    await expect(text).toBeVisible();
   },
 } satisfies Story;
 

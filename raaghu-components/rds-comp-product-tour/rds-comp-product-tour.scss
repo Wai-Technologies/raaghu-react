@@ -922,6 +922,20 @@
     color: var(--rds-neutral-0);
     border: none;
   }
+
+  &__finish {
+    width: auto;
+    min-width: auto;
+    padding-inline: var(--rds-spacing-sm);
+    font-family: var(--rds-font-family-base);
+    font-size: var(--rds-font-size-sm);
+    font-weight: var(--rds-font-weight-medium);
+  }
+
+  button:disabled {
+    cursor: default;
+    opacity: var(--rds-opacity-disabled);
+  }
 }
 
 .rds-comp-product-tour__container--carousel {

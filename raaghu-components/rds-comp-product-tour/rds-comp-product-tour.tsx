@@ -137,20 +137,26 @@ const RdsCompProductTour: FC<RdsCompProductTourProps> = ({
     }
 
     const currentIndicator = `${effectiveSlides && effectiveSlides.length ? currentIndex + 1 : 0}/${totalSlides}`;
+    const isFirstStep = totalSlides > 0 && currentIndex <= 0;
+    const isLastStep = totalSlides > 0 && currentIndex >= totalSlides - 1;
 
     const goNext = useCallback(() => {
         if (!effectiveSlides || effectiveSlides.length === 0) return;
-        setCurrentIndex((i) => (i + 1) % totalSlides);
+        setCurrentIndex((i) => (i >= totalSlides - 1 ? i : i + 1));
     }, [effectiveSlides, totalSlides]);
 
     const goPrev = useCallback(() => {
         if (!effectiveSlides || effectiveSlides.length === 0) return;
-        setCurrentIndex((i) => (i - 1 + totalSlides) % totalSlides);
-    }, [effectiveSlides, totalSlides]);
+        setCurrentIndex((i) => (i <= 0 ? 0 : i - 1));
+    }, [effectiveSlides]);
     const handleClose = useCallback(() => {
         if (!isOpenControlled) setUncontrolledVisible(false);
         onClose?.();
     }, [isOpenControlled, onClose]);
+    const handleSkip = useCallback(() => {
+        onSkip?.();
+        handleClose();
+    }, [onSkip, handleClose]);
     const closeRef = useRef(handleClose);
     useEffect(() => {
         closeRef.current = handleClose;
@@ -192,10 +198,16 @@ const RdsCompProductTour: FC<RdsCompProductTourProps> = ({
     }, [isVisible]);
 
     const handleNext = () => {
+        if (isLastStep) {
+            onNext?.();
+            handleClose();
+            return;
+        }
         goNext();
         onNext?.();
     };
     const handleBack = () => {
+        if (isFirstStep) return;
         goPrev();
         onBack?.();
     };
@@ -203,11 +215,11 @@ const RdsCompProductTour: FC<RdsCompProductTourProps> = ({
     const cornerDotsElement = renderCornerDots(corners.topLeft, corners.topRight, corners.bottomLeft, corners.bottomRight);
     const closeButtonElement = renderCloseButton(showDismiss, handleClose);
     const infoSectionElement = renderInfoSection(resolvedHeader, description, headerId);
-    const navRowElement = renderNavRow(currentIndicator, showTertiaryButton, showSecondaryButton, showPrimaryButton, handleBack, handleNext, "rds-comp-product-tour__stepcount", "rds-comp-product-tour__skip", "rds-comp-product-tour__arrows", onSkip);
-    const carouselNavigationElement = renderCarouselNavigation(currentIndicator, showTertiaryButton, showSecondaryButton, showPrimaryButton, handleBack, handleNext, onSkip);
-    const gifNavigationElement = renderGifNavigation(currentIndicator, showTertiaryButton, showSecondaryButton, showPrimaryButton, handleBack, handleNext, onSkip);
+    const navRowElement = renderNavRow(currentIndicator, showTertiaryButton, showSecondaryButton, showPrimaryButton, handleBack, handleNext, "rds-comp-product-tour__stepcount", "rds-comp-product-tour__skip", "rds-comp-product-tour__arrows", handleSkip, isFirstStep, isLastStep);
+    const carouselNavigationElement = renderCarouselNavigation(currentIndicator, showTertiaryButton, showSecondaryButton, showPrimaryButton, handleBack, handleNext, handleSkip, isFirstStep, isLastStep);
+    const gifNavigationElement = renderGifNavigation(currentIndicator, showTertiaryButton, showSecondaryButton, showPrimaryButton, handleBack, handleNext, handleSkip, isFirstStep, isLastStep);
     const formInputsElement = children ?? renderFormInputs();
-    const formNavigationElement = renderFormNavigation(currentIndicator, showTertiaryButton, showSecondaryButton, showPrimaryButton, handleBack, handleNext, onSkip);
+    const formNavigationElement = renderFormNavigation(currentIndicator, showTertiaryButton, showSecondaryButton, showPrimaryButton, handleBack, handleNext, handleSkip, isFirstStep, isLastStep);
 
     if (!isVisible) {
         return null;
