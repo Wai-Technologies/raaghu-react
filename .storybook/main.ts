@@ -1,11 +1,25 @@
 import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
 import remarkGfm from 'remark-gfm';
+import ts from 'typescript';
 import type { StorybookConfig } from '@storybook/react-vite';
 import type { InlineConfig } from 'vite';
 
 // `storybook build` (npm run build-storybook) vs `storybook dev` / vitest.
 const isStaticStorybookBuild = process.argv.includes('build');
+
+const WRAPPER_SYMBOLS = ['default', '__function', 'displayName', 'FC', 'FunctionComponent', 'ForwardRefExoticComponent', 'MemoExoticComponent'];
+
+const resolveComponentName = (exp: ts.Symbol, source: ts.SourceFile): string | false => {
+  if (!WRAPPER_SYMBOLS.includes(exp.getName())) return false;
+  for (const statement of source.statements) {
+    if (ts.isExportAssignment(statement) && ts.isIdentifier(statement.expression)) return statement.expression.text;
+    if (ts.isFunctionDeclaration(statement) && ts.getCombinedModifierFlags(statement) & ts.ModifierFlags.Default) {
+      return statement.name?.text ?? false;
+    }
+  }
+  return false;
+};
 
 const config: StorybookConfig = {
   stories: [
@@ -49,6 +63,7 @@ const config: StorybookConfig = {
       tsconfigPath: 'tsconfig.json',
       shouldExtractLiteralValuesFromEnum: true,
       shouldRemoveUndefinedFromOptional: true,
+      componentNameResolver: resolveComponentName,
       propFilter: (prop) => {
         if ((prop.tags && 'deprecated' in prop.tags) || /(^|\n)\s*@deprecated\b/.test(prop.description ?? '')) return false;
         const files = [...(prop.declarations ?? []), ...(prop.parent ? [prop.parent] : [])].map((d) => d.fileName);
@@ -62,6 +77,7 @@ const config: StorybookConfig = {
     const reactDomPath = fileURLToPath(new URL('../node_modules/react-dom', import.meta.url));
     return {
       ...config,
+      esbuild: { ...config.esbuild, keepNames: true },
       resolve: {
         ...config.resolve,
         dedupe: [...new Set([...(config.resolve?.dedupe ?? []), 'react', 'react-dom', '@emotion/react'])],

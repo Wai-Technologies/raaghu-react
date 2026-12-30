@@ -83,6 +83,7 @@ const ControlledAccordion = ({ defaultExpanded = false, ...args }: RdsAccordionP
     <RdsAccordion {...args} expanded={expanded} onChange={(_, isExpanded) => setExpanded(isExpanded)} />
   );
 };
+ControlledAccordion.displayName = 'RdsAccordion';
 
 const baseArgs = {
   size: 'medium',

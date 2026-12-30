@@ -321,16 +321,18 @@ export const HistoryFavoritesTabs = ({
                 color="primary"
                 size="medium"
                 fullWidth
-                text={`${addtofolder} (${selectedIndexes.length})`}
-              />
+              >
+                {`${addtofolder} (${selectedIndexes.length})`}
+              </RdsButton>
             ) : (
               <RdsButton
                 variant="filled"
                 color="primary"
                 size="medium"
                 fullWidth
-                text={addtoscreen}
-              />
+              >
+                {addtoscreen}
+              </RdsButton>
             )}
           </div>
         )}
@@ -524,7 +526,7 @@ export const SelectionContent = ({
                 {agent.count !== undefined && <div className="rds-comp-details-pane__agent-badge">{agent.count}</div>}
                 <div className="rds-comp-details-pane__agent-radio">
                   <RdsRadio
-                    direction="row"
+                    row
                     label=""
                     layout="icon"
                     onChange={(val: React.ChangeEvent<HTMLInputElement>) => {
@@ -533,11 +535,11 @@ export const SelectionContent = ({
                     }}
                     options={[
                       {
-                        text: '',
+                        label: '',
                         value: String(agent.id),
                       },
                     ]}
-                    radioProps={{ name: 'agent-selection' }}
+                    slotProps={{ radio: { name: 'agent-selection' } }}
                     value={selectedAgent}
                   />
                 </div>

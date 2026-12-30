@@ -186,6 +186,7 @@ const InteractiveOrgChart = ({
     />
   );
 };
+InteractiveOrgChart.displayName = 'RdsCompOrgChart';
 
 const meta: Meta = {
   title: 'Components/Org Chart',
