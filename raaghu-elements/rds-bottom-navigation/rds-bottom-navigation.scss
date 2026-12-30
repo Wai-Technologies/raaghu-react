@@ -58,6 +58,12 @@ $rds-bottom-navigation-mobile-breakpoint: 568px;
       margin-inline: auto;
       font-size: var(--rds-bottom-navigation-icon-size);
     }
+
+    &.Mui-disabled,
+    &.Mui-disabled:hover {
+      color: var(--rds-action-disabled);
+      opacity: 1;
+    }
   }
 
   &:focus-visible {
