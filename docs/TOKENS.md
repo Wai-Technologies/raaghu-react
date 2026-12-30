@@ -756,9 +756,9 @@ Total: 1371 variables.
 | `--rds-alert-error-bg` | `#FFDAD6` | `rgba(189, 13, 29, 0.15)` |
 | `--rds-alert-error-border` | `#BD0D1D` | same |
 | `--rds-alert-error-text` | `#930011` | `#FF544F` |
-| `--rds-alert-info-bg` | `#ffffff` | `#424242` |
-| `--rds-alert-info-border` | `#646464` | `#bdbdbd` |
-| `--rds-alert-info-text` | `#1976D2` | `#90CAF9` |
+| `--rds-alert-info-bg` | `#E3F2FD` | `color-mix(in srgb, #2196F3 20%, transparent)` |
+| `--rds-alert-info-border` | `#1565C0` | `#42A5F5` |
+| `--rds-alert-info-text` | `#1565C0` | `#90CAF9` |
 | `--rds-alert-left-border-width` | `6px` | same |
 | `--rds-alert-link-font-size` | `0.8125rem` | same |
 | `--rds-alert-link-margin-right` | `0.625rem` | same |
@@ -768,8 +768,8 @@ Total: 1371 variables.
 | `--rds-alert-padding-sm` | `0.25rem 0.5rem` | same |
 | `--rds-alert-style-border-width` | `1.5px` | same |
 | `--rds-alert-style1-shadow` | `0px 12px 20px -4px rgba(0, 0, 0, 0.15)` | same |
-| `--rds-alert-success-bg` | `color-mix(in srgb, var(--rds-primary-main) 12%, transparent)` | `rgba(31, 118, 48, 0.15)` |
-| `--rds-alert-success-border` | `#7825E9` | `#1F7630` |
+| `--rds-alert-success-bg` | `#c8e6c8` | `rgba(31, 118, 48, 0.15)` |
+| `--rds-alert-success-border` | `#1F7630` | same |
 | `--rds-alert-success-text` | `#1D5E2A` | `#31B64A` |
 | `--rds-alert-warning-bg` | `#FED99B` | `rgba(160, 120, 0, 0.15)` |
 | `--rds-alert-warning-border` | `#C2510C` | same |
