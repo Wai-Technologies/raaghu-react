@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type RefObject,
   type SetStateAction,
+  useSyncExternalStore,
 } from "react";
 import clsx from "clsx";
 import { Box } from "@mui/material";
@@ -22,7 +23,7 @@ import { CanvasStoreBridge, useCanvasResizeSync } from "../chart-3d-shared/chart
 import { easeOutCubic } from "../chart-3d-shared/chart-3d-easing";
 import { placeChart3DTooltip } from "../chart-3d-shared/chart-3d-tooltip-placement";
 import { chart3dColors, prefersReducedMotion, toCssSize } from "../chart-3d-shared/chart-3d-utils";
-import { useChartThemeMode } from "../chart-shared/chart-utils";
+import { chartSeriesColors, useChartThemeMode } from "../chart-shared/chart-utils";
 import { pyramid3dTokens } from "../../raaghu-react-themes/tokens/pyramid3d-tokens";
 import "./rds-comp-chart-3d-pyramid.scss";
 
@@ -592,6 +593,12 @@ function SliceTooltipAnchor({ tooltipRef, areaRef, labelsRef, scaleRef, slices, 
   return null;
 }
 
+function subscribeToTokens(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "style"] });
+  return () => observer.disconnect();
+}
+
 const RdsComp3DPyramidChart = ({
   data,
   options,
@@ -633,10 +640,11 @@ const RdsComp3DPyramidChart = ({
   );
   const customColors = dataset?.backgroundColor;
   const valueCount = values?.length ?? 0;
+  const seriesTokens = useSyncExternalStore(subscribeToTokens, () => chartSeriesColors().join(), () => "");
   const colors = useMemo(
     () => chart3dColors(valueCount, customColors),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [valueCount, customColors, themeMode],
+    [valueCount, customColors, themeMode, seriesTokens],
   );
   const nameOf = (index: number) => labels?.[index] ?? `Slice ${index + 1}`;
   const labelTexts = slices.map((slice) => `${nameOf(slice.index)} (${formatValue(slice.value)})`);
