@@ -31,6 +31,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiStreamingText` | Streaming text |
 | `RdsCompAiTypingIndicator` | Typing indicator |
 | `RdsCompAiReasoning` | Reasoning, thinking steps |
+| `RdsCompAiSources`, `RdsCompAiInlineCitation` | Sources, inline citation |
 | `RdsCompAiReasoning` | Reasoning |
 | `RdsCompAiToolCall` | Tool call, tool fallback, tool failure |
 | `RdsCompAiToolGroup` | Tool group |
@@ -142,6 +143,26 @@ export interface RdsCompAiTypingIndicatorProps {
 
 - Three dots bouncing in turn, with `role="status"` and a changeable label.
 - Reduced motion keeps the dots still.
+
+### Sources and inline citation
+
+```ts
+export interface RdsCompAiSourcesProps {
+  sources: { id: string; title: string; url?: string; description?: string; author?: string; date?: string; icon?: ReactNode }[];
+  layout?: 'grid' | 'list';
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export interface RdsCompAiInlineCitationProps {
+  index: number;
+  source: RdsAiSource;
+}
+```
+
+- Unsafe addresses show as plain text. No site icons are fetched; pass `icon` to show one.
+- The preview opens on hover, focus or tap and closes with Escape.
 
 ### Reasoning
 
