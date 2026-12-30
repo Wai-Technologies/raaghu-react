@@ -99,10 +99,7 @@
   }
 
   &__status {
-    position: absolute;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    @include ai.visually-hidden;
   }
 
   &__pre {

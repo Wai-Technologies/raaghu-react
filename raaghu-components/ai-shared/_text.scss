@@ -13,3 +13,10 @@
   background: color-mix(in srgb, var(--rds-color-on-surface) var(--rds-ai-inline-code-bg-opacity), transparent);
   font-family: var(--rds-ai-font-family-code);
 }
+
+@mixin visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
