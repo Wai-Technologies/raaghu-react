@@ -757,7 +757,7 @@ describe('RdsFileUploader additive renames', () => {
 
 describe('drop zone text follows dragAndDrop', () => {
   const actual = jest.requireActual('./RdsFileUploaderComponents') as typeof import('./RdsFileUploaderComponents');
-  const props = { mode: 'default' as const, isDragOver: false, onDrop: jest.fn(), onDragOver: jest.fn(), onDragLeave: jest.fn(), openFileDialog: jest.fn() };
+  const props = { mode: 'default' as const, isDragOver: false, disabled: false, onDrop: jest.fn(), onDragOver: jest.fn(), onDragLeave: jest.fn(), openFileDialog: jest.fn() };
 
   it.each(['RdsDropZoneDefault', 'RdsDropZoneSideIcon'] as const)('%s offers only Browse files when drag and drop is off', (name) => {
     const Zone = actual[name];
