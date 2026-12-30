@@ -1,4 +1,4 @@
-import { useId, useState, type ChangeEvent, type KeyboardEvent, type ReactNode, type SyntheticEvent } from 'react';
+import { useEffect, useId, useState, type ChangeEvent, type KeyboardEvent, type ReactNode, type SyntheticEvent } from 'react';
 import { Pagination as MuiPagination, PaginationItem as MuiPaginationItem, type PaginationProps, Select, MenuItem, Box, FormControl, InputLabel, SelectChangeEvent, TextField, Typography, useMediaQuery } from '@mui/material';
 import RdsButton from '../rds-button/rds-button';
 import { getStyleConfig, calculatePaginationConfig, calculateTotalPages, generateLegendText } from './rds-pagination.helpers';
@@ -72,6 +72,13 @@ export interface RdsPaginationProps extends Omit<PaginationProps, 'component' | 
 /** Legacy `show*` props are only honoured when they are real booleans. */
 const asBoolean = (value: unknown) => (typeof value === 'boolean' ? value : undefined);
 
+const clampPageNumber = (raw: string, totalPages: number) => {
+  const maxPage = Math.max(totalPages, 1);
+  const parsed = Number.parseInt(raw, 10);
+  if (Number.isNaN(parsed)) return 1;
+  return Math.min(Math.max(parsed, 1), maxPage);
+};
+
 /**
  * Raaghu pagination: MUI `Pagination` plus optional page-size dropdown, legend,
  * manual page input and Prev/Next buttons, configured by `paginationStyle`.
@@ -136,14 +143,16 @@ const RdsPagination = ({
   const { totalPagesCalc, totalRecords } = calculateTotalPages(count, totalPages, pageSize, pageCount);
 
   const handleChange = (event: SyntheticEvent<unknown>, value: number) => {
+    const clamped = Math.min(Math.max(value, 1), Math.max(totalPagesCalc, 1));
     if (!isControlled) {
-      setInnerPage(value);
+      setInnerPage(clamped);
     }
+    setManualPageInput(String(clamped));
     if (onPageChange) {
-      onPageChange(value);
+      onPageChange(clamped);
     }
     if (onChange) {
-      onChange(event as ChangeEvent<unknown>, value);
+      onChange(event as ChangeEvent<unknown>, clamped);
     }
   };
 
@@ -157,14 +166,18 @@ const RdsPagination = ({
   };
   const handleManualPageSubmit = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-      const pageNumber = parseInt(manualPageInput);
-      if (pageNumber >= 1 && pageNumber <= totalPagesCalc) {
-        handleChange(event, pageNumber);
-        setManualPageInput('');
-      }
+      event.preventDefault();
+      const pageNumber = clampPageNumber(manualPageInput, totalPagesCalc);
+      handleChange(event, pageNumber);
     }
   };
   const currentPageNumber = isControlled ? (controlledPage || 1) : innerPage;
+
+  useEffect(() => {
+    if (isControlled) {
+      setManualPageInput(String(currentPageNumber));
+    }
+  }, [isControlled, currentPageNumber]);
   const legendTextGenerated = labelDisplayedRows
     ? labelDisplayedRows({
         from: (currentPageNumber - 1) * pageSize + 1,

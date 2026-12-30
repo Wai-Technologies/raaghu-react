@@ -212,6 +212,8 @@ const RdsColorPicker = (props: RdsCompColorPickerProps) => {
       nextHex = toHex(nextRgb.r, nextRgb.g, nextRgb.b);
     } else if (newColor.hex.startsWith("#")) {
       nextHex = normalizeHex(newColor.hex);
+      const parsed = hexToRgb(nextHex);
+      nextRgb = { ...parsed, a: selectedColorState.rgb.a };
     } else {
       const resolved = resolveColorToHex(newColor.hex);
       nextHex = resolved.hex;
@@ -221,7 +223,7 @@ const RdsColorPicker = (props: RdsCompColorPickerProps) => {
     const next = {
       ...selectedColorState,
       hex: nextHex,
-      rgb: { ...nextRgb, a: nextRgb.a ?? selectedColorState.rgb.a },
+      rgb: { ...nextRgb, a: newColor.rgb?.a ?? nextRgb.a ?? selectedColorState.rgb.a },
     };
     updatePickerState({ internalColorState: next });
     if (onChange) onChange(nextHex);

@@ -231,6 +231,18 @@ describe('RdsCompColorPicker', () => {
       });
     });
 
+    it('derives rgb from hex when only hex is provided (typed HEX input / swatches)', async () => {
+      setup();
+      const Grid = jest.requireMock('./color-picker-components').ColorPickerGrid as jest.Mock;
+      const { handleChange } = Grid.mock.calls[Grid.mock.calls.length - 1][0];
+      act(() => handleChange({ hex: '#00FF00' }));
+      await waitFor(() => {
+        const state = JSON.parse(screen.getByTestId('grid-color-state').textContent || '{}');
+        expect(state.hex).toBe('#00FF00');
+        expect(state.rgb).toEqual({ r: 0, g: 255, b: 0, a: 1 });
+      });
+    });
+
     it('does not change color when disabled', () => {
       const onChange = jest.fn();
       setup({ disabled: true, onChange });
@@ -720,5 +732,17 @@ describe('ColorPickerSpectrum keyboard support', () => {
     );
     fireEvent.change(screen.getByLabelText('Hex color value'), { target: { value: '#112233' } });
     expect(handleChange).toHaveBeenCalledWith(expect.objectContaining({ hex: '#112233' }));
+  });
+
+  it('hue slider reflects synced rgb (e.g. #00FF00 → hue 120)', () => {
+    const { ColorPickerSliders } = jest.requireActual('./color-picker-components');
+    render(
+      <ColorPickerSliders
+        selectedColorState={{ hex: '#00FF00', rgb: { r: 0, g: 255, b: 0, a: 1 } }}
+        handleHueChange={jest.fn()}
+        handleAlphaChange={jest.fn()}
+      />,
+    );
+    expect(screen.getByRole('slider', { name: 'Hue' })).toHaveAttribute('aria-valuenow', '120');
   });
 });

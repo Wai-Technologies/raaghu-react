@@ -290,13 +290,11 @@ describe('RdsPagination', () => {
     });
 
     it('should accept manual page input', async () => {
-      renderWithTheme(
-        <RdsPagination {...defaultProps} showManualInput={true} />
-      );
-      
+      renderWithTheme(<RdsPagination totalPages={10} showManualInput />);
+
       const input = screen.getByPlaceholderText('1') as HTMLInputElement;
       await userEvent.type(input, '5');
-      
+
       expect(input.value).toBe('5');
     });
 
@@ -323,6 +321,41 @@ describe('RdsPagination', () => {
       
       expect(screen.getByText('Go to')).toBeInTheDocument();
       expect(screen.getByText('Page')).toBeInTheDocument();
+    });
+
+    it('clamps out-of-range values on Enter and navigates to the last page', () => {
+      const onPageChange = jest.fn();
+      renderWithTheme(
+        <RdsPagination totalPages={13} page={5} showManualInput onPageChange={onPageChange} />,
+      );
+      const input = screen.getByLabelText('Go to page') as HTMLInputElement;
+      fireEvent.change(input, { target: { value: '9999' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      expect(onPageChange).toHaveBeenCalledWith(13);
+      expect(input).toHaveValue(13);
+    });
+
+    it('clamps negative values on Enter to page 1', () => {
+      const onPageChange = jest.fn();
+      renderWithTheme(
+        <RdsPagination totalPages={13} page={5} showManualInput onPageChange={onPageChange} />,
+      );
+      const input = screen.getByLabelText('Go to page') as HTMLInputElement;
+      fireEvent.change(input, { target: { value: '-3' } });
+      fireEvent.keyDown(input, { key: 'Enter' });
+      expect(onPageChange).toHaveBeenCalledWith(1);
+      expect(input).toHaveValue(1);
+    });
+
+    it('clears stale go-to text when navigating with Next', () => {
+      renderWithTheme(
+        <RdsPagination totalPages={13} paginationStyle="Style 10" showManualInput defaultPage={5} />,
+      );
+      const input = screen.getByLabelText('Go to page') as HTMLInputElement;
+      fireEvent.change(input, { target: { value: '9999' } });
+      expect(input).toHaveValue(9999);
+      fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+      expect(input).toHaveValue(6);
     });
   });
 
