@@ -225,7 +225,7 @@ const RdsCompDateRangePicker = ({
             />
             {open && !disabled && (
               <Popper open anchorEl={anchorEl} placement={placement} className="rds-datepicker__popper" modifiers={POPPER_MODIFIERS}>
-                <ClickAwayListener onClickAway={(event) => !anchorEl?.contains(event.target as Node) && dismiss(false)}>
+                <ClickAwayListener mouseEvent="onMouseDown" onClickAway={(event) => !anchorEl?.contains(event.target as Node) && dismiss(false)}>
                   <Paper
                     elevation={0}
                     role="dialog"
