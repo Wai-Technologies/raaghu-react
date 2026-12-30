@@ -16,3 +16,5 @@ export { default as RdsCompAiStreamingText } from '../rds-comp-ai-streaming-text
 export type { RdsCompAiStreamingTextProps } from '../rds-comp-ai-streaming-text/rds-comp-ai-streaming-text';
 export { default as RdsCompAiTypingIndicator } from '../rds-comp-ai-typing-indicator/rds-comp-ai-typing-indicator';
 export type { RdsCompAiTypingIndicatorProps } from '../rds-comp-ai-typing-indicator/rds-comp-ai-typing-indicator';
+export { default as RdsCompAiReasoning } from '../rds-comp-ai-reasoning/rds-comp-ai-reasoning';
+export type { RdsAiReasoningStep, RdsCompAiReasoningProps } from '../rds-comp-ai-reasoning/rds-comp-ai-reasoning';

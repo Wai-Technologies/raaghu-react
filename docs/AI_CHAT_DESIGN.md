@@ -30,6 +30,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiMessageActions` | Copy, like, dislike, regenerate, more |
 | `RdsCompAiStreamingText` | Streaming text |
 | `RdsCompAiTypingIndicator` | Typing indicator |
+| `RdsCompAiReasoning` | Reasoning, thinking steps |
 | `RdsCompAiReasoning` | Reasoning |
 | `RdsCompAiToolCall` | Tool call, tool fallback, tool failure |
 | `RdsCompAiToolGroup` | Tool group |
@@ -141,6 +142,26 @@ export interface RdsCompAiTypingIndicatorProps {
 
 - Three dots bouncing in turn, with `role="status"` and a changeable label.
 - Reduced motion keeps the dots still.
+
+### Reasoning
+
+```ts
+export interface RdsCompAiReasoningProps {
+  children?: ReactNode;
+  label?: string;
+  variant?: 'outline' | 'ghost' | 'muted';
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  streaming?: boolean;
+  duration?: number;
+  steps?: { title: string; content?: ReactNode }[];
+  activeStep?: number;
+}
+```
+
+- While `streaming`, the section opens, the label shimmers and the text follows the newest line.
+- A choice made by the user is kept after streaming ends.
 
 ### Reasoning and tools
 
