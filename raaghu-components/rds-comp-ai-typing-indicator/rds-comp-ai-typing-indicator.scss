@@ -1,0 +1,65 @@
+.rds-comp-ai-typing-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rds-spacing-xs);
+  padding-block: var(--rds-spacing-sm);
+
+  &--small {
+    --rds-comp-ai-typing-indicator-dot: var(--rds-size-xs);
+  }
+
+  &--medium {
+    --rds-comp-ai-typing-indicator-dot: var(--rds-size-sm);
+  }
+
+  &--large {
+    --rds-comp-ai-typing-indicator-dot: var(--rds-size-12);
+  }
+
+  &--bubble {
+    padding: var(--rds-spacing-sm) var(--rds-spacing-md);
+    border: var(--rds-input-border-width-thin) solid var(--rds-color-outline-variant);
+    border-radius: var(--rds-border-radius-pill);
+    background: var(--rds-background-paper);
+  }
+
+  &__label {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__dot {
+    width: var(--rds-comp-ai-typing-indicator-dot);
+    height: var(--rds-comp-ai-typing-indicator-dot);
+    border-radius: var(--rds-border-radius-full);
+    background: var(--rds-color-on-surface-variant);
+    animation: rds-comp-ai-typing-indicator-bounce var(--rds-ai-stream-duration) var(--rds-motion-easing-in-out)
+      infinite;
+
+    &:nth-of-type(3) {
+      animation-delay: var(--rds-motion-duration-fast);
+    }
+
+    &:nth-of-type(4) {
+      animation-delay: var(--rds-motion-duration-moderate);
+    }
+  }
+}
+
+@keyframes rds-comp-ai-typing-indicator-bounce {
+  30% {
+    transform: translateY(-50%);
+  }
+
+  60% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rds-comp-ai-typing-indicator__dot {
+    animation: none;
+  }
+}
