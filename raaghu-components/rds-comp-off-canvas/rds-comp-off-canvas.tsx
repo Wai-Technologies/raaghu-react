@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { type ReactNode, type Ref, useId, useState } from "react";
+import { type ReactNode, type Ref, useEffect, useId, useRef, useState } from "react";
 import { Drawer, Box } from "@mui/material";
 import type { DrawerProps, SxProps, Theme } from "@mui/material";
 import Close from "@mui/icons-material/Close";
@@ -127,6 +127,29 @@ const RdsCompOffcanvas = ({
   const isControlled = open !== undefined;
   const [internalOpen, setInternalOpen] = useState(false);
   const drawerOpen = isControlled ? open : internalOpen;
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    if (drawerOpen) {
+      if (!wasOpenRef.current) {
+        const active = document.activeElement;
+        restoreFocusRef.current =
+          active instanceof HTMLElement && active !== document.body ? active : triggerRef.current;
+      }
+      wasOpenRef.current = true;
+      return;
+    }
+    if (!wasOpenRef.current) return;
+    wasOpenRef.current = false;
+    const target =
+      restoreFocusRef.current && document.contains(restoreFocusRef.current)
+        ? restoreFocusRef.current
+        : triggerRef.current;
+    const timer = window.setTimeout(() => target?.focus(), 0);
+    return () => window.clearTimeout(timer);
+  }, [drawerOpen]);
   const resolvedTitle = title ?? canvasTitle;
   const resolvedId = id ?? offId;
   const resolvedWidth = width ?? offcanvaswidth;
@@ -184,7 +207,7 @@ const RdsCompOffcanvas = ({
       <div className="offcanvas-text">
         {!isControlled && (
           <div className="offcanvas_btn">
-            <RdsButton variant="filled" size="medium" onClick={handleOpen}>Open Off Canvas</RdsButton>
+            <RdsButton ref={triggerRef} variant="filled" size="medium" onClick={handleOpen}>Open Off Canvas</RdsButton>
           </div>
         )}
         <Drawer

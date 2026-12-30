@@ -939,16 +939,38 @@ describe('RdsCompProductTour', () => {
       expect(onSkip).toHaveBeenCalledTimes(4);
     });
 
-    it('makes Skip keyboard operable only with onSkip', async () => {
+    it('makes Skip keyboard operable and closes the tour', async () => {
       const user = userEvent.setup();
       const onSkip = jest.fn();
-      const { rerender } = render(<RdsCompProductTour variant="Image" stepsIndicator="1/3" />);
-      expect(screen.getByText('Skip')).not.toHaveAttribute('role');
-      rerender(<RdsCompProductTour variant="Image" stepsIndicator="1/3" onSkip={onSkip} />);
+      const onClose = jest.fn();
+      render(<RdsCompProductTour variant="Image" stepsIndicator="1/3" onSkip={onSkip} onClose={onClose} />);
       screen.getByRole('button', { name: 'Skip' }).focus();
       await user.keyboard('{Enter}');
-      await user.keyboard(' ');
-      expect(onSkip).toHaveBeenCalledTimes(2);
+      expect(onSkip).toHaveBeenCalledTimes(1);
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('disables Previous on the first step and finishes on the last step', async () => {
+      const user = userEvent.setup();
+      const onBack = jest.fn();
+      const onClose = jest.fn();
+      render(
+        <RdsCompProductTour variant="Image" stepsIndicator="1/3" slides={mockSlides} onBack={onBack} onClose={onClose} />
+      );
+      expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
+      await user.click(screen.getByRole('button', { name: 'Previous' }));
+      expect(onBack).not.toHaveBeenCalled();
+      expect(screen.getByText('1/3')).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'Next' }));
+      expect(screen.getByText('2/3')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Next' }));
+      expect(screen.getByText('3/3')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Finish' })).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Finish' }));
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
     it('syncs index when stepsIndicator changes', () => {

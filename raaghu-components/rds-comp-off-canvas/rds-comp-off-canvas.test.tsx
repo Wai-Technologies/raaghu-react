@@ -408,6 +408,40 @@ describe('RdsCompOffcanvas', () => {
       expect(lastDrawer().disableEscapeKeyDown).toBe(false);
     });
 
+    it('closes on drawer escape and backdrop click when the backdrop is not static', async () => {
+      const onClose = jest.fn();
+      await openCanvas({ onClose });
+      expect(lastDrawer().disableEscapeKeyDown).toBe(false);
+      lastDrawer().onClose({}, 'escapeKeyDown');
+      await waitFor(() => expect(screen.queryByTestId('drawer')).not.toBeInTheDocument());
+      expect(onClose).toHaveBeenCalledWith({}, 'escapeKeyDown');
+
+      fireEvent.click(openButton());
+      await waitFor(() => expect(screen.getByTestId('drawer')).toBeInTheDocument());
+      lastDrawer().onClose({}, 'backdropClick');
+      await waitFor(() => expect(screen.queryByTestId('drawer')).not.toBeInTheDocument());
+      expect(onClose).toHaveBeenCalledWith({}, 'backdropClick');
+    });
+
+    it('keeps the panel open on backdrop click when backDrop is static', async () => {
+      const onClose = jest.fn();
+      await openCanvas({ backDrop: RdsOffcanvasBackDrop.Static, onClose });
+      expect(lastDrawer().disableEscapeKeyDown).toBe(true);
+      lastDrawer().onClose({}, 'backdropClick');
+      expect(screen.getByTestId('drawer')).toBeInTheDocument();
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it('returns focus to the opener after the panel closes', async () => {
+      setup();
+      openButton().focus();
+      fireEvent.click(openButton());
+      await waitFor(() => expect(screen.getByTestId('drawer')).toBeInTheDocument());
+      fireEvent.click(screen.getByTestId('rds-icon-button'));
+      await waitFor(() => expect(screen.queryByTestId('drawer')).not.toBeInTheDocument());
+      await waitFor(() => expect(openButton()).toHaveFocus());
+    });
+
     it('G6-046 actions replace footer; onSave and onRestoreDefault are called', () => {
       const onSave = jest.fn();
       const onRestoreDefault = jest.fn();

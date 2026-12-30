@@ -128,17 +128,32 @@ export const arrowSvg = (isNext: boolean) => (
     </svg>
 );
 
-export const getSkipProps = (onSkip?: () => void) => onSkip ? {
+export const getSkipProps = (onSkip?: () => void) => ({
     role: 'button' as const,
     tabIndex: 0,
     onClick: onSkip,
     onKeyDown: (e: KeyboardEvent) => {
         if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            onSkip();
+            onSkip?.();
         }
     }
-} : {};
+});
+
+const renderPrevButton = (className: string, goPrev: () => void, disablePrev?: boolean) => (
+    <button type="button" onClick={goPrev} disabled={disablePrev} aria-label="Previous" className={className}>{arrowSvg(false)}</button>
+);
+
+const renderNextButton = (className: string, goNext: () => void, isLast?: boolean) => (
+    <button
+        type="button"
+        onClick={goNext}
+        aria-label={isLast ? 'Finish' : 'Next'}
+        className={clsx(className, isLast && 'rds-comp-product-tour__finish')}
+    >
+        {isLast ? 'Finish' : arrowSvg(true)}
+    </button>
+);
 
 export const deleteIcon = (
     <svg fill="none" height="20" viewBox="0 0 14 14" width="20" xmlns="http://www.w3.org/2000/svg">
@@ -202,15 +217,15 @@ export const renderCloseButton = (showDismiss: boolean, handleClose: () => void)
     </IconButton>
 );
 
-export const renderNavRow = (currentIndicator: string, showTertiaryButton: boolean, showSecondaryButton: boolean, showPrimaryButton: boolean, goPrev: () => void, goNext: () => void, stepClass: string, skipClass: string, arrowClass: string, onSkip?: () => void) => (
+export const renderNavRow = (currentIndicator: string, showTertiaryButton: boolean, showSecondaryButton: boolean, showPrimaryButton: boolean, goPrev: () => void, goNext: () => void, stepClass: string, skipClass: string, arrowClass: string, onSkip?: () => void, disablePrev?: boolean, isLast?: boolean) => (
     <Box className="rds-comp-product-tour__navigation-row">
         <Typography variant="inherit" component="span" className={stepClass}>{currentIndicator}</Typography>
         <Box className="rds-comp-product-tour__nav-actions">
             {showTertiaryButton && <Typography variant="inherit" component="span" className={skipClass} {...getSkipProps(onSkip)}>Skip</Typography>}
             <Box className={arrowClass}>
                 <Box className={clsx("rds-comp-product-tour__arrows", "rds-comp-product-tour__arrows--default")}>
-                    {showSecondaryButton && <button type="button" onClick={goPrev} aria-label="Previous" className="rds-comp-product-tour__arrow rds-comp-product-tour__arrow--prev">{arrowSvg(false)}</button>}
-                    {showPrimaryButton && <button type="button" onClick={goNext} aria-label="Next" className="rds-comp-product-tour__arrow rds-comp-product-tour__arrow--next">{arrowSvg(true)}</button>}
+                    {showSecondaryButton && renderPrevButton("rds-comp-product-tour__arrow rds-comp-product-tour__arrow--prev", goPrev, disablePrev)}
+                    {showPrimaryButton && renderNextButton("rds-comp-product-tour__arrow rds-comp-product-tour__arrow--next", goNext, isLast)}
                 </Box>
             </Box>
         </Box>
@@ -299,40 +314,40 @@ export const renderFormInputs = () => (
     </>
 );
 
-export const renderCarouselNavigation = (currentIndicator: string, showTertiaryButton: boolean, showSecondaryButton: boolean, showPrimaryButton: boolean, goPrev: () => void, goNext: () => void, onSkip?: () => void) => (
+export const renderCarouselNavigation = (currentIndicator: string, showTertiaryButton: boolean, showSecondaryButton: boolean, showPrimaryButton: boolean, goPrev: () => void, goNext: () => void, onSkip?: () => void, disablePrev?: boolean, isLast?: boolean) => (
     <Box className="rds-comp-product-tour__carousel-nav-row">
         <Typography variant="inherit" component="span" className="rds-comp-product-tour__carousel-stepcount">{currentIndicator}</Typography>
         <Box className="rds-comp-product-tour__carousel-nav-group">
             {showTertiaryButton && <button type="button" className="rds-comp-product-tour__carousel-skip" onClick={onSkip}>Skip</button>}
             <Box className="rds-comp-product-tour__carousel-arrows">
-                {showSecondaryButton && <button type="button" onClick={goPrev} aria-label="Previous" className="rds-comp-product-tour__carousel-arrow-prev">{arrowSvg(false)}</button>}
-                {showPrimaryButton && <button type="button" onClick={goNext} aria-label="Next" className="rds-comp-product-tour__carousel-arrow-next">{arrowSvg(true)}</button>}
+                {showSecondaryButton && renderPrevButton("rds-comp-product-tour__carousel-arrow-prev", goPrev, disablePrev)}
+                {showPrimaryButton && renderNextButton("rds-comp-product-tour__carousel-arrow-next", goNext, isLast)}
             </Box>
         </Box>
     </Box>
 );
 
-export const renderGifNavigation = (currentIndicator: string, showTertiaryButton: boolean, showSecondaryButton: boolean, showPrimaryButton: boolean, goPrev: () => void, goNext: () => void, onSkip?: () => void) => (
+export const renderGifNavigation = (currentIndicator: string, showTertiaryButton: boolean, showSecondaryButton: boolean, showPrimaryButton: boolean, goPrev: () => void, goNext: () => void, onSkip?: () => void, disablePrev?: boolean, isLast?: boolean) => (
     <Box className="rds-comp-product-tour__animation-navigation">
         <Typography variant="inherit" component="span" className="rds-comp-product-tour__animation-stepcount">{currentIndicator}</Typography>
         <Box className="rds-comp-product-tour__animation-controls">
             {showTertiaryButton && <Typography variant="inherit" component="span" className="rds-comp-product-tour__animation-skip" {...getSkipProps(onSkip)}>Skip</Typography>}
             <Box className="rds-comp-product-tour__animation-nav-buttons">
-                {showSecondaryButton && <button type="button" onClick={goPrev} aria-label="Previous" className="rds-comp-product-tour__animation-nav-prev">{arrowSvg(false)}</button>}
-                {showPrimaryButton && <button type="button" onClick={goNext} aria-label="Next" className="rds-comp-product-tour__animation-nav-next">{arrowSvg(true)}</button>}
+                {showSecondaryButton && renderPrevButton("rds-comp-product-tour__animation-nav-prev", goPrev, disablePrev)}
+                {showPrimaryButton && renderNextButton("rds-comp-product-tour__animation-nav-next", goNext, isLast)}
             </Box>
         </Box>
     </Box>
 );
 
-export const renderFormNavigation = (currentIndicator: string, showTertiaryButton: boolean, showSecondaryButton: boolean, showPrimaryButton: boolean, goPrev: () => void, goNext: () => void, onSkip?: () => void) => (
+export const renderFormNavigation = (currentIndicator: string, showTertiaryButton: boolean, showSecondaryButton: boolean, showPrimaryButton: boolean, goPrev: () => void, goNext: () => void, onSkip?: () => void, disablePrev?: boolean, isLast?: boolean) => (
     <Box className="rds-comp-product-tour__form-navigation">
         <Typography variant="inherit" component="span" className="rds-comp-product-tour__form-stepcount">{currentIndicator}</Typography>
         <Box className="rds-comp-product-tour__form-navigation-actions">
             {showTertiaryButton && <Typography variant="inherit" component="span" className="rds-comp-product-tour__form-skip" {...getSkipProps(onSkip)}>Skip</Typography>}
             <Box className="rds-comp-product-tour__form-arrows">
-                {showSecondaryButton && <button type="button" onClick={goPrev} aria-label="Previous" className="rds-comp-product-tour__form-arrow-prev">{arrowSvg(false)}</button>}
-                {showPrimaryButton && <button type="button" onClick={goNext} aria-label="Next" className="rds-comp-product-tour__form-arrow-next">{arrowSvg(true)}</button>}
+                {showSecondaryButton && renderPrevButton("rds-comp-product-tour__form-arrow-prev", goPrev, disablePrev)}
+                {showPrimaryButton && renderNextButton("rds-comp-product-tour__form-arrow-next", goNext, isLast)}
             </Box>
         </Box>
     </Box>

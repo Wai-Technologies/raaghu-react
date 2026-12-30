@@ -1,4 +1,6 @@
+import { useState, type ComponentProps } from "react";
 import RdsCompProductTour from "./rds-comp-product-tour";
+import RdsButton from "../../raaghu-elements/rds-button/rds-button";
 import { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn } from 'storybook/test';
 import { ArgTypes, Description, Primary, Stories, Subtitle, Title } from '@storybook/addon-docs/blocks';
@@ -86,6 +88,30 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj<typeof RdsCompProductTour>;
 
+const ProductTourStory = (args: ComponentProps<typeof RdsCompProductTour>) => {
+    const [open, setOpen] = useState(true);
+
+    return (
+        <>
+            {!open && (
+                <RdsButton variant="filled" size="medium" onClick={() => setOpen(true)}>
+                    Start tour
+                </RdsButton>
+            )}
+            {open && (
+                <RdsCompProductTour
+                    {...args}
+                    open
+                    onClose={() => {
+                        args.onClose?.();
+                        setOpen(false);
+                    }}
+                />
+            )}
+        </>
+    );
+};
+
 export const Default: Story = {
     // Controls panel only: meta-level filters or `if` would also drop rows from the docs table.
     parameters: {
@@ -93,6 +119,7 @@ export const Default: Story = {
             exclude: ['className', 'sx', 'controls', 'open', 'defaultOpen', 'onNext', 'onBack', 'onSkip', 'onClose'],
         },
     },
+    render: (args) => <ProductTourStory {...args} />,
     argTypes: {
         badge: { if: { arg: 'variant', eq: 'Form' } },
         imageSrc: { if: { arg: 'variant', eq: 'GIF' } },

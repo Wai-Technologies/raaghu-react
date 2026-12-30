@@ -61,7 +61,7 @@ export const Default: Story = {
     title: "NEW TENANT",
     scrolling: false,
     anchor: RdsOffcanvasPlacement.End,
-    backDrop: RdsOffcanvasBackDrop.Static,
+    backDrop: RdsOffcanvasBackDrop.True,
     width: 650,
     showPrimaryButton: true,
     showSecondaryButton: true,
