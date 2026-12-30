@@ -1,0 +1,107 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-reasoning {
+  min-width: 0;
+  border-radius: var(--rds-radius-md);
+
+  &--outline {
+    border: var(--rds-border-width-thin) solid var(--rds-color-outline-variant);
+  }
+
+  &--muted {
+    background: var(--rds-color-surface-hover);
+  }
+
+  & &__header {
+    display: flex;
+    justify-content: flex-start;
+    width: 100%;
+    gap: var(--rds-spacing-xs);
+    padding: var(--rds-spacing-sm);
+    border-radius: inherit;
+    color: var(--rds-color-on-surface-variant);
+    font-size: var(--rds-font-size-md);
+    text-align: start;
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
+  }
+
+  & &__label {
+    font-size: var(--rds-font-size-sm);
+    font-weight: var(--rds-font-weight-medium);
+
+    &--shimmer {
+      background: linear-gradient(
+        90deg,
+        var(--rds-color-on-surface-variant) 40%,
+        transparent 50%,
+        var(--rds-color-on-surface-variant) 60%
+      );
+      background-size: 200% 100%;
+      background-clip: text;
+      color: transparent;
+      animation: rds-comp-ai-reasoning-shimmer calc(var(--rds-ai-stream-duration) * 2) linear infinite;
+    }
+  }
+
+  &__arrow {
+    transition: transform var(--rds-motion-duration-quick);
+  }
+
+  &__header[aria-expanded='true'] &__arrow {
+    transform: rotate(180deg);
+  }
+
+  &__content {
+    max-height: var(--rds-ai-reasoning-max-height);
+    overflow-y: auto;
+    padding: 0 var(--rds-spacing-sm);
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: calc(-1 * var(--rds-focus-ring-offset));
+    }
+  }
+
+  & &__text {
+    @include ai.text;
+    padding-block-end: var(--rds-spacing-sm);
+    color: var(--rds-color-on-surface-variant);
+    white-space: pre-wrap;
+  }
+
+  & .rds-stepper {
+    margin: 0;
+    padding-block-end: var(--rds-spacing-sm);
+
+    .MuiStepContent-root {
+      @include ai.text;
+      color: var(--rds-color-on-surface-variant);
+    }
+  }
+}
+
+@keyframes rds-comp-ai-reasoning-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rds-comp-ai-reasoning .rds-comp-ai-reasoning__label--shimmer {
+    background: none;
+    color: inherit;
+    animation: none;
+  }
+
+  .rds-comp-ai-reasoning__arrow {
+    transition: none;
+  }
+}
