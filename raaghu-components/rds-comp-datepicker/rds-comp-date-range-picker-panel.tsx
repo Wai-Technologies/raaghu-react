@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import dayjs, { type Dayjs } from "dayjs";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { extendedBreakpointTokens } from "../../raaghu-react-themes/tokens/design-tokens";
 import RdsButton from "../../raaghu-elements/rds-button/rds-button";
 import { DATE_RANGE_FORMATS, DAY_KEY_STEPS } from "./rds-comp-date-range-picker.constants";
 import { MonthCalendar } from "./rds-comp-date-range-picker-calendar";
@@ -68,6 +70,7 @@ export interface RangePanelProps {
 
 export const RangePanel = ({ committed, presets, cfg, autoFocus, onCommit, onCancel, panelId }: RangePanelProps) => {
   const hasList = !cfg.single && presets.length > 0;
+  const oneMonth = useMediaQuery(`(max-width:${extendedBreakpointTokens["840"]})`, { noSsr: true }) && !cfg.timePicker;
   const committedMatch = presets.findIndex((p) => sameDays(committed.start, committed.end, p));
 
   const [draft, setDraft] = useState<DateRangeDraft>(committed);
@@ -209,7 +212,7 @@ export const RangePanel = ({ committed, presets, cfg, autoFocus, onCommit, onCan
             <MonthCalendar
               {...calendarProps("left")}
               showPrev
-              showNext={cfg.single || !cfg.linked}
+              showNext={cfg.single || !cfg.linked || oneMonth}
               time={
                 cfg.timePicker
                   ? {
@@ -220,7 +223,7 @@ export const RangePanel = ({ committed, presets, cfg, autoFocus, onCommit, onCan
                   : undefined
               }
             />
-            {!cfg.single && (
+            {!cfg.single && !oneMonth && (
               <MonthCalendar
                 {...calendarProps("right")}
                 showPrev={!cfg.linked}

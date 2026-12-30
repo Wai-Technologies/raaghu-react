@@ -371,6 +371,18 @@ describe('RdsDatepicker', () => {
       expect(onChange).toHaveBeenCalledWith([start, end]);
     });
 
+    it('shows both dates in the field after a range preset', () => {
+      jest.useFakeTimers({ now: new Date(2026, 11, 29, 12) });
+      const selectedDate = jest.fn();
+      setup({ type: 'Custom', selectedDate });
+      fireEvent.click(openButton());
+      fireEvent.click(screen.getByRole('button', { name: 'Last 7 days' }));
+      expect(getInput().value).toBe('12/23/2026 - 12/29/2026');
+      fireEvent.change(getInput(), { target: { value: '12/25/2026' } });
+      fireEvent.blur(getInput());
+      expect(getInput().value).toBe('12/25/2026');
+    });
+
     it('Today and Yesterday presets set the selection and the menu header', () => {
       jest.useFakeTimers({ now: new Date(2025, 0, 10, 12) });
       const customDate = jest.fn();

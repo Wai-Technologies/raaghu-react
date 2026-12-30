@@ -33,8 +33,6 @@ const meta: Meta<typeof RdsFileUploader> = {
         'showHint',
         'required',
         'helperText',
-        'className',
-        'sx',
         'ref',
       ],
     },
@@ -51,12 +49,12 @@ const meta: Meta<typeof RdsFileUploader> = {
     className: {
       control: 'text',
       description: 'CSS class applied to the uploader root.',
-      table: { category: 'Root props' },
+      table: { disable: true },
     },
     sx: {
       control: 'object',
       description: 'MUI system styles applied to the uploader root.',
-      table: { category: 'Root props' },
+      table: { disable: true },
     },
     ref: {
       control: false,

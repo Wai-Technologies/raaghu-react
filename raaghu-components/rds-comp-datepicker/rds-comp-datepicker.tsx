@@ -178,7 +178,7 @@ const RdsDatepicker = ({
     }, [customDate, emitChange, updatePickerState, locale]);
 
     const handlerDateChange = useCallback((date: Date | null) => {
-        updatePickerState({ startDate: date });
+        updatePickerState({ startDate: date, endDate: null });
         if (typeof selectedDate === 'function') selectedDate(date);
         emitChange(date);
     }, [selectedDate, emitChange, updatePickerState]);
