@@ -363,6 +363,43 @@ describe('RdsEmojiGenerator', () => {
       expect(onEmojiSelect).toHaveBeenCalled();
     });
 
+    it('does not mark any emoji as selected before the user picks one', () => {
+      const { container } = setup();
+      const emojis = container.querySelectorAll('.rds-emoji-generator__grid-container .rds-emoji-generator__emoji');
+      for (const emoji of emojis) {
+        expect(emoji).toHaveAttribute('aria-selected', 'false');
+      }
+    });
+
+    it('marks the clicked emoji as aria-selected', () => {
+      const { container } = setup();
+      const emojis = container.querySelectorAll('.rds-emoji-generator__grid-container .rds-emoji-generator__emoji');
+      expect(emojis.length).toBeGreaterThan(1);
+      fireEvent.click(emojis[2]);
+      expect(emojis[2]).toHaveAttribute('aria-selected', 'true');
+      expect(emojis[0]).toHaveAttribute('aria-selected', 'false');
+    });
+
+    it('keeps the picked emoji selected after a search is cleared', () => {
+      const { container } = setup();
+      const emoji = () => container.querySelectorAll('.rds-emoji-generator__grid-container .rds-emoji-generator__emoji')[2];
+      fireEvent.click(emoji());
+      const search = container.querySelector('input') as HTMLInputElement;
+      fireEvent.change(search, { target: { value: 'zzzz' } });
+      fireEvent.change(search, { target: { value: '' } });
+      expect(emoji()).toHaveAttribute('aria-selected', 'true');
+    });
+
+    it('moves focus with arrow keys without changing the selected emoji', () => {
+      const { container } = setup();
+      const emojis = container.querySelectorAll('.rds-emoji-generator__grid-container .rds-emoji-generator__emoji');
+      fireEvent.click(emojis[0]);
+      expect(emojis[0]).toHaveAttribute('aria-selected', 'true');
+      fireEvent.keyDown(emojis[0], { key: 'ArrowRight' });
+      expect(emojis[0]).toHaveAttribute('aria-selected', 'true');
+      expect(emojis[1]).toHaveAttribute('aria-selected', 'false');
+    });
+
     it('should call onEmojiSelect when quick emoji is clicked', () => {
       const onEmojiSelect = jest.fn();
       const { container } = setup({ type: Quick, onEmojiSelect });

@@ -13,6 +13,7 @@
 }
 
 .rds-collapse__story-box {
+  padding: var(--rds-spacing-md);
   border-radius: var(--rds-border-radius-sm);
   background-color: var(--rds-background-surface);
   color: var(--rds-collapse-story-box-text);
@@ -40,6 +41,10 @@
 
 [data-theme=dark]
 { 
+  .rds-collapse__story-box:not([class*='rds-collapse__story-box--']) {
+    background-color: color-mix(in srgb, var(--rds-color-white) 92%, var(--rds-color-black));
+    * { color: color-mix(in srgb, var(--rds-color-black) 87%, transparent); }
+  }
   .rds-collapse__story-box--warning {
     * { color: color-mix(in srgb, var(--rds-color-black) 87%, transparent); }
   }

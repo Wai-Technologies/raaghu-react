@@ -104,6 +104,7 @@ const RdsPagination = ({
   showLast: legacyShowLast,
   showManualInput: legacyShowManualInput,
   'data-testid': dataTestId,
+  disabled,
   ...props
 }: RdsPaginationProps & { 'data-testid'?: string }) => {
   if (controls !== undefined) warnDeprecatedProp('RdsPagination', 'controls', '`showFirstLast`, `showFirst`, `showLast`, `showPageSize`, `showPageInput` and `showLegend`');
@@ -198,6 +199,7 @@ const RdsPagination = ({
         size={styleConfig.size}
         siblingCount={finalSiblingCount}
         boundaryCount={finalBoundaryCount}
+        disabled={disabled}
         {...props}
         renderItem={renderItem ?? ((item) => (
           <MuiPaginationItem
@@ -209,14 +211,14 @@ const RdsPagination = ({
       )}
       {styleConfig.showPrevNext && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <RdsButton variant="filled" size="small" disabled={currentPageNumber <= 1} onClick={(event) => handleChange(event, currentPageNumber - 1)} aria-label={paginationStyle === 'Style 10' || paginationStyle === 'Style 11' ? 'Previous page' : undefined}>
+          <RdsButton variant="filled" size="small" disabled={disabled || currentPageNumber <= 1} onClick={(event) => handleChange(event, currentPageNumber - 1)} aria-label={paginationStyle === 'Style 10' || paginationStyle === 'Style 11' ? 'Previous page' : undefined}>
             {paginationStyle === 'Style 10' || paginationStyle === 'Style 11' ? (
               <KeyboardArrowLeft />
             ) : (
               'Prev'
             )}
           </RdsButton>
-          <RdsButton variant="filled" size="small" disabled={currentPageNumber >= totalPagesCalc} onClick={(event) => handleChange(event, currentPageNumber + 1)} aria-label={paginationStyle === 'Style 10' ? 'Next page' : undefined}>
+          <RdsButton variant="filled" size="small" disabled={disabled || currentPageNumber >= totalPagesCalc} onClick={(event) => handleChange(event, currentPageNumber + 1)} aria-label={paginationStyle === 'Style 10' ? 'Next page' : undefined}>
             {paginationStyle === 'Style 10' ? (
               <KeyboardArrowRight />
             ) : (
@@ -226,10 +228,10 @@ const RdsPagination = ({
         </Box>
       )}
       {styleConfig.showNextOnly && (
-        <RdsButton variant="filled" size="small" disabled={currentPageNumber >= totalPagesCalc} onClick={(event) => handleChange(event, currentPageNumber + 1)}>Next</RdsButton>
+        <RdsButton variant="filled" size="small" disabled={disabled || currentPageNumber >= totalPagesCalc} onClick={(event) => handleChange(event, currentPageNumber + 1)}>Next</RdsButton>
       )}
       {shouldShowDropdown && (
-      <FormControl size="small" className={`pagination-dropdown ${styleConfig.styleClass || ''}`}>
+      <FormControl size="small" disabled={disabled} className={`pagination-dropdown ${styleConfig.styleClass || ''}`}>
         <InputLabel id={pageSizeLabelId}>Records per page</InputLabel>
         <Select labelId={pageSizeLabelId} value={pageSize} label="Records per page" onChange={handlePageSizeChange}
         >
@@ -249,7 +251,7 @@ const RdsPagination = ({
           <Typography variant="body2">
             Go to
           </Typography>
-          <TextField  size="small"  value={manualPageInput}  onChange={handleManualPageInput}  onKeyDown={handleManualPageSubmit}  placeholder="1"  slotProps={{ htmlInput: {    min: 1,    max: totalPagesCalc,    type: 'number',    'aria-label': 'Go to page'
+          <TextField  size="small"  disabled={disabled}  value={manualPageInput}  onChange={handleManualPageInput}  onKeyDown={handleManualPageSubmit}  placeholder="1"  slotProps={{ htmlInput: {    min: 1,    max: totalPagesCalc,    type: 'number',    'aria-label': 'Go to page'
             } }}
           />
           <Typography variant="body2">

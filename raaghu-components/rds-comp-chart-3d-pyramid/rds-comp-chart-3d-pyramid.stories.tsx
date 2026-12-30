@@ -181,6 +181,11 @@ export const LabelsInList: Story = {
     const items = canvasElement.querySelectorAll(".rds-comp-chart-3d-pyramid__legend-item");
     await expect(items.length).toBe(funnelData.labels.length);
     await expect(items[0]?.textContent).toBe("Website visits");
+    const swatches = canvasElement.querySelectorAll(".rds-comp-chart-3d-pyramid__swatch");
+    await expect(swatches.length).toBe(funnelData.labels.length);
+    for (const swatch of swatches) {
+      await expect(getComputedStyle(swatch).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+    }
   },
 };
 

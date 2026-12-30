@@ -39,6 +39,17 @@
       background-color: transparent;
     }
 
+    &:focus-within .MuiSvgIcon-root {
+      border-radius: var(--rds-border-radius-sm);
+      outline: var(--rds-focus-ring);
+      outline-offset: 0;
+    }
+
+    &:focus-within::before {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
+
     .MuiTouchRipple-root {
       display: none;
     }

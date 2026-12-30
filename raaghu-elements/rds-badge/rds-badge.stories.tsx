@@ -43,12 +43,10 @@ function bellIcon() {
 function renderBadge({ startIcon, endIcon, icon, children, ...args }: BadgeStoryArgs) {
   const resolvedIcon = resolveStoryIcon(icon);
 
-  // Overlay stories: icon picker can replace the child; start/end are unused here.
   if (children != null) {
     return <RdsBadge {...args} children={resolvedIcon ?? children} />;
   }
 
-  // With Text (standalone): start/end toggles + icon layout picker.
   return (
     <RdsBadge
       {...args}
@@ -102,6 +100,11 @@ const meta: Meta<BadgeStoryArgs> = {
       description: 'Disables the badge',
       defaultValue: false,
     },
+    selected: {
+      control: 'boolean',
+      description: 'Marks the badge as selected with a focus ring. Ignored while disabled.',
+      defaultValue: false,
+    },
     color: {
       control: { type: 'select' },
       options: ['primary', 'secondary', 'tertiary', 'error', 'warning', 'light', 'success'],
@@ -132,6 +135,7 @@ const meta: Meta<BadgeStoryArgs> = {
     icon: 'None',
     startIcon: false,
     endIcon: false,
+    selected: false,
   },
 };
 
@@ -177,16 +181,21 @@ WithAvatar.parameters = {
 export const WithIcon: Story = {
   args: {
     badgeContent: 10,
-    children: (
-      <IconButton>
+    icon: 'None',
+  },
+  render: ({ badgeContent, icon, children, startIcon, endIcon, ...args }) => (
+    <RdsBadge {...args} badgeContent={badgeContent}>
+      <IconButton aria-label={`Notifications, ${badgeContent ?? 0} new`}>
         <Notifications />
       </IconButton>
-    ),
-    icon: 'None',
+    </RdsBadge>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Notifications, 10 new' })).toBeTruthy();
   },
 };
 WithIcon.parameters = {
-  controls: { exclude: ['shape', 'layout', 'children', ...hideStartEnd] },
+  controls: { exclude: ['shape', 'layout', 'children', 'icon', ...hideStartEnd] },
 };
 
 export const WithText: Story = {

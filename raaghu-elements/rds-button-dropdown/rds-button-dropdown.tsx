@@ -25,7 +25,6 @@ export interface RdsButtonDropdownOption {
 
 export type RdsButtonDropdownCloseReason = 'backdropClick' | 'escapeKeyDown' | 'toggleInput' | 'selectOption';
 
-/** Shape treatment aligned with `RdsButton.variant`. */
 export type RdsButtonDropdownVariant = 'filled' | 'outlined' | 'transparent';
 /** @deprecated Use `variant` (`filled` | `outlined` | `transparent`) with `color`. */
 export type RdsButtonDropdownLegacyVariant = 'primary' | 'secondary' | 'outline' | 'transparent';
@@ -77,25 +76,15 @@ function resolveTriggerAppearance(
 }
 
 export interface RdsButtonDropdownProps extends Omit<HTMLAttributes<HTMLButtonElement>, 'children' | 'onClick' | 'onChange' | 'defaultValue' | 'value' | 'color'> {
-  /** Trigger label. Defaults to `'Button'`. */
   children?: ReactNode;
-  /** Options listed in the dropdown menu. */
   options: RdsButtonDropdownOption[];
-  /** Multi-select (checkbox) mode. Defaults to `false`. */
   multiple?: boolean;
-  /** Selected option ids (controlled). */
   value?: Array<string | number>;
-  /** Initially selected option ids (uncontrolled). Defaults to the options with `checked: true`. */
   defaultValue?: Array<string | number>;
-  /** Opens the menu (controlled). When not set, the trigger toggles it. */
   open?: boolean;
-  /** Disables the trigger button. */
   disabled?: boolean;
-  /** Applies the selected treatment to the trigger button. */
   selected?: boolean;
-  /** Called when the trigger asks to open the menu. */
   onOpen?: (event: MouseEvent<HTMLElement>) => void;
-  /** Called when the menu asks to close (trigger click, backdrop click, Escape, or a single-select choice). */
   onClose?: (event: object, reason: RdsButtonDropdownCloseReason) => void;
   /** @deprecated Use `searchable`, `showAvatar` and `optionVariant` instead. */
   ui?: {
@@ -105,57 +94,34 @@ export interface RdsButtonDropdownProps extends Omit<HTMLAttributes<HTMLButtonEl
     leftIcon?: 'visible' | 'hidden';
     rightIcon?: 'visible' | 'hidden';
   };
-  /** Shows the search field in the menu. Preferred over `ui.search`. */
   searchable?: boolean;
-  /** Shows an avatar next to each option. Preferred over `ui.avatar`. */
   showAvatar?: boolean;
-  /** Single-select options as `'radio'` or plain `'button'`s. Preferred over `ui.selection`. */
   optionVariant?: 'radio' | 'button';
   
-  /** Called with the selected option id(s) and the event when the selection changes. */
   onChange?: (selected: string[] | string, event: object) => void;
-  /** Size of the trigger button. @default 'medium' */
   size?: 'small' | 'medium' | 'large';
-  /** Content layout of the trigger button. @default 'icon+text' */
   layout?: 'icon+text' | 'text-only' | 'icon-only';
-  /**
-   * Shape treatment aligned with `RdsButton` (`filled` | `outlined` | `transparent`).
-   * Legacy values `primary` | `secondary` | `outline` are deprecated — use `variant` + `color`.
-   */
   variant?: RdsButtonDropdownVariant | RdsButtonDropdownLegacyVariant;
-  /** Semantic color aligned with `RdsButton.color`. */
   color?: RdsButtonDropdownColor;
   /** @deprecated Use `variant` (`filled` | `outlined` | `transparent`) with `color`. */
   styleType?: RdsButtonDropdownLegacyVariant;
-  /** Shape of the trigger button. @default 'rectangle' */
   shape?: 'rectangle' | 'pill';
-  /** Icon after the label. */
   endIcon?: ReactNode;
-  /** Icon before the label. */
   startIcon?: ReactNode;
-  /** Shows the search field in the menu. `ui.search` takes precedence. Defaults to `false`. */
   showSearch?: boolean;
-  /** Shows an avatar next to each option. `ui.avatar` takes precedence. Defaults to `true`. */
   showUserAvatar?: boolean;
-  /** Single-select options as radios (`true`) or plain buttons (`false`). `ui.selection` takes precedence. Defaults to `true`. */
   showRadio?: boolean;
-  /** Shows the start icon. `ui.leftIcon` takes precedence. Defaults to true when `startIcon`/`leftIcon` is set. */
   showLeftIcon?: boolean;
   /** @deprecated Use `showLeftIcon`. */
   isShowLeftIcon?: boolean;
-  /** Shows the end icon. `ui.rightIcon` takes precedence. Defaults to `true`. */
   showRightIcon?: boolean;
   /** @deprecated Use `showRightIcon`. */
   isShowRightIcon?: boolean;
-  /** Class name added to the trigger button. */
   className?: string;
-  /** Styles applied to the trigger button. */
+  menuClassName?: string;
   sx?: SxProps<Theme>;
-  /** Ref to the trigger button. */
   ref?: Ref<HTMLButtonElement>;
-  /** Called when the trigger button is clicked. */
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
-  /** Id of the trigger button. */
   id?: string;
   /** @deprecated Use `children` instead. */
   buttonText?: string;
@@ -207,6 +173,7 @@ const RdsButtonDropdown = ({
   isShowLeftIcon: isShowLeftIconProp,
   isShowRightIcon: isShowRightIconProp,
   className,
+  menuClassName,
   sx,
   ref,
   id,
@@ -406,7 +373,7 @@ const RdsButtonDropdown = ({
         items={[]}
         autoFocus={false}
         slotProps={{
-          paper: { style: { minWidth: 'var(--rds-button-dropdown-panel-min-width)' }, className: 'rds-button-dropdown__menu', elevation: 0 },
+          paper: { style: { minWidth: 'var(--rds-button-dropdown-panel-min-width)' }, className: clsx('rds-button-dropdown__menu', menuClassName), elevation: 0 },
           transition: { onEntering: () => focusInitialOption(listRef.current) },
         }}
       >
