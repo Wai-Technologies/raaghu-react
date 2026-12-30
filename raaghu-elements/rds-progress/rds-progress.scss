@@ -292,3 +292,20 @@
     opacity: 0.8;
   }
 }
+
+@media (forced-colors: active) {
+  .rds-progress .MuiLinearProgress-root,
+  .rds-progress__dash,
+  .rds-progress__block {
+    border: var(--rds-border-width-thin) solid transparent;
+  }
+
+  .rds-progress .MuiLinearProgress-bar {
+    border-block-start: var(--rds-spacing-xs) solid transparent;
+  }
+
+  .rds-progress__dash--filled,
+  .rds-progress__block--filled {
+    border-width: var(--rds-border-width-thick);
+  }
+}

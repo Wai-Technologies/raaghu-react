@@ -72,7 +72,9 @@ export const Default: Story = {
       "Jan", "Feb", "Mar", "Apr", "May", "Jun",
       "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
     ],
-    colors: ["#F0F6FF", "#D9E8FF", "#A3C8FF", "#6FA7FF", "#4589FF"],
+    colors: [8, 25, 45, 70, 100].map(
+      (level) => `color-mix(in srgb, var(--rds-primary-main) ${level}%, var(--rds-background-paper))`,
+    ),
     dateFormat: "YYYY-MM-DD",
     data: generateValues(),
     endDate: "2023-12-31",

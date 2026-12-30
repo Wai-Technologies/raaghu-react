@@ -302,3 +302,9 @@
     color: var(--rds-neutral-0);
   }
 }
+
+@media (forced-colors: active) {
+  .rds-button.MuiButton-contained {
+    border: var(--rds-border-width-thin) solid transparent;
+  }
+}

@@ -150,7 +150,6 @@ export const Default: Story = {
                         showLabelBackdrop: true,
                         color: "#666",
                         padding: 3,
-                        backdropColor: "rgba(255, 255, 255, 0.75)",
                         backdropPadding: 2,
                     },
                     pointLabels: {
