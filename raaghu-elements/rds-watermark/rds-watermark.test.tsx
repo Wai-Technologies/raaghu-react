@@ -254,14 +254,25 @@ describe("RdsWatermark", () => {
   });
 
   it("should render multiple lines when content contains newline characters", async () => {
-    const { container } = renderWithTheme(
-      <RdsWatermark content={"Line one\nLine two"}>Content</RdsWatermark>,
-    );
-    await waitFor(() => {
-      expect(
-        container.querySelector("[data-rds-watermark]"),
-      ).toBeInTheDocument();
-    });
+    const fillText = jest.fn();
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    const createContext = getContext as unknown as () => object;
+    HTMLCanvasElement.prototype.getContext = jest.fn(() => ({
+      ...createContext(),
+      fillText,
+    })) as unknown as typeof getContext;
+
+    try {
+      renderWithTheme(
+        <RdsWatermark content={"Line one\nLine two"}>Content</RdsWatermark>,
+      );
+      await waitFor(() => {
+        const drawn = fillText.mock.calls.map(([text]) => text);
+        expect(drawn).toEqual(expect.arrayContaining(["Line one", "Line two"]));
+      });
+    } finally {
+      HTMLCanvasElement.prototype.getContext = getContext;
+    }
   });
 
   it("should forward a ref to the root element", () => {

@@ -2,7 +2,6 @@ import clsx from 'clsx';
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useId,
   useMemo,
   useRef,
@@ -129,22 +128,13 @@ export default function RdsCompEventCalendar({
   const bodyRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
 
-  const applyAutoCompact = useCallback(
-    (width: number) => {
-      if (compactProp !== undefined || width <= 0) return;
-      setAutoCompact(width < COMPACT_WIDTH);
-    },
-    [compactProp],
-  );
-
   const setRoot = useCallback(
     (node: HTMLDivElement | null) => {
       rootRef.current = node;
-      if (node) applyAutoCompact(node.getBoundingClientRect().width);
       if (typeof ref === 'function') ref(node);
       else if (ref) ref.current = node;
     },
-    [ref, applyAutoCompact],
+    [ref],
   );
 
   const compact = compactProp ?? autoCompact;
@@ -171,13 +161,13 @@ export default function RdsCompEventCalendar({
     return () => clearInterval(timer);
   }, []);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const el = rootRef.current;
-    if (!el || typeof ResizeObserver === 'undefined' || compactProp !== undefined) return undefined;
-    const observer = new ResizeObserver(([entry]) => applyAutoCompact(entry.contentRect.width));
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(([entry]) => setAutoCompact(entry.contentRect.width < COMPACT_WIDTH));
     observer.observe(el);
     return () => observer.disconnect();
-  }, [compactProp, applyAutoCompact]);
+  }, []);
 
   useEffect(() => {
     const body = bodyRef.current;
@@ -396,9 +386,7 @@ export default function RdsCompEventCalendar({
                 } else goTo(day, dayView);
               }}
             >
-              {!compact && day.getDate() === 1 && day.getMonth() === date.getMonth()
-                ? monthDayFmt.format(day)
-                : day.getDate()}
+              {!compact && day.getDate() === 1 && day.getMonth() === date.getMonth() ? monthDayFmt.format(day) : day.getDate()}
             </button>
           ))}
           {layout.bars.map((bar) => renderBar(bar, 1, 1, monthResolver))}

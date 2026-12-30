@@ -99,7 +99,7 @@ describe('RdsCompEventCalendar', () => {
 
   it('shows only the day number for the first of the month in compact mode', () => {
     render(<RdsCompEventCalendar locale="en-US" defaultDate={new Date(2026, 11, 15)} compact />);
-    expect(screen.getByRole('button', { name: 'Tuesday, December 1, 2026' })).toHaveTextContent('1');
+    expect(screen.getByRole('button', { name: 'Tuesday, December 1, 2026' }).textContent).toBe('1');
     expect(screen.getByRole('button', { name: 'Friday, January 1, 2027' }).textContent).toBe('1');
   });
 
@@ -129,7 +129,7 @@ describe('RdsCompEventCalendar', () => {
     const { container } = render(<RdsCompEventCalendar locale="en-US" defaultDate={new Date(2026, 11, 15)} />);
     try {
       expect(container.querySelector('.rds-comp-event-calendar--compact')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Tuesday, December 1, 2026' })).toHaveTextContent('1');
+      expect(screen.getByRole('button', { name: 'Tuesday, December 1, 2026' }).textContent).toBe('1');
     } finally {
       globalThis.ResizeObserver = original;
     }
