@@ -9,9 +9,6 @@ const meta: Meta<typeof RdsCompToast> = {
     parameters: {
             status: { type: 'stable' },
         layout: "padded",
-        controls: {
-        exclude: ['delay', 'autohide', 'borderColor', 'anchorOrigin', 'action', 'onClose'],
-        },
         docs: {
             story: {
                 height: '100px'
@@ -34,18 +31,33 @@ const meta: Meta<typeof RdsCompToast> = {
 
     tags: ["autodocs", 'stable'],
     argTypes: {
-        className: { control: 'text', description: 'CSS class applied to the toast root.' },
-        sx: { control: 'object', description: 'MUI system styles applied to the toast root.' },
-        ref: { control: false, description: 'React ref to the toast root; assign it in code.' },
+        className: { control: false, table: { disable: true } },
+        sx: { control: false, table: { disable: true } },
+        ref: { control: false, table: { disable: true } },
+        id: { control: false, table: { disable: true } },
+        'aria-label': { control: false, table: { disable: true } },
+        style: { control: false, table: { disable: true } },
+        chrome: { control: false, table: { disable: true } },
         action: {
             control: false,
+            table: { disable: true },
             description: 'Action buttons (React node). Set in code for download, chat, or request layouts.',
         },
         anchorOrigin: {
             control: false,
+            table: { disable: true },
             description: 'Screen anchor (`vertical` + `horizontal`). Wins over `position` when both are set.',
         },
-        onClose: { control: false, description: 'Called when the toast closes (timeout or dismiss).' },
+        onClose: { control: false, table: { disable: true }, description: 'Called when the toast closes (timeout or dismiss).' },
+        delay: { control: false, table: { disable: true } },
+        autohide: { control: false, table: { disable: true } },
+        headerText: { control: false, table: { disable: true } },
+        subText: { control: false, table: { disable: true } },
+        severity: { control: false, table: { disable: true } },
+        leadingIcon: { control: false, table: { disable: true } },
+        progressWidth: { control: false, table: { disable: true } },
+        autoHideDuration: { control: false, table: { disable: true } },
+        open: { control: false, table: { disable: true } },
         color: {
             options: Object.values(ToastSeverity),
             control: {
@@ -144,6 +156,7 @@ export const Default: Story = {
         layout: ToastLayout.Text,
         position: ToastPosition.TopLeft,
         showDismiss: true,
+        pauseOnHover: true,
         progress: 40,
         filename: "Filename.txt",
         placeholder: "Placeholder Text",

@@ -119,7 +119,6 @@ export const Default: Story = {
     showTitle: true,
     required: false,
     placeholder: '00',
-    // Keep uncontrolled — do not set value/defaultValue so placeholder "00" shows (matches production).
     value: undefined,
     defaultValue: undefined,
   },
@@ -317,7 +316,7 @@ export const Interactive: Story = {
     const total = cart.reduce((sum, item) => sum + (item.quantity * item.price), 0);
 
     const getControlsClassName = () => {
-      if (args.variant === 'compact') {
+      if (args.variant === 'compact' && args.layout !== 'bottom') {
         if (args.size === 'large') return 'rds-counter__controls--large_interactive';
         if (args.size === 'medium') return 'rds-counter__controls--medium_interactive';
         return 'rds-counter__controls--small_interactive';

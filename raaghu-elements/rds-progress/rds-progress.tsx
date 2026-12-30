@@ -67,7 +67,7 @@ const RdsProgress = ({
   steps,
   mode,
   variant,
-  color = 'primary',
+  color: colorProp = 'primary',
   size = 50,
   thickness = 3.6,
   showLabel = false,
@@ -89,6 +89,8 @@ const RdsProgress = ({
   const style = shape ?? legacyShape ?? 'line';
   const props = { ...restProps, style: typeof styleProp === 'object' ? styleProp : undefined };
   if (variant !== undefined) warnDeprecatedProp('RdsProgress', 'variant', '`mode`');
+  if (colorProp === 'info') warnDeprecatedProp('RdsProgress', 'color="info"', '`color="primary"`');
+  const color = colorProp === 'info' ? 'primary' : colorProp;
   const resolvedMode = mode ?? variant ?? 'indeterminate';
   const isDot = stepIcon ? stepIcon === 'dot' : stepperType === 'circle';
   const hasSteps = steps !== undefined && ['circular', 'line', 'stepper', 'dash', 'block'].includes(style);
@@ -99,7 +101,7 @@ const RdsProgress = ({
 
   const getColorValue = () => ({
     primary: 'var(--rds-color-primary)', secondary: 'var(--rds-color-secondary)', error: 'var(--rds-color-error)',
-    info: 'var(--rds-color-info)', success: 'var(--rds-color-success)', warning: 'var(--rds-color-warning)',
+    success: 'var(--rds-color-success)', warning: 'var(--rds-color-warning)',
   })[color] || 'var(--rds-color-primary)';
 
   const getBaseClasses = (styleType: string) =>
