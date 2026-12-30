@@ -163,8 +163,8 @@ const RdsCarousel = ({
       aria-roledescription="carousel"
       aria-label="Carousel"
       {...rest}
-      onMouseEnter={(event) => { setHovered(true); rest.onMouseEnter?.(event); }}
-      onMouseLeave={(event) => { setHovered(false); setPlayState((prev) => (prev === 'playing' ? 'auto' : prev)); rest.onMouseLeave?.(event); }}
+      onMouseEnter={(event) => { setHovered(true); setPlayState((prev) => (prev === 'playing' ? 'auto' : prev)); rest.onMouseEnter?.(event); }}
+      onMouseLeave={(event) => { setHovered(false); rest.onMouseLeave?.(event); }}
       onFocus={(event) => { setFocused(true); rest.onFocus?.(event); }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {

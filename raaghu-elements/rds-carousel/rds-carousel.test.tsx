@@ -152,6 +152,22 @@ describe('RdsCarousel', () => {
       expect(slide(2)).toBeInTheDocument();
     });
 
+    it('keeps playing when the mouse leaves after Play', () => {
+      const { container } = setup({ autoPlay: true, autoPlayInterval: 1000 });
+      const root = container.firstChild as Element;
+      fireEvent.mouseEnter(root);
+      const toggle = screen.getByRole('button', { name: 'Pause slideshow' });
+      act(() => { toggle.focus(); });
+      fireEvent.click(toggle);
+      fireEvent.click(toggle);
+      fireEvent.mouseLeave(root);
+      act(() => { jest.advanceTimersByTime(1500); });
+      expect(slide(2)).toBeInTheDocument();
+      fireEvent.mouseEnter(root);
+      act(() => { jest.advanceTimersByTime(3000); });
+      expect(slide(2)).toBeInTheDocument();
+    });
+
     it('still pauses on hover', () => {
       const { container } = setup({ autoPlay: true, autoPlayInterval: 1000 });
       fireEvent.mouseEnter(container.firstChild as Element);
