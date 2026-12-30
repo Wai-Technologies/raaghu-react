@@ -716,4 +716,25 @@ describe('RdsCompESignature', () => {
       expect(onPenColorChange).toHaveBeenCalledWith(expect.objectContaining({ type: 'click' }), expect.any(String));
     });
   });
+
+  describe('empty signature on save', () => {
+    it('shows an alert when save is clicked without a signature', () => {
+      render(<RdsCompESignature mode="draw" />);
+      fireEvent.click(screen.getByRole('button', { name: 'save' }));
+      expect(screen.getByRole('alert')).toHaveTextContent('Please add your signature');
+    });
+
+    it('hides the alert when the user starts to sign', () => {
+      const { container } = render(<RdsCompESignature mode="draw" />);
+      fireEvent.click(screen.getByRole('button', { name: 'save' }));
+      fireEvent.mouseDown(container.querySelector('canvas') as Element, { clientX: 100, clientY: 100 });
+      expect(screen.queryByText('Please add your signature')).not.toBeInTheDocument();
+    });
+
+    it('does not show the alert when the signature is not required', () => {
+      render(<RdsCompESignature mode="draw" required={false} />);
+      fireEvent.click(screen.getByRole('button', { name: 'save' }));
+      expect(screen.queryByText('Please add your signature')).not.toBeInTheDocument();
+    });
+  });
 });

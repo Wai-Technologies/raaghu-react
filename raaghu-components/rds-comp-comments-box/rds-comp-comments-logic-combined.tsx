@@ -84,8 +84,8 @@ export interface RdsCommentBoxProps {
   onVote?: (direction: 'up' | 'down') => void;
 }
 
-const SendButton = ({ label = 'send', size, onClick }: { label?: string; size?: 'small'; onClick?: () => void }) => (
-  <IconButton aria-label={label} className="rds-comments-box__send-btn" size={size} disableRipple onClick={onClick}>
+const SendButton = ({ label = 'send', size, onClick, disabled }: { label?: string; size?: 'small'; onClick?: () => void; disabled?: boolean }) => (
+  <IconButton aria-label={label} className="rds-comments-box__send-btn" size={size} disableRipple onClick={onClick} disabled={disabled}>
     <span className="rds-comments-box__send-icon" aria-hidden="true">
       <svg width="11" height="11" viewBox="0 0 10.75 10.75" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M4.25097 6.57658L10.3048 0.445201M0.762599 5.41376C0.530035 5.33628 0.375 5.10371 0.375 4.8712C0.375 4.63863 0.530035 4.40597 0.762599 4.32849L10.375 0.375011L6.42154 9.9874C6.34399 10.22 6.11141 10.375 5.8789 10.375C5.64632 10.375 5.41375 10.22 5.33627 9.9874L4.17345 6.57658L0.762599 5.41376Z" stroke="currentColor" strokeWidth="0.75" strokeMiterlimit="10" strokeLinecap="round" strokeLinejoin="round" />
@@ -156,6 +156,7 @@ export const RdsCommentBoxLogic = (props: RdsCommentBoxProps) => {
     props.onChange?.(next);
   };
   const submitDraft = () => {
+    if (!draft.trim()) return;
     props.onSubmit?.(draft);
     if (!isComposerControlled) setUncontrolledDraft('');
   };
@@ -440,7 +441,7 @@ export const RdsCommentBoxLogic = (props: RdsCommentBoxProps) => {
               input: {
                 endAdornment: (
                   <InputAdornment position="end">
-                    <SendButton label="send comment" size="small" onClick={submitDraft} />
+                    <SendButton label="send comment" size="small" onClick={submitDraft} disabled={!draft.trim()} />
                   </InputAdornment>
                 ),
               },

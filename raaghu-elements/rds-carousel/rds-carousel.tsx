@@ -2,6 +2,8 @@ import { Children, useState, useEffect, useCallback, isValidElement, type ReactN
 import { Box, IconButton, Typography, useMediaQuery, type BoxProps } from '@mui/material';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
+import Pause from '@mui/icons-material/Pause';
+import PlayArrow from '@mui/icons-material/PlayArrow';
 import { warnDeprecatedProp } from '../shared/utils/deprecation';
 import { useRdsTokens } from '../shared/hooks/useRdsTokens';
 import clsx from 'clsx';
@@ -118,7 +120,8 @@ const RdsCarousel = ({
   const [focused, setFocused] = useState(false);
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const autoPlayEnabled = autoPlay && !prefersReducedMotion;
-  const paused = hovered || focused || prefersReducedMotion;
+  const [playState, setPlayState] = useState<'auto' | 'paused' | 'playing'>('auto');
+  const paused = prefersReducedMotion || playState === 'paused' || (playState === 'auto' && (hovered || focused));
 
   useEffect(() => {
     if (autoPlayEnabled && !paused && slideCount > 1) {
@@ -161,10 +164,13 @@ const RdsCarousel = ({
       aria-label="Carousel"
       {...rest}
       onMouseEnter={(event) => { setHovered(true); rest.onMouseEnter?.(event); }}
-      onMouseLeave={(event) => { setHovered(false); rest.onMouseLeave?.(event); }}
+      onMouseLeave={(event) => { setHovered(false); setPlayState((prev) => (prev === 'playing' ? 'auto' : prev)); rest.onMouseLeave?.(event); }}
       onFocus={(event) => { setFocused(true); rest.onFocus?.(event); }}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setFocused(false);
+          setPlayState((prev) => (prev === 'playing' ? 'auto' : prev));
+        }
         rest.onBlur?.(event);
       }}
       ref={ref}
@@ -326,6 +332,28 @@ const RdsCarousel = ({
             <ChevronRight />
           </IconButton>
         </>
+      )}
+
+      {autoPlayEnabled && slideCount > 1 && (
+        <IconButton
+          aria-label={playState === 'paused' ? 'Play slideshow' : 'Pause slideshow'}
+          onClick={() => setPlayState((prev) => (prev === 'paused' ? 'playing' : 'paused'))}
+          className="rds-carousel__play-toggle"
+          size="small"
+          sx={{
+            position: 'absolute',
+            top: tokens.space(1),
+            right: tokens.space(1),
+            backgroundColor: tokens.cssVar('carousel-navigation-bg'),
+            color: tokens.cssVar('neutral-0'),
+            zIndex: tokens.zIndex.layer2,
+            '&:hover': {
+              backgroundColor: 'color-mix(in srgb, var(--rds-color-black) 70%, transparent)',
+            },
+          }}
+        >
+          {playState === 'paused' ? <PlayArrow fontSize="small" /> : <Pause fontSize="small" />}
+        </IconButton>
       )}
 
       {indicatorsVisible && slideCount > 1 && (
