@@ -11,7 +11,7 @@ type DrawerCloseReason = Parameters<NonNullable<DrawerProps['onClose']>>[1];
 type DrawerButtonProps = Partial<ComponentProps<typeof RdsButton>>;
 type DrawerCloseButtonProps = Partial<IconButtonProps>;
 
-export interface RdsDrawerProps extends Omit<DrawerProps, 'component' | 'slotProps'> {
+export interface RdsDrawerProps extends Omit<DrawerProps, 'component' | 'slotProps' | 'title'> {
   children: ReactNode;
   /** Width for `left`/`right` anchors (defaults to 251). Applied as the height for `top`/`bottom` anchors. */
   width?: number | string;
