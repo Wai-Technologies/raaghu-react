@@ -21,7 +21,7 @@ import { ChartAccessibleAlternative, chartAccessibleDescribedBy } from "../chart
 import { CanvasStoreBridge, useCanvasResizeSync } from "../chart-3d-shared/chart-3d-canvas";
 import { easeOutCubic } from "../chart-3d-shared/chart-3d-easing";
 import { placeChart3DTooltip } from "../chart-3d-shared/chart-3d-tooltip-placement";
-import { chart3dColors, prefersReducedMotion, toCssSize } from "../chart-3d-shared/chart-3d-utils";
+import { chart3dColors, prefersReducedMotion, toCssSize, useSeriesTokens } from "../chart-3d-shared/chart-3d-utils";
 import { useChartThemeMode } from "../chart-shared/chart-utils";
 import { pyramid3dTokens } from "../../raaghu-react-themes/tokens/pyramid3d-tokens";
 import "./rds-comp-chart-3d-pyramid.scss";
@@ -633,10 +633,11 @@ const RdsComp3DPyramidChart = ({
   );
   const customColors = dataset?.backgroundColor;
   const valueCount = values?.length ?? 0;
+  const seriesTokens = useSeriesTokens();
   const colors = useMemo(
     () => chart3dColors(valueCount, customColors),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [valueCount, customColors, themeMode],
+    [valueCount, customColors, themeMode, seriesTokens],
   );
   const nameOf = (index: number) => labels?.[index] ?? `Slice ${index + 1}`;
   const labelTexts = slices.map((slice) => `${nameOf(slice.index)} (${formatValue(slice.value)})`);

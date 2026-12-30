@@ -255,8 +255,8 @@ export const LabelsOnChart: Story = {
   play: async ({ canvasElement }) => {
     const labels = canvasElement.querySelectorAll(".rds-comp-chart-3d-pie__slice-label");
     await expect(labels.length).toBe(colorData.labels.length);
-    await expect(labels[0]?.textContent).toBe("Red");
-    await expect(labels[5]?.textContent).toBe("Purple");
+    await expect(labels[0]?.textContent).toBe("Red\n23.0%");
+    await expect(labels[5]?.textContent).toContain("Purple");
   },
 };
 
@@ -268,6 +268,11 @@ export const LabelsOnChartSmall: Story = {
     title: "3D Pie Chart",
     labelMode: "chart",
     size: "small",
+  },
+  play: async ({ canvasElement }) => {
+    const labels = canvasElement.querySelectorAll(".rds-comp-chart-3d-pie__slice-label");
+    await expect(labels.length).toBe(colorData.labels.length);
+    await expect(labels[0]?.textContent).toMatch(/^.+\n\d+\.\d%$/);
   },
 };
 
