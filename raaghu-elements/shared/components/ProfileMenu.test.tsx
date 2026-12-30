@@ -37,4 +37,10 @@ describe('ProfileMenu audit fixes', () => {
     render(<ProfileMenu name="Jane Doe" email="jane@example.com" designation="Developer" />);
     expect(screen.getByText('Developer')).toBeInTheDocument();
   });
+
+  it('renders the menu arrow next to the user name', () => {
+    const { container } = render(<ProfileMenu name="Jane Doe" email="jane@example.com" />);
+    expect(screen.getByText('Jane Doe')).toBeInTheDocument();
+    expect(container.querySelector('.rds-profile-menu__chevron')).toBeInTheDocument();
+  });
 });

@@ -65,7 +65,7 @@ export const ProfileMenu = ({
   menuItems,
 }: ProfileMenuProps) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const isSmallScreen = useMediaQuery(`(max-width:${extendedBreakpointTokens['tablet-md']})`, { noSsr: true });
+  const isCompact = useMediaQuery(`(max-width:${extendedBreakpointTokens['mobile-lg']})`, { noSsr: true });
   const open = Boolean(anchorEl);
   const initials = shortName ?? getInitials(name);
   if (menuItems !== undefined) warnDeprecatedProp('ProfileMenu', 'menuItems', '`items`');
@@ -93,16 +93,14 @@ export const ProfileMenu = ({
         {variant === 'rich' ? (
           <>
             <RdsAvatar
-              description={isSmallScreen ? undefined : designation}
-              displayStyle={isSmallScreen ? undefined : 'with-name'}
+              description={isCompact ? undefined : designation}
+              displayStyle={isCompact ? undefined : 'with-name'}
               name={name}
-              showDesignation={!isSmallScreen}
-              showName={!isSmallScreen}
+              showDesignation={!isCompact}
+              showName={!isCompact}
               size="small"
             />
-            {!isSmallScreen && (
-              <ExpandMore className="rds-profile-menu__chevron" fontSize="small" aria-hidden />
-            )}
+            <ExpandMore className="rds-profile-menu__chevron" fontSize="small" aria-hidden />
           </>
         ) : (
           <>

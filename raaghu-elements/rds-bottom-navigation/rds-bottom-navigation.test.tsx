@@ -173,6 +173,15 @@ describe('RdsBottomNavigation', () => {
       fireEvent.click(getActions(container)[1]);
       expect(container.querySelector('.MuiBottomNavigation-root')).toBeInTheDocument();
     });
+
+    it('marks the disabled item so it can use the shared disabled colour', () => {
+      const items = [{ label: 'Home', value: 'home' }, { label: 'Favorites', value: 'favorites', disabled: true }];
+      const { container } = render(<RdsBottomNavigation items={items} showLabels />);
+      const disabled = getActions(container)[1];
+      expect(disabled).toBeDisabled();
+      expect(disabled).toHaveClass('Mui-disabled');
+      expect(getActions(container)[0]).not.toBeDisabled();
+    });
   });
 
   describe('Combined Props', () => {
