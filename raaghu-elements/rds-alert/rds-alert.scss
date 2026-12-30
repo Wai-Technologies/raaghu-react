@@ -280,7 +280,7 @@
     border: var(--rds-alert-style-border-width) solid var(--rds-alert-info-border);
 
     &.rds-alert--success {
-      border-color: var(--rds-alert-loading-border);
+      border-color: var(--rds-alert-success-border);
     }
 
     &.rds-alert--error {
@@ -303,7 +303,7 @@
     border-left-style: solid;
 
     &.rds-alert--success {
-      border-left-color: var(--rds-alert-loading-border);
+      border-left-color: var(--rds-alert-success-border);
     }
 
     &.rds-alert--error {
