@@ -26,7 +26,7 @@
   .MuiCheckbox-root {
     position: relative;
     padding: var(--rds-spacing-sm);
-    color: var(--rds-border-default);
+    color: var(--rds-border-strong);
     transition: var(--rds-checkbox-transition);
 
     &:hover:not(.Mui-disabled) {
@@ -117,7 +117,7 @@
         width: var(--rds-checkbox-size);
         height: var(--rds-checkbox-size);
         transform: translate(-50%, -50%);
-        border: var(--rds-checkbox-border-width) solid var(--rds-border-default);
+        border: var(--rds-checkbox-border-width) solid var(--rds-border-strong);
         border-radius: var(--rds-border-radius-sm);
         background: transparent;
         transition: var(--rds-checkbox-transition);
@@ -209,7 +209,7 @@
         width: var(--rds-checkbox-size);
         height: var(--rds-checkbox-size);
         transform: translate(-50%, -50%);
-        border: var(--rds-checkbox-border-width) solid var(--rds-border-default);
+        border: var(--rds-checkbox-border-width) solid var(--rds-border-strong);
         border-radius: var(--rds-border-radius-full, 50%);
         background: transparent;
         transition: var(--rds-checkbox-transition);
