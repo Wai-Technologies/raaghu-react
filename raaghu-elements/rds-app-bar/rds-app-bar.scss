@@ -389,6 +389,7 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
     .rds-header__title,
     .rds-header__actions,
     .rds-header__logo,
+    .rds-appbar-logo-label,
     .rds-header__center-content,
     .rds-header__menu-button,
     .rds-header__menu-button .MuiSvgIcon-root,
@@ -464,13 +465,13 @@ $rds-app-bar-breakpoint-notification-tablet: 1280px;
 
 .rds-header--secondary {
   &.rds-header {
-    --rds-color-on-secondary: var(--rds-color-on-surface);
     background: var(--rds-color-secondary);
     color: var(--rds-color-on-secondary);
 
     .rds-header__title,
     .rds-header__actions,
     .rds-header__logo,
+    .rds-appbar-logo-label,
     .rds-header__center-content,
     .rds-avatar__name,
     #avatarname,

@@ -615,6 +615,25 @@ describe('RdsAppBar audit fixes', () => {
       expect(header).toHaveClass('rds-header--mobile-toolbar-xs');
     },
   );
+
+  it('keeps the withMenuButton search inside its slot on tablet', () => {
+    window.matchMedia = jest.fn().mockImplementation((query: string) => {
+      const max = /max-width:\s*([\d.]+)px/.exec(query);
+      return { matches: max ? 768 <= Number(max[1]) : false, media: query, addListener: jest.fn(), removeListener: jest.fn(), addEventListener: jest.fn(), removeEventListener: jest.fn() };
+    });
+    const { container } = render(<RdsAppBar variantStyle="withMenuButton" tabs={['Home']} searchValue="" onSearchChange={jest.fn()} />);
+    const header = container.querySelector('header');
+    expect(header).toHaveClass('rds-header--withmenubutton-compact');
+    expect(header).not.toHaveClass('rds-header--mobile-toolbar');
+    expect(container.querySelector('.rds-header__search-wrapper .rds-header__search')).toHaveStyle({ width: '100%' });
+  });
+
+  it('gives the mobile search the space of an empty title', () => {
+    mockSmallScreen(true);
+    const { container } = render(<RdsAppBar variantStyle="logoSearchActions" />);
+    expect(container.querySelector('header')).toHaveClass('rds-header--mobile-toolbar');
+    expect(container.querySelector('.rds-header__title')).toHaveStyle({ display: 'none' });
+  });
 });
 
 describe('RdsAppBar additive renames', () => {

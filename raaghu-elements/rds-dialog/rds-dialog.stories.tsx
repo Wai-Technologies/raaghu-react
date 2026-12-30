@@ -1,5 +1,6 @@
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { fn } from 'storybook/test';
 import { Typography, Box } from '@mui/material';
 import { useEffect, useState, type ComponentProps } from 'react';
 import RdsDialog from './rds-dialog';
@@ -38,6 +39,14 @@ const DialogWithOpenControl = (args: DialogArgs) => {
           setOpen(false);
           args.onClose?.(event, reason);
         }}
+        onPrimaryClick={(event) => {
+          args.onPrimaryClick?.(event);
+          setOpen(false);
+        }}
+        onSecondaryClick={(event) => {
+          args.onSecondaryClick?.(event);
+          setOpen(false);
+        }}
       />
     </>
   );
@@ -54,8 +63,14 @@ const meta: Meta = {
     },
   },
   tags: ['autodocs', 'stable'],
+  args: {
+    onPrimaryClick: fn(),
+    onSecondaryClick: fn(),
+  },
   argTypes: {
     open: { control: { type: 'boolean' } },
+    onPrimaryClick: { table: { disable: true } },
+    onSecondaryClick: { table: { disable: true } },
     maxWidth: {
       control: { type: 'select' },
       options: ['xs', 'sm', 'md', 'lg', 'xl', false],
