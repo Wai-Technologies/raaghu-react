@@ -1,9 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
 import RdsCompAiDraftRestore from './rds-comp-ai-draft-restore';
-
-jest.mock('./rds-comp-ai-draft-restore.scss', () => ({}));
 
 describe('RdsCompAiDraftRestore', () => {
   it('renders nothing when draft is empty', () => {
@@ -49,10 +47,11 @@ describe('RdsCompAiDraftRestore', () => {
     expect(screen.queryByRole('button', { name: 'Discard the draft' })).not.toBeInTheDocument();
   });
 
-  it('uses a polite status region for screen reader announcement', () => {
+  it('fills the status region after it is mounted so the draft is announced', async () => {
     render(<RdsCompAiDraftRestore draft="Hello" savedAt="just now" onRestore={jest.fn()} />);
-    const banner = screen.getByRole('status');
-    expect(banner).toHaveAttribute('aria-live', 'polite');
+    const region = screen.getByRole('status');
+    expect(region).toBeEmptyDOMElement();
+    await waitFor(() => expect(region).toHaveTextContent('Unsent draft · Hello'));
   });
 
   it('has no axe accessibility violations', async () => {

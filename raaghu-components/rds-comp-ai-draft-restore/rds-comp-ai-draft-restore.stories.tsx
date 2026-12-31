@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import RdsBox from '../../raaghu-elements/rds-box/rds-box';
@@ -17,40 +17,51 @@ const narrowSx = {
   minWidth: 0,
 };
 
+const composerSx = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 'var(--rds-spacing-sm)',
+  p: 'var(--rds-spacing-sm)',
+  border: 'var(--rds-border-width-thin) solid var(--rds-color-border)',
+  borderRadius: 'var(--rds-border-radius-xl)',
+  backgroundColor: 'var(--rds-color-surface)',
+  '& .rds-comp-ai-dictation__surface': {
+    border: 'var(--rds-border-width-none)',
+    boxShadow: 'var(--rds-elevation-0)',
+    p: 'var(--rds-spacing-none)',
+  },
+};
+
 const StoryCanvas = ({ children }: { children: ReactNode }) => <RdsBox sx={canvasSx}>{children}</RdsBox>;
 
 const InsideMessageBoxComposer = (args: ComponentProps<typeof RdsCompAiDraftRestore>) => {
   const composerRef = useRef<HTMLDivElement>(null);
   const draftText = args.draft?.trim() ?? '';
-  const [showDraftBanner, setShowDraftBanner] = useState(Boolean(draftText));
+  const [dismissed, setDismissed] = useState(false);
   const [message, setMessage] = useState('');
 
-  useEffect(() => {
-    if (draftText) setShowDraftBanner(true);
-  }, [draftText]);
-
-  const focusTextarea = () => {
+  const dismiss = () => {
+    setDismissed(true);
     queueMicrotask(() => composerRef.current?.querySelector('textarea')?.focus());
   };
 
   return (
-    <div ref={composerRef} className="rds-comp-ai-draft-restore-composer">
-      {showDraftBanner && draftText ? (
+    <RdsBox ref={composerRef} sx={composerSx}>
+      {!dismissed && (
         <RdsCompAiDraftRestore
           {...args}
           placement="embedded"
           onRestore={() => {
             setMessage(draftText);
-            setShowDraftBanner(false);
-            focusTextarea();
+            dismiss();
             args.onRestore?.();
           }}
           onDiscard={() => {
-            setShowDraftBanner(false);
+            dismiss();
             args.onDiscard?.();
           }}
         />
-      ) : null}
+      )}
       <RdsCompAiDictation
         status="ready"
         value={message}
@@ -59,7 +70,7 @@ const InsideMessageBoxComposer = (args: ComponentProps<typeof RdsCompAiDraftRest
         onStartRecording={fn()}
         onStopRecording={fn()}
       />
-    </div>
+    </RdsBox>
   );
 };
 

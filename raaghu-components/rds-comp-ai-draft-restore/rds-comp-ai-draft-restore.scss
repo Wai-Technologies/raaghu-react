@@ -2,6 +2,7 @@
 @use '../ai-shared/text' as ai;
 
 .rds-comp-ai-draft-restore {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--rds-spacing-sm);
@@ -18,9 +19,7 @@
   &--embedded {
     border-width: var(--rds-border-width-none);
     border-radius: var(--rds-radius-lg);
-    box-shadow: var(--rds-elevation-0);
     background: color-mix(in srgb, var(--rds-color-on-surface) 8%, var(--rds-color-surface));
-    padding: var(--rds-spacing-sm) var(--rds-spacing-md);
   }
 
   & &__restore.rds-button {
@@ -41,7 +40,7 @@
   }
 
   &__body {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -80,11 +79,8 @@
     font-size: var(--rds-font-size-md);
   }
 
-  &__restore:focus-visible,
-  &__discard:focus-visible,
-  &__discard:global(.Mui-focusVisible) {
-    outline: var(--rds-focus-ring);
-    outline-offset: var(--rds-focus-ring-offset);
+  &__announcer {
+    @include ai.visually-hidden;
   }
 
   @include bp.down(mobile-sm) {
@@ -95,60 +91,6 @@
     &__actions {
       width: 100%;
       justify-content: flex-end;
-    }
-  }
-}
-
-.rds-comp-ai-draft-restore-composer {
-  display: flex;
-  flex-direction: column;
-  gap: var(--rds-spacing-sm);
-  min-width: 0;
-  width: 100%;
-  box-sizing: border-box;
-  padding: var(--rds-spacing-sm);
-  border: var(--rds-border-width-thin) solid var(--rds-color-border);
-  border-radius: var(--rds-border-radius-xl);
-  background: var(--rds-color-surface);
-  box-shadow: var(--rds-elevation-1);
-  overflow: hidden;
-
-  .rds-comp-ai-dictation {
-    width: 100%;
-    min-width: 0;
-    gap: var(--rds-spacing-none);
-  }
-
-  .rds-comp-ai-dictation__surface {
-    border-width: var(--rds-border-width-none);
-    border-radius: var(--rds-border-radius-none);
-    box-shadow: var(--rds-elevation-0);
-    padding: var(--rds-spacing-none);
-    background: var(--rds-color-surface);
-
-    &:focus-within {
-      outline: var(--rds-focus-ring);
-      outline-offset: 0;
-    }
-  }
-
-  .rds-comp-ai-dictation__toolbar-end > .rds-button.rds-button--layout-icon-only {
-    opacity: 1;
-    background-color: var(--rds-primary-main);
-    color: var(--rds-primary-contrast-text);
-
-    .MuiSvgIcon-root {
-      color: currentColor;
-    }
-
-    &:hover:not(.Mui-disabled) {
-      background-color: var(--rds-button-primary-bg-hover);
-      color: var(--rds-button-primary-text);
-    }
-
-    &.Mui-disabled {
-      background-color: var(--rds-color-primary-container);
-      color: var(--rds-primary-main);
     }
   }
 }

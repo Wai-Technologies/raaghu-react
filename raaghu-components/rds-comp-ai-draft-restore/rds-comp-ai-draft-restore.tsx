@@ -1,9 +1,9 @@
-import { useId, type HTMLAttributes, type Ref } from 'react';
-import { Box } from '@mui/material';
+import { useEffect, useId, useState, type HTMLAttributes, type Ref } from 'react';
 import type { SxProps, Theme } from '@mui/material/styles';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import clsx from 'clsx';
+import RdsBox from '../../raaghu-elements/rds-box/rds-box';
 import RdsButton from '../../raaghu-elements/rds-button/rds-button';
 import RdsIconButton from '../../raaghu-elements/rds-icon-button/rds-icon-button';
 import RdsTypography from '../../raaghu-elements/rds-typography/rds-typography';
@@ -50,19 +50,28 @@ const RdsCompAiDraftRestore = ({
   const draftId = useId();
   const metaId = useId();
   const trimmed = draft?.trim();
+  const message = trimmed ? `${labels.unsentDraft}${labels.savedAtSeparator}${trimmed}` : '';
+  const [announcement, setAnnouncement] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => setAnnouncement(message));
+    return () => {
+      clearTimeout(timer);
+      setAnnouncement('');
+    };
+  }, [message]);
+
   if (!trimmed) {
     return null;
   }
 
   return (
-    <Box
+    <RdsBox
       {...rest}
       ref={ref}
-      component="div"
-      role="status"
-      aria-live="polite"
-      aria-labelledby={draftId}
-      aria-describedby={metaId}
+      role="group"
+      aria-labelledby={metaId}
+      aria-describedby={draftId}
       className={clsx(
         'rds-comp-ai-draft-restore',
         placement === 'embedded' && 'rds-comp-ai-draft-restore--embedded',
@@ -71,7 +80,7 @@ const RdsCompAiDraftRestore = ({
       sx={sx}
     >
       <EditOutlinedIcon className="rds-comp-ai-draft-restore__icon" aria-hidden />
-      <div className="rds-comp-ai-draft-restore__body">
+      <RdsBox className="rds-comp-ai-draft-restore__body">
         <RdsTypography
           id={draftId}
           component="p"
@@ -85,8 +94,8 @@ const RdsCompAiDraftRestore = ({
           {labels.savedAtSeparator}
           {savedAt}
         </RdsTypography>
-      </div>
-      <div className="rds-comp-ai-draft-restore__actions">
+      </RdsBox>
+      <RdsBox className="rds-comp-ai-draft-restore__actions">
         {onRestore && (
           <RdsButton
             size="small"
@@ -109,8 +118,11 @@ const RdsCompAiDraftRestore = ({
             icon={<CloseIcon className="rds-comp-ai-draft-restore__discard-icon" />}
           />
         )}
-      </div>
-    </Box>
+      </RdsBox>
+      <RdsBox component="span" role="status" className="rds-comp-ai-draft-restore__announcer">
+        {announcement}
+      </RdsBox>
+    </RdsBox>
   );
 };
 

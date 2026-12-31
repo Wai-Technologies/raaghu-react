@@ -661,7 +661,7 @@ export interface RdsCompAiDraftRestoreProps {
 - `savedAt` is pre-formatted (for example `"2 minutes ago"`); the element does not compute relative time. `labels.savedAtSeparator` defaults to `" · "` between the prefix and `savedAt`.
 - `placement="embedded"` removes the outer border and shadow for use inside a shared composer shell (Storybook: `rds-comp-ai-draft-restore-composer` with dictation nested below).
 - Draft text is truncated to one line in CSS. Restore and discard are optional; omit a handler to hide that control.
-- Announced as `role="status"` with `aria-live="polite"` without moving focus. After restore, the app should focus the composer.
+- The banner is a labelled group; a hidden `role="status"` region announces the draft without moving focus. After restore or discard, the app should focus the composer.
 
 ### Thread list
 
