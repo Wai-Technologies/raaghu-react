@@ -53,6 +53,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiRegenerateMenu` | Regenerate with |
 | `RdsCompAiConfidenceMarker` | Confidence marker |
 | `RdsCompAiRunActivity` | Run activity |
+| `RdsCompAiToolTimeline` | Tool timeline |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -692,6 +693,22 @@ export interface RdsCompAiRunActivityProps {
 ```
 
 - `children` is the final answer and stays visible. `duration` is in seconds.
+
+### Tool timeline
+
+```ts
+export interface RdsCompAiToolTimelineProps {
+  steps: { id: string; action: string; target?: string; icon?: ReactNode }[];
+  changes?: { file: string; added?: number; removed?: number }[];
+  summary?: string;
+  streaming?: boolean;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+```
+
+- While `streaming`, the closed line shows the last step with a shimmer.
 
 ### Dictation
 

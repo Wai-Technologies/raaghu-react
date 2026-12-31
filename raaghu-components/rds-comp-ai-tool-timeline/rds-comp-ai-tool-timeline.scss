@@ -1,0 +1,112 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-tool-timeline {
+  min-width: 0;
+
+  & &__header {
+    display: flex;
+    justify-content: flex-start;
+    max-width: 100%;
+    gap: var(--rds-spacing-xs);
+    padding: var(--rds-spacing-xs) 0;
+    border-radius: var(--rds-radius-md);
+    color: var(--rds-color-on-surface-variant);
+    font-size: var(--rds-font-size-md);
+    text-align: start;
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
+  }
+
+  & &__summary {
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--rds-font-size-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &--shimmer {
+      @include ai.shimmer;
+    }
+  }
+
+  &__arrow {
+    flex-shrink: 0;
+    transition: transform var(--rds-motion-duration-quick);
+  }
+
+  &__header[aria-expanded='true'] &__arrow {
+    transform: rotate(90deg);
+  }
+
+  &__steps,
+  &__changes {
+    display: flex;
+    gap: var(--rds-spacing-sm);
+    margin: 0;
+    padding: var(--rds-spacing-xs) 0;
+    padding-inline-start: var(--rds-spacing-md);
+    list-style: none;
+  }
+
+  &__steps {
+    flex-direction: column;
+  }
+
+  &__changes {
+    flex-wrap: wrap;
+
+    li {
+      min-width: 0;
+      max-width: 100%;
+    }
+  }
+
+  &__step {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: var(--rds-spacing-xs);
+  }
+
+  &__icon {
+    display: inline-flex;
+    color: var(--rds-color-on-surface-variant);
+    font-size: var(--rds-font-size-md);
+  }
+
+  & &__action {
+    @include ai.text;
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  & &__chip.MuiChip-root {
+    min-width: 0;
+    max-width: 100%;
+    border-radius: var(--rds-radius-md);
+    background: var(--rds-color-surface-hover);
+    color: var(--rds-color-on-surface-variant);
+    font-family: var(--rds-ai-font-family-code);
+    font-size: var(--rds-font-size-xs);
+  }
+
+  &__added {
+    color: var(--rds-color-success);
+  }
+
+  &__removed {
+    color: var(--rds-color-error);
+  }
+
+  &__hidden {
+    @include ai.visually-hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rds-comp-ai-tool-timeline__arrow {
+    transition: none;
+  }
+}

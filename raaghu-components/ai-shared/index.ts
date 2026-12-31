@@ -199,3 +199,11 @@ export type {
   RdsCompAiRunActivityLabels,
   RdsCompAiRunActivityProps,
 } from '../rds-comp-ai-run-activity/rds-comp-ai-run-activity';
+
+export { default as RdsCompAiToolTimeline } from '../rds-comp-ai-tool-timeline/rds-comp-ai-tool-timeline';
+export type {
+  RdsAiFileChange,
+  RdsAiTimelineStep,
+  RdsCompAiToolTimelineLabels,
+  RdsCompAiToolTimelineProps,
+} from '../rds-comp-ai-tool-timeline/rds-comp-ai-tool-timeline';
