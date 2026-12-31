@@ -29,7 +29,7 @@ export interface RdsCompAiFeedbackDialogLabels {
 }
 
 export interface RdsCompAiFeedbackDialogProps
-  extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'color' | 'title' | 'onSubmit'> {
+  extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'color' | 'title' | 'onSubmit' | 'role'> {
   open: boolean;
   onClose: () => void;
   onSubmit: (feedback: RdsAiFeedback) => void;
