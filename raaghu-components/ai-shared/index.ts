@@ -74,6 +74,14 @@ export type {
   RdsCompAiDictationLabels,
   RdsCompAiDictationProps,
 } from '../rds-comp-ai-dictation/rds-comp-ai-dictation';
+export { default as RdsCompAiContextBreakdown } from '../rds-comp-ai-context-breakdown/rds-comp-ai-context-breakdown';
+export type {
+  RdsCompAiContextBreakdownLabels,
+  RdsCompAiContextBreakdownProps,
+  RdsCompAiContextBreakdownSegment,
+  RdsCompAiContextBreakdownSegmentColor,
+} from '../rds-comp-ai-context-breakdown/rds-comp-ai-context-breakdown';
+
 export { default as RdsCompAiDraftRestore } from '../rds-comp-ai-draft-restore/rds-comp-ai-draft-restore';
 export type {
   RdsCompAiDraftRestoreLabels,

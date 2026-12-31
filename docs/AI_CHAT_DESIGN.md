@@ -58,6 +58,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiToolGroup` | Tool group |
 | `RdsCompAiComposer` | Input, attachments, send and stop |
 | `RdsCompAiDictation` | Voice dictation composer: text, record, transcribe, attach, send |
+| `RdsCompAiContextBreakdown` | Context window usage: stacked bar, legend, derived free space |
 | `RdsCompAiDraftRestore` | Unsent draft banner: truncated preview, saved-at time, restore and discard |
 | `RdsCompAiComposerTrigger` | Slash commands, mentions, trigger popover, directive text |
 | `RdsCompAiSuggestions` | Follow-up suggestions |
@@ -645,6 +646,28 @@ export interface RdsCompAiDictationProps {
 - During `recording` or `transcribing`, the textarea is replaced by voice visuals; send is disabled until `ready` with non-empty text.
 - Enter sends when enabled; Shift+Enter adds a line. IME composition is respected.
 
+### Context breakdown
+
+```ts
+export interface RdsCompAiContextBreakdownProps {
+  segments: readonly RdsCompAiContextBreakdownSegment[];
+  limit: number;
+  labels?: Partial<RdsCompAiContextBreakdownLabels>;
+  warningThreshold?: number;
+}
+
+export interface RdsCompAiContextBreakdownSegment {
+  label: string;
+  tokens: number;
+  color?: RdsCompAiContextBreakdownSegmentColor;
+}
+```
+
+- Props only: pass segment token counts and the model window `limit`; headroom is `limit` minus the sum of segments (floored at zero).
+- Bar widths are `tokens / limit`, so free space stays empty; past the limit the parts shrink to fit.
+- Near `warningThreshold` (default `0.85`) and past `limit`, the header turns warning or error color and shows `labels.nearLimit` or `labels.overLimit`. A `limit` of zero is treated as zero pressure (no divide-by-zero).
+- Legend lists every segment plus a headroom row; colors use `--rds-*` tokens via segment `color` keys.
+
 ### Draft restore
 
 ```ts
@@ -660,7 +683,7 @@ export interface RdsCompAiDraftRestoreProps {
 
 - Presentation only: the app stores drafts and decides when to mount the banner. Empty or whitespace `draft` renders nothing.
 - `savedAt` is pre-formatted (for example `"2 minutes ago"`); the element does not compute relative time. `labels.savedAtSeparator` defaults to `" · "` between the prefix and `savedAt`.
-- `placement="embedded"` removes the outer border and shadow for use inside a shared composer shell (Storybook: `rds-comp-ai-draft-restore-composer` with dictation nested below).
+- `placement="embedded"` removes the outer border and shadow for use inside a shared composer shell (see the Storybook "Inside a message box" story).
 - Draft text is truncated to one line in CSS. Restore and discard are optional; omit a handler to hide that control.
 - The banner is a labelled group; a hidden `role="status"` region announces the draft without moving focus. After restore or discard, the app should focus the composer.
 
