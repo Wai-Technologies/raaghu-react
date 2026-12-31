@@ -48,3 +48,9 @@ export type {
   RdsCompAiReasoningEffortLabels,
   RdsCompAiReasoningEffortProps,
 } from '../rds-comp-ai-reasoning-effort/rds-comp-ai-reasoning-effort';
+export { default as RdsCompAiDictation } from '../rds-comp-ai-dictation/rds-comp-ai-dictation';
+export type {
+  RdsAiDictationStatus,
+  RdsCompAiDictationLabels,
+  RdsCompAiDictationProps,
+} from '../rds-comp-ai-dictation/rds-comp-ai-dictation';

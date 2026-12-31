@@ -40,6 +40,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiToolCall` | Tool call, tool fallback, tool failure |
 | `RdsCompAiToolGroup` | Tool group |
 | `RdsCompAiComposer` | Input, attachments, send and stop |
+| `RdsCompAiDictation` | Voice dictation composer: text, record, transcribe, attach, send |
 | `RdsCompAiComposerTrigger` | Slash commands, mentions, trigger popover, directive text |
 | `RdsCompAiSuggestions` | Follow-up suggestions |
 | `RdsCompAiThreadList` | Thread list, thread list sidebar, thread search |
@@ -329,6 +330,32 @@ export interface RdsCompAiSuggestionsProps {
 - While `status` is not `ready`, the send button becomes stop.
 - Text and files clear after `onSubmit`. A controlled `value` is cleared by the app.
 - Typing a trigger `character` opens a popup on MUI `Popper`, usable with the arrow keys, Enter and Escape.
+
+### Dictation
+
+```ts
+export interface RdsCompAiDictationProps {
+  status?: 'ready' | 'recording' | 'transcribing' | 'error' | 'blocked' | 'not-supported';
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  onAttach?: () => void;
+  onSend?: (text: string) => void;
+  onStartRecording?: () => void;
+  onStopRecording?: () => void;
+  recordingSeconds?: number;
+  errorMessage?: string;
+  disabled?: boolean;
+  placeholder?: string;
+  rows?: number;
+  labels?: Partial<RdsCompAiDictationLabels>;
+}
+```
+
+- Props and callbacks only. No speech or transcription runtime.
+- `onAttach`, `onSend`, `onStartRecording` and `onStopRecording` are optional; omit a handler to hide that control where applicable.
+- During `recording` or `transcribing`, the textarea is replaced by voice visuals; send is disabled until `ready` with non-empty text.
+- Enter sends when enabled; Shift+Enter adds a line. IME composition is respected.
 
 ### Thread list
 
