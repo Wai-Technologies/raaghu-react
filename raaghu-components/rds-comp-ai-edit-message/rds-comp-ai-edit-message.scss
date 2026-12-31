@@ -1,0 +1,54 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-edit-message {
+  min-width: 0;
+
+  & &__sent {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: var(--rds-spacing-xs);
+  }
+
+  & &__text {
+    @include ai.text;
+    margin: 0;
+    padding: var(--rds-spacing-sm) var(--rds-spacing-md);
+    border-radius: var(--rds-radius-md);
+    background: var(--rds-color-surface-hover);
+    white-space: pre-wrap;
+  }
+
+  & &__editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-sm);
+    padding: var(--rds-spacing-md);
+    border: var(--rds-border-width-thin) solid var(--rds-color-border);
+    border-radius: var(--rds-radius-md);
+  }
+
+  & &__input {
+    margin: 0;
+  }
+
+  & &__note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--rds-spacing-xs);
+    color: var(--rds-color-warning);
+  }
+
+  & &__note-text {
+    @include ai.text;
+    margin: 0;
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  & &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--rds-spacing-sm);
+  }
+}
