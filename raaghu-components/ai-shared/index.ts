@@ -93,3 +93,9 @@ export type {
   RdsCompAiFeedbackDialogLabels,
   RdsCompAiFeedbackDialogProps,
 } from '../rds-comp-ai-feedback-dialog/rds-comp-ai-feedback-dialog';
+
+export { default as RdsCompAiStoppedRun } from '../rds-comp-ai-stopped-run/rds-comp-ai-stopped-run';
+export type {
+  RdsCompAiStoppedRunLabels,
+  RdsCompAiStoppedRunProps,
+} from '../rds-comp-ai-stopped-run/rds-comp-ai-stopped-run';
