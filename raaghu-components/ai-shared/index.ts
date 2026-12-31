@@ -117,3 +117,8 @@ export type {
   RdsCompAiRegenerateMenuLabels,
   RdsCompAiRegenerateMenuProps,
 } from '../rds-comp-ai-regenerate-menu/rds-comp-ai-regenerate-menu';
+export { default as RdsCompAiOptionList } from '../rds-comp-ai-option-list/rds-comp-ai-option-list';
+export type {
+  RdsCompAiOptionListOption,
+  RdsCompAiOptionListProps,
+} from '../rds-comp-ai-option-list/rds-comp-ai-option-list';
