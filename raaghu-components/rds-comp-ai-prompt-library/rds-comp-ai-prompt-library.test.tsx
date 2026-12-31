@@ -9,11 +9,6 @@ import RdsCompAiPromptLibrary, {
 
 jest.mock('./rds-comp-ai-prompt-library.scss', () => ({}));
 
-jest.mock('../rds-comp-empty-state/rds-comp-empty-state', () => ({
-  __esModule: true,
-  default: ({ label }: { label?: string }) => <div>{label}</div>,
-}));
-
 const prompts: RdsAiSavedPrompt[] = [
   {
     id: 'review-pr',
@@ -61,7 +56,8 @@ describe('RdsCompAiPromptLibrary', () => {
 
   it('shows no-results copy when the query matches nothing', () => {
     render(<RdsCompAiPromptLibrary {...baseProps} query="zzz" />);
-    expect(screen.getByRole('status')).toHaveTextContent('Nothing matches “zzz”');
+    expect(screen.getByText('Nothing matches “zzz”')).toBeInTheDocument();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
   it('shows empty state when there are no prompts', () => {
@@ -76,29 +72,33 @@ describe('RdsCompAiPromptLibrary', () => {
     expect(baseProps.onSelect).toHaveBeenCalledWith('explain');
   });
 
-  it('calls onInsert on double-click and Enter when selectable', () => {
+  it('inserts with the button, a double click and Enter', () => {
     render(<RdsCompAiPromptLibrary {...baseProps} />);
-    const list = screen.getByRole('listbox');
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }));
     fireEvent.doubleClick(screen.getByRole('option', { name: /Review this PR/ }));
-    expect(baseProps.onInsert).toHaveBeenCalledWith('review-pr');
-    list.focus();
-    fireEvent.keyDown(list, { key: 'Enter' });
-    expect(baseProps.onInsert).toHaveBeenCalledTimes(2);
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' });
+    expect(baseProps.onInsert.mock.calls).toEqual([['review-pr'], ['review-pr'], ['review-pr']]);
   });
 
-  it('inserts directly when onSelect is omitted', async () => {
+  it('moves through the list with arrow keys from the search box', () => {
+    render(<RdsCompAiPromptLibrary {...baseProps} />);
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' });
+    expect(baseProps.onSelect).toHaveBeenCalledWith('changeset');
+  });
+
+  it('keeps its own selection when onSelect is omitted', async () => {
     const onInsert = jest.fn();
     const user = userEvent.setup();
-    render(
-      <RdsCompAiPromptLibrary
-        prompts={prompts}
-        query=""
-        selectedId="review-pr"
-        onInsert={onInsert}
-      />,
-    );
-    await user.click(screen.getByRole('option', { name: /Write a changeset/ }));
-    expect(onInsert).toHaveBeenCalledWith('changeset');
+    render(<RdsCompAiPromptLibrary prompts={prompts} query="" onInsert={onInsert} />);
+    await user.dblClick(screen.getByRole('option', { name: /Write a changeset/ }));
+    expect(screen.getByRole('option', { name: /Write a changeset/ })).toHaveAttribute('aria-selected', 'true');
+    expect(onInsert.mock.calls).toEqual([['changeset']]);
+  });
+
+  it('highlights single and double brace variables', () => {
+    const prompt = { id: 'x', name: 'Greet', body: 'Hi {{name}} from {team}', variables: ['name', 'team'] };
+    const { container } = render(<RdsCompAiPromptLibrary prompts={[prompt]} query="" />);
+    expect([...container.querySelectorAll('mark')].map((mark) => mark.textContent)).toEqual(['{{name}}', '{team}']);
   });
 
   it('highlights the first match when the selected id is filtered out', () => {

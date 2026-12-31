@@ -673,7 +673,7 @@ export interface RdsCompAiDictationProps {
 export interface RdsCompAiPromptLibraryProps {
   prompts: readonly RdsAiSavedPrompt[];
   query: string;
-  selectedId: string;
+  selectedId?: string;
   onQueryChange?: (query: string) => void;
   onSelect?: (id: string) => void;
   onInsert?: (id: string) => void;
@@ -690,8 +690,8 @@ export interface RdsAiSavedPrompt {
 
 - Props only: the app owns storage, filtering state, and what insert does (for example writing `body` into the composer). Variable substitution is app responsibility.
 - Search filters by prompt `name` (trimmed, case-insensitive). When the selected id is filtered out, the first match is highlighted without calling `onSelect`.
-- With `onSelect`, arrow keys move the highlight; Enter and double-click call `onInsert`. Without `onSelect`, a row activates `onInsert` on click when provided.
-- Preview shows `body` with `{variable}` tokens highlighted and optional chips from `variables`. Empty catalog and no search matches use dedicated empty copy.
+- A click selects a row; arrow keys move the selection from the search box or the list. The Insert button, Enter and double-click call `onInsert`. With `onSelect` the selection is controlled by `selectedId`; without it the component keeps its own.
+- Preview shows `body` with `{variable}` and `{{variable}}` tokens highlighted and optional chips from `variables`. Empty catalog and no search matches use dedicated empty copy.
 
 ### Context breakdown
 

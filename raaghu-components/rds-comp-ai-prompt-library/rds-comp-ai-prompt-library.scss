@@ -6,116 +6,24 @@
   max-width: 100%;
   box-sizing: border-box;
   padding: var(--rds-spacing-sm);
-  border: var(--rds-border-width-thin) solid var(--rds-card-border);
+  border: var(--rds-border-width-thin) solid var(--rds-color-outline-variant);
   border-radius: var(--rds-border-radius-lg);
-  background: var(--rds-card-bg);
+  background: var(--rds-color-surface);
   color: var(--rds-color-on-surface);
-  --rds-comp-ai-prompt-library-muted-surface: color-mix(
-    in srgb,
-    var(--rds-card-bg) 96%,
-    var(--rds-color-on-surface)
-  );
-  --rds-comp-ai-prompt-library-search-surface: color-mix(
-    in srgb,
-    var(--rds-card-bg) 97%,
-    var(--rds-color-on-surface)
-  );
 
-  &__search {
-    display: flex;
-    align-items: center;
-    gap: var(--rds-spacing-xs);
-    min-width: 0;
-    padding: var(--rds-spacing-xs) var(--rds-spacing-sm);
-    border: var(--rds-border-width-thin) solid
-      color-mix(in srgb, var(--rds-color-on-surface) 8%, transparent);
-    border-radius: var(--rds-border-radius-pill);
-    background: var(--rds-comp-ai-prompt-library-search-surface);
-  }
-
-  &__search-icon {
-    flex-shrink: 0;
-    width: var(--rds-ai-icon-size);
-    height: var(--rds-ai-icon-size);
-    font-size: var(--rds-ai-icon-size);
-    color: var(--rds-color-on-surface-variant);
-  }
-
-  &__search-field {
-    flex: 1 1 auto;
-    min-width: 0;
-
-    &.MuiTextField-root,
-    .MuiTextField-root {
-      outline: none;
-    }
-
-    .MuiOutlinedInput-notchedOutline {
-      border: none;
-    }
-
-    .MuiOutlinedInput-root {
-      background-color: unset;
-      padding: var(--rds-spacing-none);
-      min-height: var(--rds-size-lg);
-      font-size: var(--rds-font-size-sm);
-      color: var(--rds-color-on-surface);
-      outline: none;
-      box-shadow: none;
-
-      &:hover,
-      &.Mui-focused {
-        outline: none;
-        box-shadow: none;
-      }
-
-      &:hover .MuiOutlinedInput-notchedOutline,
-      &.Mui-focused .MuiOutlinedInput-notchedOutline {
-        border-width: var(--rds-border-width-none);
-        border-color: transparent;
-        box-shadow: none;
-      }
-    }
-
-    .MuiInputBase-input {
-      padding: var(--rds-spacing-none);
-
-      &:focus,
-      &:focus-visible {
-        outline: none;
-      }
-
-      &::placeholder {
-        color: var(--rds-color-on-surface-variant);
-        opacity: 1;
-      }
-    }
-
-    .MuiInputAdornment-root {
-      margin: var(--rds-spacing-none);
-    }
-  }
-
-  &__empty {
-    padding-block: var(--rds-spacing-md);
-  }
-
-  &__no-results {
+  &__message {
     margin: var(--rds-spacing-none);
     padding: var(--rds-spacing-sm) var(--rds-spacing-xs);
-    font-size: var(--rds-font-size-sm);
-    line-height: var(--rds-line-height-comfortable);
     color: var(--rds-color-on-surface-variant);
+    font-size: var(--rds-font-size-sm);
   }
 
   &__list {
     display: flex;
     flex-direction: column;
-    gap: var(--rds-spacing-none);
     min-width: 0;
     max-height: var(--rds-ai-tool-result-max-height);
     overflow-y: auto;
-    outline: none;
 
     &:focus-visible {
       outline: var(--rds-focus-ring);
@@ -125,67 +33,37 @@
 
   &__option {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: space-between;
     gap: var(--rds-spacing-sm);
-    width: 100%;
     min-width: 0;
-    min-height: unset;
     padding: var(--rds-spacing-xs) var(--rds-spacing-sm);
     border-radius: var(--rds-border-radius-md);
-    box-shadow: none;
-    text-align: start;
     font-size: var(--rds-font-size-sm);
-    font-weight: var(--rds-font-weight-regular);
-    letter-spacing: var(--rds-letter-spacing-normal);
     line-height: var(--rds-line-height-comfortable);
-    color: var(--rds-color-on-surface);
+    cursor: pointer;
 
-    &.MuiButton-root.rds-button {
-      min-height: unset;
-      justify-content: space-between;
-      font-weight: var(--rds-font-weight-regular);
-
-      &.rds-button__text {
-        color: var(--rds-color-on-surface);
-      }
-
-      &:hover:not(.rds-comp-ai-prompt-library__option--selected) {
-        background: var(--rds-color-surface-hover);
-        color: var(--rds-color-on-surface);
-      }
+    &:hover {
+      background: var(--rds-color-surface-hover);
     }
 
-    &:focus-visible {
-      outline: var(--rds-focus-ring);
-      outline-offset: var(--rds-focus-ring-offset);
-    }
-
-    &--selected,
-    &--selected:hover {
-      background: var(--rds-comp-ai-prompt-library-muted-surface);
-      color: var(--rds-color-on-surface);
-    }
-
-    &--selected.rds-button__text:hover {
-      background: var(--rds-comp-ai-prompt-library-muted-surface);
+    &[aria-selected='true'] {
+      background: color-mix(in srgb, var(--rds-color-primary) 16%, transparent);
     }
   }
 
   &__option-name {
-    flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-weight: var(--rds-font-weight-regular);
   }
 
   &__option-vars {
     flex-shrink: 0;
     font-family: var(--rds-ai-font-family-code);
     font-size: var(--rds-font-size-xs);
-    font-variant-numeric: tabular-nums;
     color: var(--rds-color-on-surface-variant);
   }
 
@@ -196,7 +74,7 @@
     min-width: 0;
     padding: var(--rds-spacing-sm);
     border-radius: var(--rds-border-radius-md);
-    background: var(--rds-comp-ai-prompt-library-muted-surface);
+    background: var(--rds-color-surface-container);
   }
 
   &__preview-body {
@@ -209,12 +87,13 @@
   }
 
   &__body-variable {
-    margin: var(--rds-spacing-none);
-    padding: var(--rds-spacing-none);
-    border-radius: var(--rds-border-radius-none);
-    background-color: transparent;
-    color: inherit;
-    font: inherit;
+    border-radius: var(--rds-border-radius-sm);
+    background: color-mix(in srgb, var(--rds-color-primary) 16%, transparent);
+    color: var(--rds-color-on-surface);
+  }
+
+  & &__insert {
+    align-self: flex-end;
   }
 
   &__variable-list {
@@ -230,7 +109,7 @@
     height: var(--rds-size-lg);
     font-family: var(--rds-ai-font-family-code);
     font-size: var(--rds-font-size-xs);
-    background: var(--rds-card-bg);
+    background: var(--rds-color-surface);
     border-color: var(--rds-color-border);
     border-radius: var(--rds-border-radius-md);
 
