@@ -34,6 +34,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiSources`, `RdsCompAiInlineCitation` | Sources, inline citation |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
+| `RdsCompAiGuardrailNotice` | Guardrail notice |
 | `RdsCompAiMessageQueue` | Message queue |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
@@ -231,6 +232,20 @@ export interface RdsCompAiReasoningEffortProps {
 ```
 
 - Without `onChange` the levels are read-only. The bar stops at 100%.
+
+### Guardrail notice
+
+```ts
+export interface RdsCompAiGuardrailNoticeProps {
+  title: string;
+  description: ReactNode;
+  policy?: string;
+  alternatives?: { id: string; title: string; prompt: string; label?: string }[];
+  onAlternativeClick?: (alternative: RdsAiSuggestion) => void;
+}
+```
+
+- "Try instead" is hidden without alternatives; they are disabled without `onAlternativeClick`.
 
 ### Message queue
 

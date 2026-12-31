@@ -48,6 +48,11 @@ export type {
   RdsCompAiReasoningEffortLabels,
   RdsCompAiReasoningEffortProps,
 } from '../rds-comp-ai-reasoning-effort/rds-comp-ai-reasoning-effort';
+export { default as RdsCompAiGuardrailNotice } from '../rds-comp-ai-guardrail-notice/rds-comp-ai-guardrail-notice';
+export type {
+  RdsCompAiGuardrailNoticeLabels,
+  RdsCompAiGuardrailNoticeProps,
+} from '../rds-comp-ai-guardrail-notice/rds-comp-ai-guardrail-notice';
 export { default as RdsCompAiMessageQueue } from '../rds-comp-ai-message-queue/rds-comp-ai-message-queue';
 export type {
   RdsAiQueuedMessage,
