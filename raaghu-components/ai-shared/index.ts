@@ -179,6 +179,13 @@ export type { RdsCompAiWebPreviewLabels, RdsCompAiWebPreviewProps } from '../rds
 export { default as RdsCompAiNumberTicker } from '../rds-comp-ai-number-ticker/rds-comp-ai-number-ticker';
 export type { RdsCompAiNumberTickerProps } from '../rds-comp-ai-number-ticker/rds-comp-ai-number-ticker';
 
+export { default as RdsCompAiArtifactCard } from '../rds-comp-ai-artifact-card/rds-comp-ai-artifact-card';
+export type {
+  RdsCompAiArtifactCardLabels,
+  RdsCompAiArtifactCardProps,
+  RdsCompAiArtifactFileType,
+} from '../rds-comp-ai-artifact-card/rds-comp-ai-artifact-card';
+
 export { default as RdsCompAiRunActivity } from '../rds-comp-ai-run-activity/rds-comp-ai-run-activity';
 export type {
   RdsAiRunEntry,

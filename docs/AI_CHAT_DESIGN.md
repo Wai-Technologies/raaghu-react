@@ -41,6 +41,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiRetrievalChunks` | Retrieval chunks |
 | `RdsCompAiResearchReport` | Research report |
 | `RdsCompAiWebPreview` | Web preview |
+| `RdsCompAiArtifactCard` | Artifact card |
 | `RdsCompAiNumberTicker` | Number ticker |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
@@ -322,6 +323,23 @@ export interface RdsCompAiWebPreviewProps {
 
 - **The component does not make content safe.** Show unknown or AI-generated HTML only inside an `<iframe sandbox>` passed as `children`, never with `dangerouslySetInnerHTML`.
 - The preview area is a region named by `title`. Reload shows only with `onReload`; Open in a new tab shows only for http(s) and relative links. While `status` is `running`, the content is inert.
+
+### Artifact card
+
+```ts
+export interface RdsCompAiArtifactCardProps {
+  title: string;
+  meta: string;
+  generating?: boolean;
+  words?: number;
+  fileType?: 'document' | 'markdown' | 'code' | 'spreadsheet' | 'image';
+  onClick?: MouseEventHandler;
+  labels?: Partial<RdsCompAiArtifactCardLabels>;
+}
+```
+
+- While `generating`, the caption reads "Writing · 64 words"; the word count is hidden from screen readers. When writing ends, `meta` is announced.
+- With `onClick`, the whole card is one button named by the title, the state and `labels.open`.
 
 ### Number ticker
 
