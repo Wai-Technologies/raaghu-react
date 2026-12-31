@@ -48,3 +48,14 @@ export type {
   RdsCompAiWebSearchLabels,
   RdsCompAiWebSearchProps,
 } from '../rds-comp-ai-web-search/rds-comp-ai-web-search';
+export { default as RdsCompAiReasoningEffort } from '../rds-comp-ai-reasoning-effort/rds-comp-ai-reasoning-effort';
+export type {
+  RdsAiReasoningLevel,
+  RdsCompAiReasoningEffortLabels,
+  RdsCompAiReasoningEffortProps,
+} from '../rds-comp-ai-reasoning-effort/rds-comp-ai-reasoning-effort';
+export { default as RdsCompAiGuardrailNotice } from '../rds-comp-ai-guardrail-notice/rds-comp-ai-guardrail-notice';
+export type {
+  RdsCompAiGuardrailNoticeLabels,
+  RdsCompAiGuardrailNoticeProps,
+} from '../rds-comp-ai-guardrail-notice/rds-comp-ai-guardrail-notice';

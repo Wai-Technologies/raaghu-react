@@ -1,0 +1,25 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-reasoning-effort {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--rds-spacing-xs);
+  width: fit-content;
+  max-width: 100%;
+
+  &--read-only &__levels {
+    pointer-events: none;
+  }
+
+  & &__usage {
+    @include ai.text;
+    color: var(--rds-color-on-surface-variant);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__bar {
+    align-self: stretch;
+    border-radius: var(--rds-border-radius-pill);
+  }
+}
