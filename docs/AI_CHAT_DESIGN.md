@@ -38,6 +38,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
 | `RdsCompAiMessageQueue` | Message queue |
+| `RdsCompAiEditMessage` | Edit message |
 | `RdsCompAiFeedbackDialog` | Feedback dialog |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
@@ -298,6 +299,22 @@ export interface RdsCompAiMessageQueueProps {
 ```
 
 - The list is hidden when `queue` is empty. "Send next" shows from the second message on.
+
+### Edit message
+
+```ts
+export interface RdsCompAiEditMessageProps {
+  value: string;
+  editing: boolean;
+  replyCount?: number;
+  onEdit: () => void;
+  onChange?: (value: string) => void;
+  onSave: (value: string) => void;
+  onCancel: () => void;
+}
+```
+
+- The draft starts from `value` each time editing starts, so cancelling discards it. Escape cancels.
 
 ### Feedback dialog
 

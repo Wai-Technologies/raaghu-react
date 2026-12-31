@@ -76,6 +76,11 @@ export type {
   RdsCompAiMessageQueueLabels,
   RdsCompAiMessageQueueProps,
 } from '../rds-comp-ai-message-queue/rds-comp-ai-message-queue';
+export { default as RdsCompAiEditMessage } from '../rds-comp-ai-edit-message/rds-comp-ai-edit-message';
+export type {
+  RdsCompAiEditMessageLabels,
+  RdsCompAiEditMessageProps,
+} from '../rds-comp-ai-edit-message/rds-comp-ai-edit-message';
 export { default as RdsCompAiFeedbackDialog } from '../rds-comp-ai-feedback-dialog/rds-comp-ai-feedback-dialog';
 export type {
   RdsAiFeedback,
