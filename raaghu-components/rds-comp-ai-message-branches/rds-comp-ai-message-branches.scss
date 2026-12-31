@@ -1,0 +1,27 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-message-branches {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rds-spacing-xxs);
+
+  & &__button {
+    color: var(--rds-color-on-surface-variant);
+
+    &[aria-disabled='true'] {
+      opacity: var(--rds-opacity-disabled);
+      cursor: default;
+    }
+  }
+
+  & &__counter {
+    @include ai.text;
+    color: var(--rds-color-on-surface-variant);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &__status {
+    @include ai.visually-hidden;
+  }
+}
