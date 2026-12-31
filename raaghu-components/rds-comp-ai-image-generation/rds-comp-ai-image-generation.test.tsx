@@ -54,6 +54,30 @@ describe('RdsCompAiImageGeneration', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
+  it('shows the error state when the image is missing or fails to load', () => {
+    const { container, rerender } = render(<RdsCompAiImageGeneration status="complete" />);
+    expect(screen.getByRole('status')).toHaveTextContent('The image could not be created');
+    expect(container.firstChild).toHaveClass('rds-comp-ai-image-generation--error');
+    rerender(<RdsCompAiImageGeneration status="complete" src="/broken.png" alt="Cat" />);
+    fireEvent.error(screen.getByRole('img'));
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('The image could not be created');
+    rerender(<RdsCompAiImageGeneration status="complete" src="/other.png" alt="Cat" />);
+    expect(screen.getByRole('img')).toHaveAttribute('src', '/other.png');
+  });
+
+  it('replaces every built-in text with labels', () => {
+    const labels = { running: 'Drawing', complete: 'Done', error: 'Broken', retry: 'Again', regenerate: 'Redo' };
+    const { rerender } = render(<RdsCompAiImageGeneration labels={labels} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Drawing');
+    rerender(<RdsCompAiImageGeneration labels={labels} status="complete" src="/cat.png" alt="Cat" onRegenerate={() => {}} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Done');
+    expect(screen.getByRole('button', { name: 'Redo' })).toBeInTheDocument();
+    rerender(<RdsCompAiImageGeneration labels={labels} status="error" onRetry={() => {}} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Broken');
+    expect(screen.getByRole('button', { name: 'Again' })).toBeInTheDocument();
+  });
+
   it('forwards className, ref and DOM props to the figure root', () => {
     const ref = { current: null as HTMLElement | null };
     render(<RdsCompAiImageGeneration className="extra" data-testid="root" ref={ref} />);

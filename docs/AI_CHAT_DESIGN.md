@@ -222,11 +222,12 @@ export interface RdsCompAiImageGenerationProps {
   errorText?: string;
   onRegenerate?: () => void;
   onRetry?: () => void;
+  labels?: Partial<RdsCompAiImageGenerationLabels>;
 }
 ```
 
 - The placeholder and the finished image use the same `aspectRatio` space, so the page does not jump. The placeholder does not animate with reduced motion.
-- Generating, finished and failed are announced; the error message is the visible status line. `alt` falls back to `prompt`.
+- Generating, finished and failed are announced; the error message is the visible status line. `alt` falls back to `prompt`. A finished state with no `src`, or an image that fails to load, shows the error state.
 
 ### Approval card
 

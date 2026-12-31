@@ -77,7 +77,10 @@ export type {
   RdsCompAiMessageQueueProps,
 } from '../rds-comp-ai-message-queue/rds-comp-ai-message-queue';
 export { default as RdsCompAiImageGeneration } from '../rds-comp-ai-image-generation/rds-comp-ai-image-generation';
-export type { RdsCompAiImageGenerationProps } from '../rds-comp-ai-image-generation/rds-comp-ai-image-generation';
+export type {
+  RdsCompAiImageGenerationLabels,
+  RdsCompAiImageGenerationProps,
+} from '../rds-comp-ai-image-generation/rds-comp-ai-image-generation';
 export { default as RdsCompAiEditMessage } from '../rds-comp-ai-edit-message/rds-comp-ai-edit-message';
 export type {
   RdsCompAiEditMessageLabels,

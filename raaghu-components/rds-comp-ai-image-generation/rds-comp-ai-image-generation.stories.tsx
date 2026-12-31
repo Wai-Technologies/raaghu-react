@@ -36,9 +36,9 @@ const meta: Meta<typeof RdsCompAiImageGeneration> = {
     },
     errorText: {
       control: 'text',
-      description: 'Message shown in the error state.',
-      table: { defaultValue: { summary: 'The image could not be created' } },
+      description: 'Message shown in the error state. Falls back to `labels.error`.',
     },
+    labels: { control: 'object', description: 'Replaces any of the built-in texts, for translation.' },
     onRegenerate: { table: { disable: true } },
     onRetry: { table: { disable: true } },
     className: { table: { disable: true } },
@@ -74,6 +74,10 @@ export const Finished: Story = {
     await expect(canvas.getByRole('img')).toHaveAccessibleName(/Two colleagues/);
     await expect(canvas.getByRole('status')).toHaveTextContent('Image ready');
   },
+};
+
+export const MissingImage: Story = {
+  args: { src: '/assets/missing-image.png' },
 };
 
 export const Failed: Story = {
