@@ -37,5 +37,9 @@
   &__tooltip.rds-tooltip .MuiTooltip-tooltip {
     text-align: start;
     overflow-wrap: anywhere;
+
+    strong {
+      color: inherit;
+    }
   }
 }
