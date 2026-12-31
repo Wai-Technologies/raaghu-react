@@ -40,6 +40,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiOptionList` | Answer choices for a question: single or multiple, then a receipt of the answer |
 | `RdsCompAiRetrievalChunks` | Retrieval chunks |
 | `RdsCompAiResearchReport` | Research report |
+| `RdsCompAiWebPreview` | Web preview |
 | `RdsCompAiNumberTicker` | Number ticker |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
@@ -303,6 +304,24 @@ export interface RdsCompAiResearchReportProps {
 
 - Each section shows its status as text ("Writing") next to the icon, and its source count. Only the summary ("3 of 6 sections", from `labels.summary(done, total)`) is a live region, so screen readers do not repeat every section.
 - With `onSectionClick`, each section is a button; without it, the outline is read-only.
+
+### Web preview
+
+```ts
+export interface RdsCompAiWebPreviewProps {
+  url: string;
+  title?: string;
+  status?: 'running' | 'complete' | 'error';
+  errorText?: string;
+  height?: number | string;
+  onReload?: () => void;
+  children?: ReactNode;
+  labels?: Partial<RdsCompAiWebPreviewLabels>;
+}
+```
+
+- **The component does not make content safe.** Show unknown or AI-generated HTML only inside an `<iframe sandbox>` passed as `children`, never with `dangerouslySetInnerHTML`.
+- The preview area is a region named by `title`. Reload shows only with `onReload`; Open in a new tab shows only for http(s) and relative links. While `status` is `running`, the content is inert.
 
 ### Number ticker
 
