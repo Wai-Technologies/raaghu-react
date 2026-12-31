@@ -2,10 +2,9 @@ import { useId, useState, type HTMLAttributes, type MouseEvent, type Ref } from 
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import SearchIcon from '@mui/icons-material/Search';
-import { Box, ButtonBase, CircularProgress } from '@mui/material';
+import { Avatar, Box, ButtonBase, CircularProgress } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
 import clsx from 'clsx';
-import RdsAvatar from '../../raaghu-elements/rds-avatar/rds-avatar';
 import RdsChip from '../../raaghu-elements/rds-chip/rds-chip';
 import RdsSkeleton from '../../raaghu-elements/rds-skeleton/rds-skeleton';
 import type { RdsAiToolStatus } from '../ai-shared/types';
@@ -132,9 +131,9 @@ const RdsCompAiWebSearch = ({
             const letter = (site ?? result.title).trim().charAt(0).toUpperCase();
             return (
               <li key={result.id} className="rds-comp-ai-web-search__item">
-                <RdsAvatar size="smallest" showName={false} className="rds-comp-ai-web-search__icon" aria-hidden="true">
+                <Avatar className="rds-comp-ai-web-search__icon" aria-hidden="true">
                   {letter}
-                </RdsAvatar>
+                </Avatar>
                 <span className="rds-comp-ai-web-search__body">
                   {host ? (
                     <a
