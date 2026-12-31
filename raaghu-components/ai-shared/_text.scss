@@ -39,10 +39,15 @@
 
 @mixin flat-card {
   &.rds-card {
+    --rds-card-bg-hover: var(--rds-color-surface);
     min-width: 0;
     padding: var(--rds-spacing-md);
     box-shadow: none;
     cursor: auto;
+
+    &:hover:not(.rds-card--disabled):not(.rds-card--selected) {
+      box-shadow: none;
+    }
 
     .rds-card__content-wrapper {
       padding: 0;

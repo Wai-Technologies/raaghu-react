@@ -4,11 +4,6 @@
 .rds-comp-ai-question-flow {
   @include ai.flat-card;
 
-  &.rds-card:hover:not(.rds-card--disabled):not(.rds-card--selected) {
-    background-color: transparent;
-    box-shadow: none;
-  }
-
   &__meta,
   &__receipt,
   &__list {

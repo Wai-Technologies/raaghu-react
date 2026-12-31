@@ -207,3 +207,11 @@ export type {
   RdsCompAiToolTimelineLabels,
   RdsCompAiToolTimelineProps,
 } from '../rds-comp-ai-tool-timeline/rds-comp-ai-tool-timeline';
+
+export { default as RdsCompAiRecommendationCard } from '../rds-comp-ai-recommendation-card/rds-comp-ai-recommendation-card';
+export type {
+  RdsAiRecommendationConfidence,
+  RdsAiRecommendationStatus,
+  RdsCompAiRecommendationCardLabels,
+  RdsCompAiRecommendationCardProps,
+} from '../rds-comp-ai-recommendation-card/rds-comp-ai-recommendation-card';
