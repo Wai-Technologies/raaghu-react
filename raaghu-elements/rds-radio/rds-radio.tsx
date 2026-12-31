@@ -21,6 +21,7 @@ export interface RdsRadioOption {
   label?: string;
   /** @deprecated Use `label`. */
   text?: string;
+  description?: string;
   disabled?: boolean;
 }
 
@@ -163,7 +164,16 @@ const RdsRadio = ({
       <FormControlLabel
         {...commonProps}
         key={option.value}
-        label={optionLabel}
+        label={
+          option.description ? (
+            <>
+              {optionLabel}
+              <span className="rds-radio__description">{option.description}</span>
+            </>
+          ) : (
+            optionLabel
+          )
+        }
         className={clsx(
           'rds-radio__option',
           'rds-radio__option--with-label',

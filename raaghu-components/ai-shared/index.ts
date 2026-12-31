@@ -9,6 +9,14 @@ export type {
   RdsCompAiTaskCardProps,
   RdsCompAiTaskCardState,
 } from '../rds-comp-ai-task-card/rds-comp-ai-task-card';
+export { default as RdsCompAiQuestionFlow } from '../rds-comp-ai-question-flow/rds-comp-ai-question-flow';
+export type {
+  RdsCompAiQuestionFlowLabels,
+  RdsCompAiQuestionFlowOption,
+  RdsCompAiQuestionFlowProps,
+  RdsCompAiQuestionFlowSelectionMode,
+  RdsCompAiQuestionFlowStep,
+} from '../rds-comp-ai-question-flow/rds-comp-ai-question-flow';
 export { default as RdsCompAiMessageActions } from '../rds-comp-ai-message-actions/rds-comp-ai-message-actions';
 export type {
   RdsAiMessageAction,
@@ -66,6 +74,19 @@ export type {
   RdsCompAiDictationLabels,
   RdsCompAiDictationProps,
 } from '../rds-comp-ai-dictation/rds-comp-ai-dictation';
+export { default as RdsCompAiContextBreakdown } from '../rds-comp-ai-context-breakdown/rds-comp-ai-context-breakdown';
+export type {
+  RdsCompAiContextBreakdownLabels,
+  RdsCompAiContextBreakdownProps,
+  RdsCompAiContextBreakdownSegment,
+  RdsCompAiContextBreakdownSegmentColor,
+} from '../rds-comp-ai-context-breakdown/rds-comp-ai-context-breakdown';
+
+export { default as RdsCompAiDraftRestore } from '../rds-comp-ai-draft-restore/rds-comp-ai-draft-restore';
+export type {
+  RdsCompAiDraftRestoreLabels,
+  RdsCompAiDraftRestoreProps,
+} from '../rds-comp-ai-draft-restore/rds-comp-ai-draft-restore';
 export { default as RdsCompAiGuardrailNotice } from '../rds-comp-ai-guardrail-notice/rds-comp-ai-guardrail-notice';
 export type {
   RdsCompAiGuardrailNoticeLabels,
@@ -123,6 +144,13 @@ export type {
   RdsCompAiRegenerateMenuLabels,
   RdsCompAiRegenerateMenuProps,
 } from '../rds-comp-ai-regenerate-menu/rds-comp-ai-regenerate-menu';
+
+export { default as RdsCompAiOptionList } from '../rds-comp-ai-option-list/rds-comp-ai-option-list';
+export type {
+  RdsCompAiOptionListOption,
+  RdsCompAiOptionListProps,
+} from '../rds-comp-ai-option-list/rds-comp-ai-option-list';
+
 export { default as RdsCompAiMemoryChips } from '../rds-comp-ai-memory-chips/rds-comp-ai-memory-chips';
 export type {
   RdsAiMemoryFact,
@@ -144,6 +172,9 @@ export type {
   RdsCompAiResearchReportLabels,
   RdsCompAiResearchReportProps,
 } from '../rds-comp-ai-research-report/rds-comp-ai-research-report';
+
+export { default as RdsCompAiNumberTicker } from '../rds-comp-ai-number-ticker/rds-comp-ai-number-ticker';
+export type { RdsCompAiNumberTickerProps } from '../rds-comp-ai-number-ticker/rds-comp-ai-number-ticker';
 
 export { default as RdsCompAiRunActivity } from '../rds-comp-ai-run-activity/rds-comp-ai-run-activity';
 export type {

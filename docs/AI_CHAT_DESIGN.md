@@ -37,8 +37,10 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiDocumentReference` | Document reference |
 | `RdsCompAiImageGeneration` | Image generation |
 | `RdsCompAiMemoryChips` | Memory chips |
+| `RdsCompAiOptionList` | Answer choices for a question: single or multiple, then a receipt of the answer |
 | `RdsCompAiRetrievalChunks` | Retrieval chunks |
 | `RdsCompAiResearchReport` | Research report |
+| `RdsCompAiNumberTicker` | Number ticker |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
@@ -54,9 +56,12 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiReasoning` | Reasoning |
 | `RdsCompAiToolCall` | Tool call, tool fallback, tool failure |
 | `RdsCompAiTaskCard` | Task card (delegated task, timing, result, transcript) |
+| `RdsCompAiQuestionFlow` | Multi-step question flow (single/multiple choice, receipt) |
 | `RdsCompAiToolGroup` | Tool group |
 | `RdsCompAiComposer` | Input, attachments, send and stop |
 | `RdsCompAiDictation` | Voice dictation composer: text, record, transcribe, attach, send |
+| `RdsCompAiContextBreakdown` | Context window usage: stacked bar, legend, derived free space |
+| `RdsCompAiDraftRestore` | Unsent draft banner: truncated preview, saved-at time, restore and discard |
 | `RdsCompAiComposerTrigger` | Slash commands, mentions, trigger popover, directive text |
 | `RdsCompAiSuggestions` | Follow-up suggestions |
 | `RdsCompAiThreadList` | Thread list, thread list sidebar, thread search |
@@ -296,8 +301,27 @@ export interface RdsCompAiResearchReportProps {
 }
 ```
 
-- Each section shows its status as text ("Writing") next to the icon, and its source count. Only the summary ("3 of 6 sections") is a live region, so screen readers do not repeat every section.
+- Each section shows its status as text ("Writing") next to the icon, and its source count. Only the summary ("3 of 6 sections", from `labels.summary(done, total)`) is a live region, so screen readers do not repeat every section.
 - With `onSectionClick`, each section is a button; without it, the outline is read-only.
+
+### Number ticker
+
+```ts
+export interface RdsCompAiNumberTickerProps {
+  value: number;
+  label?: string;
+  locale?: string;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+  formatOptions?: Intl.NumberFormatOptions;
+  size?: 'small' | 'medium' | 'large';
+  animation?: boolean;
+}
+```
+
+- Each digit rolls on its own to the new value; columns are matched from the right and use tabular figures, so the width stays steady. Unlike `RdsCounter`, the user does not change the value.
+- Screen readers read the full formatted number, not single digits. `animation={false}` or the reduced-motion setting changes the number without rolling.
 
 ### Approval card
 
@@ -498,6 +522,43 @@ export interface RdsCompAiToolGroupProps {
 - Transcript toggles with `open`, `defaultOpen` and `onOpenChange`. Controlled `open` without `onOpenChange` blocks toggling.
 - `actions` render under the header while `state` is `waiting`; `result` shows below the header and transcript.
 
+### Question flow
+
+```ts
+export interface RdsCompAiQuestionFlowOption {
+  id: string;
+  label: string;
+  description?: string;
+  disabled?: boolean;
+}
+
+export interface RdsCompAiQuestionFlowStep {
+  id: string;
+  question: string;
+  description?: string;
+  options: RdsCompAiQuestionFlowOption[];
+  selectionMode?: 'single' | 'multiple';
+  minSelections?: number;
+  maxSelections?: number;
+}
+
+export interface RdsCompAiQuestionFlowProps {
+  steps: RdsCompAiQuestionFlowStep[];
+  defaultValue?: Record<string, string[]>;
+  defaultStepIndex?: number;
+  onComplete?: (answers: Record<string, string[]>) => void | Promise<void>;
+  completeLabel?: string;
+  choice?: Record<string, string[]>;
+  labels?: Partial<RdsCompAiQuestionFlowLabels>;
+}
+```
+
+- Import from `@waiin/raaghu-react/ai`. Storybook: `Components/AI Assistant/Question Flow`.
+- One step at a time with `RdsProgress` and `{current} of {total}` when `onComplete` is set.
+- Single and multiple steps use **Next**; the last step uses **`labels.submit`** (or `completeLabel`). Validation copy uses `labels.selectOne` and `selectAtLeast`; at `maxSelections` the other options are disabled.
+- Focus moves to the new question on each step. After a successful send the card shows a summary of the answers.
+- `choice` switches the card to a read-only receipt (`data-state="receipt"`).
+
 ### Composer, triggers and suggestions
 
 ```ts
@@ -620,6 +681,47 @@ export interface RdsCompAiDictationProps {
 - During `recording` or `transcribing`, the textarea is replaced by voice visuals; send is disabled until `ready` with non-empty text.
 - Enter sends when enabled; Shift+Enter adds a line. IME composition is respected.
 
+### Context breakdown
+
+```ts
+export interface RdsCompAiContextBreakdownProps {
+  segments: readonly RdsCompAiContextBreakdownSegment[];
+  limit: number;
+  labels?: Partial<RdsCompAiContextBreakdownLabels>;
+  warningThreshold?: number;
+}
+
+export interface RdsCompAiContextBreakdownSegment {
+  label: string;
+  tokens: number;
+  color?: RdsCompAiContextBreakdownSegmentColor;
+}
+```
+
+- Props only: pass segment token counts and the model window `limit`; headroom is `limit` minus the sum of segments (floored at zero).
+- Bar widths are `tokens / limit`, so free space stays empty; past the limit the parts shrink to fit.
+- Near `warningThreshold` (default `0.85`) and past `limit`, the header turns warning or error color and shows `labels.nearLimit` or `labels.overLimit`. A `limit` of zero is treated as zero pressure (no divide-by-zero).
+- Legend lists every segment plus a headroom row; colors use `--rds-*` tokens via segment `color` keys.
+
+### Draft restore
+
+```ts
+export interface RdsCompAiDraftRestoreProps {
+  draft?: string;
+  savedAt: string;
+  onRestore?: () => void;
+  onDiscard?: () => void;
+  labels?: Partial<RdsCompAiDraftRestoreLabels>;
+  placement?: 'standalone' | 'embedded';
+}
+```
+
+- Presentation only: the app stores drafts and decides when to mount the banner. Empty or whitespace `draft` renders nothing.
+- `savedAt` is pre-formatted (for example `"2 minutes ago"`); the element does not compute relative time. `labels.savedAtSeparator` defaults to `" · "` between the prefix and `savedAt`.
+- `placement="embedded"` removes the outer border and shadow for use inside a shared composer shell (see the Storybook "Inside a message box" story).
+- Draft text is truncated to one line in CSS. Restore and discard are optional; omit a handler to hide that control.
+- The banner is a labelled group; a hidden `role="status"` region announces the draft without moving focus. After restore or discard, the app should focus the composer.
+
 ### Thread list
 
 ```ts
@@ -655,3 +757,9 @@ raaghu-components/ai-shared/index.ts          /ai exports
 raaghu-components/ai-shared/types.ts          message format
 raaghu-components/rds-comp-ai-{name}/         tsx, scss, stories, test
 ```
+
+### Option list
+
+- Single choice sends on one click; multiple choice sends with Confirm, within `minSelections` and `maxSelections`.
+- `choice` (or a successful `onConfirm`) shows only the chosen options. Without `onConfirm` the list is display only.
+- Give the list an `aria-label` or `aria-labelledby` with the question. Focus moves to the answer only after the user sends it.
