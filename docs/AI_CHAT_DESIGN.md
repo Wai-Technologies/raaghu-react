@@ -39,10 +39,12 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
 | `RdsCompAiMessageQueue` | Message queue |
+| `RdsCompAiEditMessage` | Edit message |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
 | `RdsCompAiToolCall` | Tool call, tool fallback, tool failure |
+| `RdsCompAiTaskCard` | Task card (delegated task, timing, result, transcript) |
 | `RdsCompAiToolGroup` | Tool group |
 | `RdsCompAiComposer` | Input, attachments, send and stop |
 | `RdsCompAiComposerTrigger` | Slash commands, mentions, trigger popover, directive text |
@@ -316,6 +318,22 @@ export interface RdsCompAiMessageQueueProps {
 
 - The list is hidden when `queue` is empty. "Send next" shows from the second message on.
 
+### Edit message
+
+```ts
+export interface RdsCompAiEditMessageProps {
+  value: string;
+  editing: boolean;
+  replyCount?: number;
+  onEdit: () => void;
+  onChange?: (value: string) => void;
+  onSave: (value: string) => void;
+  onCancel: () => void;
+}
+```
+
+- The draft starts from `value` each time editing starts, so cancelling discards it. Escape cancels.
+
 ### Reasoning
 
 ```ts
@@ -362,6 +380,20 @@ export interface RdsCompAiToolCallProps {
   labels?: Partial<RdsCompAiToolCallLabels>;
 }
 
+export interface RdsCompAiTaskCardProps {
+  label: string;
+  meta?: string;
+  state: 'working' | 'waiting' | 'done' | 'failed' | 'cancelled';
+  elapsed?: string;
+  actions?: ReactNode;
+  result?: ReactNode;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  children?: ReactNode;
+  labels?: Partial<RdsCompAiTaskCardLabels>;
+}
+
 export interface RdsCompAiToolGroupProps {
   children: ReactNode;
   count: number;
@@ -376,6 +408,9 @@ export interface RdsCompAiToolGroupProps {
 - Reasoning opens while streaming and closes when done, unless the user has toggled it.
 - Panels use MUI `Collapse`.
 - `children` on a tool call replaces the default output view.
+- Task card header is a `button` only when `children` (transcript) are present; otherwise it is a `div`.
+- Transcript toggles with `open`, `defaultOpen` and `onOpenChange`. Controlled `open` without `onOpenChange` blocks toggling.
+- `actions` render under the header while `state` is `waiting`; `result` shows below the header and transcript.
 
 ### Composer, triggers and suggestions
 

@@ -3,6 +3,12 @@ export { default as RdsCompAiThreadList } from '../rds-comp-ai-thread-list/rds-c
 export type { RdsAiThread, RdsCompAiThreadListLabels, RdsCompAiThreadListProps } from '../rds-comp-ai-thread-list/rds-comp-ai-thread-list';
 export { default as RdsCompAiToolCall } from '../rds-comp-ai-tool-call/rds-comp-ai-tool-call';
 export type { RdsCompAiToolCallLabels, RdsCompAiToolCallProps } from '../rds-comp-ai-tool-call/rds-comp-ai-tool-call';
+export { default as RdsCompAiTaskCard } from '../rds-comp-ai-task-card/rds-comp-ai-task-card';
+export type {
+  RdsCompAiTaskCardLabels,
+  RdsCompAiTaskCardProps,
+  RdsCompAiTaskCardState,
+} from '../rds-comp-ai-task-card/rds-comp-ai-task-card';
 export { default as RdsCompAiMessageActions } from '../rds-comp-ai-message-actions/rds-comp-ai-message-actions';
 export type {
   RdsAiMessageAction,
@@ -72,3 +78,8 @@ export type {
 } from '../rds-comp-ai-message-queue/rds-comp-ai-message-queue';
 export { default as RdsCompAiImageGeneration } from '../rds-comp-ai-image-generation/rds-comp-ai-image-generation';
 export type { RdsCompAiImageGenerationProps } from '../rds-comp-ai-image-generation/rds-comp-ai-image-generation';
+export { default as RdsCompAiEditMessage } from '../rds-comp-ai-edit-message/rds-comp-ai-edit-message';
+export type {
+  RdsCompAiEditMessageLabels,
+  RdsCompAiEditMessageProps,
+} from '../rds-comp-ai-edit-message/rds-comp-ai-edit-message';
