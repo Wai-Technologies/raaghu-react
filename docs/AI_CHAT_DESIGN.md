@@ -42,6 +42,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiMessageQueue` | Message queue |
 | `RdsCompAiEditMessage` | Edit message |
 | `RdsCompAiFeedbackDialog` | Feedback dialog |
+| `RdsCompAiStoppedRun` | Stopped run |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -485,6 +486,20 @@ export interface RdsCompAiSuggestionsProps {
 - While `status` is not `ready`, the send button becomes stop.
 - Text and files clear after `onSubmit`. A controlled `value` is cleared by the app.
 - Typing a trigger `character` opens a popup on MUI `Popper`, usable with the arrow keys, Enter and Escape.
+
+### Stopped run
+
+```ts
+export interface RdsCompAiStoppedRunProps {
+  children?: ReactNode;
+  reason?: string;
+  onContinue?: () => void;
+  onDiscard?: () => void;
+  loading?: boolean;
+}
+```
+
+- `children` is the partial answer. Each button shows only with its callback; `loading` applies to Continue and disables both.
 
 ### Dictation
 
