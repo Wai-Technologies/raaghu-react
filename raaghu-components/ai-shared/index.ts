@@ -123,6 +123,13 @@ export type {
   RdsCompAiRegenerateMenuLabels,
   RdsCompAiRegenerateMenuProps,
 } from '../rds-comp-ai-regenerate-menu/rds-comp-ai-regenerate-menu';
+export { default as RdsCompAiMemoryChips } from '../rds-comp-ai-memory-chips/rds-comp-ai-memory-chips';
+export type {
+  RdsAiMemoryFact,
+  RdsAiMemoryStatus,
+  RdsCompAiMemoryChipsLabels,
+  RdsCompAiMemoryChipsProps,
+} from '../rds-comp-ai-memory-chips/rds-comp-ai-memory-chips';
 
 export { default as RdsCompAiConfidenceMarker } from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
 export type {
