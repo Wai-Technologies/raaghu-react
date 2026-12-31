@@ -2,16 +2,13 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type React from 'react';
 import { fn } from 'storybook/test';
 import { useEffect, useState } from 'react';
+import RdsBox from '../../raaghu-elements/rds-box/rds-box';
 import RdsCompAiArtifactCard from './rds-comp-ai-artifact-card';
 
-const STORY_FRAME_STYLE: React.CSSProperties = {
-  width: 'min(100%, 320px)',
-};
-
 const withCardWidth = (Story: React.ComponentType) => (
-  <div style={{ ...STORY_FRAME_STYLE, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+  <RdsBox sx={{ width: 'min(100%, 320px)', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
     <Story />
-  </div>
+  </RdsBox>
 );
 
 const meta: Meta<typeof RdsCompAiArtifactCard> = {
@@ -29,20 +26,11 @@ const meta: Meta<typeof RdsCompAiArtifactCard> = {
   },
   argTypes: {
     onClick: { control: false, table: { disable: true } },
-    fit: { control: 'inline-radio', options: ['content', 'parent'] },
   },
 };
 
 export default meta;
 type Story = StoryObj<typeof RdsCompAiArtifactCard>;
-
-export const Default: Story = {
-  args: {
-    title: 'Draft persistence RFC',
-    generating: true,
-    words: 64,
-  },
-};
 
 export const Writing: Story = {
   args: {
@@ -52,14 +40,7 @@ export const Writing: Story = {
   },
 };
 
-export const Finished: Story = {
-  args: {
-    title: 'Draft persistence RFC',
-    generating: false,
-    meta: 'Document · v3 · just now',
-    onClick: fn(),
-  },
-};
+export const Finished: Story = {};
 
 export const Clickable: Story = {
   args: {
@@ -74,47 +55,43 @@ export const Clickable: Story = {
 export const LongTitle: Story = {
   args: {
     generating: false,
-    fit: 'parent',
     title: 'Migrating the thread list from localStorage to the server-backed thread archive',
-    meta: 'Document · v14 · edited yesterday\nat 18:42 by Ana Ruiz',
+    meta: 'Document · v14 · edited yesterday at 18:42 by Ana Ruiz',
     onClick: fn(),
   },
 };
 
 const fileTypeClick = fn();
+const liveClick = fn();
 
 export const FileTypes: Story = {
   render: () => (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 'var(--rds-spacing-xs)', width: '100%' }}>
+    <RdsBox sx={{ display: 'flex', flexDirection: 'column', gap: 'var(--rds-spacing-xs)', width: '100%' }}>
       <RdsCompAiArtifactCard
-        fit="parent"
         title="README.md"
         meta="Markdown · v1"
         fileType="markdown"
         onClick={fileTypeClick}
       />
       <RdsCompAiArtifactCard
-        fit="parent"
         title="auth-handler.ts"
         meta="TypeScript · v4"
         fileType="code"
         onClick={fileTypeClick}
       />
       <RdsCompAiArtifactCard
-        fit="parent"
         title="Q3 metrics"
         meta="Sheet · v2"
         fileType="spreadsheet"
         onClick={fileTypeClick}
       />
       <RdsCompAiArtifactCard
-        fit="parent"
         title="Hero mockup"
         meta="Image · v1"
         fileType="image"
         onClick={fileTypeClick}
       />
-    </div>
+    </RdsBox>
   ),
   parameters: {
     controls: { disable: true },
@@ -143,7 +120,7 @@ export const LiveWordCount: Story = {
         meta="Document · v3 · just now"
         generating={generating}
         words={words}
-        onClick={generating ? undefined : fn()}
+        onClick={liveClick}
       />
     );
   },

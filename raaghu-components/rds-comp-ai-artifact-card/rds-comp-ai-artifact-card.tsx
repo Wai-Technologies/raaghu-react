@@ -4,17 +4,17 @@ import CodeIcon from '@mui/icons-material/Code';
 import DescriptionIcon from '@mui/icons-material/Description';
 import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
 import TableChartOutlinedIcon from '@mui/icons-material/TableChartOutlined';
+import type { SxProps, Theme } from '@mui/material/styles';
 import clsx from 'clsx';
+import RdsBox from '../../raaghu-elements/rds-box/rds-box';
 import RdsTypography from '../../raaghu-elements/rds-typography/rds-typography';
 import './rds-comp-ai-artifact-card.scss';
 
 export type RdsCompAiArtifactFileType = 'document' | 'markdown' | 'code' | 'spreadsheet' | 'image';
 
-export type RdsCompAiArtifactCardFit = 'content' | 'parent';
-
 export interface RdsCompAiArtifactCardLabels {
   writing: string;
-  words: string;
+  words: (count: number) => string;
   open: string;
 }
 
@@ -25,14 +25,14 @@ export interface RdsCompAiArtifactCardProps
   generating?: boolean;
   words?: number;
   fileType?: RdsCompAiArtifactFileType;
-  fit?: RdsCompAiArtifactCardFit;
   labels?: Partial<RdsCompAiArtifactCardLabels>;
+  sx?: SxProps<Theme>;
   ref?: Ref<HTMLButtonElement | HTMLDivElement>;
 }
 
 const DEFAULT_LABELS: RdsCompAiArtifactCardLabels = {
   writing: 'Writing',
-  words: 'words',
+  words: (count) => `${count} ${count === 1 ? 'word' : 'words'}`,
   open: 'Open document',
 };
 
@@ -44,89 +44,55 @@ const FILE_ICONS: Record<RdsCompAiArtifactFileType, ElementType> = {
   image: ImageOutlinedIcon,
 };
 
+const B = 'rds-comp-ai-artifact-card';
+
 const RdsCompAiArtifactCard = ({
   title,
   meta,
   generating = false,
   words = 0,
   fileType = 'document',
-  fit = 'content',
   labels: labelsProp,
   className,
   onClick,
-  ref,
   ...rest
 }: RdsCompAiArtifactCardProps) => {
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
   const Icon = FILE_ICONS[fileType];
-  const clickable = typeof onClick === 'function';
-  const metaMultiline = meta.includes('\n');
-  const Root = clickable ? 'button' : 'div';
-  const statusText = generating
-    ? `${labels.writing} · ${words} ${labels.words}`
-    : meta.replace(/\s*\n\s*/g, ' ');
-  const accessibleName = clickable ? `${title}. ${statusText}. ${labels.open}` : undefined;
+  const clickable = Boolean(onClick);
 
   return (
-    <Root
+    <RdsBox
       {...rest}
-      ref={ref as Ref<HTMLButtonElement & HTMLDivElement>}
-      type={clickable ? 'button' : undefined}
+      {...(clickable && { type: 'button' })}
+      component={clickable ? 'button' : 'div'}
       onClick={onClick}
-      className={clsx(
-        'rds-comp-ai-artifact-card',
-        generating && 'rds-comp-ai-artifact-card--generating',
-        clickable && 'rds-comp-ai-artifact-card--clickable',
-        fit === 'parent' && 'rds-comp-ai-artifact-card--fit-parent',
-        className,
-      )}
-      aria-label={accessibleName}
+      className={clsx(B, generating && `${B}--generating`, clickable && `${B}--clickable`, className)}
+      aria-label={clickable ? `${title}. ${generating ? labels.writing : meta}. ${labels.open}` : undefined}
       aria-busy={generating || undefined}
     >
-      <span
-        className={clsx(
-          'rds-comp-ai-artifact-card__icon-wrap',
-          generating && 'rds-comp-ai-artifact-card__icon-wrap--pulse',
-        )}
-        aria-hidden="true"
-      >
-        <Icon className="rds-comp-ai-artifact-card__icon" />
-      </span>
-      <span className="rds-comp-ai-artifact-card__body">
-        <RdsTypography component="span" className="rds-comp-ai-artifact-card__title">
+      <RdsBox component="span" className={`${B}__icon-wrap`} aria-hidden="true">
+        <Icon className={`${B}__icon`} />
+      </RdsBox>
+      <RdsBox component="span" className={`${B}__body`}>
+        <RdsTypography component="span" className={`${B}__title`}>
           {title}
         </RdsTypography>
-        {generating ? (
-          <RdsTypography
-            component="span"
-            className="rds-comp-ai-artifact-card__caption rds-comp-ai-artifact-card__caption--writing"
-            aria-live="polite"
-          >
-            <span className="rds-comp-ai-artifact-card__shimmer">{labels.writing}</span>
-            <span aria-hidden="true"> · </span>
-            <span className="rds-comp-ai-artifact-card__words" aria-hidden="true">
-              {words} {labels.words}
-            </span>
-          </RdsTypography>
-        ) : (
-          <RdsTypography
-            key={meta}
-            component="span"
-            className={clsx(
-              'rds-comp-ai-artifact-card__caption',
-              metaMultiline
-                ? 'rds-comp-ai-artifact-card__caption--meta-multiline'
-                : 'rds-comp-ai-artifact-card__caption--meta-single',
-            )}
-          >
-            {meta}
-          </RdsTypography>
-        )}
-      </span>
-      {clickable ? (
-        <ArrowOutwardIcon className="rds-comp-ai-artifact-card__arrow" aria-hidden="true" />
-      ) : null}
-    </Root>
+        <RdsTypography component="span" className={`${B}__caption`} aria-live="polite">
+          {generating ? (
+            <>
+              <span className={`${B}__shimmer`}>{labels.writing}</span>
+              <span className={`${B}__words`} aria-hidden="true">
+                {` · ${labels.words(words)}`}
+              </span>
+            </>
+          ) : (
+            meta
+          )}
+        </RdsTypography>
+      </RdsBox>
+      {clickable && <ArrowOutwardIcon className={`${B}__arrow`} aria-hidden="true" />}
+    </RdsBox>
   );
 };
 

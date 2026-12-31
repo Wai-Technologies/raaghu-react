@@ -175,7 +175,6 @@ export { default as RdsCompAiArtifactCard } from '../rds-comp-ai-artifact-card/r
 export type {
   RdsCompAiArtifactCardLabels,
   RdsCompAiArtifactCardProps,
-  RdsCompAiArtifactCardFit,
   RdsCompAiArtifactFileType,
 } from '../rds-comp-ai-artifact-card/rds-comp-ai-artifact-card';
 

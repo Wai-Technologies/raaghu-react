@@ -15,7 +15,7 @@ describe('RdsCompAiArtifactCard', () => {
     );
     expect(screen.getByText('Draft RFC')).toBeInTheDocument();
     expect(screen.getByText('Writing')).toBeInTheDocument();
-    expect(screen.getByText('120 words')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('· 120 words')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('shows meta when not generating', () => {
@@ -42,6 +42,44 @@ describe('RdsCompAiArtifactCard', () => {
     const button = screen.getByRole('button', { name: /Plan/i });
     fireEvent.click(button);
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps one live region so finishing is announced', () => {
+    const { rerender, container } = render(<RdsCompAiArtifactCard title="Plan" meta="v2" generating words={1} />);
+    const live = container.querySelector('[aria-live="polite"]');
+    expect(live).toHaveTextContent('Writing · 1 word');
+    expect(live).not.toHaveTextContent('words');
+    rerender(<RdsCompAiArtifactCard title="Plan" meta="v2" />);
+    expect(container.querySelector('[aria-live="polite"]')).toBe(live);
+    expect(live).toHaveTextContent('v2');
+  });
+
+  it('keeps the word count out of the button name', () => {
+    render(<RdsCompAiArtifactCard title="Plan" meta="v2" generating words={8} onClick={jest.fn()} />);
+    expect(screen.getByRole('button')).toHaveAccessibleName('Plan. Writing. Open document');
+  });
+
+  it('forwards sx, className, ref and custom labels', () => {
+    const ref = { current: null as HTMLDivElement | HTMLButtonElement | null };
+    render(
+      <RdsCompAiArtifactCard
+        title="Plan"
+        meta="v2"
+        generating
+        words={3}
+        fileType="code"
+        labels={{ words: (count) => `${count} Wörter` }}
+        className="extra"
+        sx={{ opacity: 0.5 }}
+        data-testid="root"
+        ref={ref}
+      />,
+    );
+    const root = screen.getByTestId('root');
+    expect(root).toHaveClass('rds-comp-ai-artifact-card', 'extra');
+    expect(root).toHaveStyle({ opacity: '0.5' });
+    expect(root).toHaveTextContent('3 Wörter');
+    expect(ref.current).toBe(root);
   });
 
   it('has displayName and passes axe', async () => {

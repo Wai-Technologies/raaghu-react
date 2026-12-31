@@ -5,7 +5,6 @@
   align-items: center;
   gap: var(--rds-spacing-xs);
   box-sizing: border-box;
-  width: fit-content;
   max-width: 100%;
   min-width: 0;
   margin: 0;
@@ -22,16 +21,15 @@
   appearance: none;
   transition: transform var(--rds-motion-duration-quick) var(--rds-motion-easing-out);
 
-  &--fit-parent {
-    width: 100%;
-  }
-
   &--clickable {
     cursor: pointer;
 
     &:hover {
       transform: translateY(calc(var(--rds-spacing-micro) * -1));
+    }
 
+    &:hover,
+    &:focus-visible {
       .rds-comp-ai-artifact-card__arrow {
         width: var(--rds-font-size-sm);
         margin-inline-start: var(--rds-spacing-micro);
@@ -68,33 +66,28 @@
     border-radius: var(--rds-radius-md);
     background-color: color-mix(in srgb, var(--rds-color-on-surface) 6%, transparent);
     color: var(--rds-color-on-surface);
-
-    &--pulse .rds-comp-ai-artifact-card__icon {
-      animation: rds-comp-ai-artifact-card-pulse var(--rds-motion-duration-slower) ease-in-out infinite;
-
-      @media (prefers-reduced-motion: reduce) {
-        animation: none;
-      }
-    }
   }
 
-  &__icon {
+  & &__icon {
     width: var(--rds-font-size-md);
     height: var(--rds-font-size-md);
     font-size: var(--rds-font-size-md);
   }
 
-  &__body {
-    display: flex;
-    flex: 0 1 auto;
-    flex-direction: column;
-    gap: 0;
-    min-width: 0;
-    overflow: hidden;
+  &--generating &__icon {
+    animation: rds-comp-ai-artifact-card-pulse var(--rds-motion-duration-slower) ease-in-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
   }
 
-  &--fit-parent &__body {
-    flex: 1 1 0%;
+  &__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
   }
 
   & &__title {
@@ -113,39 +106,13 @@
 
   & &__caption {
     display: block;
-    width: 100%;
-    min-width: 0;
+    overflow: hidden;
     color: var(--rds-color-on-surface-variant);
     font-family: var(--rds-font-family-monospace);
     font-size: var(--rds-font-size-xs);
     line-height: var(--rds-line-height-tight);
-
-    &.MuiTypography-root {
-      display: block;
-    }
-
-    &--meta-single {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    &--meta-multiline {
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      line-clamp: 2;
-      overflow-wrap: break-word;
-      word-break: normal;
-      white-space: pre-line;
-    }
-
-    &--writing {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   & &__words {
@@ -171,7 +138,7 @@
     }
   }
 
-  &__arrow {
+  & &__arrow {
     flex-shrink: 0;
     align-self: center;
     overflow: hidden;
@@ -189,7 +156,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    &__arrow {
+    & &__arrow {
       transition: none;
     }
   }
