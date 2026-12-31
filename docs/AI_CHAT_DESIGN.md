@@ -36,6 +36,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiWebSearch` | Web search |
 | `RdsCompAiDocumentReference` | Document reference |
 | `RdsCompAiImageGeneration` | Image generation |
+| `RdsCompAiRetrievalChunks` | Retrieval chunks |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
@@ -250,6 +251,21 @@ export interface RdsCompAiImageGenerationProps {
 
 - The placeholder and the finished image use the same `aspectRatio` space, so the page does not jump. The placeholder does not animate with reduced motion.
 - Generating, finished and failed are announced; the error message is the visible status line. `alt` falls back to `prompt`. A finished state with no `src`, or an image that fails to load, shows the error state.
+
+### Retrieval chunks
+
+```ts
+export interface RdsCompAiRetrievalChunksProps {
+  query: string;
+  chunks?: { id: string; text: string; source: string; location?: string; score: number }[];
+  status?: 'running' | 'complete' | 'error';
+  previewLength?: number;
+  labels?: Partial<RdsCompAiRetrievalChunksLabels>;
+}
+```
+
+- `score` runs from 0 to 1 and is shown as a number and a bar named "Relevance score 0.92". `complete` with no chunks shows "No passages found".
+- Passages longer than `previewLength` (default 220 characters) are shortened, with a Show more / Show less button that uses `aria-expanded`.
 
 ### Approval card
 
