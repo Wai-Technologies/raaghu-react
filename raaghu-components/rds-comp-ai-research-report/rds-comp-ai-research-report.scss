@@ -1,0 +1,106 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-research-report {
+  min-width: 0;
+  max-width: 100%;
+
+  & &__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-sm);
+    padding: var(--rds-spacing-md);
+    box-shadow: none;
+    cursor: auto;
+
+    .rds-card__content-wrapper,
+    .rds-card__additional-content {
+      margin: 0;
+      padding: 0;
+    }
+  }
+
+  & &__heading {
+    @include ai.text;
+    font-size: var(--rds-font-size-md);
+    font-weight: var(--rds-font-weight-semibold);
+  }
+
+  & &__summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-xs);
+  }
+
+  & &__count {
+    @include ai.text;
+    color: var(--rds-color-on-surface-variant);
+    font-size: var(--rds-font-size-xs);
+  }
+
+  & &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-xxs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & &__section {
+    display: flex;
+    align-items: center;
+    gap: var(--rds-spacing-sm);
+    width: 100%;
+    min-width: 0;
+    padding: var(--rds-spacing-xs) var(--rds-spacing-sm);
+    border-radius: var(--rds-border-radius-md);
+    text-align: start;
+    white-space: normal;
+  }
+
+  & &__icon {
+    flex-shrink: 0;
+    width: auto;
+    color: var(--rds-color-on-surface-variant);
+    font-size: var(--rds-font-size-md);
+  }
+
+  &__item--done &__icon {
+    color: var(--rds-color-success);
+  }
+
+  &__item--writing &__section {
+    background: var(--rds-color-surface-hover);
+  }
+
+  &__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__title {
+    @include ai.text;
+    font-weight: var(--rds-font-weight-medium);
+  }
+
+  &__item--waiting &__title {
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  &__status {
+    @include ai.text;
+    color: var(--rds-color-on-surface-variant);
+    font-size: var(--rds-font-size-xs);
+    font-weight: var(--rds-font-weight-regular);
+  }
+
+  & &__sources {
+    flex-shrink: 0;
+    border-color: var(--rds-color-outline-variant);
+    color: var(--rds-color-on-surface-variant);
+    font-family: var(--rds-font-family);
+    font-size: var(--rds-font-size-xs);
+  }
+}

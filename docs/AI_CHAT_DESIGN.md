@@ -37,6 +37,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiDocumentReference` | Document reference |
 | `RdsCompAiImageGeneration` | Image generation |
 | `RdsCompAiRetrievalChunks` | Retrieval chunks |
+| `RdsCompAiResearchReport` | Research report |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
@@ -267,6 +268,20 @@ export interface RdsCompAiRetrievalChunksProps {
 
 - `score` runs from 0 to 1 and is shown as a number and a bar named "Relevance score 0.92". `complete` with no chunks shows "No passages found".
 - Passages longer than `previewLength` (default 220 characters) are shortened, with a Show more / Show less button that uses `aria-expanded`.
+
+### Research report
+
+```ts
+export interface RdsCompAiResearchReportProps {
+  title: string;
+  sections: { id: string; title: string; status: 'waiting' | 'writing' | 'done'; sources?: number }[];
+  onSectionClick?: (section: RdsAiReportSection) => void;
+  labels?: Partial<RdsCompAiResearchReportLabels>;
+}
+```
+
+- Each section shows its status as text ("Writing") next to the icon, and its source count. Only the summary ("3 of 6 sections") is a live region, so screen readers do not repeat every section.
+- With `onSectionClick`, each section is a button; without it, the outline is read-only.
 
 ### Approval card
 
