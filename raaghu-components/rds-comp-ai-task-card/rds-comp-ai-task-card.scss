@@ -6,6 +6,11 @@
   min-width: 0;
   cursor: default;
 
+  &.rds-card:hover:not(.rds-card--disabled):not(.rds-card--selected) {
+    background-color: transparent;
+    box-shadow: none;
+  }
+
   .rds-card__additional-content {
     margin-top: 0;
   }
@@ -29,7 +34,10 @@
     font: inherit;
     font-size: var(--rds-font-size-md);
     text-align: start;
-    cursor: pointer;
+
+    &.MuiButtonBase-root {
+      cursor: pointer;
+    }
 
     &--static {
       cursor: default;
@@ -47,20 +55,15 @@
     align-items: center;
     justify-content: center;
     width: var(--rds-comp-ai-task-card-status-size);
+    min-width: var(--rds-comp-ai-task-card-status-size);
     height: var(--rds-comp-ai-task-card-status-size);
     font-size: var(--rds-comp-ai-task-card-status-size);
-    line-height: 1;
-  }
-
-  &__status-loader {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: var(--rds-comp-ai-task-card-status-size);
-    height: var(--rds-comp-ai-task-card-status-size);
+    line-height: 0;
+    overflow: visible;
 
     .MuiCircularProgress-root {
+      display: block;
+      flex-shrink: 0;
       width: var(--rds-comp-ai-task-card-status-size);
       height: var(--rds-comp-ai-task-card-status-size);
     }
@@ -85,7 +88,7 @@
     color: var(--rds-color-on-surface-variant);
   }
 
-  &--working &__status-loader .MuiCircularProgress-root {
+  &--working &__status .MuiCircularProgress-root {
     color: var(--rds-color-primary);
   }
 
@@ -107,8 +110,16 @@
     white-space: nowrap;
   }
 
-  & &__meta {
+  &__meta-badge {
     flex-shrink: 0;
+    padding-inline: var(--rds-spacing-xs);
+    padding-block: calc(var(--rds-spacing-xs) / 4);
+    border-radius: var(--rds-border-radius-sm);
+    background-color: var(--rds-color-primary-container);
+    color: var(--rds-color-primary);
+    font-size: var(--rds-font-size-xs);
+    font-weight: var(--rds-font-weight-medium);
+    line-height: var(--rds-line-height-body);
   }
 
   &__trailing {

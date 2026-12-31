@@ -13,13 +13,11 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
-import { ButtonBase } from '@mui/material';
+import { ButtonBase, CircularProgress } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
 import clsx from 'clsx';
 import RdsCard from '../../raaghu-elements/rds-card/rds-card';
 import RdsCollapse from '../../raaghu-elements/rds-collapse/rds-collapse';
-import RdsLoader from '../../raaghu-elements/rds-loader/rds-loader';
-import RdsTag from '../../raaghu-elements/rds-tag/rds-tag';
 import RdsTypography from '../../raaghu-elements/rds-typography/rds-typography';
 import { VisuallyHidden } from '../../raaghu-elements/shared/components/visually-hidden';
 import './rds-comp-ai-task-card.scss';
@@ -72,11 +70,10 @@ const DEFAULT_LABELS: RdsCompAiTaskCardLabels = {
 const StatusIcon = ({ state }: { state: RdsCompAiTaskCardState }) => {
   if (state === 'working') {
     return (
-      <RdsLoader
-        variant="circular"
-        size="small"
+      <CircularProgress
         color="primary"
-        className="rds-comp-ai-task-card__status-loader"
+        size="var(--rds-comp-ai-task-card-status-size)"
+        thickness={4}
         aria-hidden
       />
     );
@@ -91,6 +88,47 @@ const StatusIcon = ({ state }: { state: RdsCompAiTaskCardState }) => {
           : CheckCircleOutlineIcon;
   return <Icon className="rds-comp-ai-task-card__status-icon" fontSize="inherit" aria-hidden="true" />;
 };
+
+type TaskCardHeaderContentProps = {
+  label: string;
+  meta?: string;
+  state: RdsCompAiTaskCardState;
+  elapsed?: string;
+  hasTranscript: boolean;
+  stateLabel: string;
+};
+
+const TaskCardHeaderContent = ({
+  label,
+  meta,
+  state,
+  elapsed,
+  hasTranscript,
+  stateLabel,
+}: TaskCardHeaderContentProps) => (
+  <>
+    <span className="rds-comp-ai-task-card__status">
+      <StatusIcon state={state} />
+    </span>
+    <span className="rds-comp-ai-task-card__summary">
+      <RdsTypography component="span" className="rds-comp-ai-task-card__label">
+        {label}
+      </RdsTypography>
+      {meta ? <span className="rds-comp-ai-task-card__meta-badge">{meta}</span> : null}
+    </span>
+    <span className="rds-comp-ai-task-card__trailing">
+      {elapsed ? (
+        <RdsTypography component="span" className="rds-comp-ai-task-card__elapsed">
+          {elapsed}
+        </RdsTypography>
+      ) : null}
+      {hasTranscript ? (
+        <ExpandMoreIcon className="rds-comp-ai-task-card__chevron" fontSize="small" aria-hidden="true" />
+      ) : null}
+    </span>
+    <VisuallyHidden>{stateLabel}</VisuallyHidden>
+  </>
+);
 
 const RdsCompAiTaskCard = ({
   label,
@@ -133,6 +171,18 @@ const RdsCompAiTaskCard = ({
     onOpenChange?.(next);
   };
 
+  const headerClassName = 'rds-comp-ai-task-card__header';
+  const headerContent = (
+    <TaskCardHeaderContent
+      label={label}
+      meta={meta}
+      state={state}
+      elapsed={elapsed}
+      hasTranscript={hasTranscript}
+      stateLabel={stateLabel}
+    />
+  );
+
   return (
     <RdsCard
       {...rest}
@@ -147,37 +197,24 @@ const RdsCompAiTaskCard = ({
       sx={sx}
       aria-busy={state === 'working' || undefined}
     >
-      <ButtonBase
-        component="button"
-        type="button"
-        className={clsx('rds-comp-ai-task-card__header', !canToggle && 'rds-comp-ai-task-card__header--static')}
-        aria-expanded={hasTranscript ? open : undefined}
-        aria-controls={hasTranscript ? transcriptId : undefined}
-        aria-disabled={!canToggle || undefined}
-        tabIndex={canToggle ? 0 : -1}
-        onClick={toggle}
-      >
-        <span className="rds-comp-ai-task-card__status">
-          <StatusIcon state={state} />
-        </span>
-        <span className="rds-comp-ai-task-card__summary">
-          <RdsTypography component="span" className="rds-comp-ai-task-card__label">
-            {label}
-          </RdsTypography>
-          {meta ? <RdsTag className="rds-comp-ai-task-card__meta" label={meta} size="small" /> : null}
-        </span>
-        <span className="rds-comp-ai-task-card__trailing">
-          {elapsed ? (
-            <RdsTypography component="span" className="rds-comp-ai-task-card__elapsed">
-              {elapsed}
-            </RdsTypography>
-          ) : null}
-          {hasTranscript ? (
-            <ExpandMoreIcon className="rds-comp-ai-task-card__chevron" fontSize="small" aria-hidden="true" />
-          ) : null}
-        </span>
-        <VisuallyHidden>{stateLabel}</VisuallyHidden>
-      </ButtonBase>
+      {hasTranscript ? (
+        <ButtonBase
+          component="button"
+          type="button"
+          className={headerClassName}
+          aria-expanded={open}
+          aria-controls={transcriptId}
+          aria-disabled={!canToggle || undefined}
+          tabIndex={canToggle ? 0 : -1}
+          onClick={toggle}
+        >
+          {headerContent}
+        </ButtonBase>
+      ) : (
+        <div className={clsx(headerClassName, 'rds-comp-ai-task-card__header--static')} role="group" aria-label={`${label} ${stateLabel}`}>
+          {headerContent}
+        </div>
+      )}
       {actions ? <div className="rds-comp-ai-task-card__actions">{actions}</div> : null}
       {hasTranscript ? (
         <RdsCollapse hideToggle in={open} id={transcriptId} className="rds-comp-ai-task-card__transcript-wrap">

@@ -18,6 +18,13 @@ describe('RdsCompAiTaskCard', () => {
     expect(screen.getByText('2.1s')).toBeInTheDocument();
   });
 
+  it('renders the header as a div when there is no transcript', () => {
+    const { container } = render(<RdsCompAiTaskCard label="Task" state="done" elapsed="1s" />);
+    expect(screen.queryByRole('button', { name: /Task/ })).not.toBeInTheDocument();
+    const header = container.querySelector('.rds-comp-ai-task-card__header');
+    expect(header?.tagName).toBe('DIV');
+  });
+
   it('expands the transcript from a real button', () => {
     const onOpenChange = jest.fn();
     render(
