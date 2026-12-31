@@ -41,7 +41,7 @@ const SampleContent = () => (
       This is a sample page layout with header and main content area. The layout is responsive and adjusts to different screen sizes.
     </Typography>
     
-    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 3, mt: 2 }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: 3, mt: 2 }}>
       <Card>
         <CardContent>
           <Typography variant="h6" gutterBottom>

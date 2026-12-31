@@ -32,6 +32,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiTypingIndicator` | Typing indicator |
 | `RdsCompAiReasoning` | Reasoning, thinking steps |
 | `RdsCompAiSources`, `RdsCompAiInlineCitation` | Sources, inline citation |
+| `RdsCompAiWebSearch` | Web search |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
@@ -169,6 +170,24 @@ export interface RdsCompAiInlineCitationProps {
 
 - Unsafe addresses show as plain text. No site icons are fetched; pass `icon` to show one.
 - The preview opens on hover, focus or tap and closes with Escape.
+
+### Web search
+
+```ts
+export interface RdsCompAiWebSearchProps {
+  query: string;
+  results?: { id: string; title: string; url: string; siteName?: string }[];
+  status?: RdsAiToolStatus;
+  errorText?: string;
+  maxVisibleResults?: number;
+  defaultExpanded?: boolean;
+  skeletonCount?: number;
+  onResultClick?: (result: RdsAiWebSearchResult, event: MouseEvent<HTMLAnchorElement>) => void;
+}
+```
+
+- `complete` with no results shows "No results". Results can be added one by one while `status` is `running`.
+- The status line announces the result count when the search ends. Links open in a new tab and say so; unsafe addresses show as plain text.
 
 ### Approval card
 
