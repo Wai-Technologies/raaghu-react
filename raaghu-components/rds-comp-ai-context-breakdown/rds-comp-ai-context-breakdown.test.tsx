@@ -5,24 +5,29 @@ import RdsCompAiContextBreakdown from './rds-comp-ai-context-breakdown';
 
 jest.mock('./rds-comp-ai-context-breakdown.scss', () => ({}));
 
+const formatTokens = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: 0 });
+
 const segments = [
   { label: 'Tools', tokens: 3_100, color: 'neutral' as const },
   { label: 'Conversation', tokens: 42_000, color: 'primary' as const },
 ];
 
+const MODEL_LIMIT = 128_000;
+const usedTokens = segments.reduce((sum, segment) => sum + segment.tokens, 0);
+
 describe('RdsCompAiContextBreakdown', () => {
   it('renders segment labels and formatted token counts', () => {
-    render(<RdsCompAiContextBreakdown segments={segments} limit={128_000} />);
+    render(<RdsCompAiContextBreakdown segments={segments} limit={MODEL_LIMIT} />);
     expect(screen.getByText('Tools')).toBeInTheDocument();
     expect(screen.getByText('Conversation')).toBeInTheDocument();
-    expect(screen.getByText('3,100')).toBeInTheDocument();
-    expect(screen.getByText('42,000')).toBeInTheDocument();
+    expect(screen.getByText(formatTokens(3_100))).toBeInTheDocument();
+    expect(screen.getByText(formatTokens(42_000))).toBeInTheDocument();
     expect(screen.getByText('Headroom')).toBeInTheDocument();
   });
 
   it('computes headroom from limit minus used tokens', () => {
-    render(<RdsCompAiContextBreakdown segments={segments} limit={128_000} />);
-    expect(screen.getByText('82,900')).toBeInTheDocument();
+    render(<RdsCompAiContextBreakdown segments={segments} limit={MODEL_LIMIT} />);
+    expect(screen.getByText(formatTokens(MODEL_LIMIT - usedTokens))).toBeInTheDocument();
   });
 
   it('applies near-limit modifier from warning threshold', () => {
@@ -47,15 +52,17 @@ describe('RdsCompAiContextBreakdown', () => {
   });
 
   it('exposes a grouped summary for assistive technology', () => {
-    render(<RdsCompAiContextBreakdown segments={segments} limit={128_000} />);
+    render(<RdsCompAiContextBreakdown segments={segments} limit={MODEL_LIMIT} />);
     const region = screen.getByRole('group');
     expect(region).toHaveAttribute('aria-labelledby');
-    expect(screen.getByText('45,100 / 1,28,000')).toBeInTheDocument();
+    expect(
+      screen.getByText(`${formatTokens(usedTokens)} / ${formatTokens(MODEL_LIMIT)}`),
+    ).toBeInTheDocument();
   });
 
   it('has no axe accessibility violations', async () => {
     const { container } = render(
-      <RdsCompAiContextBreakdown segments={segments} limit={128_000} />,
+      <RdsCompAiContextBreakdown segments={segments} limit={MODEL_LIMIT} />,
     );
     expect(await axe(container)).toHaveNoViolations();
   });
