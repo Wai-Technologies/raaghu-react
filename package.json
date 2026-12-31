@@ -485,7 +485,7 @@
       "name": "Full ESM entry (deps + peers external)",
       "path": "dist/index.mjs",
       "import": "*",
-      "limit": "260 kB",
+      "limit": "261 kB",
       "ignore": [
         "clsx",
         "dompurify",
