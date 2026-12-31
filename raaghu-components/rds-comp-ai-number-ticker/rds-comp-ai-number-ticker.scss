@@ -1,0 +1,71 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-number-ticker {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--rds-spacing-xxs);
+  min-width: 0;
+  max-width: 100%;
+
+  & &__label {
+    color: var(--rds-color-on-surface-variant);
+    font-family: var(--rds-font-family);
+    font-size: var(--rds-font-size-sm);
+    line-height: var(--rds-line-height-normal);
+  }
+
+  & &__value {
+    display: block;
+    color: var(--rds-color-on-surface);
+    font-family: var(--rds-font-family);
+    font-size: var(--rds-font-size-3xl);
+    font-weight: var(--rds-font-weight-semibold);
+    line-height: var(--rds-line-height-compact);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &--small &__value {
+    font-size: var(--rds-font-size-xl);
+  }
+
+  &--large &__value {
+    font-size: var(--rds-font-size-5xl);
+  }
+
+  &__hidden {
+    @include ai.visually-hidden;
+    width: var(--rds-spacing-hairline);
+    height: var(--rds-spacing-hairline);
+  }
+
+  &__digits {
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    white-space: pre;
+  }
+
+  &__column {
+    display: inline-block;
+    overflow: visible clip;
+    width: 1ch;
+    height: 1lh;
+    text-align: center;
+  }
+
+  &__strip {
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--rds-motion-duration-slower) var(--rds-motion-easing-out);
+  }
+
+  &--static &__strip {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__strip {
+      transition: none;
+    }
+  }
+}

@@ -130,3 +130,5 @@ export type {
   RdsCompAiConfidenceMarkerLabels,
   RdsCompAiConfidenceMarkerProps,
 } from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
+export { default as RdsCompAiNumberTicker } from '../rds-comp-ai-number-ticker/rds-comp-ai-number-ticker';
+export type { RdsCompAiNumberTickerProps } from '../rds-comp-ai-number-ticker/rds-comp-ai-number-ticker';
