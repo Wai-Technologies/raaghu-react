@@ -43,6 +43,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiReasoning` | Reasoning |
 | `RdsCompAiToolCall` | Tool call, tool fallback, tool failure |
 | `RdsCompAiTaskCard` | Task card (delegated task, timing, result, transcript) |
+| `RdsCompAiQuestionFlow` | Multi-step question flow (single/multiple choice, receipt) |
 | `RdsCompAiToolGroup` | Tool group |
 | `RdsCompAiComposer` | Input, attachments, send and stop |
 | `RdsCompAiComposerTrigger` | Slash commands, mentions, trigger popover, directive text |
@@ -375,6 +376,24 @@ export interface RdsCompAiToolGroupProps {
 - Task card header is a `button` only when `children` (transcript) are present; otherwise it is a `div`.
 - Transcript toggles with `open`, `defaultOpen` and `onOpenChange`. Controlled `open` without `onOpenChange` blocks toggling.
 - `actions` render under the header while `state` is `waiting`; `result` shows below the header and transcript.
+
+### Question flow
+
+```ts
+export interface RdsCompAiQuestionFlowProps {
+  steps: RdsCompAiQuestionFlowStep[];
+  defaultValue?: Record<string, string[]>;
+  defaultStepIndex?: number;
+  onComplete?: (answers: Record<string, string[]>) => void | Promise<void>;
+  completeLabel?: string;
+  choice?: Record<string, string[]>;
+  labels?: Partial<RdsCompAiQuestionFlowLabels>;
+}
+```
+
+- One step at a time with progress and `{current} of {total}` when `onComplete` is set.
+- `selectionMode` on a step is `single` (auto-advance on pick) or `multiple` (Next/Submit footer).
+- `choice` switches the card to a read-only receipt of questions and answers.
 
 ### Composer, triggers and suggestions
 
