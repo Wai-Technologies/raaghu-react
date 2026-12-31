@@ -36,6 +36,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiWebSearch` | Web search |
 | `RdsCompAiDocumentReference` | Document reference |
 | `RdsCompAiImageGeneration` | Image generation |
+| `RdsCompAiMemoryChips` | Memory chips |
 | `RdsCompAiRetrievalChunks` | Retrieval chunks |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
@@ -46,6 +47,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiStoppedRun` | Stopped run |
 | `RdsCompAiRegenerateMenu` | Regenerate with |
 | `RdsCompAiConfidenceMarker` | Confidence marker |
+| `RdsCompAiRunActivity` | Run activity |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -254,6 +256,20 @@ export interface RdsCompAiImageGenerationProps {
 - The placeholder and the finished image use the same `aspectRatio` space, so the page does not jump. The placeholder does not animate with reduced motion.
 - Generating, finished and failed are announced; the error message is the visible status line. `alt` falls back to `prompt`. A finished state with no `src`, or an image that fails to load, shows the error state.
 
+### Memory chips
+
+```ts
+export interface RdsCompAiMemoryChipsProps {
+  facts?: { id: string; text: string; status?: 'new' | 'updated' | 'existing' }[];
+  onForget?: (fact: RdsAiMemoryFact) => void;
+  maxLength?: number;
+  emptyText?: string;
+  labels?: Partial<RdsCompAiMemoryChipsLabels>;
+}
+```
+
+- `onForget` adds a Forget button to each chip, named "Forget: <fact>". The app removes the fact; focus then moves to the next chip, or to `emptyText` when none are left. Without `emptyText`, an empty list renders nothing.
+- Facts longer than `maxLength` (default 60 characters) are shortened; the full text is in a tooltip and is read by screen readers.
 ### Retrieval chunks
 
 ```ts
@@ -584,6 +600,22 @@ export interface RdsCompAiConfidenceMarkerProps {
 ```
 
 - Solid, dashed and dotted underlines, so the level does not depend on colour. Hover, focus or tap shows the reason in a tooltip.
+
+### Run activity
+
+```ts
+export interface RdsCompAiRunActivityProps {
+  children?: ReactNode;
+  status: 'running' | 'needs-input' | 'complete' | 'cancelled' | 'failed' | 'incomplete';
+  entries?: { id: string; note?: string; tool?: Pick<RdsCompAiToolCallProps, 'name' | 'title' | 'status' | 'input' | 'output' | 'errorText'> }[];
+  duration?: number;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+```
+
+- `children` is the final answer and stays visible. `duration` is in seconds.
 
 ### Dictation
 
