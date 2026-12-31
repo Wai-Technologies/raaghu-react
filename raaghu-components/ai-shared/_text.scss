@@ -36,3 +36,24 @@
     outline-offset: var(--rds-focus-ring-offset);
   }
 }
+
+@mixin flat-card {
+  &.rds-card {
+    min-width: 0;
+    padding: var(--rds-spacing-md);
+    box-shadow: none;
+    cursor: auto;
+
+    .rds-card__content-wrapper {
+      padding: 0;
+    }
+  }
+
+  .rds-card__additional-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-sm);
+    margin: 0;
+    padding: 0;
+  }
+}

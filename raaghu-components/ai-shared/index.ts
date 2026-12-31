@@ -3,6 +3,12 @@ export { default as RdsCompAiThreadList } from '../rds-comp-ai-thread-list/rds-c
 export type { RdsAiThread, RdsCompAiThreadListLabels, RdsCompAiThreadListProps } from '../rds-comp-ai-thread-list/rds-comp-ai-thread-list';
 export { default as RdsCompAiToolCall } from '../rds-comp-ai-tool-call/rds-comp-ai-tool-call';
 export type { RdsCompAiToolCallLabels, RdsCompAiToolCallProps } from '../rds-comp-ai-tool-call/rds-comp-ai-tool-call';
+export { default as RdsCompAiTaskCard } from '../rds-comp-ai-task-card/rds-comp-ai-task-card';
+export type {
+  RdsCompAiTaskCardLabels,
+  RdsCompAiTaskCardProps,
+  RdsCompAiTaskCardState,
+} from '../rds-comp-ai-task-card/rds-comp-ai-task-card';
 export { default as RdsCompAiMessageActions } from '../rds-comp-ai-message-actions/rds-comp-ai-message-actions';
 export type {
   RdsAiMessageAction,
@@ -42,6 +48,12 @@ export type {
   RdsCompAiMessageBranchesLabels,
   RdsCompAiMessageBranchesProps,
 } from '../rds-comp-ai-message-branches/rds-comp-ai-message-branches';
+export { default as RdsCompAiWebSearch } from '../rds-comp-ai-web-search/rds-comp-ai-web-search';
+export type {
+  RdsAiWebSearchResult,
+  RdsCompAiWebSearchLabels,
+  RdsCompAiWebSearchProps,
+} from '../rds-comp-ai-web-search/rds-comp-ai-web-search';
 export { default as RdsCompAiReasoningEffort } from '../rds-comp-ai-reasoning-effort/rds-comp-ai-reasoning-effort';
 export type {
   RdsAiReasoningLevel,
@@ -54,3 +66,24 @@ export type {
   RdsCompAiDictationLabels,
   RdsCompAiDictationProps,
 } from '../rds-comp-ai-dictation/rds-comp-ai-dictation';
+export { default as RdsCompAiGuardrailNotice } from '../rds-comp-ai-guardrail-notice/rds-comp-ai-guardrail-notice';
+export type {
+  RdsCompAiGuardrailNoticeLabels,
+  RdsCompAiGuardrailNoticeProps,
+} from '../rds-comp-ai-guardrail-notice/rds-comp-ai-guardrail-notice';
+export { default as RdsCompAiLinkPreview } from '../rds-comp-ai-link-preview/rds-comp-ai-link-preview';
+export type {
+  RdsCompAiLinkPreviewLabels,
+  RdsCompAiLinkPreviewProps,
+} from '../rds-comp-ai-link-preview/rds-comp-ai-link-preview';
+export { default as RdsCompAiMessageQueue } from '../rds-comp-ai-message-queue/rds-comp-ai-message-queue';
+export type {
+  RdsAiQueuedMessage,
+  RdsCompAiMessageQueueLabels,
+  RdsCompAiMessageQueueProps,
+} from '../rds-comp-ai-message-queue/rds-comp-ai-message-queue';
+export { default as RdsCompAiEditMessage } from '../rds-comp-ai-edit-message/rds-comp-ai-edit-message';
+export type {
+  RdsCompAiEditMessageLabels,
+  RdsCompAiEditMessageProps,
+} from '../rds-comp-ai-edit-message/rds-comp-ai-edit-message';

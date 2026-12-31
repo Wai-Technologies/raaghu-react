@@ -1,0 +1,51 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-message-queue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rds-spacing-xs);
+  min-width: 0;
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: var(--rds-spacing-xs);
+    min-width: 0;
+  }
+
+  & &__text,
+  & &__count,
+  & &__position {
+    @include ai.text;
+  }
+
+  & &__text {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & &__count,
+  & &__position {
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  & &__position {
+    font-variant-numeric: tabular-nums;
+  }
+
+  & &__running {
+    flex-shrink: 0;
+  }
+
+  &__status {
+    @include ai.visually-hidden;
+  }
+}
