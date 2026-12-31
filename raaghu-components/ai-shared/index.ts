@@ -92,6 +92,12 @@ export type {
   RdsCompAiEditMessageLabels,
   RdsCompAiEditMessageProps,
 } from '../rds-comp-ai-edit-message/rds-comp-ai-edit-message';
+export { default as RdsCompAiDocumentReference } from '../rds-comp-ai-document-reference/rds-comp-ai-document-reference';
+export type {
+  RdsAiDocumentQuote,
+  RdsCompAiDocumentReferenceLabels,
+  RdsCompAiDocumentReferenceProps,
+} from '../rds-comp-ai-document-reference/rds-comp-ai-document-reference';
 export { default as RdsCompAiFeedbackDialog } from '../rds-comp-ai-feedback-dialog/rds-comp-ai-feedback-dialog';
 export type {
   RdsAiFeedback,
@@ -104,3 +110,16 @@ export type {
   RdsCompAiRetrievalChunksLabels,
   RdsCompAiRetrievalChunksProps,
 } from '../rds-comp-ai-retrieval-chunks/rds-comp-ai-retrieval-chunks';
+
+export { default as RdsCompAiStoppedRun } from '../rds-comp-ai-stopped-run/rds-comp-ai-stopped-run';
+export type {
+  RdsCompAiStoppedRunLabels,
+  RdsCompAiStoppedRunProps,
+} from '../rds-comp-ai-stopped-run/rds-comp-ai-stopped-run';
+
+export { default as RdsCompAiRegenerateMenu } from '../rds-comp-ai-regenerate-menu/rds-comp-ai-regenerate-menu';
+export type {
+  RdsAiRegenerateModel,
+  RdsCompAiRegenerateMenuLabels,
+  RdsCompAiRegenerateMenuProps,
+} from '../rds-comp-ai-regenerate-menu/rds-comp-ai-regenerate-menu';
