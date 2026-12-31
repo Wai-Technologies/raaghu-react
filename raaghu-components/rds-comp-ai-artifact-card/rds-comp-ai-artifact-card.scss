@@ -1,0 +1,217 @@
+.rds-comp-ai-artifact-card {
+  --rds-comp-ai-artifact-card-icon-size: var(--rds-size-xl);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rds-spacing-xs);
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  padding-block: var(--rds-spacing-sm);
+  padding-inline: var(--rds-spacing-sm);
+  border: none;
+  border-radius: var(--rds-border-radius-xl);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 var(--rds-border-width-thin) var(--rds-color-outline-variant);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  appearance: none;
+  transition: transform var(--rds-motion-duration-quick) var(--rds-motion-easing-out);
+
+  &--fit-parent {
+    width: 100%;
+  }
+
+  &--clickable {
+    cursor: pointer;
+
+    &:hover {
+      transform: translateY(calc(var(--rds-spacing-micro) * -1));
+
+      .rds-comp-ai-artifact-card__arrow {
+        width: var(--rds-font-size-sm);
+        margin-inline-start: var(--rds-spacing-micro);
+        opacity: 1;
+      }
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &--clickable:active {
+      transform: none;
+    }
+  }
+
+  &__icon-wrap {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--rds-comp-ai-artifact-card-icon-size);
+    min-width: var(--rds-comp-ai-artifact-card-icon-size);
+    height: var(--rds-comp-ai-artifact-card-icon-size);
+    border-radius: var(--rds-radius-md);
+    background-color: color-mix(in srgb, var(--rds-color-on-surface) 6%, transparent);
+    color: var(--rds-color-on-surface);
+
+    &--pulse .rds-comp-ai-artifact-card__icon {
+      animation: rds-comp-ai-artifact-card-pulse var(--rds-motion-duration-slower) ease-in-out infinite;
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
+    }
+  }
+
+  &__icon {
+    width: var(--rds-font-size-md);
+    height: var(--rds-font-size-md);
+    font-size: var(--rds-font-size-md);
+  }
+
+  &__body {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  &--fit-parent &__body {
+    flex: 1 1 0%;
+  }
+
+  & &__title {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--rds-color-on-surface);
+    font-family: var(--rds-font-family-base);
+    font-size: var(--rds-font-size-sm);
+    font-weight: var(--rds-font-weight-medium);
+    line-height: var(--rds-line-height-tight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & &__caption {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    color: var(--rds-color-on-surface-variant);
+    font-family: var(--rds-font-family-monospace);
+    font-size: var(--rds-font-size-xs);
+    line-height: var(--rds-line-height-tight);
+
+    &.MuiTypography-root {
+      display: block;
+    }
+
+    &--meta-single {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &--meta-multiline {
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow-wrap: break-word;
+      word-break: normal;
+      white-space: pre-line;
+    }
+
+    &--writing {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  & &__words {
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__shimmer {
+    background: linear-gradient(
+      90deg,
+      var(--rds-color-on-surface-variant) 40%,
+      transparent 50%,
+      var(--rds-color-on-surface-variant) 60%
+    );
+    background-size: 200% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: rds-comp-ai-artifact-card-shimmer calc(var(--rds-ai-stream-duration) * 2) linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+      background: none;
+      color: var(--rds-color-on-surface-variant);
+    }
+  }
+
+  &__arrow {
+    flex-shrink: 0;
+    align-self: center;
+    overflow: hidden;
+    width: 0;
+    height: var(--rds-font-size-sm);
+    margin-inline-start: 0;
+    color: var(--rds-color-on-surface);
+    font-size: var(--rds-font-size-sm);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      width var(--rds-motion-duration-quick),
+      margin-inline-start var(--rds-motion-duration-quick),
+      opacity var(--rds-motion-duration-quick);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__arrow {
+      transition: none;
+    }
+  }
+}
+
+@keyframes rds-comp-ai-artifact-card-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes rds-comp-ai-artifact-card-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}

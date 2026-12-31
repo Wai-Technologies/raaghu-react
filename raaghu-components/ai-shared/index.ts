@@ -130,3 +130,11 @@ export type {
   RdsCompAiConfidenceMarkerLabels,
   RdsCompAiConfidenceMarkerProps,
 } from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
+
+export { default as RdsCompAiArtifactCard } from '../rds-comp-ai-artifact-card/rds-comp-ai-artifact-card';
+export type {
+  RdsCompAiArtifactCardLabels,
+  RdsCompAiArtifactCardProps,
+  RdsCompAiArtifactCardFit,
+  RdsCompAiArtifactFileType,
+} from '../rds-comp-ai-artifact-card/rds-comp-ai-artifact-card';
