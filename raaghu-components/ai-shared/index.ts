@@ -92,6 +92,12 @@ export type {
   RdsCompAiEditMessageLabels,
   RdsCompAiEditMessageProps,
 } from '../rds-comp-ai-edit-message/rds-comp-ai-edit-message';
+export { default as RdsCompAiDocumentReference } from '../rds-comp-ai-document-reference/rds-comp-ai-document-reference';
+export type {
+  RdsAiDocumentQuote,
+  RdsCompAiDocumentReferenceLabels,
+  RdsCompAiDocumentReferenceProps,
+} from '../rds-comp-ai-document-reference/rds-comp-ai-document-reference';
 export { default as RdsCompAiFeedbackDialog } from '../rds-comp-ai-feedback-dialog/rds-comp-ai-feedback-dialog';
 export type {
   RdsAiFeedback,

@@ -34,6 +34,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiSources`, `RdsCompAiInlineCitation` | Sources, inline citation |
 | `RdsCompAiLinkPreview` | Link preview |
 | `RdsCompAiWebSearch` | Web search |
+| `RdsCompAiDocumentReference` | Document reference |
 | `RdsCompAiImageGeneration` | Image generation |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
@@ -213,6 +214,23 @@ export interface RdsCompAiWebSearchProps {
 - `complete` with no results shows "No results". Results can be added one by one while `status` is `running`.
 - The status line announces the result count when the search ends. Links open in a new tab and say so; unsafe addresses show as plain text.
 
+### Document reference
+
+```ts
+export interface RdsCompAiDocumentReferenceProps {
+  name: string;
+  totalPages?: number;
+  references: { id: string; page: number; quote: string }[];
+  value?: string;
+  defaultValue?: string;
+  onChange?: (reference: RdsAiDocumentQuote) => void;
+  onOpen?: (reference: RdsAiDocumentQuote) => void;
+  labels?: Partial<RdsCompAiDocumentReferenceLabels>;
+}
+```
+
+- Each reference is a button named with its page number; the active one has `aria-current`. The first reference is active by default.
+- Previous and next are hidden with one reference. `onOpen` adds an "Open page N" button for the active reference.
 ### Image generation
 
 ```ts
