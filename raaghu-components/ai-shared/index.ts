@@ -136,6 +136,13 @@ export type {
   RdsCompAiRegenerateMenuLabels,
   RdsCompAiRegenerateMenuProps,
 } from '../rds-comp-ai-regenerate-menu/rds-comp-ai-regenerate-menu';
+
+export { default as RdsCompAiOptionList } from '../rds-comp-ai-option-list/rds-comp-ai-option-list';
+export type {
+  RdsCompAiOptionListOption,
+  RdsCompAiOptionListProps,
+} from '../rds-comp-ai-option-list/rds-comp-ai-option-list';
+
 export { default as RdsCompAiMemoryChips } from '../rds-comp-ai-memory-chips/rds-comp-ai-memory-chips';
 export type {
   RdsAiMemoryFact,
