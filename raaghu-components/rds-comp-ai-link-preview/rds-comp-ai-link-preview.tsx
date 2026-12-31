@@ -1,8 +1,8 @@
 import { useState, type HTMLAttributes, type Ref } from 'react';
 import LanguageIcon from '@mui/icons-material/Language';
-import { Box } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
 import clsx from 'clsx';
+import RdsBox from '../../raaghu-elements/rds-box/rds-box';
 import RdsCard from '../../raaghu-elements/rds-card/rds-card';
 import RdsSkeleton from '../../raaghu-elements/rds-skeleton/rds-skeleton';
 import { isSafeLink, resolveUrl } from '../rds-comp-ai-markdown/markdown-parser';
@@ -55,7 +55,7 @@ const RdsCompAiLinkPreview = ({
   const showImage = !!image && failedImage !== image;
 
   return (
-    <Box
+    <RdsBox
       {...rest}
       ref={ref}
       className={clsx('rds-comp-ai-link-preview', `rds-comp-ai-link-preview--${orientation}`, className)}
@@ -107,7 +107,7 @@ const RdsCompAiLinkPreview = ({
           </span>
         )}
       </RdsCard>
-    </Box>
+    </RdsBox>
   );
 };
 
