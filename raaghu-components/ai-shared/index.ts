@@ -110,3 +110,10 @@ export type {
   RdsCompAiStoppedRunLabels,
   RdsCompAiStoppedRunProps,
 } from '../rds-comp-ai-stopped-run/rds-comp-ai-stopped-run';
+
+export { default as RdsCompAiRegenerateMenu } from '../rds-comp-ai-regenerate-menu/rds-comp-ai-regenerate-menu';
+export type {
+  RdsAiRegenerateModel,
+  RdsCompAiRegenerateMenuLabels,
+  RdsCompAiRegenerateMenuProps,
+} from '../rds-comp-ai-regenerate-menu/rds-comp-ai-regenerate-menu';
