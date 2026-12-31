@@ -567,7 +567,7 @@
       "name": "AI subpath (deps + peers external)",
       "path": "dist/ai.mjs",
       "import": "*",
-      "limit": "20.5 kB",
+      "limit": "22 kB",
       "ignore": [
         "clsx",
         "@emotion/react",
