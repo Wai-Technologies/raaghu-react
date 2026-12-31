@@ -123,6 +123,13 @@ export type {
   RdsCompAiRegenerateMenuLabels,
   RdsCompAiRegenerateMenuProps,
 } from '../rds-comp-ai-regenerate-menu/rds-comp-ai-regenerate-menu';
+export { default as RdsCompAiMemoryChips } from '../rds-comp-ai-memory-chips/rds-comp-ai-memory-chips';
+export type {
+  RdsAiMemoryFact,
+  RdsAiMemoryStatus,
+  RdsCompAiMemoryChipsLabels,
+  RdsCompAiMemoryChipsProps,
+} from '../rds-comp-ai-memory-chips/rds-comp-ai-memory-chips';
 
 export { default as RdsCompAiConfidenceMarker } from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
 export type {
@@ -137,3 +144,11 @@ export type {
   RdsCompAiResearchReportLabels,
   RdsCompAiResearchReportProps,
 } from '../rds-comp-ai-research-report/rds-comp-ai-research-report';
+
+export { default as RdsCompAiRunActivity } from '../rds-comp-ai-run-activity/rds-comp-ai-run-activity';
+export type {
+  RdsAiRunEntry,
+  RdsAiRunStatus,
+  RdsCompAiRunActivityLabels,
+  RdsCompAiRunActivityProps,
+} from '../rds-comp-ai-run-activity/rds-comp-ai-run-activity';
