@@ -48,6 +48,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiToolGroup` | Tool group |
 | `RdsCompAiComposer` | Input, attachments, send and stop |
 | `RdsCompAiDictation` | Voice dictation composer: text, record, transcribe, attach, send |
+| `RdsCompAiDraftRestore` | Unsent draft banner: truncated preview, saved-at time, restore and discard |
 | `RdsCompAiComposerTrigger` | Slash commands, mentions, trigger popover, directive text |
 | `RdsCompAiSuggestions` | Follow-up suggestions |
 | `RdsCompAiThreadList` | Thread list, thread list sidebar, thread search |
@@ -473,6 +474,25 @@ export interface RdsCompAiDictationProps {
 - `onAttach`, `onSend`, `onStartRecording` and `onStopRecording` are optional; omit a handler to hide that control where applicable.
 - During `recording` or `transcribing`, the textarea is replaced by voice visuals; send is disabled until `ready` with non-empty text.
 - Enter sends when enabled; Shift+Enter adds a line. IME composition is respected.
+
+### Draft restore
+
+```ts
+export interface RdsCompAiDraftRestoreProps {
+  draft?: string;
+  savedAt: string;
+  onRestore?: () => void;
+  onDiscard?: () => void;
+  labels?: Partial<RdsCompAiDraftRestoreLabels>;
+  placement?: 'standalone' | 'embedded';
+}
+```
+
+- Presentation only: the app stores drafts and decides when to mount the banner. Empty or whitespace `draft` renders nothing.
+- `savedAt` is pre-formatted (for example `"2 minutes ago"`); the element does not compute relative time. `labels.savedAtSeparator` defaults to `" · "` between the prefix and `savedAt`.
+- `placement="embedded"` removes the outer border and shadow for use inside a shared composer shell (Storybook: `rds-comp-ai-draft-restore-composer` with dictation nested below).
+- Draft text is truncated to one line in CSS. Restore and discard are optional; omit a handler to hide that control.
+- Announced as `role="status"` with `aria-live="polite"` without moving focus. After restore, the app should focus the composer.
 
 ### Thread list
 

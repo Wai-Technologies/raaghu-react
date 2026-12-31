@@ -66,6 +66,11 @@ export type {
   RdsCompAiDictationLabels,
   RdsCompAiDictationProps,
 } from '../rds-comp-ai-dictation/rds-comp-ai-dictation';
+export { default as RdsCompAiDraftRestore } from '../rds-comp-ai-draft-restore/rds-comp-ai-draft-restore';
+export type {
+  RdsCompAiDraftRestoreLabels,
+  RdsCompAiDraftRestoreProps,
+} from '../rds-comp-ai-draft-restore/rds-comp-ai-draft-restore';
 export { default as RdsCompAiGuardrailNotice } from '../rds-comp-ai-guardrail-notice/rds-comp-ai-guardrail-notice';
 export type {
   RdsCompAiGuardrailNoticeLabels,
