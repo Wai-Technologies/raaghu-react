@@ -26,6 +26,7 @@ export { default as RdsCompAiFabMenu } from './rds-comp-ai-fab-menu/rds-comp-ai-
 export { default as RdsCompAiIcon } from './rds-comp-ai-icon/rds-comp-ai-icon';
 export { default as RdsCompAiGradientTextWithIcon } from './rds-comp-ai-gradient-text-with-icon/rds-comp-ai-gradient-text-with-icon';
 export { default as RdsCompAiMessageBox } from './rds-comp-ai-message-box/rds-comp-ai-message-box';
+export { default as RdsCompAiDictation } from './rds-comp-ai-dictation/rds-comp-ai-dictation';
 export { default as RdsCompAiChatHeader } from './rds-comp-ai-chat-header/rds-comp-ai-chat-header';
 export type { RdsCompSpinnerProps } from './rds-comp-spinner/rds-comp-spinner-types';
 export { SpinnerSize, SpinnerLayout, SpinnerLevel } from './rds-comp-spinner/rds-comp-spinner-types';
@@ -58,6 +59,7 @@ export type { RdsCompAiFabMenuProps } from './rds-comp-ai-fab-menu/rds-comp-ai-f
 export type { RdsCompAiIconProps } from './rds-comp-ai-icon/rds-comp-ai-icon';
 export type { RdsCompAiGradientTextWithIconProps } from './rds-comp-ai-gradient-text-with-icon/rds-comp-ai-gradient-text-with-icon';
 export type { RdsCompAiMessageBoxProps } from './rds-comp-ai-message-box/rds-comp-ai-message-box';
+export type { RdsCompAiDictationProps } from './rds-comp-ai-dictation/rds-comp-ai-dictation';
 export type { RdsCompAiChatHeaderProps } from './rds-comp-ai-chat-header/rds-comp-ai-chat-header';
 /** @deprecated Pass the size as a string ('small' | 'medium' | 'large'). */
 export { ChatHeaderSize } from './rds-comp-ai-chat-header/rds-comp-ai-chat-header-types';
