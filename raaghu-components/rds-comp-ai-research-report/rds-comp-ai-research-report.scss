@@ -1,26 +1,19 @@
 @use '../ai-shared/text' as ai;
 
 .rds-comp-ai-research-report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rds-spacing-sm);
   min-width: 0;
   max-width: 100%;
-
-  & &__card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--rds-spacing-sm);
-    padding: var(--rds-spacing-md);
-    box-shadow: none;
-    cursor: auto;
-
-    .rds-card__content-wrapper,
-    .rds-card__additional-content {
-      margin: 0;
-      padding: 0;
-    }
-  }
+  padding: var(--rds-spacing-md);
+  border: var(--rds-border-width-thin) solid var(--rds-color-outline-variant);
+  border-radius: var(--rds-border-radius-md);
+  background-color: var(--rds-color-surface);
 
   & &__heading {
     @include ai.text;
+    margin: 0;
     font-size: var(--rds-font-size-md);
     font-weight: var(--rds-font-weight-semibold);
   }
@@ -66,7 +59,7 @@
   }
 
   &__item--done &__icon {
-    color: var(--rds-color-success);
+    color: var(--rds-color-success-dark);
   }
 
   &__item--writing &__section {

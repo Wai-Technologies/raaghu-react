@@ -20,17 +20,6 @@ const meta: Meta<typeof RdsCompAiResearchReport> = {
   args: {
     title: 'Electric bikes in Europe: market report',
     sections: sections(['done', 'done', 'done', 'writing']),
-    labels: {
-      of: 'of',
-      sections: 'sections',
-      progress: 'Report progress',
-      list: 'Report sections',
-      waiting: 'Waiting',
-      writing: 'Writing',
-      done: 'Done',
-      source: 'source',
-      sourcesPlural: 'sources',
-    },
   },
   argTypes: {
     title: { control: 'text', description: 'Report title.' },

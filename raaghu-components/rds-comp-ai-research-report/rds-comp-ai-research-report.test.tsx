@@ -43,6 +43,13 @@ describe('RdsCompAiResearchReport', () => {
     expect(onSectionClick).toHaveBeenCalledWith(SECTIONS[1]);
   });
 
+  it('titles the report with a heading and counts one section in the singular', () => {
+    render(<RdsCompAiResearchReport title="Bike report" sections={[SECTIONS[0]]} />);
+    expect(screen.getByRole('heading', { name: 'Bike report' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('1 of 1 section');
+    expect(screen.getByRole('status')).not.toHaveTextContent('sections');
+  });
+
   it('handles an empty outline', () => {
     render(<RdsCompAiResearchReport title="Bike report" sections={[]} />);
     expect(screen.getByRole('status')).toHaveTextContent('0 of 0 sections');
@@ -54,7 +61,7 @@ describe('RdsCompAiResearchReport', () => {
       <RdsCompAiResearchReport
         title="Bericht"
         sections={SECTIONS}
-        labels={{ of: 'von', sections: 'Abschnitten', done: 'Fertig' }}
+        labels={{ summary: (done, total) => `${done} von ${total} Abschnitten`, done: 'Fertig' }}
         className="extra"
         data-testid="root"
         ref={ref}

@@ -5,7 +5,6 @@ import type { SxProps, Theme } from '@mui/material/styles';
 import clsx from 'clsx';
 import RdsBox from '../../raaghu-elements/rds-box/rds-box';
 import RdsButton from '../../raaghu-elements/rds-button/rds-button';
-import RdsCard from '../../raaghu-elements/rds-card/rds-card';
 import RdsChip from '../../raaghu-elements/rds-chip/rds-chip';
 import RdsProgress from '../../raaghu-elements/rds-progress/rds-progress';
 import RdsTypography from '../../raaghu-elements/rds-typography/rds-typography';
@@ -21,8 +20,7 @@ export interface RdsAiReportSection {
 }
 
 export interface RdsCompAiResearchReportLabels {
-  of: string;
-  sections: string;
+  summary: (done: number, total: number) => string;
   progress: string;
   list: string;
   waiting: string;
@@ -42,8 +40,7 @@ export interface RdsCompAiResearchReportProps extends Omit<HTMLAttributes<HTMLDi
 }
 
 const DEFAULT_LABELS: RdsCompAiResearchReportLabels = {
-  of: 'of',
-  sections: 'sections',
+  summary: (done, total) => `${done} of ${total} ${total === 1 ? 'section' : 'sections'}`,
   progress: 'Report progress',
   list: 'Report sections',
   waiting: 'Waiting',
@@ -86,38 +83,37 @@ const RdsCompAiResearchReport = ({ title, sections, onSectionClick, labels: labe
 
   return (
     <RdsBox {...rest} className={clsx(B, className)}>
-      <RdsCard variant="outlined" showIndicator={false} className={`${B}__card`}>
-        <RdsTypography component="span" className={`${B}__heading`}>
-          {title}
+      <RdsTypography component="h3" className={`${B}__heading`}>
+        {title}
+      </RdsTypography>
+      <RdsBox className={`${B}__summary`}>
+        <RdsTypography component="span" role="status" className={`${B}__count`}>
+          {labels.summary(done, total)}
         </RdsTypography>
-        <RdsBox className={`${B}__summary`}>
-          <RdsTypography component="span" role="status" className={`${B}__count`}>
-            {done} {labels.of} {total} {labels.sections}
-          </RdsTypography>
-          <RdsProgress
-            shape="line"
-            mode="determinate"
-            value={total ? (done / total) * 100 : 0}
-            className={`${B}__bar`}
-            aria-label={labels.progress}
-          />
-        </RdsBox>
-        <ol className={`${B}__list`} aria-label={labels.list}>
-          {sections.map((section) => (
-            <li key={section.id} className={clsx(`${B}__item`, `${B}__item--${section.status}`)}>
-              {onSectionClick ? (
-                <RdsButton variant="transparent" textCase="unset" className={`${B}__section`} onClick={() => onSectionClick(section)}>
-                  {content(section)}
-                </RdsButton>
-              ) : (
-                <RdsBox className={`${B}__section`}>{content(section)}</RdsBox>
-              )}
-            </li>
-          ))}
-        </ol>
-      </RdsCard>
+        <RdsProgress
+          shape="line"
+          mode="determinate"
+          value={total ? (done / total) * 100 : 0}
+          className={`${B}__bar`}
+          aria-label={labels.progress}
+        />
+      </RdsBox>
+      <ol className={`${B}__list`} aria-label={labels.list}>
+        {sections.map((section) => (
+          <li key={section.id} className={clsx(`${B}__item`, `${B}__item--${section.status}`)}>
+            {onSectionClick ? (
+              <RdsButton variant="transparent" textCase="unset" className={`${B}__section`} onClick={() => onSectionClick(section)}>
+                {content(section)}
+              </RdsButton>
+            ) : (
+              <RdsBox className={`${B}__section`}>{content(section)}</RdsBox>
+            )}
+          </li>
+        ))}
+      </ol>
     </RdsBox>
   );
 };
 
+RdsCompAiResearchReport.displayName = 'RdsCompAiResearchReport';
 export default RdsCompAiResearchReport;
