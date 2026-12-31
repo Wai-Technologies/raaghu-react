@@ -74,6 +74,14 @@ export type {
   RdsCompAiDictationLabels,
   RdsCompAiDictationProps,
 } from '../rds-comp-ai-dictation/rds-comp-ai-dictation';
+export { default as RdsCompAiContextBreakdown } from '../rds-comp-ai-context-breakdown/rds-comp-ai-context-breakdown';
+export type {
+  RdsCompAiContextBreakdownLabels,
+  RdsCompAiContextBreakdownProps,
+  RdsCompAiContextBreakdownSegment,
+  RdsCompAiContextBreakdownSegmentColor,
+} from '../rds-comp-ai-context-breakdown/rds-comp-ai-context-breakdown';
+
 export { default as RdsCompAiDraftRestore } from '../rds-comp-ai-draft-restore/rds-comp-ai-draft-restore';
 export type {
   RdsCompAiDraftRestoreLabels,
@@ -136,6 +144,13 @@ export type {
   RdsCompAiRegenerateMenuLabels,
   RdsCompAiRegenerateMenuProps,
 } from '../rds-comp-ai-regenerate-menu/rds-comp-ai-regenerate-menu';
+
+export { default as RdsCompAiOptionList } from '../rds-comp-ai-option-list/rds-comp-ai-option-list';
+export type {
+  RdsCompAiOptionListOption,
+  RdsCompAiOptionListProps,
+} from '../rds-comp-ai-option-list/rds-comp-ai-option-list';
+
 export { default as RdsCompAiMemoryChips } from '../rds-comp-ai-memory-chips/rds-comp-ai-memory-chips';
 export type {
   RdsAiMemoryFact,
@@ -150,6 +165,11 @@ export type {
   RdsCompAiConfidenceMarkerLabels,
   RdsCompAiConfidenceMarkerProps,
 } from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
+export { default as RdsCompAiWebPreview } from '../rds-comp-ai-web-preview/rds-comp-ai-web-preview';
+export type { RdsCompAiWebPreviewLabels, RdsCompAiWebPreviewProps } from '../rds-comp-ai-web-preview/rds-comp-ai-web-preview';
+
+export { default as RdsCompAiNumberTicker } from '../rds-comp-ai-number-ticker/rds-comp-ai-number-ticker';
+export type { RdsCompAiNumberTickerProps } from '../rds-comp-ai-number-ticker/rds-comp-ai-number-ticker';
 
 export { default as RdsCompAiArtifactCard } from '../rds-comp-ai-artifact-card/rds-comp-ai-artifact-card';
 export type {
