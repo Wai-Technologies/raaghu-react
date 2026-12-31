@@ -44,6 +44,18 @@ describe('RdsCompAiWebPreview', () => {
     expect(screen.getByText('Loading preview')).toBeInTheDocument();
   });
 
+  it('keeps the content inert only while loading', () => {
+    const { rerender } = render(<RdsCompAiWebPreview url="https://example.com" status="running">{frame}</RdsCompAiWebPreview>);
+    expect(screen.getByTitle('Pricing page').parentElement).toHaveAttribute('inert');
+    rerender(<RdsCompAiWebPreview url="https://example.com">{frame}</RdsCompAiWebPreview>);
+    expect(screen.getByTitle('Pricing page').parentElement).not.toHaveAttribute('inert');
+  });
+
+  it('offers no open button for mailto links', () => {
+    render(<RdsCompAiWebPreview url="mailto:someone@example.com" />);
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
   it('replaces the content with an error message', () => {
     render(
       <RdsCompAiWebPreview url="https://example.com" status="error" errorText="Timed out">

@@ -30,13 +30,6 @@ const meta: Meta<typeof RdsCompAiWebPreview> = {
     status: 'complete',
     onReload: fn(),
     children: <Frame />,
-    labels: {
-      reload: 'Reload preview',
-      open: 'Open in a new tab',
-      loading: 'Loading preview',
-      error: 'The page could not be loaded',
-      address: 'Page address',
-    },
   },
   argTypes: {
     url: { control: 'text', description: 'Address shown in the bar. Only http(s) and relative links get the open button.' },
@@ -74,7 +67,6 @@ export const LongUrl: Story = {
 };
 
 export const SmallScreen: Story = {
-  parameters: { viewport: { defaultViewport: 'mobile1' } },
   globals: { viewport: { value: 'mobile1' } },
   args: { height: '240px' },
 };

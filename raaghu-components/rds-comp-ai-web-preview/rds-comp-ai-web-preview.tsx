@@ -6,12 +6,11 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import type { SxProps, Theme } from '@mui/material/styles';
 import clsx from 'clsx';
 import RdsBox from '../../raaghu-elements/rds-box/rds-box';
-import RdsCard from '../../raaghu-elements/rds-card/rds-card';
 import RdsIconButton from '../../raaghu-elements/rds-icon-button/rds-icon-button';
 import RdsLoader from '../../raaghu-elements/rds-loader/rds-loader';
 import RdsTypography from '../../raaghu-elements/rds-typography/rds-typography';
 import type { RdsAiToolStatus } from '../ai-shared/types';
-import { isSafeLink, resolveUrl } from '../rds-comp-ai-markdown/markdown-parser';
+import { resolveUrl } from '../rds-comp-ai-markdown/markdown-parser';
 import './rds-comp-ai-web-preview.scss';
 
 export interface RdsCompAiWebPreviewLabels {
@@ -58,57 +57,59 @@ const RdsCompAiWebPreview = ({
   ...rest
 }: RdsCompAiWebPreviewProps) => {
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
-  const safe = isSafeLink(url);
-  const secure = safe && resolveUrl(url)?.protocol === 'https:';
+  const protocol = resolveUrl(url)?.protocol;
+  const secure = protocol === 'https:';
+  const openable = secure || protocol === 'http:';
 
   return (
     <RdsBox {...rest} className={clsx(B, `${B}--${status}`, className)}>
-      <RdsCard variant="outlined" showIndicator={false} className={`${B}__card`}>
-        <RdsBox className={`${B}__bar`}>
-          {onReload && (
-            <RdsIconButton size="small" className={`${B}__action`} aria-label={labels.reload} icon={<RefreshIcon />} onClick={onReload} />
-          )}
-          <RdsBox className={`${B}__address`} title={url}>
-            {secure && <LockOutlinedIcon className={`${B}__lock`} aria-hidden="true" />}
-            <span className={`${B}__hidden`}>{labels.address}: </span>
-            <span className={`${B}__url`}>{url}</span>
+      <RdsBox className={`${B}__bar`}>
+        {onReload && (
+          <RdsIconButton size="small" className={`${B}__action`} aria-label={labels.reload} icon={<RefreshIcon />} onClick={onReload} />
+        )}
+        <RdsBox className={`${B}__address`} title={url}>
+          {secure && <LockOutlinedIcon className={`${B}__lock`} aria-hidden="true" />}
+          <span className={`${B}__hidden`}>{labels.address}: </span>
+          <span className={`${B}__url`}>{url}</span>
+        </RdsBox>
+        {openable && (
+          <RdsIconButton
+            size="small"
+            className={`${B}__action`}
+            aria-label={labels.open}
+            icon={<OpenInNewIcon />}
+            {...{ href: url, target: '_blank', rel: 'noopener noreferrer' }}
+          />
+        )}
+      </RdsBox>
+      <RdsBox
+        role="region"
+        aria-label={title}
+        aria-busy={status === 'running' || undefined}
+        className={`${B}__frame`}
+        style={height === undefined ? undefined : { height }}
+      >
+        {status === 'error' ? (
+          <RdsBox className={`${B}__message`} role="alert">
+            <ErrorOutlineIcon className={`${B}__error-icon`} aria-hidden="true" />
+            <RdsTypography component="span" className={`${B}__error`}>
+              {errorText ?? labels.error}
+            </RdsTypography>
           </RdsBox>
-          {safe && (
-            <RdsIconButton
-              size="small"
-              className={`${B}__action`}
-              aria-label={labels.open}
-              icon={<OpenInNewIcon />}
-              {...{ href: url, target: '_blank', rel: 'noopener noreferrer' }}
-            />
-          )}
-        </RdsBox>
-        <RdsBox
-          role="region"
-          aria-label={title}
-          aria-busy={status === 'running' || undefined}
-          className={`${B}__frame`}
-          style={height === undefined ? undefined : { height }}
-        >
-          {status === 'error' ? (
-            <RdsBox className={`${B}__message`} role="alert">
-              <ErrorOutlineIcon className={`${B}__error-icon`} aria-hidden="true" />
-              <RdsTypography component="span" className={`${B}__error`}>
-                {errorText ?? labels.error}
-              </RdsTypography>
-            </RdsBox>
-          ) : (
-            children
-          )}
-          {status === 'running' && (
-            <RdsBox className={`${B}__overlay`}>
-              <RdsLoader variant="circular" size="small" label={labels.loading} />
-            </RdsBox>
-          )}
-        </RdsBox>
-      </RdsCard>
+        ) : (
+          <RdsBox className={`${B}__content`} inert={status === 'running'}>
+            {children}
+          </RdsBox>
+        )}
+        {status === 'running' && (
+          <RdsBox className={`${B}__overlay`}>
+            <RdsLoader variant="circular" size="small" label={labels.loading} />
+          </RdsBox>
+        )}
+      </RdsBox>
     </RdsBox>
   );
 };
 
+RdsCompAiWebPreview.displayName = 'RdsCompAiWebPreview';
 export default RdsCompAiWebPreview;
