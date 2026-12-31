@@ -37,6 +37,11 @@ export type {
   RdsAiSuggestion,
   RdsCompAiFollowUpSuggestionsProps,
 } from '../rds-comp-ai-follow-up-suggestions/rds-comp-ai-follow-up-suggestions';
+export { default as RdsCompAiMessageBranches } from '../rds-comp-ai-message-branches/rds-comp-ai-message-branches';
+export type {
+  RdsCompAiMessageBranchesLabels,
+  RdsCompAiMessageBranchesProps,
+} from '../rds-comp-ai-message-branches/rds-comp-ai-message-branches';
 export { default as RdsCompAiReasoningEffort } from '../rds-comp-ai-reasoning-effort/rds-comp-ai-reasoning-effort';
 export type {
   RdsAiReasoningLevel,

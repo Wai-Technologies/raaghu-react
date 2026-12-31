@@ -34,6 +34,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiSources`, `RdsCompAiInlineCitation` | Sources, inline citation |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
+| `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
 | `RdsCompAiToolCall` | Tool call, tool fallback, tool failure |
@@ -202,6 +203,18 @@ export interface RdsCompAiFollowUpSuggestionsProps {
 ```
 
 - Renders nothing for an empty list. `scrollable` applies to pills only.
+
+### Message branches
+
+```ts
+export interface RdsCompAiMessageBranchesProps {
+  index: number;
+  total: number;
+  onIndexChange: (index: number) => void;
+}
+```
+
+- `index` starts at 0. Hidden when `total` is 1 or less.
 
 ### Reasoning effort
 
