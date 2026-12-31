@@ -1,140 +1,89 @@
 @use '../../raaghu-react-themes/tokens/breakpoints' as bp;
+@use '../ai-shared/text' as ai;
 
 .rds-comp-ai-question-flow {
-  min-width: 0;
-  cursor: default;
+  @include ai.flat-card;
 
   &.rds-card:hover:not(.rds-card--disabled):not(.rds-card--selected) {
     background-color: transparent;
     box-shadow: none;
   }
 
-  .rds-card__additional-content {
-    margin-top: 0;
-    padding: var(--rds-spacing-sm);
-  }
-
-  &__meta {
+  &__meta,
+  &__receipt,
+  &__list {
     display: flex;
     flex-direction: column;
     gap: var(--rds-spacing-xs);
-    margin-block-end: var(--rds-spacing-sm);
   }
 
-  &__counter {
-    color: var(--rds-color-on-surface-variant);
-    font-size: var(--rds-font-size-sm);
-    font-variant-numeric: tabular-nums;
+  & &__question,
+  & &__muted,
+  & &__text,
+  & &__hint,
+  & &__error {
+    @include ai.text;
+    margin: 0;
   }
 
-  &__progress {
-    width: 100%;
-  }
-
-  &__question {
-    margin: 0 0 var(--rds-spacing-xs);
-    color: var(--rds-color-on-surface);
+  & &__question {
     font-size: var(--rds-font-size-md);
     font-weight: var(--rds-font-weight-medium);
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
   }
 
-  &__description {
-    margin: 0 0 var(--rds-spacing-sm);
+  & &__muted,
+  & &__hint {
     color: var(--rds-color-on-surface-variant);
-    font-size: var(--rds-font-size-sm);
-    line-height: var(--rds-line-height-body);
+  }
+
+  & &__hint {
+    padding-inline-start: var(--rds-spacing-xl);
+    font-size: var(--rds-font-size-xs);
+  }
+
+  & &__error {
+    color: var(--rds-color-error);
   }
 
   &__options {
-    margin: 0;
-    padding: 0;
-    border: none;
-    min-width: 0;
+    .rds-radio__group {
+      flex-direction: column;
+      gap: var(--rds-spacing-xs);
+    }
 
-    .rds-radio .MuiFormControlLabel-root,
-    .rds-checkbox .MuiFormControlLabel-root {
+    .MuiFormControlLabel-root {
       margin: 0;
       padding: var(--rds-spacing-xs);
       border-radius: var(--rds-border-radius-sm);
       transition: background-color var(--rds-motion-duration-fast) var(--rds-transition-ease-in-out);
+
+      &:has(.Mui-checked) {
+        background-color: var(--rds-color-primary-container);
+      }
+
+      &:active:not(.Mui-disabled) {
+        background-color: var(--rds-color-primary-container-hover);
+      }
     }
 
-    .rds-radio .MuiFormControlLabel-root:has(.Mui-checked),
-    .rds-checkbox .MuiFormControlLabel-root:has(.Mui-checked) {
-      background-color: var(--rds-color-primary-container);
-    }
-
-    .rds-radio .MuiFormControlLabel-root:active:not(.Mui-disabled),
-    .rds-checkbox .MuiFormControlLabel-root:active:not(.Mui-disabled) {
-      background-color: var(--rds-color-primary-container-hover);
-    }
-
-    .rds-radio .MuiRadio-root:not(.Mui-checked) {
+    .MuiRadio-root:not(.Mui-checked) {
       color: var(--rds-color-on-surface-variant);
     }
 
-    .rds-radio .MuiRadio-root.Mui-checked {
+    .MuiRadio-root.Mui-checked {
       color: var(--rds-color-primary);
     }
-  }
-
-  &__option-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--rds-spacing-xs);
-  }
-
-  &__option-row {
-    display: flex;
-    flex-direction: column;
-    gap: var(--rds-spacing-xxs);
-  }
-
-  &__option-description {
-    margin: 0;
-    padding-inline-start: var(--rds-spacing-xl);
-    color: var(--rds-color-on-surface-variant);
-    font-size: var(--rds-font-size-xs);
-    line-height: var(--rds-line-height-body);
-  }
-
-  &__error {
-    margin: var(--rds-spacing-sm) 0 0;
-    color: var(--rds-color-error);
-    font-size: var(--rds-font-size-sm);
   }
 
   &__footer {
     display: flex;
     justify-content: space-between;
     gap: var(--rds-spacing-sm);
-    margin-top: var(--rds-spacing-md);
-  }
-
-  &__receipt {
-    display: flex;
-    flex-direction: column;
-    gap: var(--rds-spacing-sm);
-  }
-
-  &__receipt-row {
-    display: flex;
-    flex-direction: column;
-    gap: var(--rds-spacing-xxs);
-  }
-
-  & &__receipt-question {
-    margin: 0;
-    color: var(--rds-color-on-surface-variant);
-    font-size: var(--rds-font-size-sm);
-    font-weight: var(--rds-font-weight-medium);
-  }
-
-  & &__receipt-answer {
-    margin: 0;
-    color: var(--rds-color-on-surface);
-    font-size: var(--rds-font-size-sm);
-    line-height: var(--rds-line-height-body);
   }
 }
 

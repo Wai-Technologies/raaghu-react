@@ -501,7 +501,8 @@ export interface RdsCompAiQuestionFlowProps {
 
 - Import from `@waiin/raaghu-react/ai`. Storybook: `Components/AI Assistant/Question Flow`.
 - One step at a time with `RdsProgress` and `{current} of {total}` when `onComplete` is set.
-- Single and multiple steps use **Next**; the last step uses **`labels.submit`** (or `completeLabel`). Validation copy uses `labels.selectOne`, `selectAtLeast`, `selectAtMost`.
+- Single and multiple steps use **Next**; the last step uses **`labels.submit`** (or `completeLabel`). Validation copy uses `labels.selectOne` and `selectAtLeast`; at `maxSelections` the other options are disabled.
+- Focus moves to the new question on each step. After a successful send the card shows a summary of the answers.
 - `choice` switches the card to a read-only receipt (`data-state="receipt"`).
 
 ### Composer, triggers and suggestions
