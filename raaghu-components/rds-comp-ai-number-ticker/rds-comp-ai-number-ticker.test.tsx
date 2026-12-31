@@ -54,6 +54,23 @@ describe('RdsCompAiNumberTicker', () => {
     expect(container.querySelector(`.${B}__hidden`)).toHaveTextContent('5');
   });
 
+  it('does not crash with decimals that Intl rejects', () => {
+    const { container, rerender } = render(<RdsCompAiNumberTicker value={12.345} locale="en-US" decimals={-1} />);
+    expect(container.querySelector(`.${B}__hidden`)).toHaveTextContent('12');
+    rerender(<RdsCompAiNumberTicker value={12.345} locale="en-US" decimals={2} formatOptions={{ maximumFractionDigits: 0 }} />);
+    expect(container.querySelector(`.${B}__hidden`)).toHaveTextContent('12.345');
+    rerender(<RdsCompAiNumberTicker value={1.5} locale="en-US" decimals={50} />);
+    expect(container.querySelector(`.${B}__hidden`)?.textContent).toHaveLength(22);
+  });
+
+  it('rolls the digits of the chosen language', () => {
+    const { container } = render(<RdsCompAiNumberTicker value={305} locale="ar-EG" />);
+    expect(container.querySelector(`.${B}__hidden`)).toHaveTextContent('٣٠٥');
+    expect(columns(container)).toHaveLength(3);
+    expect(offsets(container)).toEqual(['translateY(-30%)', 'translateY(0%)', 'translateY(-50%)']);
+    expect(container.querySelector(`.${B}__strip`)).toHaveTextContent('٠١٢٣٤٥٦٧٨٩');
+  });
+
   it('turns off rolling with animation={false} and applies size', () => {
     const { container } = render(<RdsCompAiNumberTicker value={5} animation={false} size="large" />);
     expect(container.firstChild).toHaveClass(`${B}--static`, `${B}--large`);

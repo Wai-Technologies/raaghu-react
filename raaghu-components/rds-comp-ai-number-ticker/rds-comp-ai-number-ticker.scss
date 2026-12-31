@@ -22,6 +22,14 @@
     font-weight: var(--rds-font-weight-semibold);
     line-height: var(--rds-line-height-compact);
     font-variant-numeric: tabular-nums;
+    overflow: auto hidden;
+    max-width: 100%;
+    border-radius: var(--rds-border-radius-sm);
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
   }
 
   &--small &__value {
@@ -40,9 +48,8 @@
 
   &__digits {
     display: inline-flex;
-    flex-wrap: wrap;
-    max-width: 100%;
     white-space: pre;
+    user-select: none;
   }
 
   &__column {

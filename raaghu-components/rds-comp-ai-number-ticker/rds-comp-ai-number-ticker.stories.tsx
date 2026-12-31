@@ -42,7 +42,7 @@ export const Default: Story = {};
 
 export const LiveUpdates: Story = {
   args: { label: 'Active users', value: 1840 },
-  render: (args) => <LiveTicker {...args} />,
+  render: (args) => <LiveTicker key={args.value} {...args} />,
 };
 
 export const Currency: Story = {
@@ -59,5 +59,5 @@ export const NegativeNumber: Story = {
 
 export const ReducedMotion: Story = {
   args: { label: 'Active users', value: 1840, animation: false },
-  render: (args) => <LiveTicker {...args} />,
+  render: (args) => <LiveTicker key={args.value} {...args} />,
 };
