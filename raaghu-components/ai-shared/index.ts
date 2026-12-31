@@ -165,6 +165,14 @@ export type {
   RdsCompAiConfidenceMarkerLabels,
   RdsCompAiConfidenceMarkerProps,
 } from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
+export { default as RdsCompAiResearchReport } from '../rds-comp-ai-research-report/rds-comp-ai-research-report';
+export type {
+  RdsAiReportSection,
+  RdsAiReportSectionStatus,
+  RdsCompAiResearchReportLabels,
+  RdsCompAiResearchReportProps,
+} from '../rds-comp-ai-research-report/rds-comp-ai-research-report';
+
 export { default as RdsCompAiWebPreview } from '../rds-comp-ai-web-preview/rds-comp-ai-web-preview';
 export type { RdsCompAiWebPreviewLabels, RdsCompAiWebPreviewProps } from '../rds-comp-ai-web-preview/rds-comp-ai-web-preview';
 

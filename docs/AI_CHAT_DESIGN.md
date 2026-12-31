@@ -39,6 +39,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiMemoryChips` | Memory chips |
 | `RdsCompAiOptionList` | Answer choices for a question: single or multiple, then a receipt of the answer |
 | `RdsCompAiRetrievalChunks` | Retrieval chunks |
+| `RdsCompAiResearchReport` | Research report |
 | `RdsCompAiWebPreview` | Web preview |
 | `RdsCompAiArtifactCard` | Artifact card |
 | `RdsCompAiNumberTicker` | Number ticker |
@@ -290,6 +291,20 @@ export interface RdsCompAiRetrievalChunksProps {
 
 - `score` runs from 0 to 1 and is shown as a number and a bar named "Relevance score 0.92". `complete` with no chunks shows "No passages found".
 - Passages longer than `previewLength` (default 220 characters) are shortened, with a Show more / Show less button that uses `aria-expanded`.
+
+### Research report
+
+```ts
+export interface RdsCompAiResearchReportProps {
+  title: string;
+  sections: { id: string; title: string; status: 'waiting' | 'writing' | 'done'; sources?: number }[];
+  onSectionClick?: (section: RdsAiReportSection) => void;
+  labels?: Partial<RdsCompAiResearchReportLabels>;
+}
+```
+
+- Each section shows its status as text ("Writing") next to the icon, and its source count. Only the summary ("3 of 6 sections", from `labels.summary(done, total)`) is a live region, so screen readers do not repeat every section.
+- With `onSectionClick`, each section is a button; without it, the outline is read-only.
 
 ### Web preview
 
