@@ -54,6 +54,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiToolGroup` | Tool group |
 | `RdsCompAiComposer` | Input, attachments, send and stop |
 | `RdsCompAiDictation` | Voice dictation composer: text, record, transcribe, attach, send |
+| `RdsCompAiContextBreakdown` | Context window usage: stacked bar, legend, derived free space |
 | `RdsCompAiComposerTrigger` | Slash commands, mentions, trigger popover, directive text |
 | `RdsCompAiSuggestions` | Follow-up suggestions |
 | `RdsCompAiThreadList` | Thread list, thread list sidebar, thread search |
@@ -572,6 +573,28 @@ export interface RdsCompAiDictationProps {
 - `onAttach`, `onSend`, `onStartRecording` and `onStopRecording` are optional; omit a handler to hide that control where applicable.
 - During `recording` or `transcribing`, the textarea is replaced by voice visuals; send is disabled until `ready` with non-empty text.
 - Enter sends when enabled; Shift+Enter adds a line. IME composition is respected.
+
+### Context breakdown
+
+```ts
+export interface RdsCompAiContextBreakdownProps {
+  segments: readonly RdsCompAiContextBreakdownSegment[];
+  limit: number;
+  labels?: Partial<RdsCompAiContextBreakdownLabels>;
+  warningThreshold?: number;
+}
+
+export interface RdsCompAiContextBreakdownSegment {
+  label: string;
+  tokens: number;
+  color?: RdsCompAiContextBreakdownSegmentColor;
+}
+```
+
+- Props only: pass segment token counts and the model window `limit`; headroom is `limit` minus the sum of segments (floored at zero).
+- Bar widths are proportional to `tokens / limit`; slices under half a percent wide are omitted from the bar.
+- Header summary turns warning color near `warningThreshold` (default `0.85`) and error color when used exceeds `limit`. A `limit` of zero is treated as zero pressure (no divide-by-zero).
+- Legend lists every segment plus a headroom row; colors use `--rds-*` tokens via segment `color` keys.
 
 ### Thread list
 
