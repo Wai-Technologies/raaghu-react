@@ -39,6 +39,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiMemoryChips` | Memory chips |
 | `RdsCompAiOptionList` | Answer choices for a question: single or multiple, then a receipt of the answer |
 | `RdsCompAiRetrievalChunks` | Retrieval chunks |
+| `RdsCompAiNumberTicker` | Number ticker |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
@@ -287,6 +288,25 @@ export interface RdsCompAiRetrievalChunksProps {
 
 - `score` runs from 0 to 1 and is shown as a number and a bar named "Relevance score 0.92". `complete` with no chunks shows "No passages found".
 - Passages longer than `previewLength` (default 220 characters) are shortened, with a Show more / Show less button that uses `aria-expanded`.
+
+### Number ticker
+
+```ts
+export interface RdsCompAiNumberTickerProps {
+  value: number;
+  label?: string;
+  locale?: string;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+  formatOptions?: Intl.NumberFormatOptions;
+  size?: 'small' | 'medium' | 'large';
+  animation?: boolean;
+}
+```
+
+- Each digit rolls on its own to the new value; columns are matched from the right and use tabular figures, so the width stays steady. Unlike `RdsCounter`, the user does not change the value.
+- Screen readers read the full formatted number, not single digits. `animation={false}` or the reduced-motion setting changes the number without rolling.
 
 ### Approval card
 
