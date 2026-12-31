@@ -53,6 +53,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiReasoning` | Reasoning |
 | `RdsCompAiToolCall` | Tool call, tool fallback, tool failure |
 | `RdsCompAiTaskCard` | Task card (delegated task, timing, result, transcript) |
+| `RdsCompAiQuestionFlow` | Multi-step question flow (single/multiple choice, receipt) |
 | `RdsCompAiToolGroup` | Tool group |
 | `RdsCompAiComposer` | Input, attachments, send and stop |
 | `RdsCompAiDictation` | Voice dictation composer: text, record, transcribe, attach, send |
@@ -482,6 +483,43 @@ export interface RdsCompAiToolGroupProps {
 - Task card header is a `button` only when `children` (transcript) are present; otherwise it is a `div`.
 - Transcript toggles with `open`, `defaultOpen` and `onOpenChange`. Controlled `open` without `onOpenChange` blocks toggling.
 - `actions` render under the header while `state` is `waiting`; `result` shows below the header and transcript.
+
+### Question flow
+
+```ts
+export interface RdsCompAiQuestionFlowOption {
+  id: string;
+  label: string;
+  description?: string;
+  disabled?: boolean;
+}
+
+export interface RdsCompAiQuestionFlowStep {
+  id: string;
+  question: string;
+  description?: string;
+  options: RdsCompAiQuestionFlowOption[];
+  selectionMode?: 'single' | 'multiple';
+  minSelections?: number;
+  maxSelections?: number;
+}
+
+export interface RdsCompAiQuestionFlowProps {
+  steps: RdsCompAiQuestionFlowStep[];
+  defaultValue?: Record<string, string[]>;
+  defaultStepIndex?: number;
+  onComplete?: (answers: Record<string, string[]>) => void | Promise<void>;
+  completeLabel?: string;
+  choice?: Record<string, string[]>;
+  labels?: Partial<RdsCompAiQuestionFlowLabels>;
+}
+```
+
+- Import from `@waiin/raaghu-react/ai`. Storybook: `Components/AI Assistant/Question Flow`.
+- One step at a time with `RdsProgress` and `{current} of {total}` when `onComplete` is set.
+- Single and multiple steps use **Next**; the last step uses **`labels.submit`** (or `completeLabel`). Validation copy uses `labels.selectOne` and `selectAtLeast`; at `maxSelections` the other options are disabled.
+- Focus moves to the new question on each step. After a successful send the card shows a summary of the answers.
+- `choice` switches the card to a read-only receipt (`data-state="receipt"`).
 
 ### Composer, triggers and suggestions
 

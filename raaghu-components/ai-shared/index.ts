@@ -9,6 +9,14 @@ export type {
   RdsCompAiTaskCardProps,
   RdsCompAiTaskCardState,
 } from '../rds-comp-ai-task-card/rds-comp-ai-task-card';
+export { default as RdsCompAiQuestionFlow } from '../rds-comp-ai-question-flow/rds-comp-ai-question-flow';
+export type {
+  RdsCompAiQuestionFlowLabels,
+  RdsCompAiQuestionFlowOption,
+  RdsCompAiQuestionFlowProps,
+  RdsCompAiQuestionFlowSelectionMode,
+  RdsCompAiQuestionFlowStep,
+} from '../rds-comp-ai-question-flow/rds-comp-ai-question-flow';
 export { default as RdsCompAiMessageActions } from '../rds-comp-ai-message-actions/rds-comp-ai-message-actions';
 export type {
   RdsAiMessageAction,
