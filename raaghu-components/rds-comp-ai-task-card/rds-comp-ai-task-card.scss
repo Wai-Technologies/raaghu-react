@@ -1,0 +1,203 @@
+@use '../../raaghu-react-themes/tokens/breakpoints' as bp;
+
+.rds-comp-ai-task-card {
+  --rds-comp-ai-task-card-status-size: var(--rds-size-lg);
+
+  min-width: 0;
+  cursor: default;
+
+  &.rds-card:hover:not(.rds-card--disabled):not(.rds-card--selected) {
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .rds-card__additional-content {
+    margin-top: 0;
+  }
+
+  & + & {
+    margin-top: var(--rds-spacing-xs);
+  }
+
+  & &__header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    gap: var(--rds-spacing-xs);
+    margin: 0;
+    padding: var(--rds-spacing-sm);
+    border: none;
+    border-radius: inherit;
+    background: transparent;
+    color: var(--rds-color-on-surface-variant);
+    font: inherit;
+    font-size: var(--rds-font-size-md);
+    text-align: start;
+
+    &.MuiButtonBase-root {
+      cursor: pointer;
+    }
+
+    &--static {
+      cursor: default;
+    }
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
+  }
+
+  &__status {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--rds-comp-ai-task-card-status-size);
+    min-width: var(--rds-comp-ai-task-card-status-size);
+    height: var(--rds-comp-ai-task-card-status-size);
+    font-size: var(--rds-comp-ai-task-card-status-size);
+    line-height: 0;
+    overflow: visible;
+
+    .MuiCircularProgress-root {
+      display: block;
+      flex-shrink: 0;
+      width: var(--rds-comp-ai-task-card-status-size);
+      height: var(--rds-comp-ai-task-card-status-size);
+    }
+  }
+
+  &__status-icon {
+    display: block;
+    width: 1em;
+    height: 1em;
+  }
+
+  &--done &__status .MuiSvgIcon-root {
+    color: var(--rds-success-dark);
+  }
+
+  &--failed &__status .MuiSvgIcon-root {
+    color: var(--rds-error-dark);
+  }
+
+  &--cancelled &__status .MuiSvgIcon-root,
+  &--waiting &__status .MuiSvgIcon-root {
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  &--working &__status .MuiCircularProgress-root {
+    color: var(--rds-color-primary);
+  }
+
+  &__summary {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--rds-spacing-xs);
+    min-width: 0;
+  }
+
+  & &__label {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--rds-color-on-surface);
+    font-size: var(--rds-font-size-sm);
+    font-weight: var(--rds-font-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__meta-badge {
+    flex-shrink: 0;
+    padding-inline: var(--rds-spacing-xs);
+    padding-block: calc(var(--rds-spacing-xs) / 4);
+    border-radius: var(--rds-border-radius-sm);
+    background-color: var(--rds-color-primary-container);
+    color: var(--rds-color-primary);
+    font-size: var(--rds-font-size-xs);
+    font-weight: var(--rds-font-weight-medium);
+    line-height: var(--rds-line-height-body);
+  }
+
+  &__trailing {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--rds-spacing-xxs);
+    margin-inline-start: var(--rds-spacing-sm);
+  }
+
+  & &__elapsed {
+    color: var(--rds-color-on-surface-variant);
+    font-size: var(--rds-font-size-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__chevron {
+    display: block;
+    flex-shrink: 0;
+    color: var(--rds-color-on-surface-variant);
+    transition: transform var(--rds-motion-duration-quick);
+
+    &.MuiSvgIcon-root {
+      color: var(--rds-color-on-surface-variant);
+    }
+  }
+
+  &__header[aria-expanded='true'] &__chevron {
+    transform: rotate(180deg);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rds-spacing-xs);
+    padding: 0 var(--rds-spacing-sm) var(--rds-spacing-sm);
+  }
+
+  &__transcript-wrap {
+    padding-inline: var(--rds-spacing-sm);
+  }
+
+  &__transcript {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-xs);
+    padding-block-end: var(--rds-spacing-sm);
+    color: var(--rds-color-on-surface-variant);
+    font-size: var(--rds-font-size-sm);
+    line-height: var(--rds-line-height-body);
+  }
+
+  & &__result {
+    padding: 0 var(--rds-spacing-sm) var(--rds-spacing-sm);
+    color: var(--rds-color-on-surface);
+    font-size: var(--rds-font-size-sm);
+    line-height: var(--rds-line-height-body);
+  }
+
+  &--failed &__result {
+    color: var(--rds-color-error);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rds-comp-ai-task-card__chevron {
+    transition: none;
+  }
+}
+
+@include bp.down(mobile-sm) {
+  .rds-comp-ai-task-card__header {
+    flex-wrap: wrap;
+  }
+
+  .rds-comp-ai-task-card__trailing {
+    margin-inline-start: 0;
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

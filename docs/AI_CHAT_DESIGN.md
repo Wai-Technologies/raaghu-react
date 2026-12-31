@@ -32,6 +32,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiTypingIndicator` | Typing indicator |
 | `RdsCompAiReasoning` | Reasoning, thinking steps |
 | `RdsCompAiSources`, `RdsCompAiInlineCitation` | Sources, inline citation |
+| `RdsCompAiLinkPreview` | Link preview |
 | `RdsCompAiWebSearch` | Web search |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
@@ -42,6 +43,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
 | `RdsCompAiToolCall` | Tool call, tool fallback, tool failure |
+| `RdsCompAiTaskCard` | Task card (delegated task, timing, result, transcript) |
 | `RdsCompAiToolGroup` | Tool group |
 | `RdsCompAiComposer` | Input, attachments, send and stop |
 | `RdsCompAiComposerTrigger` | Slash commands, mentions, trigger popover, directive text |
@@ -172,6 +174,23 @@ export interface RdsCompAiInlineCitationProps {
 - Unsafe addresses show as plain text. No site icons are fetched; pass `icon` to show one.
 - The preview opens on hover, focus or tap and closes with Escape.
 
+### Link preview
+
+```ts
+export interface RdsCompAiLinkPreviewProps {
+  url: string;
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  siteName?: string;
+  loading?: boolean;
+  orientation?: 'vertical' | 'horizontal';
+}
+```
+
+- The whole card is one link that opens in a new tab. With only `url`, the host name is used as the title and site name.
+- The image area is hidden if the image does not load. Unsafe addresses show as plain text that cannot be clicked.
 ### Web search
 
 ```ts
@@ -342,6 +361,20 @@ export interface RdsCompAiToolCallProps {
   labels?: Partial<RdsCompAiToolCallLabels>;
 }
 
+export interface RdsCompAiTaskCardProps {
+  label: string;
+  meta?: string;
+  state: 'working' | 'waiting' | 'done' | 'failed' | 'cancelled';
+  elapsed?: string;
+  actions?: ReactNode;
+  result?: ReactNode;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  children?: ReactNode;
+  labels?: Partial<RdsCompAiTaskCardLabels>;
+}
+
 export interface RdsCompAiToolGroupProps {
   children: ReactNode;
   count: number;
@@ -356,6 +389,9 @@ export interface RdsCompAiToolGroupProps {
 - Reasoning opens while streaming and closes when done, unless the user has toggled it.
 - Panels use MUI `Collapse`.
 - `children` on a tool call replaces the default output view.
+- Task card header is a `button` only when `children` (transcript) are present; otherwise it is a `div`.
+- Transcript toggles with `open`, `defaultOpen` and `onOpenChange`. Controlled `open` without `onOpenChange` blocks toggling.
+- `actions` render under the header while `state` is `waiting`; `result` shows below the header and transcript.
 
 ### Composer, triggers and suggestions
 

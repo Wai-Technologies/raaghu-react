@@ -3,6 +3,12 @@ export { default as RdsCompAiThreadList } from '../rds-comp-ai-thread-list/rds-c
 export type { RdsAiThread, RdsCompAiThreadListLabels, RdsCompAiThreadListProps } from '../rds-comp-ai-thread-list/rds-comp-ai-thread-list';
 export { default as RdsCompAiToolCall } from '../rds-comp-ai-tool-call/rds-comp-ai-tool-call';
 export type { RdsCompAiToolCallLabels, RdsCompAiToolCallProps } from '../rds-comp-ai-tool-call/rds-comp-ai-tool-call';
+export { default as RdsCompAiTaskCard } from '../rds-comp-ai-task-card/rds-comp-ai-task-card';
+export type {
+  RdsCompAiTaskCardLabels,
+  RdsCompAiTaskCardProps,
+  RdsCompAiTaskCardState,
+} from '../rds-comp-ai-task-card/rds-comp-ai-task-card';
 export { default as RdsCompAiMessageActions } from '../rds-comp-ai-message-actions/rds-comp-ai-message-actions';
 export type {
   RdsAiMessageAction,
@@ -59,6 +65,11 @@ export type {
   RdsCompAiGuardrailNoticeLabels,
   RdsCompAiGuardrailNoticeProps,
 } from '../rds-comp-ai-guardrail-notice/rds-comp-ai-guardrail-notice';
+export { default as RdsCompAiLinkPreview } from '../rds-comp-ai-link-preview/rds-comp-ai-link-preview';
+export type {
+  RdsCompAiLinkPreviewLabels,
+  RdsCompAiLinkPreviewProps,
+} from '../rds-comp-ai-link-preview/rds-comp-ai-link-preview';
 export { default as RdsCompAiMessageQueue } from '../rds-comp-ai-message-queue/rds-comp-ai-message-queue';
 export type {
   RdsAiQueuedMessage,
