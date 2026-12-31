@@ -131,3 +131,10 @@ export type {
   RdsCompAiRegenerateMenuLabels,
   RdsCompAiRegenerateMenuProps,
 } from '../rds-comp-ai-regenerate-menu/rds-comp-ai-regenerate-menu';
+
+export { default as RdsCompAiConfidenceMarker } from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
+export type {
+  RdsAiConfidenceLevel,
+  RdsCompAiConfidenceMarkerLabels,
+  RdsCompAiConfidenceMarkerProps,
+} from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';

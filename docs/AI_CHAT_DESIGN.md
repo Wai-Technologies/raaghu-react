@@ -45,6 +45,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiFeedbackDialog` | Feedback dialog |
 | `RdsCompAiStoppedRun` | Stopped run |
 | `RdsCompAiRegenerateMenu` | Regenerate with |
+| `RdsCompAiConfidenceMarker` | Confidence marker |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -570,6 +571,18 @@ export interface RdsCompAiRegenerateMenuProps {
 ```
 
 - The menu closes after a choice. The model in `currentModelId` is marked "Current".
+
+### Confidence marker
+
+```ts
+export interface RdsCompAiConfidenceMarkerProps {
+  level: 'grounded' | 'inferred' | 'uncertain';
+  reason?: ReactNode;
+  children?: ReactNode;
+}
+```
+
+- Solid, dashed and dotted underlines, so the level does not depend on colour. Hover, focus or tap shows the reason in a tooltip.
 
 ### Dictation
 
