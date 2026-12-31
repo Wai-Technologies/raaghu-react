@@ -36,6 +36,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
+| `RdsCompAiMessageQueue` | Message queue |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -264,6 +265,19 @@ export interface RdsCompAiGuardrailNoticeProps {
 ```
 
 - "Try instead" is hidden without alternatives; they are disabled without `onAlternativeClick`.
+
+### Message queue
+
+```ts
+export interface RdsCompAiMessageQueueProps {
+  queue: { id: string; text: string }[];
+  running?: { id: string; text: string };
+  onRemove: (message: RdsAiQueuedMessage) => void;
+  onSendNext?: (message: RdsAiQueuedMessage) => void;
+}
+```
+
+- The list is hidden when `queue` is empty. "Send next" shows from the second message on.
 
 ### Reasoning
 

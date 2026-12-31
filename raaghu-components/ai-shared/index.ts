@@ -59,3 +59,9 @@ export type {
   RdsCompAiGuardrailNoticeLabels,
   RdsCompAiGuardrailNoticeProps,
 } from '../rds-comp-ai-guardrail-notice/rds-comp-ai-guardrail-notice';
+export { default as RdsCompAiMessageQueue } from '../rds-comp-ai-message-queue/rds-comp-ai-message-queue';
+export type {
+  RdsAiQueuedMessage,
+  RdsCompAiMessageQueueLabels,
+  RdsCompAiMessageQueueProps,
+} from '../rds-comp-ai-message-queue/rds-comp-ai-message-queue';
