@@ -111,6 +111,13 @@ export type {
   RdsCompAiStoppedRunProps,
 } from '../rds-comp-ai-stopped-run/rds-comp-ai-stopped-run';
 
+export { default as RdsCompAiRegenerateMenu } from '../rds-comp-ai-regenerate-menu/rds-comp-ai-regenerate-menu';
+export type {
+  RdsAiRegenerateModel,
+  RdsCompAiRegenerateMenuLabels,
+  RdsCompAiRegenerateMenuProps,
+} from '../rds-comp-ai-regenerate-menu/rds-comp-ai-regenerate-menu';
+
 export { default as RdsCompAiConfidenceMarker } from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
 export type {
   RdsAiConfidenceLevel,
