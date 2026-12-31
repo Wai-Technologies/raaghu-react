@@ -37,8 +37,10 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiDocumentReference` | Document reference |
 | `RdsCompAiImageGeneration` | Image generation |
 | `RdsCompAiMemoryChips` | Memory chips |
+| `RdsCompAiOptionList` | Answer choices for a question: single or multiple, then a receipt of the answer |
 | `RdsCompAiRetrievalChunks` | Retrieval chunks |
 | `RdsCompAiWebPreview` | Web preview |
+| `RdsCompAiNumberTicker` | Number ticker |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
@@ -58,6 +60,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiToolGroup` | Tool group |
 | `RdsCompAiComposer` | Input, attachments, send and stop |
 | `RdsCompAiDictation` | Voice dictation composer: text, record, transcribe, attach, send |
+| `RdsCompAiContextBreakdown` | Context window usage: stacked bar, legend, derived free space |
 | `RdsCompAiDraftRestore` | Unsent draft banner: truncated preview, saved-at time, restore and discard |
 | `RdsCompAiComposerTrigger` | Slash commands, mentions, trigger popover, directive text |
 | `RdsCompAiSuggestions` | Follow-up suggestions |
@@ -303,7 +306,26 @@ export interface RdsCompAiWebPreviewProps {
 ```
 
 - **The component does not make content safe.** Show unknown or AI-generated HTML only inside an `<iframe sandbox>` passed as `children`, never with `dangerouslySetInnerHTML`.
-- The preview area is a region named by `title`. Reload shows only with `onReload`; Open in a new tab shows only for http(s) and relative links.
+- The preview area is a region named by `title`. Reload shows only with `onReload`; Open in a new tab shows only for http(s) and relative links. While `status` is `running`, the content is inert.
+
+### Number ticker
+
+```ts
+export interface RdsCompAiNumberTickerProps {
+  value: number;
+  label?: string;
+  locale?: string;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+  formatOptions?: Intl.NumberFormatOptions;
+  size?: 'small' | 'medium' | 'large';
+  animation?: boolean;
+}
+```
+
+- Each digit rolls on its own to the new value; columns are matched from the right and use tabular figures, so the width stays steady. Unlike `RdsCounter`, the user does not change the value.
+- Screen readers read the full formatted number, not single digits. `animation={false}` or the reduced-motion setting changes the number without rolling.
 
 ### Approval card
 
@@ -663,6 +685,28 @@ export interface RdsCompAiDictationProps {
 - During `recording` or `transcribing`, the textarea is replaced by voice visuals; send is disabled until `ready` with non-empty text.
 - Enter sends when enabled; Shift+Enter adds a line. IME composition is respected.
 
+### Context breakdown
+
+```ts
+export interface RdsCompAiContextBreakdownProps {
+  segments: readonly RdsCompAiContextBreakdownSegment[];
+  limit: number;
+  labels?: Partial<RdsCompAiContextBreakdownLabels>;
+  warningThreshold?: number;
+}
+
+export interface RdsCompAiContextBreakdownSegment {
+  label: string;
+  tokens: number;
+  color?: RdsCompAiContextBreakdownSegmentColor;
+}
+```
+
+- Props only: pass segment token counts and the model window `limit`; headroom is `limit` minus the sum of segments (floored at zero).
+- Bar widths are `tokens / limit`, so free space stays empty; past the limit the parts shrink to fit.
+- Near `warningThreshold` (default `0.85`) and past `limit`, the header turns warning or error color and shows `labels.nearLimit` or `labels.overLimit`. A `limit` of zero is treated as zero pressure (no divide-by-zero).
+- Legend lists every segment plus a headroom row; colors use `--rds-*` tokens via segment `color` keys.
+
 ### Draft restore
 
 ```ts
@@ -678,7 +722,7 @@ export interface RdsCompAiDraftRestoreProps {
 
 - Presentation only: the app stores drafts and decides when to mount the banner. Empty or whitespace `draft` renders nothing.
 - `savedAt` is pre-formatted (for example `"2 minutes ago"`); the element does not compute relative time. `labels.savedAtSeparator` defaults to `" · "` between the prefix and `savedAt`.
-- `placement="embedded"` removes the outer border and shadow for use inside a shared composer shell (Storybook: `rds-comp-ai-draft-restore-composer` with dictation nested below).
+- `placement="embedded"` removes the outer border and shadow for use inside a shared composer shell (see the Storybook "Inside a message box" story).
 - Draft text is truncated to one line in CSS. Restore and discard are optional; omit a handler to hide that control.
 - The banner is a labelled group; a hidden `role="status"` region announces the draft without moving focus. After restore or discard, the app should focus the composer.
 
@@ -717,3 +761,9 @@ raaghu-components/ai-shared/index.ts          /ai exports
 raaghu-components/ai-shared/types.ts          message format
 raaghu-components/rds-comp-ai-{name}/         tsx, scss, stories, test
 ```
+
+### Option list
+
+- Single choice sends on one click; multiple choice sends with Confirm, within `minSelections` and `maxSelections`.
+- `choice` (or a successful `onConfirm`) shows only the chosen options. Without `onConfirm` the list is display only.
+- Give the list an `aria-label` or `aria-labelledby` with the question. Focus moves to the answer only after the user sends it.
