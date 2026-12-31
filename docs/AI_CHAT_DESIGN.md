@@ -46,6 +46,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiStoppedRun` | Stopped run |
 | `RdsCompAiRegenerateMenu` | Regenerate with |
 | `RdsCompAiConfidenceMarker` | Confidence marker |
+| `RdsCompAiRunActivity` | Run activity |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -546,6 +547,22 @@ export interface RdsCompAiConfidenceMarkerProps {
 ```
 
 - Solid, dashed and dotted underlines, so the level does not depend on colour. Hover, focus or tap shows the reason in a tooltip.
+
+### Run activity
+
+```ts
+export interface RdsCompAiRunActivityProps {
+  children?: ReactNode;
+  status: 'running' | 'needs-input' | 'complete' | 'cancelled' | 'failed' | 'incomplete';
+  entries?: { id: string; note?: string; tool?: Pick<RdsCompAiToolCallProps, 'name' | 'title' | 'status' | 'input' | 'output' | 'errorText'> }[];
+  duration?: number;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+```
+
+- `children` is the final answer and stays visible. `duration` is in seconds.
 
 ### Dictation
 

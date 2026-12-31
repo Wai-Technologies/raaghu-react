@@ -130,3 +130,11 @@ export type {
   RdsCompAiConfidenceMarkerLabels,
   RdsCompAiConfidenceMarkerProps,
 } from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
+
+export { default as RdsCompAiRunActivity } from '../rds-comp-ai-run-activity/rds-comp-ai-run-activity';
+export type {
+  RdsAiRunEntry,
+  RdsAiRunStatus,
+  RdsCompAiRunActivityLabels,
+  RdsCompAiRunActivityProps,
+} from '../rds-comp-ai-run-activity/rds-comp-ai-run-activity';
