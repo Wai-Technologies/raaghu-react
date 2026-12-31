@@ -104,6 +104,12 @@ export type {
   RdsCompAiFeedbackDialogLabels,
   RdsCompAiFeedbackDialogProps,
 } from '../rds-comp-ai-feedback-dialog/rds-comp-ai-feedback-dialog';
+export { default as RdsCompAiRetrievalChunks } from '../rds-comp-ai-retrieval-chunks/rds-comp-ai-retrieval-chunks';
+export type {
+  RdsAiRetrievalChunk,
+  RdsCompAiRetrievalChunksLabels,
+  RdsCompAiRetrievalChunksProps,
+} from '../rds-comp-ai-retrieval-chunks/rds-comp-ai-retrieval-chunks';
 
 export { default as RdsCompAiStoppedRun } from '../rds-comp-ai-stopped-run/rds-comp-ai-stopped-run';
 export type {
@@ -122,3 +128,10 @@ export type {
   RdsCompAiOptionListOption,
   RdsCompAiOptionListProps,
 } from '../rds-comp-ai-option-list/rds-comp-ai-option-list';
+
+export { default as RdsCompAiConfidenceMarker } from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
+export type {
+  RdsAiConfidenceLevel,
+  RdsCompAiConfidenceMarkerLabels,
+  RdsCompAiConfidenceMarkerProps,
+} from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
