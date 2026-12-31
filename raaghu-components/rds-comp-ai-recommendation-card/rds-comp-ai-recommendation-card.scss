@@ -1,0 +1,99 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-recommendation-card {
+  @include ai.flat-card;
+
+  max-width: 100%;
+  min-width: 0;
+
+  &__header {
+    display: flex;
+    gap: var(--rds-spacing-sm);
+    min-width: 0;
+  }
+
+  &__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--rds-color-primary);
+    font-size: var(--rds-font-size-xl);
+    line-height: 0;
+  }
+
+  &__heading {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--rds-spacing-xxs);
+    min-width: 0;
+  }
+
+  & &__title,
+  & &__description,
+  & &__confidence-text,
+  & &__confirmation-text {
+    @include ai.text;
+  }
+
+  & &__title {
+    font-weight: var(--rds-font-weight-medium);
+  }
+
+  & &__description {
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  &__confidence {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-xxs);
+    min-width: 0;
+  }
+
+  & &__confidence-text {
+    color: var(--rds-color-on-surface-variant);
+    font-size: var(--rds-font-size-xs);
+    font-weight: var(--rds-font-weight-medium);
+  }
+
+  &__confidence-meter {
+    width: 100%;
+    min-width: 0;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--rds-spacing-xs);
+  }
+
+  &--accepted {
+    &.rds-card {
+      padding-block: var(--rds-spacing-sm);
+      padding-inline: var(--rds-spacing-md);
+    }
+
+    .rds-card__additional-content {
+      gap: 0;
+    }
+  }
+
+  &__confirmation {
+    display: flex;
+    align-items: center;
+    gap: var(--rds-spacing-xs);
+    min-width: 0;
+    color: var(--rds-color-success);
+  }
+
+  &__confirmation-icon {
+    flex-shrink: 0;
+    font-size: var(--rds-font-size-md);
+  }
+
+  & &__confirmation-text {
+    color: var(--rds-color-on-surface);
+    font-weight: var(--rds-font-weight-medium);
+  }
+}
