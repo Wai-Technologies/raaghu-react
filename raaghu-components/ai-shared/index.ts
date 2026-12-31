@@ -76,3 +76,9 @@ export type {
   RdsCompAiMessageQueueLabels,
   RdsCompAiMessageQueueProps,
 } from '../rds-comp-ai-message-queue/rds-comp-ai-message-queue';
+export { default as RdsCompAiFeedbackDialog } from '../rds-comp-ai-feedback-dialog/rds-comp-ai-feedback-dialog';
+export type {
+  RdsAiFeedback,
+  RdsCompAiFeedbackDialogLabels,
+  RdsCompAiFeedbackDialogProps,
+} from '../rds-comp-ai-feedback-dialog/rds-comp-ai-feedback-dialog';

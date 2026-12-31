@@ -38,6 +38,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
 | `RdsCompAiMessageQueue` | Message queue |
+| `RdsCompAiFeedbackDialog` | Feedback dialog |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -297,6 +298,21 @@ export interface RdsCompAiMessageQueueProps {
 ```
 
 - The list is hidden when `queue` is empty. "Send next" shows from the second message on.
+
+### Feedback dialog
+
+```ts
+export interface RdsCompAiFeedbackDialogProps {
+  open: boolean;
+  onClose: () => void;
+  onSubmit: (feedback: { reasons: string[]; note: string }) => void;
+  reasons?: string[];
+  loading?: boolean;
+  submitted?: boolean;
+}
+```
+
+- Open it from the "dislike" reaction of Message actions. Selections reset each time it opens.
 
 ### Reasoning
 
