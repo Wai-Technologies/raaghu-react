@@ -779,6 +779,23 @@ export interface RdsCompAiThreadListProps {
 
 A sidebar is this list inside `RdsDrawer`, not a separate component.
 
+### Recommendation card
+
+```ts
+export interface RdsCompAiRecommendationCardProps {
+  title: string;
+  description: string;
+  confidence?: 'high' | 'medium' | 'low';
+  status?: 'open' | 'accepting' | 'accepted';
+  onAccept: () => void | Promise<void>;
+  onAlternative: () => void | Promise<void>;
+  labels?: Partial<RdsCompAiRecommendationCardLabels>;
+}
+```
+
+- The app owns `status`; set it to `accepted` to collapse the card to one confirmation line, which is announced.
+- Accept shows loading while `status` is `accepting` or the returned promise is pending, and focus moves to the card. A rejected promise only ends the loading state, so report the error in the app.
+
 ## Styling and accessibility
 
 - BEM blocks `rds-comp-ai-*`, tokens only, light and dark.

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type HTMLAttributes, type Ref } from 'react';
+import { useId, useState, type HTMLAttributes, type MouseEvent, type Ref } from 'react';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined';
 import type { SxProps, Theme } from '@mui/material/styles';
@@ -17,9 +17,9 @@ export interface RdsCompAiRecommendationCardLabels {
   accept: string;
   alternative: string;
   accepted: string;
-  highConfidence: string;
-  mediumConfidence: string;
-  lowConfidence: string;
+  high: string;
+  medium: string;
+  low: string;
 }
 
 type Decision = () => void | Promise<void>;
@@ -39,20 +39,11 @@ export interface RdsCompAiRecommendationCardProps
 
 const DEFAULT_LABELS: RdsCompAiRecommendationCardLabels = {
   accept: 'Accept',
-  alternative: 'Alternative',
+  alternative: 'Alternatives',
   accepted: 'Recommendation accepted',
-  highConfidence: 'High confidence',
-  mediumConfidence: 'Medium confidence',
-  lowConfidence: 'Low confidence',
-};
-
-const CONFIDENCE_LABEL_KEY: Record<
-  RdsAiRecommendationConfidence,
-  keyof Pick<RdsCompAiRecommendationCardLabels, 'highConfidence' | 'mediumConfidence' | 'lowConfidence'>
-> = {
-  high: 'highConfidence',
-  medium: 'mediumConfidence',
-  low: 'lowConfidence',
+  high: 'High confidence',
+  medium: 'Medium confidence',
+  low: 'Low confidence',
 };
 
 const CONFIDENCE_VALUE: Record<RdsAiRecommendationConfidence, number> = {
@@ -60,6 +51,8 @@ const CONFIDENCE_VALUE: Record<RdsAiRecommendationConfidence, number> = {
   medium: 66,
   low: 33,
 };
+
+const B = 'rds-comp-ai-recommendation-card';
 
 const RdsCompAiRecommendationCard = ({
   title,
@@ -70,119 +63,83 @@ const RdsCompAiRecommendationCard = ({
   onAlternative,
   labels: labelsProp,
   className,
-  ref,
   ...rest
 }: RdsCompAiRecommendationCardProps) => {
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
   const titleId = useId();
-  const confidenceId = useId();
-  const statusRef = useRef<HTMLDivElement>(null);
-  const decided = useRef(false);
-  const [acceptPending, setAcceptPending] = useState(false);
+  const [pending, setPending] = useState(false);
+  const accepted = status === 'accepted';
+  const loading = !accepted && (status === 'accepting' || pending);
 
-  const confidenceLabel = labels[CONFIDENCE_LABEL_KEY[confidence]];
-  const acceptLoading = status === 'accepting' || acceptPending;
-
-  useEffect(() => {
-    if (status !== 'accepted' || !decided.current) return;
-    decided.current = false;
-    if (document.activeElement === document.body) statusRef.current?.focus();
-  }, [status]);
-
-  const runAccept = () => {
-    decided.current = true;
+  const runAccept = (event: MouseEvent<HTMLElement>) => {
+    event.currentTarget.closest<HTMLElement>(`.${B}`)?.focus();
     const result = onAccept();
     if (!(result instanceof Promise)) return;
-    setAcceptPending(true);
-    result.finally(() => setAcceptPending(false));
+    setPending(true);
+    const stop = () => setPending(false);
+    result.then(stop, stop);
   };
-
-  if (status === 'accepted') {
-    return (
-      <RdsCard
-        {...rest}
-        ref={ref}
-        variant="outlined"
-        showIndicator={false}
-        className={clsx(
-          'rds-comp-ai-recommendation-card',
-          'rds-comp-ai-recommendation-card--accepted',
-          className,
-        )}
-      >
-        <div
-          ref={statusRef}
-          className="rds-comp-ai-recommendation-card__confirmation"
-          role="status"
-          tabIndex={-1}
-        >
-          <CheckCircleOutlineIcon className="rds-comp-ai-recommendation-card__confirmation-icon" aria-hidden="true" />
-          <RdsTypography component="span" className="rds-comp-ai-recommendation-card__confirmation-text">
-            {labels.accepted}
-          </RdsTypography>
-        </div>
-      </RdsCard>
-    );
-  }
 
   return (
     <RdsCard
       {...rest}
-      ref={ref}
       variant="outlined"
       showIndicator={false}
-      className={clsx('rds-comp-ai-recommendation-card', className)}
+      className={clsx(B, accepted && `${B}--accepted`, className)}
       role="group"
-      aria-labelledby={titleId}
-      aria-busy={acceptLoading || undefined}
+      tabIndex={-1}
+      aria-label={accepted ? labels.accepted : undefined}
+      aria-labelledby={accepted ? undefined : titleId}
+      aria-busy={loading || undefined}
     >
-      <div className="rds-comp-ai-recommendation-card__header">
-        <span className="rds-comp-ai-recommendation-card__icon" aria-hidden="true">
-          <LightbulbOutlinedIcon fontSize="inherit" />
-        </span>
-        <div className="rds-comp-ai-recommendation-card__heading">
-          <RdsTypography component="div" id={titleId} className="rds-comp-ai-recommendation-card__title">
-            {title}
-          </RdsTypography>
-          <RdsTypography component="div" className="rds-comp-ai-recommendation-card__description">
-            {description}
-          </RdsTypography>
-        </div>
+      <div className={`${B}__confirmation`} role="status">
+        {accepted && (
+          <>
+            <CheckCircleOutlineIcon className={`${B}__confirmation-icon`} aria-hidden="true" />
+            <RdsTypography component="span" className={`${B}__confirmation-text`}>
+              {labels.accepted}
+            </RdsTypography>
+          </>
+        )}
       </div>
-      <div className="rds-comp-ai-recommendation-card__confidence" aria-labelledby={confidenceId}>
-        <RdsTypography component="div" id={confidenceId} className="rds-comp-ai-recommendation-card__confidence-text">
-          {confidenceLabel}
-        </RdsTypography>
-        <RdsProgress
-          className="rds-comp-ai-recommendation-card__confidence-meter"
-          shape="line"
-          mode="determinate"
-          value={CONFIDENCE_VALUE[confidence]}
-          aria-hidden="true"
-          tabIndex={-1}
-        />
-      </div>
-      <div className="rds-comp-ai-recommendation-card__actions">
-        <RdsButton
-          variant="outlined"
-          size="small"
-          textCase="unset"
-          disabled={acceptLoading}
-          onClick={onAlternative}
-        >
-          {labels.alternative}
-        </RdsButton>
-        <RdsButton
-          variant="filled"
-          size="small"
-          textCase="unset"
-          loading={acceptLoading}
-          disabled={acceptLoading}
-          onClick={runAccept}
-        >
-          {labels.accept}
-        </RdsButton>
-      </div>
+      {!accepted && (
+        <>
+          <div className={`${B}__header`}>
+            <span className={`${B}__icon`} aria-hidden="true">
+              <LightbulbOutlinedIcon fontSize="inherit" />
+            </span>
+            <div className={`${B}__heading`}>
+              <RdsTypography component="div" id={titleId} className={`${B}__title`}>
+                {title}
+              </RdsTypography>
+              <RdsTypography component="div" className={`${B}__description`}>
+                {description}
+              </RdsTypography>
+            </div>
+          </div>
+          <div className={`${B}__confidence`}>
+            <RdsTypography component="div" className={`${B}__confidence-text`}>
+              {labels[confidence]}
+            </RdsTypography>
+            <RdsProgress
+              className={`${B}__confidence-meter`}
+              shape="line"
+              mode="determinate"
+              value={CONFIDENCE_VALUE[confidence]}
+              aria-hidden="true"
+              tabIndex={-1}
+            />
+          </div>
+          <div className={`${B}__actions`}>
+            <RdsButton variant="outlined" size="small" textCase="unset" disabled={loading} onClick={onAlternative}>
+              {labels.alternative}
+            </RdsButton>
+            <RdsButton variant="filled" size="small" textCase="unset" loading={loading} disabled={loading} onClick={runAccept}>
+              {labels.accept}
+            </RdsButton>
+          </div>
+        </>
+      )}
     </RdsCard>
   );
 };

@@ -73,10 +73,6 @@
       padding-block: var(--rds-spacing-sm);
       padding-inline: var(--rds-spacing-md);
     }
-
-    .rds-card__additional-content {
-      gap: 0;
-    }
   }
 
   &__confirmation {
@@ -84,7 +80,11 @@
     align-items: center;
     gap: var(--rds-spacing-xs);
     min-width: 0;
-    color: var(--rds-color-success);
+    color: var(--rds-color-success-dark);
+  }
+
+  &__confirmation:empty {
+    position: absolute;
   }
 
   &__confirmation-icon {

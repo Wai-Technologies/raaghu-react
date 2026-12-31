@@ -33,7 +33,7 @@ describe('RdsCompAiRecommendationCard', () => {
     const onAlternative = jest.fn();
     setup({ onAccept, onAlternative });
     fireEvent.click(button('Accept'));
-    fireEvent.click(button('Alternative'));
+    fireEvent.click(button('Alternatives'));
     expect(onAccept).toHaveBeenCalledTimes(1);
     expect(onAlternative).toHaveBeenCalledTimes(1);
   });
@@ -56,7 +56,7 @@ describe('RdsCompAiRecommendationCard', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Recommendation accepted');
   });
 
-  it('moves focus to confirmation after accept', () => {
+  it('keeps focus on the card and announces the confirmation', () => {
     const Controlled = () => {
       const [status, setStatus] = useState<RdsAiRecommendationStatus>('open');
       return (
@@ -70,9 +70,29 @@ describe('RdsCompAiRecommendationCard', () => {
       );
     };
     render(<Controlled />);
-    button('Accept').focus();
+    const card = screen.getByRole('group');
+    const live = screen.getByRole('status');
+    expect(live).toBeEmptyDOMElement();
     fireEvent.click(button('Accept'));
-    expect(screen.getByRole('status')).toHaveFocus();
+    expect(card).toHaveFocus();
+    expect(screen.getByRole('status')).toBe(live);
+    expect(live).toHaveTextContent('Recommendation accepted');
+  });
+
+  it('can be accepted again after a failed accept', async () => {
+    setup({ onAccept: () => Promise.reject(new Error('offline')) });
+    await act(async () => {
+      fireEvent.click(button('Accept'));
+    });
+    expect(button('Accept')).toBeEnabled();
+  });
+
+  it('forwards className, ref and custom labels', () => {
+    const ref = { current: null as HTMLDivElement | null };
+    setup({ confidence: 'low', labels: { low: 'Unsure' }, className: 'extra', ref });
+    expect(ref.current).toBe(screen.getByRole('group'));
+    expect(ref.current).toHaveClass('rds-comp-ai-recommendation-card', 'extra');
+    expect(screen.getByText('Unsure')).toBeInTheDocument();
   });
 
   it('has displayName and passes axe', async () => {

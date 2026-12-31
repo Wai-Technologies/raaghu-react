@@ -43,6 +43,10 @@ type Story = StoryObj<typeof RdsCompAiRecommendationCard>;
 
 export const Default: Story = {};
 
+export const HighConfidence: Story = {
+  args: { confidence: 'high' },
+};
+
 export const MediumConfidence: Story = {
   args: { confidence: 'medium' },
 };
