@@ -81,6 +81,7 @@
 
   &__announcer {
     @include ai.visually-hidden;
+    inset: 0;
   }
 
   @include bp.down(mobile-sm) {
