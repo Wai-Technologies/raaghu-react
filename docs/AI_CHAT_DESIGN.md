@@ -37,6 +37,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiDocumentReference` | Document reference |
 | `RdsCompAiImageGeneration` | Image generation |
 | `RdsCompAiMemoryChips` | Memory chips |
+| `RdsCompAiRetrievalChunks` | Retrieval chunks |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
@@ -266,6 +267,20 @@ export interface RdsCompAiMemoryChipsProps {
 
 - `onForget` adds a Forget button to each chip, named "Forget: <fact>". The app removes the fact; focus then moves to the next chip, or to `emptyText` when none are left. Without `emptyText`, an empty list renders nothing.
 - Facts longer than `maxLength` (default 60 characters) are shortened; the full text is in a tooltip and is read by screen readers.
+### Retrieval chunks
+
+```ts
+export interface RdsCompAiRetrievalChunksProps {
+  query: string;
+  chunks?: { id: string; text: string; source: string; location?: string; score: number }[];
+  status?: 'running' | 'complete' | 'error';
+  previewLength?: number;
+  labels?: Partial<RdsCompAiRetrievalChunksLabels>;
+}
+```
+
+- `score` runs from 0 to 1 and is shown as a number and a bar named "Relevance score 0.92". `complete` with no chunks shows "No passages found".
+- Passages longer than `previewLength` (default 220 characters) are shortened, with a Show more / Show less button that uses `aria-expanded`.
 
 ### Approval card
 
