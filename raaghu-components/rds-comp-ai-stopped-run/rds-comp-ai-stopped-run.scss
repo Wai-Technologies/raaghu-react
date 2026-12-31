@@ -1,0 +1,68 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-stopped-run {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rds-spacing-sm);
+  min-width: 0;
+
+  & &__content {
+    @include ai.text;
+  }
+
+  &__cursor {
+    display: inline-block;
+    width: var(--rds-spacing-xxs);
+    height: 1em;
+    margin-inline-start: var(--rds-spacing-xxs);
+    background: var(--rds-color-on-surface-variant);
+    vertical-align: text-bottom;
+  }
+
+  & &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rds-spacing-sm);
+  }
+
+  & &__reason {
+    height: auto;
+    max-width: 100%;
+    border-radius: var(--rds-border-radius-full);
+    background: var(--rds-color-surface-hover);
+    color: var(--rds-color-on-surface-variant);
+    font-family: var(--rds-ai-font-family-code);
+
+    .MuiChip-icon {
+      color: inherit;
+    }
+
+    .MuiChip-label {
+      padding-block: var(--rds-spacing-xxs);
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+  }
+
+  & &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rds-spacing-xs);
+    margin-inline-start: auto;
+  }
+
+  & &__continue.MuiButton-root {
+    color: var(--rds-color-on-surface);
+  }
+
+  & &__discard.MuiButton-root {
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  & &__discard.rds-button.MuiButton-root:disabled {
+    background: transparent;
+    color: var(--rds-action-disabled);
+  }
+}

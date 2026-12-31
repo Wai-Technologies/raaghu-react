@@ -87,14 +87,66 @@ export type {
   RdsCompAiMessageQueueLabels,
   RdsCompAiMessageQueueProps,
 } from '../rds-comp-ai-message-queue/rds-comp-ai-message-queue';
+export { default as RdsCompAiImageGeneration } from '../rds-comp-ai-image-generation/rds-comp-ai-image-generation';
+export type {
+  RdsCompAiImageGenerationLabels,
+  RdsCompAiImageGenerationProps,
+} from '../rds-comp-ai-image-generation/rds-comp-ai-image-generation';
 export { default as RdsCompAiEditMessage } from '../rds-comp-ai-edit-message/rds-comp-ai-edit-message';
 export type {
   RdsCompAiEditMessageLabels,
   RdsCompAiEditMessageProps,
 } from '../rds-comp-ai-edit-message/rds-comp-ai-edit-message';
+export { default as RdsCompAiDocumentReference } from '../rds-comp-ai-document-reference/rds-comp-ai-document-reference';
+export type {
+  RdsAiDocumentQuote,
+  RdsCompAiDocumentReferenceLabels,
+  RdsCompAiDocumentReferenceProps,
+} from '../rds-comp-ai-document-reference/rds-comp-ai-document-reference';
 export { default as RdsCompAiFeedbackDialog } from '../rds-comp-ai-feedback-dialog/rds-comp-ai-feedback-dialog';
 export type {
   RdsAiFeedback,
   RdsCompAiFeedbackDialogLabels,
   RdsCompAiFeedbackDialogProps,
 } from '../rds-comp-ai-feedback-dialog/rds-comp-ai-feedback-dialog';
+export { default as RdsCompAiRetrievalChunks } from '../rds-comp-ai-retrieval-chunks/rds-comp-ai-retrieval-chunks';
+export type {
+  RdsAiRetrievalChunk,
+  RdsCompAiRetrievalChunksLabels,
+  RdsCompAiRetrievalChunksProps,
+} from '../rds-comp-ai-retrieval-chunks/rds-comp-ai-retrieval-chunks';
+
+export { default as RdsCompAiStoppedRun } from '../rds-comp-ai-stopped-run/rds-comp-ai-stopped-run';
+export type {
+  RdsCompAiStoppedRunLabels,
+  RdsCompAiStoppedRunProps,
+} from '../rds-comp-ai-stopped-run/rds-comp-ai-stopped-run';
+
+export { default as RdsCompAiRegenerateMenu } from '../rds-comp-ai-regenerate-menu/rds-comp-ai-regenerate-menu';
+export type {
+  RdsAiRegenerateModel,
+  RdsCompAiRegenerateMenuLabels,
+  RdsCompAiRegenerateMenuProps,
+} from '../rds-comp-ai-regenerate-menu/rds-comp-ai-regenerate-menu';
+export { default as RdsCompAiMemoryChips } from '../rds-comp-ai-memory-chips/rds-comp-ai-memory-chips';
+export type {
+  RdsAiMemoryFact,
+  RdsAiMemoryStatus,
+  RdsCompAiMemoryChipsLabels,
+  RdsCompAiMemoryChipsProps,
+} from '../rds-comp-ai-memory-chips/rds-comp-ai-memory-chips';
+
+export { default as RdsCompAiConfidenceMarker } from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
+export type {
+  RdsAiConfidenceLevel,
+  RdsCompAiConfidenceMarkerLabels,
+  RdsCompAiConfidenceMarkerProps,
+} from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
+
+export { default as RdsCompAiRunActivity } from '../rds-comp-ai-run-activity/rds-comp-ai-run-activity';
+export type {
+  RdsAiRunEntry,
+  RdsAiRunStatus,
+  RdsCompAiRunActivityLabels,
+  RdsCompAiRunActivityProps,
+} from '../rds-comp-ai-run-activity/rds-comp-ai-run-activity';

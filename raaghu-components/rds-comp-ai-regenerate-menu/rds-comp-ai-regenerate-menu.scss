@@ -1,0 +1,35 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-regenerate-menu {
+  display: inline-block;
+
+  & &__trigger {
+    color: var(--rds-color-on-surface-variant);
+
+    &[aria-expanded='true'] {
+      background: var(--rds-color-surface-hover);
+      color: var(--rds-color-on-surface);
+    }
+  }
+
+  &__menu {
+    .MuiPaper-root,
+    .rds-menu__list {
+      border-radius: var(--rds-border-radius-xl);
+    }
+
+    .rds-menu__item {
+      white-space: normal;
+    }
+
+    .rds-menu__item .rds-menu__item__text {
+      @include ai.text;
+      white-space: normal;
+    }
+
+    .rds-menu__item .rds-menu__item__shortcut {
+      color: var(--rds-color-on-surface-variant);
+      font-family: var(--rds-ai-font-family-code);
+    }
+  }
+}

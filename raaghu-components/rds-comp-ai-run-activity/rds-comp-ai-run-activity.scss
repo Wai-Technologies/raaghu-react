@@ -1,0 +1,83 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-run-activity {
+  min-width: 0;
+
+  & &__header {
+    display: flex;
+    justify-content: flex-start;
+    max-width: 100%;
+    gap: var(--rds-spacing-xs);
+    padding: var(--rds-spacing-xs) 0;
+    border-radius: var(--rds-radius-md);
+    color: var(--rds-color-on-surface-variant);
+    font-size: var(--rds-font-size-md);
+    text-align: start;
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
+  }
+
+  &__status {
+    display: inline-flex;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  &--failed &__status {
+    color: var(--rds-color-error);
+  }
+
+  & &__summary {
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--rds-font-size-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__hidden {
+    @include ai.visually-hidden;
+  }
+
+  &__arrow {
+    transition: transform var(--rds-motion-duration-quick);
+  }
+
+  &__header[aria-expanded='true'] &__arrow {
+    transform: rotate(90deg);
+  }
+
+  &__entries {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-sm);
+    padding-block: var(--rds-spacing-xs);
+    padding-inline-start: var(--rds-spacing-md);
+    border-inline-start: var(--rds-border-width-thin) solid var(--rds-color-outline-variant);
+  }
+
+  & &__note {
+    @include ai.text;
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  &__note + .rds-comp-ai-tool-call {
+    margin-top: var(--rds-spacing-xs);
+  }
+
+  & &__answer {
+    @include ai.text;
+    padding-block-start: var(--rds-spacing-xs);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rds-comp-ai-run-activity__arrow {
+    transition: none;
+  }
+}
