@@ -42,6 +42,12 @@ export type {
   RdsCompAiMessageBranchesLabels,
   RdsCompAiMessageBranchesProps,
 } from '../rds-comp-ai-message-branches/rds-comp-ai-message-branches';
+export { default as RdsCompAiWebSearch } from '../rds-comp-ai-web-search/rds-comp-ai-web-search';
+export type {
+  RdsAiWebSearchResult,
+  RdsCompAiWebSearchLabels,
+  RdsCompAiWebSearchProps,
+} from '../rds-comp-ai-web-search/rds-comp-ai-web-search';
 export { default as RdsCompAiReasoningEffort } from '../rds-comp-ai-reasoning-effort/rds-comp-ai-reasoning-effort';
 export type {
   RdsAiReasoningLevel,
@@ -58,3 +64,9 @@ export type {
   RdsCompAiLinkPreviewLabels,
   RdsCompAiLinkPreviewProps,
 } from '../rds-comp-ai-link-preview/rds-comp-ai-link-preview';
+export { default as RdsCompAiMessageQueue } from '../rds-comp-ai-message-queue/rds-comp-ai-message-queue';
+export type {
+  RdsAiQueuedMessage,
+  RdsCompAiMessageQueueLabels,
+  RdsCompAiMessageQueueProps,
+} from '../rds-comp-ai-message-queue/rds-comp-ai-message-queue';
