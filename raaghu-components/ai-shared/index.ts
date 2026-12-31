@@ -98,3 +98,9 @@ export type {
   RdsCompAiFeedbackDialogLabels,
   RdsCompAiFeedbackDialogProps,
 } from '../rds-comp-ai-feedback-dialog/rds-comp-ai-feedback-dialog';
+export { default as RdsCompAiRetrievalChunks } from '../rds-comp-ai-retrieval-chunks/rds-comp-ai-retrieval-chunks';
+export type {
+  RdsAiRetrievalChunk,
+  RdsCompAiRetrievalChunksLabels,
+  RdsCompAiRetrievalChunksProps,
+} from '../rds-comp-ai-retrieval-chunks/rds-comp-ai-retrieval-chunks';
