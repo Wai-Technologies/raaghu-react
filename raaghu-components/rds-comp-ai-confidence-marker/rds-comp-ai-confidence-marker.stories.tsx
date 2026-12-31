@@ -3,8 +3,8 @@ import { userEvent } from 'storybook/test';
 import RdsTypography from '../../raaghu-elements/rds-typography/rds-typography';
 import RdsCompAiConfidenceMarker from './rds-comp-ai-confidence-marker';
 
-const showReason = async () => {
-  await userEvent.tab();
+const showReason = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  await userEvent.hover(canvasElement.querySelector('mark')!);
 };
 
 const meta: Meta<typeof RdsCompAiConfidenceMarker> = {
