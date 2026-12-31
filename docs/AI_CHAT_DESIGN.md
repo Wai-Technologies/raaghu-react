@@ -34,6 +34,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiSources`, `RdsCompAiInlineCitation` | Sources, inline citation |
 | `RdsCompAiLinkPreview` | Link preview |
 | `RdsCompAiWebSearch` | Web search |
+| `RdsCompAiImageGeneration` | Image generation |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
@@ -206,6 +207,24 @@ export interface RdsCompAiWebSearchProps {
 
 - `complete` with no results shows "No results". Results can be added one by one while `status` is `running`.
 - The status line announces the result count when the search ends. Links open in a new tab and say so; unsafe addresses show as plain text.
+
+### Image generation
+
+```ts
+export interface RdsCompAiImageGenerationProps {
+  status?: RdsAiToolStatus;
+  src?: string;
+  alt?: string;
+  prompt?: string;
+  aspectRatio?: string | number;
+  errorText?: string;
+  onRegenerate?: () => void;
+  onRetry?: () => void;
+}
+```
+
+- The placeholder and the finished image use the same `aspectRatio` space, so the page does not jump. The placeholder does not animate with reduced motion.
+- Generating, finished and failed are announced; the error message is the visible status line. `alt` falls back to `prompt`.
 
 ### Approval card
 

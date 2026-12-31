@@ -70,3 +70,5 @@ export type {
   RdsCompAiMessageQueueLabels,
   RdsCompAiMessageQueueProps,
 } from '../rds-comp-ai-message-queue/rds-comp-ai-message-queue';
+export { default as RdsCompAiImageGeneration } from '../rds-comp-ai-image-generation/rds-comp-ai-image-generation';
+export type { RdsCompAiImageGenerationProps } from '../rds-comp-ai-image-generation/rds-comp-ai-image-generation';
