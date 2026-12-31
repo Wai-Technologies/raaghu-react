@@ -1,0 +1,121 @@
+.rds-comp-ai-prompt-library {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rds-spacing-sm);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: var(--rds-spacing-sm);
+  border: var(--rds-border-width-thin) solid var(--rds-color-outline-variant);
+  border-radius: var(--rds-border-radius-lg);
+  background: var(--rds-color-surface);
+  color: var(--rds-color-on-surface);
+
+  &__message {
+    margin: var(--rds-spacing-none);
+    padding: var(--rds-spacing-sm) var(--rds-spacing-xs);
+    color: var(--rds-color-on-surface-variant);
+    font-size: var(--rds-font-size-sm);
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    max-height: var(--rds-ai-tool-result-max-height);
+    overflow-y: auto;
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
+  }
+
+  &__option {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rds-spacing-sm);
+    min-width: 0;
+    padding: var(--rds-spacing-xs) var(--rds-spacing-sm);
+    border-radius: var(--rds-border-radius-md);
+    font-size: var(--rds-font-size-sm);
+    line-height: var(--rds-line-height-comfortable);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--rds-color-surface-hover);
+    }
+
+    &[aria-selected='true'] {
+      background: color-mix(in srgb, var(--rds-color-primary) 16%, transparent);
+    }
+  }
+
+  &__option-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__option-vars {
+    flex-shrink: 0;
+    font-family: var(--rds-ai-font-family-code);
+    font-size: var(--rds-font-size-xs);
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  &__preview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-xs);
+    min-width: 0;
+    padding: var(--rds-spacing-sm);
+    border-radius: var(--rds-border-radius-md);
+    background: var(--rds-color-surface-hover);
+  }
+
+  &__preview-body {
+    margin: var(--rds-spacing-none);
+    font-size: var(--rds-font-size-sm);
+    line-height: var(--rds-line-height-comfortable);
+    color: var(--rds-color-on-surface-variant);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  &__body-variable {
+    border-radius: var(--rds-border-radius-sm);
+    background: color-mix(in srgb, var(--rds-color-primary) 16%, transparent);
+    color: var(--rds-color-on-surface);
+  }
+
+  & &__insert {
+    align-self: flex-end;
+  }
+
+  &__variable-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rds-spacing-xs);
+    margin: var(--rds-spacing-none);
+    padding: var(--rds-spacing-none);
+    list-style: none;
+  }
+
+  &__variable-chip {
+    height: var(--rds-size-lg);
+    font-family: var(--rds-ai-font-family-code);
+    font-size: var(--rds-font-size-xs);
+    background: var(--rds-color-surface);
+    border-color: var(--rds-color-border);
+    border-radius: var(--rds-border-radius-md);
+
+    .MuiChip-label {
+      padding-inline: var(--rds-spacing-sm);
+      font-family: inherit;
+    }
+  }
+}
