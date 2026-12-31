@@ -53,3 +53,8 @@ export type {
   RdsCompAiGuardrailNoticeLabels,
   RdsCompAiGuardrailNoticeProps,
 } from '../rds-comp-ai-guardrail-notice/rds-comp-ai-guardrail-notice';
+export { default as RdsCompAiLinkPreview } from '../rds-comp-ai-link-preview/rds-comp-ai-link-preview';
+export type {
+  RdsCompAiLinkPreviewLabels,
+  RdsCompAiLinkPreviewProps,
+} from '../rds-comp-ai-link-preview/rds-comp-ai-link-preview';

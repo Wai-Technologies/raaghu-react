@@ -32,6 +32,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiTypingIndicator` | Typing indicator |
 | `RdsCompAiReasoning` | Reasoning, thinking steps |
 | `RdsCompAiSources`, `RdsCompAiInlineCitation` | Sources, inline citation |
+| `RdsCompAiLinkPreview` | Link preview |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
@@ -168,6 +169,24 @@ export interface RdsCompAiInlineCitationProps {
 
 - Unsafe addresses show as plain text. No site icons are fetched; pass `icon` to show one.
 - The preview opens on hover, focus or tap and closes with Escape.
+
+### Link preview
+
+```ts
+export interface RdsCompAiLinkPreviewProps {
+  url: string;
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  siteName?: string;
+  loading?: boolean;
+  orientation?: 'vertical' | 'horizontal';
+}
+```
+
+- The whole card is one link that opens in a new tab. With only `url`, the host name is used as the title and site name.
+- The image area is hidden if the image does not load. Unsafe addresses show as plain text that cannot be clicked.
 
 ### Approval card
 
