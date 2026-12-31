@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type HTMLAttributes, type Ref } from 'react';
+import { useId, useState, type HTMLAttributes, type Ref } from 'react';
 import type { SxProps, Theme } from '@mui/material/styles';
 import clsx from 'clsx';
 import RdsButton from '../../raaghu-elements/rds-button/rds-button';
@@ -33,6 +33,9 @@ export interface RdsCompAiQuestionFlowLabels {
   next: string;
   submit: string;
   stepOf: string;
+  selectOne: string;
+  selectAtLeast: string;
+  selectAtMost: string;
 }
 
 export interface RdsCompAiQuestionFlowProps
@@ -53,102 +56,27 @@ const DEFAULT_LABELS: RdsCompAiQuestionFlowLabels = {
   next: 'Next',
   submit: 'Submit',
   stepOf: '{current} of {total}',
+  selectOne: 'Select an option.',
+  selectAtLeast: 'Select at least {min} option(s).',
+  selectAtMost: 'Select at most {max} options.',
 };
 
 const EMPTY: Record<string, string[]> = {};
 
-const SINGLE_ADVANCE_MS = 200;
-
 const getSelectionMode = (flowStep: RdsCompAiQuestionFlowStep) => flowStep.selectionMode ?? 'single';
 
-const formatStepOf = (template: string, current: number, total: number) =>
-  template.replace('{current}', String(current)).replace('{total}', String(total));
-
-const optionLabelText = (option: RdsCompAiQuestionFlowOption) =>
-  option.description ? `${option.label}. ${option.description}` : option.label;
-
-const QuestionFlowOptionList = ({
-  step,
-  selected,
-  disabled,
-  onToggle,
-}: {
-  step: RdsCompAiQuestionFlowStep;
-  selected: string[];
-  disabled: boolean;
-  onToggle: (optionId: string, checked: boolean) => void;
-}) => (
-  <div className="rds-comp-ai-question-flow__option-list">
-    {step.options.map((option) => (
-      <RdsCheckbox
-        key={option.id}
-        className="rds-comp-ai-question-flow__option"
-        label={optionLabelText(option)}
-        disabled={disabled || option.disabled}
-        checked={selected.includes(option.id)}
-        onChange={(_, checked) => onToggle(option.id, checked)}
-      />
-    ))}
-  </div>
-);
-
-const QuestionFlowFooter = ({
-  stepIndex,
-  isLast,
-  mode,
-  labels,
-  completeLabel,
-  submitting,
-  onBack,
-  onNext,
-}: {
-  stepIndex: number;
-  isLast: boolean;
-  mode: RdsCompAiQuestionFlowSelectionMode;
-  labels: RdsCompAiQuestionFlowLabels;
-  completeLabel: string;
-  submitting: boolean;
-  onBack: () => void;
-  onNext: () => void;
-}) => {
-  const showNext = mode === 'multiple';
-  const nextLabel = isLast ? completeLabel || labels.submit : labels.next;
-
-  return (
-    <div className="rds-comp-ai-question-flow__footer">
-      <RdsButton
-        type="button"
-        variant="transparent"
-        textCase="unset"
-        size="small"
-        disabled={stepIndex === 0 || submitting}
-        onClick={onBack}
-      >
-        {labels.back}
-      </RdsButton>
-      {showNext ? (
-        <RdsButton
-          type="button"
-          variant="filled"
-          textCase="unset"
-          size="small"
-          loading={submitting && isLast}
-          disabled={submitting}
-          onClick={onNext}
-        >
-          {nextLabel}
-        </RdsButton>
-      ) : null}
-    </div>
+const formatLabel = (template: string, values: Record<string, string>) =>
+  Object.entries(values).reduce(
+    (text, [key, value]) => text.replace(`{${key}}`, value),
+    template,
   );
-};
 
 const RdsCompAiQuestionFlow = ({
   steps,
   defaultValue = EMPTY,
   defaultStepIndex = 0,
   onComplete,
-  completeLabel = 'Submit',
+  completeLabel,
   choice,
   labels: labelsProp,
   className,
@@ -159,42 +87,21 @@ const RdsCompAiQuestionFlow = ({
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
   const interactive = onComplete !== undefined;
   const isReceipt = choice !== undefined;
+  const flowId = useId();
+  const questionId = useId();
   const total = steps.length;
   const [stepIndex, setStepIndex] = useState(() =>
     total > 0 ? Math.min(Math.max(0, defaultStepIndex), total - 1) : 0,
   );
   const [answers, setAnswers] = useState<Record<string, string[]>>(() => ({ ...defaultValue }));
   const [submitting, setSubmitting] = useState(false);
-  const [singleAdvancing, setSingleAdvancing] = useState(false);
   const [errorText, setErrorText] = useState<string>();
-  const optionsRef = useRef<HTMLDivElement>(null);
-  const singleAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const questionId = useId();
+
   const safeIndex = total > 0 ? Math.min(stepIndex, total - 1) : 0;
   const step = steps[safeIndex];
   const progress = total > 0 ? ((safeIndex + 1) / total) * 100 : 0;
-
-  useEffect(() => {
-    setSingleAdvancing(false);
-    if (singleAdvanceTimerRef.current) {
-      clearTimeout(singleAdvanceTimerRef.current);
-      singleAdvanceTimerRef.current = undefined;
-    }
-  }, [safeIndex]);
-
-  useEffect(
-    () => () => {
-      if (singleAdvanceTimerRef.current) clearTimeout(singleAdvanceTimerRef.current);
-    },
-    [],
-  );
-
-  useEffect(() => {
-    if (isReceipt || !interactive || !step || singleAdvancing) return;
-    optionsRef.current?.querySelector<HTMLElement>('input:not(:disabled)')?.focus();
-  }, [safeIndex, isReceipt, interactive, step, singleAdvancing]);
-
   const currentSelection = step ? answers[step.id] ?? [] : [];
+  const radioName = step ? `${flowId}-${step.id}` : flowId;
 
   const finish = async (finalAnswers: Record<string, string[]>) => {
     if (!onComplete) return;
@@ -210,18 +117,27 @@ const RdsCompAiQuestionFlow = ({
     setSubmitting(false);
   };
 
+  const validateSelection = (mode: RdsCompAiQuestionFlowSelectionMode) => {
+    const min = mode === 'single' ? 1 : (step?.minSelections ?? 1);
+    if (currentSelection.length < min) {
+      setErrorText(
+        mode === 'single'
+          ? labels.selectOne
+          : formatLabel(labels.selectAtLeast, { min: String(min) }),
+      );
+      return false;
+    }
+    if (step?.maxSelections !== undefined && currentSelection.length > step.maxSelections) {
+      setErrorText(formatLabel(labels.selectAtMost, { max: String(step.maxSelections) }));
+      return false;
+    }
+    return true;
+  };
+
   const goNext = () => {
     if (!step) return;
     const mode = getSelectionMode(step);
-    const min = step.minSelections ?? 1;
-    if (mode === 'multiple' && currentSelection.length < min) {
-      setErrorText(`Select at least ${min} option${min === 1 ? '' : 's'}.`);
-      return;
-    }
-    if (step.maxSelections !== undefined && currentSelection.length > step.maxSelections) {
-      setErrorText(`Select at most ${step.maxSelections} options.`);
-      return;
-    }
+    if (!validateSelection(mode)) return;
     if (safeIndex < total - 1) {
       setStepIndex(safeIndex + 1);
       return;
@@ -230,25 +146,16 @@ const RdsCompAiQuestionFlow = ({
   };
 
   const goBack = () => {
-    if (safeIndex > 0) setStepIndex(safeIndex - 1);
+    if (safeIndex > 0) {
+      setErrorText(undefined);
+      setStepIndex(safeIndex - 1);
+    }
   };
 
   const onSingleChange = (_: unknown, value: string) => {
-    if (!step || !interactive || submitting || singleAdvancing) return;
-    const index = safeIndex;
-    const stepId = step.id;
-    const nextAnswers = { ...answers, [stepId]: [value] };
-    setAnswers(nextAnswers);
-    setSingleAdvancing(true);
-    singleAdvanceTimerRef.current = setTimeout(() => {
-      singleAdvanceTimerRef.current = undefined;
-      setSingleAdvancing(false);
-      if (index < total - 1) {
-        setStepIndex(index + 1);
-        return;
-      }
-      void finish(nextAnswers);
-    }, SINGLE_ADVANCE_MS);
+    if (!step || !interactive || submitting) return;
+    setAnswers((prev) => ({ ...prev, [step.id]: [value] }));
+    setErrorText(undefined);
   };
 
   const onMultipleToggle = (optionId: string, checked: boolean) => {
@@ -302,6 +209,9 @@ const RdsCompAiQuestionFlow = ({
 
   const mode = getSelectionMode(step);
   const isLast = safeIndex === total - 1;
+  const submitLabel = completeLabel ?? labels.submit;
+  const nextLabel = isLast ? submitLabel : labels.next;
+  const controlsDisabled = !interactive || submitting;
 
   return (
     <RdsCard
@@ -316,19 +226,19 @@ const RdsCompAiQuestionFlow = ({
       className={clsx('rds-comp-ai-question-flow', className)}
       sx={sx}
       data-state="open"
-      aria-busy={submitting || singleAdvancing || undefined}
+      aria-busy={submitting || undefined}
     >
       {interactive ? (
         <div className="rds-comp-ai-question-flow__meta">
           <RdsTypography component="span" className="rds-comp-ai-question-flow__counter">
-            {formatStepOf(labels.stepOf, safeIndex + 1, total)}
+            {formatLabel(labels.stepOf, { current: String(safeIndex + 1), total: String(total) })}
           </RdsTypography>
           <RdsProgress
             className="rds-comp-ai-question-flow__progress"
             shape="line"
             mode="determinate"
             value={progress}
-            aria-label={formatStepOf(labels.stepOf, safeIndex + 1, total)}
+            aria-label={formatLabel(labels.stepOf, { current: String(safeIndex + 1), total: String(total) })}
           />
         </div>
       ) : null}
@@ -342,32 +252,50 @@ const RdsCompAiQuestionFlow = ({
         </RdsTypography>
       ) : null}
 
-      <div
-        ref={optionsRef}
-        className="rds-comp-ai-question-flow__options"
-        role="group"
-        aria-labelledby={questionId}
-      >
-        {mode === 'single' ? (
-          <RdsRadio
-            name={`${step.id}-choice`}
-            value={currentSelection[0] ?? ''}
-            onChange={onSingleChange}
-            disabled={!interactive || submitting || singleAdvancing}
-            options={step.options.map((option) => ({
-              value: option.id,
-              label: optionLabelText(option),
-              disabled: option.disabled,
-            }))}
-          />
-        ) : (
-          <QuestionFlowOptionList
-            step={step}
-            selected={currentSelection}
-            disabled={!interactive || submitting}
-            onToggle={onMultipleToggle}
-          />
-        )}
+      <div className="rds-comp-ai-question-flow__options" role="group" aria-labelledby={questionId}>
+        <div className="rds-comp-ai-question-flow__option-list">
+          {step.options.map((option) => {
+            const descriptionId = option.description ? `${flowId}-${option.id}-desc` : undefined;
+            return (
+              <div key={option.id} className="rds-comp-ai-question-flow__option-row">
+                {mode === 'single' ? (
+                  <RdsRadio
+                    name={radioName}
+                    value={currentSelection[0] ?? ''}
+                    onChange={onSingleChange}
+                    disabled={controlsDisabled || option.disabled}
+                    options={[{ value: option.id, label: option.label, disabled: option.disabled }]}
+                    slotProps={{
+                      radio: descriptionId ? { inputProps: { 'aria-describedby': descriptionId } } : undefined,
+                    }}
+                  />
+                ) : (
+                  <RdsCheckbox
+                    className="rds-comp-ai-question-flow__option"
+                    label={option.label}
+                    disabled={controlsDisabled || option.disabled}
+                    checked={currentSelection.includes(option.id)}
+                    onChange={(_, checked) => onMultipleToggle(option.id, checked)}
+                    slotProps={
+                      descriptionId
+                        ? { input: { 'aria-describedby': descriptionId } }
+                        : undefined
+                    }
+                  />
+                )}
+                {option.description ? (
+                  <RdsTypography
+                    component="p"
+                    id={descriptionId}
+                    className="rds-comp-ai-question-flow__option-description"
+                  >
+                    {option.description}
+                  </RdsTypography>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {errorText ? (
@@ -377,16 +305,29 @@ const RdsCompAiQuestionFlow = ({
       ) : null}
 
       {interactive ? (
-        <QuestionFlowFooter
-          stepIndex={safeIndex}
-          isLast={isLast}
-          mode={mode}
-          labels={labels}
-          completeLabel={completeLabel}
-          submitting={submitting}
-          onBack={goBack}
-          onNext={goNext}
-        />
+        <div className="rds-comp-ai-question-flow__footer">
+          <RdsButton
+            type="button"
+            variant="transparent"
+            textCase="unset"
+            size="small"
+            disabled={safeIndex === 0 || submitting}
+            onClick={goBack}
+          >
+            {labels.back}
+          </RdsButton>
+          <RdsButton
+            type="button"
+            variant="filled"
+            textCase="unset"
+            size="small"
+            loading={submitting && isLast}
+            disabled={submitting}
+            onClick={goNext}
+          >
+            {nextLabel}
+          </RdsButton>
+        </div>
       ) : null}
     </RdsCard>
   );
