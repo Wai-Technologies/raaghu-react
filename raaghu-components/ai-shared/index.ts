@@ -199,3 +199,11 @@ export type {
   RdsCompAiRunActivityLabels,
   RdsCompAiRunActivityProps,
 } from '../rds-comp-ai-run-activity/rds-comp-ai-run-activity';
+
+export { default as RdsCompAiRecommendationCard } from '../rds-comp-ai-recommendation-card/rds-comp-ai-recommendation-card';
+export type {
+  RdsAiRecommendationConfidence,
+  RdsAiRecommendationStatus,
+  RdsCompAiRecommendationCardLabels,
+  RdsCompAiRecommendationCardProps,
+} from '../rds-comp-ai-recommendation-card/rds-comp-ai-recommendation-card';
