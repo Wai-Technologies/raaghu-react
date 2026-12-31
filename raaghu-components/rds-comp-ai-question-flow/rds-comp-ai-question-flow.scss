@@ -1,0 +1,159 @@
+@use '../../raaghu-react-themes/tokens/breakpoints' as bp;
+
+.rds-comp-ai-question-flow {
+  min-width: 0;
+  cursor: default;
+
+  &.rds-card:hover:not(.rds-card--disabled):not(.rds-card--selected) {
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .rds-card__additional-content {
+    margin-top: 0;
+    padding: var(--rds-spacing-sm);
+  }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-xs);
+    margin-block-end: var(--rds-spacing-sm);
+  }
+
+  &__counter {
+    color: var(--rds-color-on-surface-variant);
+    font-size: var(--rds-font-size-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__progress {
+    width: 100%;
+  }
+
+  &__question {
+    margin: 0 0 var(--rds-spacing-xs);
+    color: var(--rds-color-on-surface);
+    font-size: var(--rds-font-size-md);
+    font-weight: var(--rds-font-weight-medium);
+  }
+
+  &__description {
+    margin: 0 0 var(--rds-spacing-sm);
+    color: var(--rds-color-on-surface-variant);
+    font-size: var(--rds-font-size-sm);
+    line-height: var(--rds-line-height-body);
+  }
+
+  &__options {
+    margin: 0;
+    padding: 0;
+    border: none;
+    min-width: 0;
+
+    .rds-radio:focus-visible {
+      outline: none;
+    }
+
+    .rds-radio .MuiRadio-root:focus-within > span,
+    .rds-radio .MuiRadio-root.Mui-focusVisible > span {
+      outline: none;
+    }
+
+    .rds-checkbox .MuiCheckbox-root:focus-within .MuiSvgIcon-root,
+    .rds-checkbox .MuiCheckbox-root:focus-within::before,
+    .rds-checkbox .MuiCheckbox-root.Mui-focusVisible .MuiSvgIcon-root {
+      outline: none;
+    }
+
+    .rds-radio .MuiFormControlLabel-root {
+      margin: 0;
+      padding: var(--rds-spacing-xs);
+      border-radius: var(--rds-border-radius-sm);
+      transition: background-color var(--rds-motion-duration-fast) var(--rds-transition-ease-in-out);
+    }
+
+    .rds-radio .MuiFormControlLabel-root:has(.Mui-checked) {
+      background-color: var(--rds-color-primary-container);
+    }
+
+    .rds-radio .MuiFormControlLabel-root:active:not(.Mui-disabled) {
+      background-color: var(--rds-color-primary-container-hover);
+    }
+
+    .rds-radio .MuiRadio-root:not(.Mui-checked) {
+      color: var(--rds-color-on-surface-variant);
+    }
+
+    .rds-radio .MuiRadio-root.Mui-checked {
+      color: var(--rds-color-primary);
+    }
+
+    .rds-checkbox .MuiFormControlLabel-root {
+      margin: 0;
+      padding: var(--rds-spacing-xs);
+      border-radius: var(--rds-border-radius-sm);
+      transition: background-color var(--rds-motion-duration-fast) var(--rds-transition-ease-in-out);
+    }
+
+    .rds-checkbox .MuiFormControlLabel-root:has(.Mui-checked) {
+      background-color: var(--rds-color-primary-container);
+    }
+
+    .rds-checkbox .MuiFormControlLabel-root:active:not(.Mui-disabled) {
+      background-color: var(--rds-color-primary-container-hover);
+    }
+  }
+
+  &__option-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-xs);
+  }
+
+  &__error {
+    margin: var(--rds-spacing-sm) 0 0;
+    color: var(--rds-color-error);
+    font-size: var(--rds-font-size-sm);
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--rds-spacing-sm);
+    margin-top: var(--rds-spacing-md);
+  }
+
+  &__receipt {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-sm);
+  }
+
+  &__receipt-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-xxs);
+  }
+
+  & &__receipt-question {
+    margin: 0;
+    color: var(--rds-color-on-surface-variant);
+    font-size: var(--rds-font-size-sm);
+    font-weight: var(--rds-font-weight-medium);
+  }
+
+  & &__receipt-answer {
+    margin: 0;
+    color: var(--rds-color-on-surface);
+    font-size: var(--rds-font-size-sm);
+    line-height: var(--rds-line-height-body);
+  }
+}
+
+@include bp.down(mobile-sm) {
+  .rds-comp-ai-question-flow__footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}
