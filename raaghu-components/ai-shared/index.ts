@@ -74,6 +74,12 @@ export type {
   RdsCompAiDictationLabels,
   RdsCompAiDictationProps,
 } from '../rds-comp-ai-dictation/rds-comp-ai-dictation';
+export { default as RdsCompAiPromptLibrary, filterPromptsByQuery } from '../rds-comp-ai-prompt-library/rds-comp-ai-prompt-library';
+export type {
+  RdsAiSavedPrompt,
+  RdsCompAiPromptLibraryLabels,
+  RdsCompAiPromptLibraryProps,
+} from '../rds-comp-ai-prompt-library/rds-comp-ai-prompt-library';
 export { default as RdsCompAiContextBreakdown } from '../rds-comp-ai-context-breakdown/rds-comp-ai-context-breakdown';
 export type {
   RdsCompAiContextBreakdownLabels,

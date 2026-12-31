@@ -62,6 +62,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiToolGroup` | Tool group |
 | `RdsCompAiComposer` | Input, attachments, send and stop |
 | `RdsCompAiDictation` | Voice dictation composer: text, record, transcribe, attach, send |
+| `RdsCompAiPromptLibrary` | Saved prompts: search, list, preview, variable placeholders, insert |
 | `RdsCompAiContextBreakdown` | Context window usage: stacked bar, legend, derived free space |
 | `RdsCompAiDraftRestore` | Unsent draft banner: truncated preview, saved-at time, restore and discard |
 | `RdsCompAiComposerTrigger` | Slash commands, mentions, trigger popover, directive text |
@@ -717,6 +718,32 @@ export interface RdsCompAiDictationProps {
 - `onAttach`, `onSend`, `onStartRecording` and `onStopRecording` are optional; omit a handler to hide that control where applicable.
 - During `recording` or `transcribing`, the textarea is replaced by voice visuals; send is disabled until `ready` with non-empty text.
 - Enter sends when enabled; Shift+Enter adds a line. IME composition is respected.
+
+### Prompt library
+
+```ts
+export interface RdsCompAiPromptLibraryProps {
+  prompts: readonly RdsAiSavedPrompt[];
+  query: string;
+  selectedId?: string;
+  onQueryChange?: (query: string) => void;
+  onSelect?: (id: string) => void;
+  onInsert?: (id: string) => void;
+  labels?: Partial<RdsCompAiPromptLibraryLabels>;
+}
+
+export interface RdsAiSavedPrompt {
+  id: string;
+  name: string;
+  body: string;
+  variables: readonly string[];
+}
+```
+
+- Props only: the app owns storage, filtering state, and what insert does (for example writing `body` into the composer). Variable substitution is app responsibility.
+- Search filters by prompt `name` (trimmed, case-insensitive). When the selected id is filtered out, the first match is highlighted without calling `onSelect`.
+- A click selects a row; arrow keys move the selection from the search box or the list. The Insert button, Enter and double-click call `onInsert`. With `onSelect` the selection is controlled by `selectedId`; without it the component keeps its own.
+- Preview shows `body` with `{variable}` and `{{variable}}` tokens highlighted and optional chips from `variables`. Empty catalog and no search matches use dedicated empty copy.
 
 ### Context breakdown
 
