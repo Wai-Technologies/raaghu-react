@@ -37,3 +37,9 @@ export type {
   RdsAiSuggestion,
   RdsCompAiFollowUpSuggestionsProps,
 } from '../rds-comp-ai-follow-up-suggestions/rds-comp-ai-follow-up-suggestions';
+export { default as RdsCompAiReasoningEffort } from '../rds-comp-ai-reasoning-effort/rds-comp-ai-reasoning-effort';
+export type {
+  RdsAiReasoningLevel,
+  RdsCompAiReasoningEffortLabels,
+  RdsCompAiReasoningEffortProps,
+} from '../rds-comp-ai-reasoning-effort/rds-comp-ai-reasoning-effort';

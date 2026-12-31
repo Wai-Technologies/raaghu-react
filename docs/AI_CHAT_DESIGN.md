@@ -34,6 +34,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiSources`, `RdsCompAiInlineCitation` | Sources, inline citation |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
+| `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
 | `RdsCompAiToolCall` | Tool call, tool fallback, tool failure |
 | `RdsCompAiToolGroup` | Tool group |
@@ -201,6 +202,21 @@ export interface RdsCompAiFollowUpSuggestionsProps {
 ```
 
 - Renders nothing for an empty list. `scrollable` applies to pills only.
+
+### Reasoning effort
+
+```ts
+export interface RdsCompAiReasoningEffortProps {
+  levels: { value: string; label: string; budget: number }[];
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  spent?: number;
+  disabled?: boolean;
+}
+```
+
+- Without `onChange` the levels are read-only. The bar stops at 100%.
 
 ### Reasoning
 
