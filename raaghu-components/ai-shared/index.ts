@@ -9,6 +9,14 @@ export type {
   RdsCompAiTaskCardProps,
   RdsCompAiTaskCardState,
 } from '../rds-comp-ai-task-card/rds-comp-ai-task-card';
+export { default as RdsCompAiQuestionFlow } from '../rds-comp-ai-question-flow/rds-comp-ai-question-flow';
+export type {
+  RdsCompAiQuestionFlowLabels,
+  RdsCompAiQuestionFlowOption,
+  RdsCompAiQuestionFlowProps,
+  RdsCompAiQuestionFlowSelectionMode,
+  RdsCompAiQuestionFlowStep,
+} from '../rds-comp-ai-question-flow/rds-comp-ai-question-flow';
 export { default as RdsCompAiMessageActions } from '../rds-comp-ai-message-actions/rds-comp-ai-message-actions';
 export type {
   RdsAiMessageAction,
@@ -123,11 +131,20 @@ export type {
   RdsCompAiRegenerateMenuLabels,
   RdsCompAiRegenerateMenuProps,
 } from '../rds-comp-ai-regenerate-menu/rds-comp-ai-regenerate-menu';
+
 export { default as RdsCompAiOptionList } from '../rds-comp-ai-option-list/rds-comp-ai-option-list';
 export type {
   RdsCompAiOptionListOption,
   RdsCompAiOptionListProps,
 } from '../rds-comp-ai-option-list/rds-comp-ai-option-list';
+
+export { default as RdsCompAiMemoryChips } from '../rds-comp-ai-memory-chips/rds-comp-ai-memory-chips';
+export type {
+  RdsAiMemoryFact,
+  RdsAiMemoryStatus,
+  RdsCompAiMemoryChipsLabels,
+  RdsCompAiMemoryChipsProps,
+} from '../rds-comp-ai-memory-chips/rds-comp-ai-memory-chips';
 
 export { default as RdsCompAiConfidenceMarker } from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
 export type {
@@ -135,3 +152,11 @@ export type {
   RdsCompAiConfidenceMarkerLabels,
   RdsCompAiConfidenceMarkerProps,
 } from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
+
+export { default as RdsCompAiRunActivity } from '../rds-comp-ai-run-activity/rds-comp-ai-run-activity';
+export type {
+  RdsAiRunEntry,
+  RdsAiRunStatus,
+  RdsCompAiRunActivityLabels,
+  RdsCompAiRunActivityProps,
+} from '../rds-comp-ai-run-activity/rds-comp-ai-run-activity';
