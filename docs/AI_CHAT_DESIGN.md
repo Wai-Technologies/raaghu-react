@@ -34,6 +34,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiSources`, `RdsCompAiInlineCitation` | Sources, inline citation |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
+| `RdsCompAiMessageQueue` | Message queue |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -230,6 +231,19 @@ export interface RdsCompAiReasoningEffortProps {
 ```
 
 - Without `onChange` the levels are read-only. The bar stops at 100%.
+
+### Message queue
+
+```ts
+export interface RdsCompAiMessageQueueProps {
+  queue: { id: string; text: string }[];
+  running?: { id: string; text: string };
+  onRemove: (message: RdsAiQueuedMessage) => void;
+  onSendNext?: (message: RdsAiQueuedMessage) => void;
+}
+```
+
+- The list is hidden when `queue` is empty. "Send next" shows from the second message on.
 
 ### Reasoning
 
