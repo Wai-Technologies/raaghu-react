@@ -165,6 +165,26 @@ export type {
   RdsCompAiConfidenceMarkerLabels,
   RdsCompAiConfidenceMarkerProps,
 } from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
+export { default as RdsCompAiResearchReport } from '../rds-comp-ai-research-report/rds-comp-ai-research-report';
+export type {
+  RdsAiReportSection,
+  RdsAiReportSectionStatus,
+  RdsCompAiResearchReportLabels,
+  RdsCompAiResearchReportProps,
+} from '../rds-comp-ai-research-report/rds-comp-ai-research-report';
+
+export { default as RdsCompAiWebPreview } from '../rds-comp-ai-web-preview/rds-comp-ai-web-preview';
+export type { RdsCompAiWebPreviewLabels, RdsCompAiWebPreviewProps } from '../rds-comp-ai-web-preview/rds-comp-ai-web-preview';
+
+export { default as RdsCompAiNumberTicker } from '../rds-comp-ai-number-ticker/rds-comp-ai-number-ticker';
+export type { RdsCompAiNumberTickerProps } from '../rds-comp-ai-number-ticker/rds-comp-ai-number-ticker';
+
+export { default as RdsCompAiArtifactCard } from '../rds-comp-ai-artifact-card/rds-comp-ai-artifact-card';
+export type {
+  RdsCompAiArtifactCardLabels,
+  RdsCompAiArtifactCardProps,
+  RdsCompAiArtifactFileType,
+} from '../rds-comp-ai-artifact-card/rds-comp-ai-artifact-card';
 
 export { default as RdsCompAiRunActivity } from '../rds-comp-ai-run-activity/rds-comp-ai-run-activity';
 export type {

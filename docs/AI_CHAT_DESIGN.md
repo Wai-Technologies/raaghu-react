@@ -39,6 +39,10 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiMemoryChips` | Memory chips |
 | `RdsCompAiOptionList` | Answer choices for a question: single or multiple, then a receipt of the answer |
 | `RdsCompAiRetrievalChunks` | Retrieval chunks |
+| `RdsCompAiResearchReport` | Research report |
+| `RdsCompAiWebPreview` | Web preview |
+| `RdsCompAiArtifactCard` | Artifact card |
+| `RdsCompAiNumberTicker` | Number ticker |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
@@ -287,6 +291,74 @@ export interface RdsCompAiRetrievalChunksProps {
 
 - `score` runs from 0 to 1 and is shown as a number and a bar named "Relevance score 0.92". `complete` with no chunks shows "No passages found".
 - Passages longer than `previewLength` (default 220 characters) are shortened, with a Show more / Show less button that uses `aria-expanded`.
+
+### Research report
+
+```ts
+export interface RdsCompAiResearchReportProps {
+  title: string;
+  sections: { id: string; title: string; status: 'waiting' | 'writing' | 'done'; sources?: number }[];
+  onSectionClick?: (section: RdsAiReportSection) => void;
+  labels?: Partial<RdsCompAiResearchReportLabels>;
+}
+```
+
+- Each section shows its status as text ("Writing") next to the icon, and its source count. Only the summary ("3 of 6 sections", from `labels.summary(done, total)`) is a live region, so screen readers do not repeat every section.
+- With `onSectionClick`, each section is a button; without it, the outline is read-only.
+
+### Web preview
+
+```ts
+export interface RdsCompAiWebPreviewProps {
+  url: string;
+  title?: string;
+  status?: 'running' | 'complete' | 'error';
+  errorText?: string;
+  height?: number | string;
+  onReload?: () => void;
+  children?: ReactNode;
+  labels?: Partial<RdsCompAiWebPreviewLabels>;
+}
+```
+
+- **The component does not make content safe.** Show unknown or AI-generated HTML only inside an `<iframe sandbox>` passed as `children`, never with `dangerouslySetInnerHTML`.
+- The preview area is a region named by `title`. Reload shows only with `onReload`; Open in a new tab shows only for http(s) and relative links. While `status` is `running`, the content is inert.
+
+### Artifact card
+
+```ts
+export interface RdsCompAiArtifactCardProps {
+  title: string;
+  meta: string;
+  generating?: boolean;
+  words?: number;
+  fileType?: 'document' | 'markdown' | 'code' | 'spreadsheet' | 'image';
+  onClick?: MouseEventHandler;
+  labels?: Partial<RdsCompAiArtifactCardLabels>;
+}
+```
+
+- While `generating`, the caption reads "Writing · 64 words"; the word count is hidden from screen readers. When writing ends, `meta` is announced.
+- With `onClick`, the whole card is one button named by the title, the state and `labels.open`.
+
+### Number ticker
+
+```ts
+export interface RdsCompAiNumberTickerProps {
+  value: number;
+  label?: string;
+  locale?: string;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+  formatOptions?: Intl.NumberFormatOptions;
+  size?: 'small' | 'medium' | 'large';
+  animation?: boolean;
+}
+```
+
+- Each digit rolls on its own to the new value; columns are matched from the right and use tabular figures, so the width stays steady. Unlike `RdsCounter`, the user does not change the value.
+- Screen readers read the full formatted number, not single digits. `animation={false}` or the reduced-motion setting changes the number without rolling.
 
 ### Approval card
 
