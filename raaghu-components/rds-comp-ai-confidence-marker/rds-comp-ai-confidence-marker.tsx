@@ -37,7 +37,7 @@ const RdsCompAiConfidenceMarker = ({
   const label = labels?.[level] ?? DEFAULT_LABELS[level];
   const description = (
     <>
-      <strong>{label}</strong>
+      <span className="rds-comp-ai-confidence-marker__level">{label}</span>
       {reason && <>: {reason}</>}
     </>
   );

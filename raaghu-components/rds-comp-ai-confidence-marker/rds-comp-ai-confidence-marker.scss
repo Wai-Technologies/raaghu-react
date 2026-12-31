@@ -38,8 +38,8 @@
     text-align: start;
     overflow-wrap: anywhere;
 
-    strong {
-      color: inherit;
+    .rds-comp-ai-confidence-marker__level {
+      font-weight: var(--rds-font-weight-bold);
     }
   }
 }
