@@ -87,3 +87,9 @@ export type {
   RdsCompAiEditMessageLabels,
   RdsCompAiEditMessageProps,
 } from '../rds-comp-ai-edit-message/rds-comp-ai-edit-message';
+export { default as RdsCompAiFeedbackDialog } from '../rds-comp-ai-feedback-dialog/rds-comp-ai-feedback-dialog';
+export type {
+  RdsAiFeedback,
+  RdsCompAiFeedbackDialogLabels,
+  RdsCompAiFeedbackDialogProps,
+} from '../rds-comp-ai-feedback-dialog/rds-comp-ai-feedback-dialog';

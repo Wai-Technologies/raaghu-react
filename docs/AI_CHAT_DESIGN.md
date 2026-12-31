@@ -32,12 +32,19 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiTypingIndicator` | Typing indicator |
 | `RdsCompAiReasoning` | Reasoning, thinking steps |
 | `RdsCompAiSources`, `RdsCompAiInlineCitation` | Sources, inline citation |
+| `RdsCompAiLinkPreview` | Link preview |
+| `RdsCompAiWebSearch` | Web search |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
+| `RdsCompAiGuardrailNotice` | Guardrail notice |
+| `RdsCompAiMessageQueue` | Message queue |
+| `RdsCompAiEditMessage` | Edit message |
+| `RdsCompAiFeedbackDialog` | Feedback dialog |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
 | `RdsCompAiToolCall` | Tool call, tool fallback, tool failure |
+| `RdsCompAiTaskCard` | Task card (delegated task, timing, result, transcript) |
 | `RdsCompAiToolGroup` | Tool group |
 | `RdsCompAiComposer` | Input, attachments, send and stop |
 | `RdsCompAiDictation` | Voice dictation composer: text, record, transcribe, attach, send |
@@ -169,6 +176,41 @@ export interface RdsCompAiInlineCitationProps {
 - Unsafe addresses show as plain text. No site icons are fetched; pass `icon` to show one.
 - The preview opens on hover, focus or tap and closes with Escape.
 
+### Link preview
+
+```ts
+export interface RdsCompAiLinkPreviewProps {
+  url: string;
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  siteName?: string;
+  loading?: boolean;
+  orientation?: 'vertical' | 'horizontal';
+}
+```
+
+- The whole card is one link that opens in a new tab. With only `url`, the host name is used as the title and site name.
+- The image area is hidden if the image does not load. Unsafe addresses show as plain text that cannot be clicked.
+### Web search
+
+```ts
+export interface RdsCompAiWebSearchProps {
+  query: string;
+  results?: { id: string; title: string; url: string; siteName?: string }[];
+  status?: RdsAiToolStatus;
+  errorText?: string;
+  maxVisibleResults?: number;
+  defaultExpanded?: boolean;
+  skeletonCount?: number;
+  onResultClick?: (result: RdsAiWebSearchResult, event: MouseEvent<HTMLAnchorElement>) => void;
+}
+```
+
+- `complete` with no results shows "No results". Results can be added one by one while `status` is `running`.
+- The status line announces the result count when the search ends. Links open in a new tab and say so; unsafe addresses show as plain text.
+
 ### Approval card
 
 ```ts
@@ -232,6 +274,64 @@ export interface RdsCompAiReasoningEffortProps {
 
 - Without `onChange` the levels are read-only. The bar stops at 100%.
 
+### Guardrail notice
+
+```ts
+export interface RdsCompAiGuardrailNoticeProps {
+  title: string;
+  description: ReactNode;
+  policy?: string;
+  alternatives?: { id: string; title: string; prompt: string; label?: string }[];
+  onAlternativeClick?: (alternative: RdsAiSuggestion) => void;
+}
+```
+
+- "Try instead" is hidden without alternatives; they are disabled without `onAlternativeClick`.
+
+### Message queue
+
+```ts
+export interface RdsCompAiMessageQueueProps {
+  queue: { id: string; text: string }[];
+  running?: { id: string; text: string };
+  onRemove: (message: RdsAiQueuedMessage) => void;
+  onSendNext?: (message: RdsAiQueuedMessage) => void;
+}
+```
+
+- The list is hidden when `queue` is empty. "Send next" shows from the second message on.
+
+### Edit message
+
+```ts
+export interface RdsCompAiEditMessageProps {
+  value: string;
+  editing: boolean;
+  replyCount?: number;
+  onEdit: () => void;
+  onChange?: (value: string) => void;
+  onSave: (value: string) => void;
+  onCancel: () => void;
+}
+```
+
+- The draft starts from `value` each time editing starts, so cancelling discards it. Escape cancels.
+
+### Feedback dialog
+
+```ts
+export interface RdsCompAiFeedbackDialogProps {
+  open: boolean;
+  onClose: () => void;
+  onSubmit: (feedback: { reasons: string[]; note: string }) => void;
+  reasons?: string[];
+  loading?: boolean;
+  submitted?: boolean;
+}
+```
+
+- Open it from the "dislike" reaction of Message actions. Selections reset each time it opens.
+
 ### Reasoning
 
 ```ts
@@ -278,6 +378,20 @@ export interface RdsCompAiToolCallProps {
   labels?: Partial<RdsCompAiToolCallLabels>;
 }
 
+export interface RdsCompAiTaskCardProps {
+  label: string;
+  meta?: string;
+  state: 'working' | 'waiting' | 'done' | 'failed' | 'cancelled';
+  elapsed?: string;
+  actions?: ReactNode;
+  result?: ReactNode;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  children?: ReactNode;
+  labels?: Partial<RdsCompAiTaskCardLabels>;
+}
+
 export interface RdsCompAiToolGroupProps {
   children: ReactNode;
   count: number;
@@ -292,6 +406,9 @@ export interface RdsCompAiToolGroupProps {
 - Reasoning opens while streaming and closes when done, unless the user has toggled it.
 - Panels use MUI `Collapse`.
 - `children` on a tool call replaces the default output view.
+- Task card header is a `button` only when `children` (transcript) are present; otherwise it is a `div`.
+- Transcript toggles with `open`, `defaultOpen` and `onOpenChange`. Controlled `open` without `onOpenChange` blocks toggling.
+- `actions` render under the header while `state` is `waiting`; `result` shows below the header and transcript.
 
 ### Composer, triggers and suggestions
 
