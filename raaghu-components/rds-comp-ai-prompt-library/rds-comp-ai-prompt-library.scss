@@ -141,9 +141,10 @@
     line-height: var(--rds-line-height-comfortable);
     color: var(--rds-color-on-surface);
 
-    &.MuiButton-root {
+    &.MuiButton-root.rds-button {
       min-height: unset;
       justify-content: space-between;
+      font-weight: var(--rds-font-weight-regular);
 
       &.rds-button__text {
         color: var(--rds-color-on-surface);
@@ -177,6 +178,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-weight: var(--rds-font-weight-regular);
   }
 
   &__option-vars {
