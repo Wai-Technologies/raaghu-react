@@ -43,6 +43,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiEditMessage` | Edit message |
 | `RdsCompAiFeedbackDialog` | Feedback dialog |
 | `RdsCompAiStoppedRun` | Stopped run |
+| `RdsCompAiRegenerateMenu` | Regenerate with |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -500,6 +501,22 @@ export interface RdsCompAiStoppedRunProps {
 ```
 
 - `children` is the partial answer. Each button shows only with its callback; `loading` applies to Continue and disables both.
+
+### Regenerate with
+
+```ts
+export interface RdsCompAiRegenerateMenuProps {
+  models: { id: string; name: string; detail?: string; disabled?: boolean }[];
+  currentModelId?: string;
+  onModelSelect?: (model: RdsAiRegenerateModel) => void;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  disabled?: boolean;
+}
+```
+
+- The menu closes after a choice. The model in `currentModelId` is marked "Current".
 
 ### Dictation
 
