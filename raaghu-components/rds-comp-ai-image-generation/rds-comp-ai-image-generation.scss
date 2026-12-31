@@ -1,0 +1,91 @@
+@use '../ai-shared/text' as ai;
+
+@keyframes rds-comp-ai-image-generation-reveal {
+  from {
+    opacity: 0;
+  }
+}
+
+.rds-comp-ai-image-generation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rds-spacing-sm);
+  width: 100%;
+  min-width: 0;
+  max-width: calc(var(--rds-ai-citation-preview-width) * 1.5);
+  margin: 0;
+
+  & &__frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--rds-spacing-sm);
+    width: 100%;
+    overflow: hidden;
+    border: var(--rds-border-width-thin) solid var(--rds-color-outline-variant);
+    border-radius: var(--rds-radius-md);
+    background: var(--rds-color-surface-hover);
+  }
+
+  & &__placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: none;
+  }
+
+  &__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: rds-comp-ai-image-generation-reveal var(--rds-motion-duration-slow) var(--rds-motion-easing-out);
+  }
+
+  & &__status {
+    @include ai.visually-hidden;
+    width: var(--rds-spacing-hairline);
+    height: var(--rds-spacing-hairline);
+  }
+
+  &--error &__frame &__status {
+    position: static;
+    width: auto;
+    height: auto;
+    padding-inline: var(--rds-spacing-md);
+    clip-path: none;
+    color: var(--rds-color-error);
+    font-family: var(--rds-font-family);
+    font-size: var(--rds-font-size-sm);
+    text-align: center;
+    white-space: normal;
+  }
+
+  &__caption {
+    @include ai.text;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--rds-spacing-xs);
+    color: var(--rds-color-on-surface-variant);
+
+    &:empty {
+      display: none;
+    }
+
+    > .MuiIconButton-root {
+      flex-shrink: 0;
+      margin-inline-start: auto;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rds-comp-ai-image-generation__image,
+  .rds-comp-ai-image-generation__placeholder,
+  .rds-comp-ai-image-generation__placeholder::after {
+    animation: none;
+  }
+}
