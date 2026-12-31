@@ -1,0 +1,95 @@
+@use '../../raaghu-react-themes/tokens/breakpoints' as bp;
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-question-flow {
+  @include ai.flat-card;
+
+  &.rds-card:hover:not(.rds-card--disabled):not(.rds-card--selected) {
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  &__meta,
+  &__receipt,
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-xs);
+  }
+
+  & &__question,
+  & &__muted,
+  & &__text,
+  & &__hint,
+  & &__error {
+    @include ai.text;
+    margin: 0;
+  }
+
+  & &__question {
+    font-size: var(--rds-font-size-md);
+    font-weight: var(--rds-font-weight-medium);
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
+  }
+
+  & &__muted,
+  & &__hint {
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  & &__hint {
+    padding-inline-start: var(--rds-spacing-xl);
+    font-size: var(--rds-font-size-xs);
+  }
+
+  & &__error {
+    color: var(--rds-color-error);
+  }
+
+  &__options {
+    .rds-radio__group {
+      flex-direction: column;
+      gap: var(--rds-spacing-xs);
+    }
+
+    .MuiFormControlLabel-root {
+      margin: 0;
+      padding: var(--rds-spacing-xs);
+      border-radius: var(--rds-border-radius-sm);
+      transition: background-color var(--rds-motion-duration-fast) var(--rds-transition-ease-in-out);
+
+      &:has(.Mui-checked) {
+        background-color: var(--rds-color-primary-container);
+      }
+
+      &:active:not(.Mui-disabled) {
+        background-color: var(--rds-color-primary-container-hover);
+      }
+    }
+
+    .MuiRadio-root:not(.Mui-checked) {
+      color: var(--rds-color-on-surface-variant);
+    }
+
+    .MuiRadio-root.Mui-checked {
+      color: var(--rds-color-primary);
+    }
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--rds-spacing-sm);
+  }
+}
+
+@include bp.down(mobile-sm) {
+  .rds-comp-ai-question-flow__footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}

@@ -2,6 +2,11 @@
   display: block;
   position: relative;
 
+  &__description {
+    display: block;
+    font-size: var(--rds-font-size-xs);
+  }
+
   &__group {
     gap: var(--rds-spacing-sm);
     display: flex;
