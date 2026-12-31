@@ -119,7 +119,6 @@ const RdsDialog = ({
     ((title && showTitle) || showClose) && (
       <DialogTitle
         component="div"
-        id={`${titleId}-row`}
         className={opts.confirm ? 'rds-dialog__title' : undefined}
         sx={{
           ...(!opts.confirm && {

@@ -31,7 +31,7 @@ describe('RdsCompAiFeedbackDialog', () => {
     expect(button('Not factual')).toHaveAttribute('aria-pressed', 'true');
     expect(button('Unsafe')).toHaveAttribute('aria-pressed', 'false');
     fireEvent.change(screen.getByRole('textbox'), { target: { value: ' Wrong dates ' } });
-    fireEvent.click(button('Submit'));
+    fireEvent.click(button('Send feedback'));
     expect(onSubmit).toHaveBeenCalledWith({ reasons: ['Not factual', 'Too long'], note: 'Wrong dates' });
   });
 
@@ -44,12 +44,12 @@ describe('RdsCompAiFeedbackDialog', () => {
 
   it('disables Submit while sending', () => {
     setup({ loading: true });
-    expect(screen.getByRole('button', { name: /Submit/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Send feedback/ })).toBeDisabled();
   });
 
   it('replaces the form with an announced thank-you message', () => {
     setup({ submitted: true });
-    expect(screen.getByRole('status')).toHaveTextContent('Thank you for your feedback.');
+    expect(screen.getByRole('status')).toHaveTextContent('Thanks for your feedback.');
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
