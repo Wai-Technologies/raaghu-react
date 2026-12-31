@@ -34,13 +34,17 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiSources`, `RdsCompAiInlineCitation` | Sources, inline citation |
 | `RdsCompAiLinkPreview` | Link preview |
 | `RdsCompAiWebSearch` | Web search |
+| `RdsCompAiDocumentReference` | Document reference |
 | `RdsCompAiImageGeneration` | Image generation |
+| `RdsCompAiRetrievalChunks` | Retrieval chunks |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
 | `RdsCompAiMessageQueue` | Message queue |
 | `RdsCompAiEditMessage` | Edit message |
 | `RdsCompAiFeedbackDialog` | Feedback dialog |
+| `RdsCompAiStoppedRun` | Stopped run |
+| `RdsCompAiRegenerateMenu` | Regenerate with |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -213,6 +217,23 @@ export interface RdsCompAiWebSearchProps {
 - `complete` with no results shows "No results". Results can be added one by one while `status` is `running`.
 - The status line announces the result count when the search ends. Links open in a new tab and say so; unsafe addresses show as plain text.
 
+### Document reference
+
+```ts
+export interface RdsCompAiDocumentReferenceProps {
+  name: string;
+  totalPages?: number;
+  references: { id: string; page: number; quote: string }[];
+  value?: string;
+  defaultValue?: string;
+  onChange?: (reference: RdsAiDocumentQuote) => void;
+  onOpen?: (reference: RdsAiDocumentQuote) => void;
+  labels?: Partial<RdsCompAiDocumentReferenceLabels>;
+}
+```
+
+- Each reference is a button named with its page number; the active one has `aria-current`. The first reference is active by default.
+- Previous and next are hidden with one reference. `onOpen` adds an "Open page N" button for the active reference.
 ### Image generation
 
 ```ts
@@ -231,6 +252,21 @@ export interface RdsCompAiImageGenerationProps {
 
 - The placeholder and the finished image use the same `aspectRatio` space, so the page does not jump. The placeholder does not animate with reduced motion.
 - Generating, finished and failed are announced; the error message is the visible status line. `alt` falls back to `prompt`. A finished state with no `src`, or an image that fails to load, shows the error state.
+
+### Retrieval chunks
+
+```ts
+export interface RdsCompAiRetrievalChunksProps {
+  query: string;
+  chunks?: { id: string; text: string; source: string; location?: string; score: number }[];
+  status?: 'running' | 'complete' | 'error';
+  previewLength?: number;
+  labels?: Partial<RdsCompAiRetrievalChunksLabels>;
+}
+```
+
+- `score` runs from 0 to 1 and is shown as a number and a bar named "Relevance score 0.92". `complete` with no chunks shows "No passages found".
+- Passages longer than `previewLength` (default 220 characters) are shortened, with a Show more / Show less button that uses `aria-expanded`.
 
 ### Approval card
 
@@ -504,6 +540,36 @@ export interface RdsCompAiSuggestionsProps {
 - While `status` is not `ready`, the send button becomes stop.
 - Text and files clear after `onSubmit`. A controlled `value` is cleared by the app.
 - Typing a trigger `character` opens a popup on MUI `Popper`, usable with the arrow keys, Enter and Escape.
+
+### Stopped run
+
+```ts
+export interface RdsCompAiStoppedRunProps {
+  children?: ReactNode;
+  reason?: string;
+  onContinue?: () => void;
+  onDiscard?: () => void;
+  loading?: boolean;
+}
+```
+
+- `children` is the partial answer. Each button shows only with its callback; `loading` applies to Continue and disables both.
+
+### Regenerate with
+
+```ts
+export interface RdsCompAiRegenerateMenuProps {
+  models: { id: string; name: string; detail?: string; disabled?: boolean }[];
+  currentModelId?: string;
+  onModelSelect?: (model: RdsAiRegenerateModel) => void;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  disabled?: boolean;
+}
+```
+
+- The menu closes after a choice. The model in `currentModelId` is marked "Current".
 
 ### Dictation
 
