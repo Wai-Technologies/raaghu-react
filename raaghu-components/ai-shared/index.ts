@@ -42,3 +42,9 @@ export type {
   RdsCompAiMessageBranchesLabels,
   RdsCompAiMessageBranchesProps,
 } from '../rds-comp-ai-message-branches/rds-comp-ai-message-branches';
+export { default as RdsCompAiReasoningEffort } from '../rds-comp-ai-reasoning-effort/rds-comp-ai-reasoning-effort';
+export type {
+  RdsAiReasoningLevel,
+  RdsCompAiReasoningEffortLabels,
+  RdsCompAiReasoningEffortProps,
+} from '../rds-comp-ai-reasoning-effort/rds-comp-ai-reasoning-effort';

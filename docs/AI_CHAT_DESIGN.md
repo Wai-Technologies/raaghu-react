@@ -35,6 +35,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiMessageBranches` | Message branches |
+| `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
 | `RdsCompAiToolCall` | Tool call, tool fallback, tool failure |
 | `RdsCompAiToolGroup` | Tool group |
@@ -214,6 +215,21 @@ export interface RdsCompAiMessageBranchesProps {
 ```
 
 - `index` starts at 0. Hidden when `total` is 1 or less.
+
+### Reasoning effort
+
+```ts
+export interface RdsCompAiReasoningEffortProps {
+  levels: { value: string; label: string; budget: number }[];
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  spent?: number;
+  disabled?: boolean;
+}
+```
+
+- Without `onChange` the levels are read-only. The bar stops at 100%.
 
 ### Reasoning
 
