@@ -43,6 +43,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiEditMessage` | Edit message |
 | `RdsCompAiFeedbackDialog` | Feedback dialog |
 | `RdsCompAiStoppedRun` | Stopped run |
+| `RdsCompAiConfidenceMarker` | Confidence marker |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -500,6 +501,18 @@ export interface RdsCompAiStoppedRunProps {
 ```
 
 - `children` is the partial answer. Each button shows only with its callback; `loading` applies to Continue and disables both.
+
+### Confidence marker
+
+```ts
+export interface RdsCompAiConfidenceMarkerProps {
+  level: 'grounded' | 'inferred' | 'uncertain';
+  reason?: ReactNode;
+  children?: ReactNode;
+}
+```
+
+- Solid, dashed and dotted underlines, so the level does not depend on colour. Hover, focus or tap shows the reason in a tooltip.
 
 ### Dictation
 

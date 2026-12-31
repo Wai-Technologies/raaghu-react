@@ -110,3 +110,10 @@ export type {
   RdsCompAiStoppedRunLabels,
   RdsCompAiStoppedRunProps,
 } from '../rds-comp-ai-stopped-run/rds-comp-ai-stopped-run';
+
+export { default as RdsCompAiConfidenceMarker } from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
+export type {
+  RdsAiConfidenceLevel,
+  RdsCompAiConfidenceMarkerLabels,
+  RdsCompAiConfidenceMarkerProps,
+} from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
