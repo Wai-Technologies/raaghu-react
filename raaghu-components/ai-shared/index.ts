@@ -42,6 +42,12 @@ export type {
   RdsCompAiMessageBranchesLabels,
   RdsCompAiMessageBranchesProps,
 } from '../rds-comp-ai-message-branches/rds-comp-ai-message-branches';
+export { default as RdsCompAiWebSearch } from '../rds-comp-ai-web-search/rds-comp-ai-web-search';
+export type {
+  RdsAiWebSearchResult,
+  RdsCompAiWebSearchLabels,
+  RdsCompAiWebSearchProps,
+} from '../rds-comp-ai-web-search/rds-comp-ai-web-search';
 export { default as RdsCompAiReasoningEffort } from '../rds-comp-ai-reasoning-effort/rds-comp-ai-reasoning-effort';
 export type {
   RdsAiReasoningLevel,
