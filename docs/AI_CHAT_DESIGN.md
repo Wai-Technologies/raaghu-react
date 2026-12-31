@@ -37,6 +37,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiDocumentReference` | Document reference |
 | `RdsCompAiImageGeneration` | Image generation |
 | `RdsCompAiRetrievalChunks` | Retrieval chunks |
+| `RdsCompAiWebPreview` | Web preview |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
@@ -267,6 +268,24 @@ export interface RdsCompAiRetrievalChunksProps {
 
 - `score` runs from 0 to 1 and is shown as a number and a bar named "Relevance score 0.92". `complete` with no chunks shows "No passages found".
 - Passages longer than `previewLength` (default 220 characters) are shortened, with a Show more / Show less button that uses `aria-expanded`.
+
+### Web preview
+
+```ts
+export interface RdsCompAiWebPreviewProps {
+  url: string;
+  title?: string;
+  status?: 'running' | 'complete' | 'error';
+  errorText?: string;
+  height?: number | string;
+  onReload?: () => void;
+  children?: ReactNode;
+  labels?: Partial<RdsCompAiWebPreviewLabels>;
+}
+```
+
+- **The component does not make content safe.** Show unknown or AI-generated HTML only inside an `<iframe sandbox>` passed as `children`, never with `dangerouslySetInnerHTML`.
+- The preview area is a region named by `title`. Reload shows only with `onReload`; Open in a new tab shows only for http(s) and relative links.
 
 ### Approval card
 
