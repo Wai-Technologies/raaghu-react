@@ -1,0 +1,274 @@
+.rds-comp-ai-dictation {
+  --rds-comp-ai-dictation-surface-clear: color-mix(in srgb, var(--rds-color-surface) 0%, transparent);
+  --rds-comp-ai-dictation-stop-hover-mix: 86%;
+  --rds-comp-ai-dictation-stop-disabled-mix: 40%;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--rds-spacing-xs);
+  width: 100%;
+  min-width: 0;
+  color: var(--rds-color-on-surface);
+
+  &__surface {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-sm);
+    min-width: 0;
+    padding: var(--rds-spacing-sm);
+    border: var(--rds-border-width-thin) solid var(--rds-color-border);
+    border-radius: var(--rds-radius-md);
+    background: var(--rds-color-surface);
+    box-shadow: var(--rds-elevation-1);
+  }
+
+  &__content {
+    min-width: 0;
+    min-height: var(--rds-size-3xl);
+  }
+
+  & &__input {
+    min-width: 0;
+    margin-bottom: var(--rds-spacing-none);
+
+    .rds-textarea {
+      min-height: var(--rds-size-3xl);
+      border: var(--rds-border-width-none) solid var(--rds-comp-ai-dictation-surface-clear);
+      background: var(--rds-comp-ai-dictation-surface-clear);
+      box-shadow: var(--rds-elevation-0);
+      resize: none;
+
+      &:focus-visible {
+        outline: var(--rds-focus-ring);
+        outline-offset: var(--rds-focus-ring-offset);
+      }
+    }
+  }
+
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rds-spacing-sm);
+    min-width: 0;
+  }
+
+  & &__toolbar .MuiIconButton-root:focus-visible,
+  & &__toolbar .MuiIconButton-root.Mui-focusVisible,
+  & &__toolbar .rds-button:focus-visible,
+  & &__toolbar .rds-button.Mui-focusVisible {
+    outline: var(--rds-focus-ring);
+    outline-offset: var(--rds-focus-ring-offset);
+  }
+
+  &__toolbar-end {
+    display: flex;
+    align-items: center;
+    gap: var(--rds-spacing-xs);
+    margin-inline-start: auto;
+  }
+
+  & &__toolbar .rds-button.rds-button--layout-icon-only {
+    min-width: var(--rds-size-xl);
+    width: var(--rds-size-xl);
+    min-height: var(--rds-size-xl);
+    padding: var(--rds-spacing-none);
+  }
+
+  & &__toolbar .rds-icon-button.MuiIconButton-root {
+    &.rds-comp-ai-dictation__attach,
+    &.rds-comp-ai-dictation__mic--ghost {
+      background-color: var(--rds-comp-ai-dictation-surface-clear);
+    }
+  }
+
+  & &__attach {
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  & &__mic--ghost {
+    color: var(--rds-color-on-surface);
+  }
+
+  & &__mic--stop.MuiIconButton-root {
+    width: var(--rds-size-xl);
+    height: var(--rds-size-xl);
+    border-radius: var(--rds-border-radius-full);
+    background-color: var(--rds-color-on-surface);
+    color: var(--rds-color-surface);
+
+    &:hover {
+      background-color: color-mix(
+        in srgb,
+        var(--rds-color-on-surface) var(--rds-comp-ai-dictation-stop-hover-mix),
+        var(--rds-color-surface)
+      );
+      color: var(--rds-color-surface);
+    }
+
+    &.Mui-disabled {
+      background-color: color-mix(
+        in srgb,
+        var(--rds-color-on-surface) var(--rds-comp-ai-dictation-stop-disabled-mix),
+        var(--rds-comp-ai-dictation-surface-clear)
+      );
+      color: var(--rds-color-surface);
+      opacity: 1;
+    }
+  }
+
+  &__voice {
+    display: flex;
+    align-items: center;
+    gap: var(--rds-spacing-sm);
+    min-width: 0;
+    min-height: var(--rds-size-3xl);
+    padding-inline: var(--rds-spacing-md);
+    box-sizing: border-box;
+  }
+
+  &__recording-track {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--rds-spacing-sm);
+    min-width: 0;
+    min-height: var(--rds-size-3xl);
+  }
+
+  &__pulse {
+    flex-shrink: 0;
+    width: var(--rds-size-sm);
+    height: var(--rds-size-sm);
+    border-radius: var(--rds-border-radius-full);
+    background: var(--rds-color-primary);
+    animation: rds-comp-ai-dictation-pulse var(--rds-motion-duration-moderate) var(--rds-motion-easing-in-out) infinite
+      alternate;
+  }
+
+  &__waveform {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--rds-spacing-xs);
+    min-width: 0;
+    height: var(--rds-size-xl);
+  }
+
+  &__bar {
+    flex: 1 1 0;
+    min-width: var(--rds-size-xs);
+    max-width: var(--rds-size-xs);
+    height: 55%;
+    border-radius: var(--rds-border-radius-pill);
+    background: var(--rds-color-on-surface-variant);
+    transform-origin: center center;
+    animation: rds-comp-ai-dictation-bar var(--rds-motion-duration-moderate) var(--rds-motion-easing-in-out) infinite
+      alternate;
+
+    &:nth-child(3n + 2) {
+      animation-delay: var(--rds-motion-duration-instant);
+    }
+
+    &:nth-child(3n) {
+      animation-delay: calc(var(--rds-motion-duration-instant) * 2);
+    }
+  }
+
+  &__voice[data-recording='true'] &__bar {
+    animation-name: rds-comp-ai-dictation-bar-active;
+  }
+
+  &__timer {
+    flex-shrink: 0;
+    font-size: var(--rds-font-size-sm);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--rds-line-height-comfortable);
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  &__transcribing-track {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--rds-spacing-sm);
+    min-width: 0;
+  }
+
+  &__spinner {
+    flex-shrink: 0;
+    width: var(--rds-size-md);
+    height: var(--rds-size-md);
+    border: var(--rds-border-width-medium) solid var(--rds-color-border);
+    border-top-color: var(--rds-color-primary);
+    border-radius: var(--rds-border-radius-full);
+    animation: rds-comp-ai-dictation-spin var(--rds-loader-duration-1s) linear infinite;
+  }
+
+  &__transcribing-label {
+    font-size: var(--rds-font-size-sm);
+    font-weight: var(--rds-font-weight-regular);
+    color: var(--rds-color-on-surface-variant);
+    white-space: nowrap;
+  }
+
+  &__hint {
+    margin: var(--rds-spacing-none);
+    font-size: var(--rds-font-size-sm);
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  &__hint--error {
+    color: var(--rds-color-error);
+  }
+
+  &--not-supported &__surface {
+    padding-block: var(--rds-spacing-md);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__pulse,
+    &__bar,
+    &__spinner {
+      animation: none;
+    }
+  }
+}
+
+@keyframes rds-comp-ai-dictation-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rds-comp-ai-dictation-pulse {
+  from {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes rds-comp-ai-dictation-bar {
+  from {
+    transform: scaleY(0.45);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes rds-comp-ai-dictation-bar-active {
+  from {
+    transform: scaleY(0.35);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}

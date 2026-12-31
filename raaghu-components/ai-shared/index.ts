@@ -60,6 +60,12 @@ export type {
   RdsCompAiReasoningEffortLabels,
   RdsCompAiReasoningEffortProps,
 } from '../rds-comp-ai-reasoning-effort/rds-comp-ai-reasoning-effort';
+export { default as RdsCompAiDictation } from '../rds-comp-ai-dictation/rds-comp-ai-dictation';
+export type {
+  RdsAiDictationStatus,
+  RdsCompAiDictationLabels,
+  RdsCompAiDictationProps,
+} from '../rds-comp-ai-dictation/rds-comp-ai-dictation';
 export { default as RdsCompAiGuardrailNotice } from '../rds-comp-ai-guardrail-notice/rds-comp-ai-guardrail-notice';
 export type {
   RdsCompAiGuardrailNoticeLabels,
@@ -86,3 +92,9 @@ export type {
   RdsCompAiEditMessageLabels,
   RdsCompAiEditMessageProps,
 } from '../rds-comp-ai-edit-message/rds-comp-ai-edit-message';
+export { default as RdsCompAiFeedbackDialog } from '../rds-comp-ai-feedback-dialog/rds-comp-ai-feedback-dialog';
+export type {
+  RdsAiFeedback,
+  RdsCompAiFeedbackDialogLabels,
+  RdsCompAiFeedbackDialogProps,
+} from '../rds-comp-ai-feedback-dialog/rds-comp-ai-feedback-dialog';

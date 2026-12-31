@@ -495,9 +495,3 @@
 :root {
   --rds-pagination-small-offset: 1px;
 }
-@media (max-width: 480px) {
-  .rds-pagination-wrapper .rds-pagination .MuiPagination-ul {
-    flex-wrap: wrap;
-    row-gap: var(--rds-spacing-xs);
-  }
-}
