@@ -200,6 +200,14 @@ export type {
   RdsCompAiRunActivityProps,
 } from '../rds-comp-ai-run-activity/rds-comp-ai-run-activity';
 
+export { default as RdsCompAiToolTimeline } from '../rds-comp-ai-tool-timeline/rds-comp-ai-tool-timeline';
+export type {
+  RdsAiFileChange,
+  RdsAiTimelineStep,
+  RdsCompAiToolTimelineLabels,
+  RdsCompAiToolTimelineProps,
+} from '../rds-comp-ai-tool-timeline/rds-comp-ai-tool-timeline';
+
 export { default as RdsCompAiRecommendationCard } from '../rds-comp-ai-recommendation-card/rds-comp-ai-recommendation-card';
 export type {
   RdsAiRecommendationConfidence,

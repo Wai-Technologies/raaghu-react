@@ -62,3 +62,34 @@
     padding: 0;
   }
 }
+
+@mixin shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--rds-color-on-surface-variant) 40%,
+    transparent 50%,
+    var(--rds-color-on-surface-variant) 60%
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: rds-comp-ai-shimmer calc(var(--rds-ai-stream-duration) * 2) linear infinite;
+
+  @at-root {
+    @keyframes rds-comp-ai-shimmer {
+      from {
+        background-position: 100% 0;
+      }
+
+      to {
+        background-position: -100% 0;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    background: none;
+    color: inherit;
+    animation: none;
+  }
+}
