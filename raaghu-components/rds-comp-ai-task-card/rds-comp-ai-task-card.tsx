@@ -33,27 +33,16 @@ export interface RdsCompAiTaskCardLabels {
 }
 
 export interface RdsCompAiTaskCardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'color' | 'content'> {
-  /** Task name shown in the card header. */
   label: string;
-  /** Compact tag shown beside the label. */
   meta?: string;
-  /** Visual and assistive state of the task. */
   state: RdsCompAiTaskCardState;
-  /** Preformatted duration shown in the header (for example `4.2s`). */
   elapsed?: string;
-  /** Controls rendered under the header while the task waits on the user. */
   actions?: ReactNode;
-  /** Outcome text or content rendered below the header and transcript. */
   result?: ReactNode;
-  /** Controls whether the transcript is visible. */
   open?: boolean;
-  /** Initial open state when `open` is not set. @default false */
   defaultOpen?: boolean;
-  /** Called when the header toggle changes the open state. */
   onOpenChange?: (open: boolean) => void;
-  /** Transcript content; when present, the header becomes expandable. */
   children?: ReactNode;
-  /** Accessible names for each task state. */
   labels?: Partial<RdsCompAiTaskCardLabels>;
   sx?: SxProps<Theme>;
   ref?: Ref<HTMLDivElement>;
