@@ -37,6 +37,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiDocumentReference` | Document reference |
 | `RdsCompAiImageGeneration` | Image generation |
 | `RdsCompAiMemoryChips` | Memory chips |
+| `RdsCompAiOptionList` | Answer choices for a question: single or multiple, then a receipt of the answer |
 | `RdsCompAiRetrievalChunks` | Retrieval chunks |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
@@ -678,3 +679,9 @@ raaghu-components/ai-shared/index.ts          /ai exports
 raaghu-components/ai-shared/types.ts          message format
 raaghu-components/rds-comp-ai-{name}/         tsx, scss, stories, test
 ```
+
+### Option list
+
+- Single choice sends on one click; multiple choice sends with Confirm, within `minSelections` and `maxSelections`.
+- `choice` (or a successful `onConfirm`) shows only the chosen options. Without `onConfirm` the list is display only.
+- Give the list an `aria-label` or `aria-labelledby` with the question. Focus moves to the answer only after the user sends it.

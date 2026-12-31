@@ -22,73 +22,40 @@
     overflow: hidden;
   }
 
-  &__row {
+  & &__row {
     display: flex;
     align-items: flex-start;
+    justify-content: flex-start;
     gap: var(--rds-spacing-sm);
     width: 100%;
     min-width: 0;
     padding: var(--rds-spacing-md);
-    border: none;
     border-radius: var(--rds-radius-md);
     text-align: start;
     box-sizing: border-box;
-    background-color: transparent;
+  }
 
-    &--single {
-      justify-content: flex-start;
-      color: inherit;
-      font: inherit;
+  & &__row--answerable {
+    cursor: pointer;
 
-      &.MuiButtonBase-root {
-        cursor: pointer;
-
-        &:hover:not(:disabled) {
-          background-color: var(--rds-color-surface-hover);
-        }
-
-        &:focus-visible {
-          outline: var(--rds-focus-ring);
-          outline-offset: calc(var(--rds-focus-ring-offset) * -1);
-        }
-      }
-
-      &--selected {
-        background-color: var(--rds-color-surface-hover);
-      }
+    &:hover:not(.rds-comp-ai-option-list__row--disabled) {
+      background-color: var(--rds-color-surface-hover);
     }
 
-    &--multiple {
-      cursor: pointer;
-
-      &:hover:not(.rds-comp-ai-option-list__row--disabled) {
-        background-color: var(--rds-color-surface-hover);
-      }
-
-      &:focus-within {
-        outline: var(--rds-focus-ring);
-        outline-offset: calc(var(--rds-focus-ring-offset) * -1);
-      }
-
-      &--selected {
-        background-color: color-mix(
-          in srgb,
-          var(--rds-color-primary) 8%,
-          transparent
-        );
-      }
+    &:focus-visible,
+    &:focus-within {
+      outline: var(--rds-focus-ring);
+      outline-offset: calc(var(--rds-focus-ring-offset) * -1);
     }
+  }
 
-    &--display,
-    &--receipt {
-      cursor: default;
-    }
+  & &__row--selected {
+    background-color: color-mix(in srgb, var(--rds-color-primary) 8%, transparent);
+  }
 
-    &--disabled {
-      opacity: var(--rds-opacity-disabled);
-      cursor: not-allowed;
-      pointer-events: none;
-    }
+  & &__row--disabled {
+    opacity: var(--rds-opacity-disabled);
+    cursor: not-allowed;
   }
 
   &__text {
@@ -132,20 +99,9 @@
     font-variant-numeric: tabular-nums;
   }
 
-  &__receipt-focus {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    min-width: 0;
-
-    &:focus {
-      outline: none;
-    }
-
-    &:focus-visible {
-      outline: var(--rds-focus-ring);
-      outline-offset: var(--rds-focus-ring-offset);
-    }
+  &__receipt:focus-visible {
+    outline: var(--rds-focus-ring);
+    outline-offset: var(--rds-focus-ring-offset);
   }
 
   &__empty {

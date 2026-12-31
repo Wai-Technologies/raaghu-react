@@ -1,12 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type HTMLAttributes,
-  type Ref,
-} from 'react';
+import { useEffect, useRef, useState, type HTMLAttributes, type Ref } from 'react';
 import CheckIcon from '@mui/icons-material/Check';
 import { ButtonBase, CircularProgress } from '@mui/material';
 import clsx from 'clsx';
@@ -38,18 +30,8 @@ export interface RdsCompAiOptionListProps
   ref?: Ref<HTMLDivElement>;
 }
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-
-const idsInOptionOrder = (
-  options: readonly RdsCompAiOptionListOption[],
-  ids: readonly string[],
-) => {
-  const picked = new Set(ids);
-  return options.filter((option) => picked.has(option.id)).map((option) => option.id);
-};
-
 const OptionText = ({ option }: { option: RdsCompAiOptionListOption }) => (
-  <span className="rds-comp-ai-option-list__text">
+  <RdsBox component="span" className="rds-comp-ai-option-list__text">
     <RdsTypography component="span" className="rds-comp-ai-option-list__label">
       {option.label}
     </RdsTypography>
@@ -58,7 +40,7 @@ const OptionText = ({ option }: { option: RdsCompAiOptionListOption }) => (
         {option.description}
       </RdsTypography>
     ) : null}
-  </span>
+  </RdsBox>
 );
 
 const RdsCompAiOptionList = ({
@@ -77,207 +59,135 @@ const RdsCompAiOptionList = ({
   ...rest
 }: RdsCompAiOptionListProps) => {
   const multiple = selectionMode === 'multiple';
-  const optionIds = new Set(options.map((option) => option.id));
   const receiptRef = useRef<HTMLDivElement>(null);
-  const receiptId = useId();
+  const sent = useRef(false);
 
-  const [selected, setSelected] = useState<readonly string[]>(() =>
-    (defaultValue ?? []).filter((id) => optionIds.has(id)),
-  );
-  const [confirmed, setConfirmed] = useState<readonly string[] | null>(null);
-  const [pending, setPending] = useState<readonly string[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [selected, setSelected] = useState<readonly string[]>(defaultValue ?? []);
+  const [confirmed, setConfirmed] = useState<readonly string[]>();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string>();
 
-  const max = Math.floor(clamp(maxSelections ?? options.length, 0, options.length));
-  const min = Math.floor(clamp(minSelections, 0, max));
-
-  const receiptIds = choice !== undefined ? choice : confirmed;
-  const isReceipt = receiptIds !== null;
-  const isPending = pending !== null;
-  const interactive = Boolean(onConfirm) && !isReceipt && !isPending;
+  const max = Math.max(0, Math.min(maxSelections ?? options.length, options.length));
+  const min = Math.max(0, Math.min(minSelections, max));
+  const selectedIds = options.filter((option) => selected.includes(option.id)).map((option) => option.id);
+  const count = selectedIds.length;
+  const receiptIds = choice ?? confirmed;
+  const isReceipt = receiptIds !== undefined;
+  const answerable = Boolean(onConfirm) && !isReceipt;
 
   useEffect(() => {
-    if (!isReceipt || receiptRef.current === null) return;
-    receiptRef.current.focus();
+    if (isReceipt && sent.current) receiptRef.current?.focus();
   }, [isReceipt]);
 
-  const selectedIds = selected.filter((id) => optionIds.has(id));
-  const atMax = selectedIds.length >= max;
-
-  const commit = useCallback(
-    (ids: readonly string[]) => {
-      if (!onConfirm || isPending || isReceipt) return;
-      const ordered = idsInOptionOrder(options, ids);
-      setPending(ordered);
-      setError(null);
-      void (async () => {
-        try {
-          await onConfirm(ordered);
-          setConfirmed(ordered);
-        } catch (commitError) {
-          setPending(null);
-          setError(commitError instanceof Error ? commitError.message : String(commitError));
-        }
-      })();
-    },
-    [isPending, isReceipt, onConfirm, options],
-  );
-
-  const toggleMultiple = (id: string) => {
-    if (!interactive || !optionIds.has(id)) return;
-    const option = options.find((row) => row.id === id);
-    if (option?.disabled) return;
-
-    const has = selectedIds.includes(id);
-    let next: readonly string[];
-    if (has) {
-      next = selectedIds.filter((value) => value !== id);
-    } else if (atMax) {
-      return;
-    } else {
-      next = [...selectedIds, id];
+  const commit = async (ids: string[]) => {
+    if (!onConfirm || pending) return;
+    sent.current = true;
+    setPending(true);
+    setError(undefined);
+    try {
+      await onConfirm(ids);
+      setConfirmed(ids);
+    } catch (commitError) {
+      setError(commitError instanceof Error ? commitError.message : String(commitError));
+    } finally {
+      setPending(false);
     }
+  };
+
+  const toggle = (id: string) => {
+    if (pending) return;
+    const next = selectedIds.includes(id) ? selectedIds.filter((value) => value !== id) : [...selectedIds, id];
     setSelected(next);
-    onSelectionChange?.([...next]);
+    onSelectionChange?.(next);
   };
 
   const pickSingle = (id: string) => {
-    if (!interactive || !optionIds.has(id)) return;
-    const option = options.find((row) => row.id === id);
-    if (option?.disabled) return;
+    if (pending) return;
     setSelected([id]);
-    commit([id]);
+    void commit([id]);
   };
 
-  const dataState = isReceipt ? 'receipt' : isPending ? 'pending' : interactive ? 'open' : 'display';
+  const rootProps = {
+    ...rest,
+    ref,
+    role: 'group',
+    className: clsx('rds-comp-ai-option-list', className),
+  };
 
   if (isReceipt) {
-    const rows = idsInOptionOrder(options, receiptIds ?? []);
+    const chosen = options.filter((option) => receiptIds.includes(option.id));
     return (
-      <RdsBox
-        {...rest}
-        ref={ref}
-        className={clsx('rds-comp-ai-option-list', 'rds-comp-ai-option-list--receipt', className)}
-        data-state={dataState}
-        aria-live="polite"
-      >
-        <div className="rds-comp-ai-option-list__receipt">
-          <div
-            ref={receiptRef}
-            id={receiptId}
-            tabIndex={-1}
-            className="rds-comp-ai-option-list__receipt-focus"
-          >
-            {rows.length === 0 ? (
-              <RdsTypography component="p" className="rds-comp-ai-option-list__empty">
-                {emptyChoiceLabel}
-              </RdsTypography>
-            ) : (
-              rows.map((id) => {
-                const option = options.find((row) => row.id === id);
-                if (!option) return null;
-                return (
-                  <div key={option.id} className="rds-comp-ai-option-list__row rds-comp-ai-option-list__row--receipt">
-                    <CheckIcon className="rds-comp-ai-option-list__check" aria-hidden="true" />
-                    <OptionText option={option} />
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </div>
+      <RdsBox {...rootProps} data-state="receipt">
+        <RdsBox ref={receiptRef} tabIndex={-1} className="rds-comp-ai-option-list__receipt">
+          {chosen.length === 0 ? (
+            <RdsTypography component="p" className="rds-comp-ai-option-list__empty">
+              {emptyChoiceLabel}
+            </RdsTypography>
+          ) : (
+            chosen.map((option) => (
+              <RdsBox key={option.id} className="rds-comp-ai-option-list__row">
+                <CheckIcon className="rds-comp-ai-option-list__check" aria-hidden="true" />
+                <OptionText option={option} />
+              </RdsBox>
+            ))
+          )}
+        </RdsBox>
       </RdsBox>
     );
   }
 
-  const count = selectedIds.length;
-  const canConfirm = multiple && interactive && count >= min && count <= max && count > 0;
-
   return (
-    <RdsBox
-      {...rest}
-      ref={ref}
-      role="group"
-      className={clsx(
-        'rds-comp-ai-option-list',
-        multiple && 'rds-comp-ai-option-list--multiple',
-        className,
-      )}
-      data-state={dataState}
-      aria-busy={isPending || undefined}
-    >
-      <div
-        className="rds-comp-ai-option-list__options"
-        role={multiple ? undefined : interactive ? 'radiogroup' : undefined}
-      >
+    <RdsBox {...rootProps} data-state={pending ? 'pending' : answerable ? 'open' : 'display'} aria-busy={pending || undefined}>
+      <RdsBox className="rds-comp-ai-option-list__options">
         {options.map((option) => {
           const checked = selectedIds.includes(option.id);
-          const rowDisabled =
-            Boolean(option.disabled) ||
-            isPending ||
-            (multiple && interactive && !checked && atMax);
+          const disabled = Boolean(option.disabled) || (multiple && answerable && !checked && count >= max);
+          const rowClassName = clsx(
+            'rds-comp-ai-option-list__row',
+            checked && 'rds-comp-ai-option-list__row--selected',
+            disabled && 'rds-comp-ai-option-list__row--disabled',
+            answerable && 'rds-comp-ai-option-list__row--answerable',
+          );
 
           if (multiple) {
             return (
-              <label
-                key={option.id}
-                className={clsx(
-                  'rds-comp-ai-option-list__row',
-                  'rds-comp-ai-option-list__row--multiple',
-                  rowDisabled && 'rds-comp-ai-option-list__row--disabled',
-                  checked && 'rds-comp-ai-option-list__row--selected',
-                )}
-              >
+              <RdsBox component="label" key={option.id} className={rowClassName}>
                 <RdsCheckbox
                   checked={checked}
-                  disabled={rowDisabled || !interactive}
-                  onChange={() => toggleMultiple(option.id)}
+                  disabled={disabled || !answerable}
+                  onChange={() => toggle(option.id)}
                   label=""
                   showText={false}
                 />
                 <OptionText option={option} />
-              </label>
+              </RdsBox>
             );
           }
 
-          if (!interactive) {
+          if (!answerable) {
             return (
-              <div
-                key={option.id}
-                className={clsx(
-                  'rds-comp-ai-option-list__row',
-                  'rds-comp-ai-option-list__row--display',
-                  option.disabled && 'rds-comp-ai-option-list__row--disabled',
-                )}
-              >
+              <RdsBox key={option.id} className={rowClassName}>
                 <OptionText option={option} />
-              </div>
+              </RdsBox>
             );
           }
 
           return (
             <ButtonBase
               key={option.id}
-              type="button"
-              disabled={rowDisabled}
-              className={clsx(
-                'rds-comp-ai-option-list__row',
-                'rds-comp-ai-option-list__row--single',
-                checked && 'rds-comp-ai-option-list__row--selected',
-                rowDisabled && 'rds-comp-ai-option-list__row--disabled',
-              )}
-              role="radio"
-              aria-checked={checked}
+              disabled={disabled}
+              aria-disabled={disabled || pending || undefined}
+              className={rowClassName}
               onClick={() => pickSingle(option.id)}
             >
               <OptionText option={option} />
             </ButtonBase>
           );
         })}
-      </div>
+      </RdsBox>
 
-      {multiple && interactive ? (
-        <div className="rds-comp-ai-option-list__footer">
+      {multiple && answerable ? (
+        <RdsBox className="rds-comp-ai-option-list__footer">
           <RdsTypography component="span" className="rds-comp-ai-option-list__count" aria-live="polite">
             {count} of {max}
           </RdsTypography>
@@ -285,18 +195,19 @@ const RdsCompAiOptionList = ({
             size="small"
             variant="filled"
             textCase="unset"
-            disabled={!canConfirm || isPending}
-            onClick={() => commit(selectedIds)}
+            disabled={count === 0 || count < min || count > max}
+            aria-disabled={pending || undefined}
+            onClick={() => void commit(selectedIds)}
           >
             {confirmLabel}
           </RdsButton>
-        </div>
+        </RdsBox>
       ) : null}
 
-      {isPending ? (
-        <span className="rds-comp-ai-option-list__pending" aria-hidden="true">
+      {pending ? (
+        <RdsBox component="span" className="rds-comp-ai-option-list__pending" aria-hidden="true">
           <CircularProgress size="var(--rds-font-size-sm)" color="inherit" />
-        </span>
+        </RdsBox>
       ) : null}
 
       {error ? (
