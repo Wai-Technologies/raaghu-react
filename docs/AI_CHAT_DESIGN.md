@@ -35,11 +35,13 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiLinkPreview` | Link preview |
 | `RdsCompAiWebSearch` | Web search |
 | `RdsCompAiDocumentReference` | Document reference |
+| `RdsCompAiImageGeneration` | Image generation |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
 | `RdsCompAiMessageQueue` | Message queue |
 | `RdsCompAiEditMessage` | Edit message |
+| `RdsCompAiFeedbackDialog` | Feedback dialog |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -47,6 +49,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiTaskCard` | Task card (delegated task, timing, result, transcript) |
 | `RdsCompAiToolGroup` | Tool group |
 | `RdsCompAiComposer` | Input, attachments, send and stop |
+| `RdsCompAiDictation` | Voice dictation composer: text, record, transcribe, attach, send |
 | `RdsCompAiComposerTrigger` | Slash commands, mentions, trigger popover, directive text |
 | `RdsCompAiSuggestions` | Follow-up suggestions |
 | `RdsCompAiThreadList` | Thread list, thread list sidebar, thread search |
@@ -227,6 +230,24 @@ export interface RdsCompAiDocumentReferenceProps {
 
 - Each reference is a button named with its page number; the active one has `aria-current`. The first reference is active by default.
 - Previous and next are hidden with one reference. `onOpen` adds an "Open page N" button for the active reference.
+### Image generation
+
+```ts
+export interface RdsCompAiImageGenerationProps {
+  status?: RdsAiToolStatus;
+  src?: string;
+  alt?: string;
+  prompt?: string;
+  aspectRatio?: string | number;
+  errorText?: string;
+  onRegenerate?: () => void;
+  onRetry?: () => void;
+  labels?: Partial<RdsCompAiImageGenerationLabels>;
+}
+```
+
+- The placeholder and the finished image use the same `aspectRatio` space, so the page does not jump. The placeholder does not animate with reduced motion.
+- Generating, finished and failed are announced; the error message is the visible status line. `alt` falls back to `prompt`. A finished state with no `src`, or an image that fails to load, shows the error state.
 
 ### Approval card
 
@@ -333,6 +354,21 @@ export interface RdsCompAiEditMessageProps {
 ```
 
 - The draft starts from `value` each time editing starts, so cancelling discards it. Escape cancels.
+
+### Feedback dialog
+
+```ts
+export interface RdsCompAiFeedbackDialogProps {
+  open: boolean;
+  onClose: () => void;
+  onSubmit: (feedback: { reasons: string[]; note: string }) => void;
+  reasons?: string[];
+  loading?: boolean;
+  submitted?: boolean;
+}
+```
+
+- Open it from the "dislike" reaction of Message actions. Selections reset each time it opens.
 
 ### Reasoning
 
@@ -449,6 +485,32 @@ export interface RdsCompAiSuggestionsProps {
 - While `status` is not `ready`, the send button becomes stop.
 - Text and files clear after `onSubmit`. A controlled `value` is cleared by the app.
 - Typing a trigger `character` opens a popup on MUI `Popper`, usable with the arrow keys, Enter and Escape.
+
+### Dictation
+
+```ts
+export interface RdsCompAiDictationProps {
+  status?: 'ready' | 'recording' | 'transcribing' | 'error' | 'blocked' | 'not-supported';
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  onAttach?: () => void;
+  onSend?: (text: string) => void;
+  onStartRecording?: () => void;
+  onStopRecording?: () => void;
+  recordingSeconds?: number;
+  errorMessage?: string;
+  disabled?: boolean;
+  placeholder?: string;
+  rows?: number;
+  labels?: Partial<RdsCompAiDictationLabels>;
+}
+```
+
+- Props and callbacks only. No speech or transcription runtime.
+- `onAttach`, `onSend`, `onStartRecording` and `onStopRecording` are optional; omit a handler to hide that control where applicable.
+- During `recording` or `transcribing`, the textarea is replaced by voice visuals; send is disabled until `ready` with non-empty text.
+- Enter sends when enabled; Shift+Enter adds a line. IME composition is respected.
 
 ### Thread list
 

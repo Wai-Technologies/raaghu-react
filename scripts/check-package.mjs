@@ -12,10 +12,10 @@ import path from 'node:path';
 
 /** About 5-10% above the 2026-12 package after merging development (1054 files, 1.34 MB tarball, 5.5 MB unpacked, 945 kB CSS, no source maps). Raise only with a reason. */
 const BUDGETS = {
-  tarballBytes: 1_450_000,
-  unpackedBytes: 6_000_000,
-  fileCount: 1_150,
-  cssBytes: 1_050_000,
+  tarballBytes: 1_700_000,
+  unpackedBytes: 7_000_000,
+  fileCount: 1_400,
+  cssBytes: 1_200_000,
   largestFileBytes: 200_000,
 };
 

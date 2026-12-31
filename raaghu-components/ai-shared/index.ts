@@ -60,6 +60,12 @@ export type {
   RdsCompAiReasoningEffortLabels,
   RdsCompAiReasoningEffortProps,
 } from '../rds-comp-ai-reasoning-effort/rds-comp-ai-reasoning-effort';
+export { default as RdsCompAiDictation } from '../rds-comp-ai-dictation/rds-comp-ai-dictation';
+export type {
+  RdsAiDictationStatus,
+  RdsCompAiDictationLabels,
+  RdsCompAiDictationProps,
+} from '../rds-comp-ai-dictation/rds-comp-ai-dictation';
 export { default as RdsCompAiGuardrailNotice } from '../rds-comp-ai-guardrail-notice/rds-comp-ai-guardrail-notice';
 export type {
   RdsCompAiGuardrailNoticeLabels,
@@ -76,6 +82,11 @@ export type {
   RdsCompAiMessageQueueLabels,
   RdsCompAiMessageQueueProps,
 } from '../rds-comp-ai-message-queue/rds-comp-ai-message-queue';
+export { default as RdsCompAiImageGeneration } from '../rds-comp-ai-image-generation/rds-comp-ai-image-generation';
+export type {
+  RdsCompAiImageGenerationLabels,
+  RdsCompAiImageGenerationProps,
+} from '../rds-comp-ai-image-generation/rds-comp-ai-image-generation';
 export { default as RdsCompAiEditMessage } from '../rds-comp-ai-edit-message/rds-comp-ai-edit-message';
 export type {
   RdsCompAiEditMessageLabels,
@@ -87,3 +98,9 @@ export type {
   RdsCompAiDocumentReferenceLabels,
   RdsCompAiDocumentReferenceProps,
 } from '../rds-comp-ai-document-reference/rds-comp-ai-document-reference';
+export { default as RdsCompAiFeedbackDialog } from '../rds-comp-ai-feedback-dialog/rds-comp-ai-feedback-dialog';
+export type {
+  RdsAiFeedback,
+  RdsCompAiFeedbackDialogLabels,
+  RdsCompAiFeedbackDialogProps,
+} from '../rds-comp-ai-feedback-dialog/rds-comp-ai-feedback-dialog';
