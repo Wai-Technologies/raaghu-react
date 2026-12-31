@@ -1,0 +1,45 @@
+.rds-comp-ai-confidence-marker {
+  & &__text {
+    background: transparent;
+    color: inherit;
+    cursor: help;
+    line-height: var(--rds-line-height-loose);
+    overflow-wrap: anywhere;
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--rds-border-width-medium);
+    text-underline-offset: var(--rds-spacing-xs);
+
+    &:hover {
+      background: var(--rds-color-surface-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
+  }
+
+  &--grounded &__text {
+    text-decoration-style: solid;
+    text-decoration-color: var(--rds-color-success);
+  }
+
+  &--inferred &__text {
+    text-decoration-style: dashed;
+    text-decoration-color: var(--rds-color-warning);
+  }
+
+  &--uncertain &__text {
+    text-decoration-style: dotted;
+    text-decoration-color: var(--rds-color-error);
+  }
+
+  &__tooltip.rds-tooltip .MuiTooltip-tooltip {
+    text-align: start;
+    overflow-wrap: anywhere;
+
+    .rds-comp-ai-confidence-marker__level {
+      font-weight: var(--rds-font-weight-bold);
+    }
+  }
+}

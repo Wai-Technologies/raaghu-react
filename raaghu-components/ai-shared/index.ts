@@ -130,3 +130,10 @@ export type {
   RdsCompAiMemoryChipsLabels,
   RdsCompAiMemoryChipsProps,
 } from '../rds-comp-ai-memory-chips/rds-comp-ai-memory-chips';
+
+export { default as RdsCompAiConfidenceMarker } from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
+export type {
+  RdsAiConfidenceLevel,
+  RdsCompAiConfidenceMarkerLabels,
+  RdsCompAiConfidenceMarkerProps,
+} from '../rds-comp-ai-confidence-marker/rds-comp-ai-confidence-marker';
