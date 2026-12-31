@@ -1,13 +1,4 @@
 .rds-comp-ai-context-breakdown {
-  --rds-comp-ai-context-breakdown-segment-flex: 1;
-  --rds-comp-ai-context-breakdown-segment-neutral: color-mix(in srgb, var(--rds-color-on-surface) 55%, transparent);
-  --rds-comp-ai-context-breakdown-segment-neutral-muted: color-mix(in srgb, var(--rds-color-on-surface) 22%, transparent);
-  --rds-comp-ai-context-breakdown-segment-primary-muted: color-mix(in srgb, var(--rds-primary-main) 38%, transparent);
-  --rds-comp-ai-context-breakdown-segment-primary: var(--rds-color-primary);
-  --rds-comp-ai-context-breakdown-segment-secondary: var(--rds-color-secondary);
-  --rds-comp-ai-context-breakdown-segment-tertiary: var(--rds-color-tertiary);
-  --rds-comp-ai-context-breakdown-segment-info: color-mix(in srgb, var(--rds-info-main) 45%, transparent);
-
   display: flex;
   flex-direction: column;
   gap: var(--rds-spacing-md);
@@ -20,10 +11,6 @@
   background: var(--rds-card-bg);
   box-shadow: var(--rds-elevation-1);
   color: var(--rds-color-on-surface);
-
-  &__header {
-    min-width: 0;
-  }
 
   &__title {
     display: flex;
@@ -48,11 +35,18 @@
     color: var(--rds-color-on-surface-variant);
   }
 
-  &--near-limit &__summary {
+  & &__warning {
+    margin: var(--rds-spacing-none);
+    font-size: var(--rds-font-size-xs);
+  }
+
+  &--near-limit &__summary,
+  &--near-limit &__warning {
     color: var(--rds-color-warning);
   }
 
-  &--over-limit &__summary {
+  &--over-limit &__summary,
+  &--over-limit &__warning {
     color: var(--rds-color-error);
   }
 
@@ -68,37 +62,9 @@
   }
 
   &__bar-segment {
-    flex-grow: var(--rds-comp-ai-context-breakdown-segment-flex);
-    flex-basis: 0;
+    flex: 0 1 auto;
     min-width: 0;
-
-    &--neutral {
-      background: var(--rds-comp-ai-context-breakdown-segment-neutral);
-    }
-
-    &--neutral-muted {
-      background: var(--rds-comp-ai-context-breakdown-segment-neutral-muted);
-    }
-
-    &--primary-muted {
-      background: var(--rds-comp-ai-context-breakdown-segment-primary-muted);
-    }
-
-    &--primary {
-      background: var(--rds-comp-ai-context-breakdown-segment-primary);
-    }
-
-    &--secondary {
-      background: var(--rds-comp-ai-context-breakdown-segment-secondary);
-    }
-
-    &--tertiary {
-      background: var(--rds-comp-ai-context-breakdown-segment-tertiary);
-    }
-
-    &--info {
-      background: var(--rds-comp-ai-context-breakdown-segment-info);
-    }
+    background: var(--rds-comp-ai-context-breakdown-tone);
   }
 
   &__legend {
@@ -123,40 +89,7 @@
     width: var(--rds-size-sm);
     height: var(--rds-size-sm);
     border-radius: var(--rds-border-radius-full);
-    background: var(--rds-color-on-surface-variant);
-
-    &--neutral {
-      background: var(--rds-comp-ai-context-breakdown-segment-neutral);
-    }
-
-    &--neutral-muted {
-      background: var(--rds-comp-ai-context-breakdown-segment-neutral-muted);
-    }
-
-    &--primary-muted {
-      background: var(--rds-comp-ai-context-breakdown-segment-primary-muted);
-    }
-
-    &--primary {
-      background: var(--rds-comp-ai-context-breakdown-segment-primary);
-    }
-
-    &--secondary {
-      background: var(--rds-comp-ai-context-breakdown-segment-secondary);
-    }
-
-    &--tertiary {
-      background: var(--rds-comp-ai-context-breakdown-segment-tertiary);
-    }
-
-    &--info {
-      background: var(--rds-comp-ai-context-breakdown-segment-info);
-    }
-
-    &--headroom {
-      background: var(--rds-color-surface-variant);
-      border: var(--rds-border-width-thin) solid var(--rds-color-border);
-    }
+    background: var(--rds-comp-ai-context-breakdown-tone);
   }
 
   &__legend-label {
@@ -173,5 +106,41 @@
     font-variant-numeric: tabular-nums;
     line-height: var(--rds-line-height-comfortable);
     color: var(--rds-color-on-surface-variant);
+  }
+
+  &__tone--neutral {
+    --rds-comp-ai-context-breakdown-tone: color-mix(in srgb, var(--rds-color-on-surface) 55%, transparent);
+  }
+
+  &__tone--neutral-muted {
+    --rds-comp-ai-context-breakdown-tone: color-mix(in srgb, var(--rds-color-on-surface) 22%, transparent);
+  }
+
+  &__tone--primary-muted {
+    --rds-comp-ai-context-breakdown-tone: color-mix(in srgb, var(--rds-primary-main) 38%, transparent);
+  }
+
+  &__tone--primary {
+    --rds-comp-ai-context-breakdown-tone: var(--rds-color-primary);
+  }
+
+  &__tone--secondary {
+    --rds-comp-ai-context-breakdown-tone: var(--rds-color-secondary);
+  }
+
+  &__tone--tertiary {
+    --rds-comp-ai-context-breakdown-tone: var(--rds-color-tertiary);
+  }
+
+  &__tone--info {
+    --rds-comp-ai-context-breakdown-tone: color-mix(in srgb, var(--rds-info-main) 45%, transparent);
+  }
+
+  &__tone--headroom {
+    --rds-comp-ai-context-breakdown-tone: var(--rds-color-surface-variant);
+  }
+
+  & &__tone--headroom {
+    border: var(--rds-border-width-thin) solid var(--rds-color-border);
   }
 }

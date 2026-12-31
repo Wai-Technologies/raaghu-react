@@ -3,8 +3,6 @@ import '@testing-library/jest-dom';
 import { axe } from 'jest-axe';
 import RdsCompAiContextBreakdown from './rds-comp-ai-context-breakdown';
 
-jest.mock('./rds-comp-ai-context-breakdown.scss', () => ({}));
-
 const formatTokens = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: 0 });
 
 const segments = [
@@ -58,6 +56,21 @@ describe('RdsCompAiContextBreakdown', () => {
     expect(
       screen.getByText(`${formatTokens(usedTokens)} / ${formatTokens(MODEL_LIMIT)}`),
     ).toBeInTheDocument();
+  });
+
+  it('sizes each bar part against the limit so free space stays empty', () => {
+    const { container } = render(<RdsCompAiContextBreakdown segments={segments} limit={100_000} />);
+    const parts = container.querySelectorAll<HTMLElement>('.rds-comp-ai-context-breakdown__bar-segment');
+    expect([...parts].map((part) => part.style.flexBasis)).toEqual(['3.1%', '42%']);
+  });
+
+  it('says in words when usage is near or over the limit', () => {
+    const { rerender } = render(<RdsCompAiContextBreakdown segments={segments} limit={50_000} />);
+    expect(screen.getByText('Near the limit')).toBeInTheDocument();
+    rerender(<RdsCompAiContextBreakdown segments={segments} limit={40_000} />);
+    expect(screen.getByText('Over the limit')).toBeInTheDocument();
+    rerender(<RdsCompAiContextBreakdown segments={segments} limit={MODEL_LIMIT} />);
+    expect(screen.queryByText(/the limit/)).not.toBeInTheDocument();
   });
 
   it('has no axe accessibility violations', async () => {
