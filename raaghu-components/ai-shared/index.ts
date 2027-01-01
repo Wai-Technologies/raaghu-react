@@ -273,3 +273,10 @@ export type {
   RdsCompAiPermissionGrantLabels,
   RdsCompAiPermissionGrantProps,
 } from '../rds-comp-ai-permission-grant/rds-comp-ai-permission-grant';
+
+export { default as RdsCompAiComputerUse } from '../rds-comp-ai-computer-use/rds-comp-ai-computer-use';
+export type {
+  RdsAiComputerStep,
+  RdsCompAiComputerUseLabels,
+  RdsCompAiComputerUseProps,
+} from '../rds-comp-ai-computer-use/rds-comp-ai-computer-use';

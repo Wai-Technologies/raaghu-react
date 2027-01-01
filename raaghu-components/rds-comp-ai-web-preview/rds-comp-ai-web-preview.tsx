@@ -27,6 +27,7 @@ export interface RdsCompAiWebPreviewProps extends Omit<HTMLAttributes<HTMLDivEle
   status?: RdsAiToolStatus;
   errorText?: string;
   height?: number | string;
+  hideOpen?: boolean;
   onReload?: () => void;
   children?: ReactNode;
   labels?: Partial<RdsCompAiWebPreviewLabels>;
@@ -50,6 +51,7 @@ const RdsCompAiWebPreview = ({
   status = 'complete',
   errorText,
   height,
+  hideOpen,
   onReload,
   children,
   labels: labelsProp,
@@ -72,7 +74,7 @@ const RdsCompAiWebPreview = ({
           <span className={`${B}__hidden`}>{labels.address}: </span>
           <span className={`${B}__url`}>{url}</span>
         </RdsBox>
-        {openable && (
+        {openable && !hideOpen && (
           <RdsIconButton
             size="small"
             className={`${B}__action`}

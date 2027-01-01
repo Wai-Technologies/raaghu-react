@@ -62,6 +62,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiMcpServerPanel` | MCP server panel |
 | `RdsCompAiToolFailure` | Tool failure |
 | `RdsCompAiPermissionGrant` | Permission grant |
+| `RdsCompAiComputerUse` | Computer use |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -838,6 +839,20 @@ export interface RdsCompAiPermissionGrantProps {
 ```
 
 - Unlike the approval card it grants a capability, not one action. Both share their card styles and decision handling.
+
+### Computer use
+
+```ts
+export interface RdsCompAiComputerUseProps {
+  url: string;
+  title?: string;
+  steps?: { x: number; y: number; action: string; target?: string }[];
+  currentStep?: number;
+  children?: ReactNode;
+}
+```
+
+- View only, built on the web preview. `x` and `y` are percent of the screen content.
 
 ### Dictation
 
