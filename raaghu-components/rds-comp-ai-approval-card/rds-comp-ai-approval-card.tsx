@@ -23,8 +23,6 @@ export interface RdsCompAiApprovalCardLabels {
   denied: string;
 }
 
-type Decision = () => void | Promise<void>;
-
 type Action = 'deny' | 'alwaysAllow' | 'allowOnce';
 
 export interface RdsCompAiApprovalCardProps
@@ -55,7 +53,34 @@ const DEFAULT_LABELS: RdsCompAiApprovalCardLabels = {
   denied: 'Denied',
 };
 
-const StatusIcon = ({ status }: { status: Exclude<RdsAiApprovalStatus, 'request'> }) => {
+export type Decision = () => void | Promise<void>;
+
+export const useDecision = <K extends string>(answered: boolean) => {
+  const [choice, setChoice] = useState<{ key: K; waiting: boolean }>();
+  const statusRef = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLElement>(null);
+  const decided = useRef(false);
+  if (answered && choice && !choice.waiting) setChoice(undefined);
+
+  useEffect(() => {
+    if (!decided.current || (!answered && choice)) return;
+    if (answered) decided.current = false;
+    if (document.activeElement === document.body) (answered ? statusRef : trigger).current?.focus();
+  }, [answered, choice]);
+
+  const decide = (key: K, handler: Decision) => {
+    decided.current = true;
+    trigger.current = document.activeElement as HTMLElement;
+    const result = handler();
+    const waiting = result instanceof Promise;
+    setChoice({ key, waiting });
+    if (waiting) result.finally(() => setChoice(undefined));
+  };
+
+  return { pending: choice?.waiting ? choice.key : undefined, chosen: !!choice, decide, statusRef };
+};
+
+export const StatusIcon = ({ status }: { status: Exclude<RdsAiApprovalStatus, 'request'> }) => {
   if (status === 'running') return <CircularProgress size="var(--rds-font-size-md)" color="inherit" aria-hidden="true" />;
   const Icon = status === 'done' ? CheckCircleOutlineIcon : BlockIcon;
   return <Icon fontSize="inherit" aria-hidden="true" />;
@@ -79,26 +104,10 @@ const RdsCompAiApprovalCard = ({
   ...rest
 }: RdsCompAiApprovalCardProps) => {
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
-  const [pending, setPending] = useState<Action>();
-  const statusRef = useRef<HTMLDivElement>(null);
-  const decided = useRef(false);
+  const { pending, decide, statusRef } = useDecision<Action>(status !== 'request');
   const titleId = useId();
   const destructive = variant === 'destructive';
   const DefaultIcon = destructive ? WarningAmberIcon : ShieldOutlinedIcon;
-
-  useEffect(() => {
-    if (status === 'request' || !decided.current) return;
-    decided.current = false;
-    if (document.activeElement === document.body) statusRef.current?.focus();
-  }, [status]);
-
-  const decide = (key: Action, handler: Decision) => {
-    decided.current = true;
-    const result = handler();
-    if (!(result instanceof Promise)) return;
-    setPending(key);
-    result.finally(() => setPending(undefined));
-  };
 
   const actions: { key: Action; handler?: Decision; variant: 'transparent' | 'outlined' | 'filled' }[] = [
     { key: 'deny', handler: onDeny, variant: 'transparent' },

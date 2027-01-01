@@ -266,3 +266,10 @@ export type {
   RdsCompAiToolFailureLabels,
   RdsCompAiToolFailureProps,
 } from '../rds-comp-ai-tool-failure/rds-comp-ai-tool-failure';
+
+export { default as RdsCompAiPermissionGrant } from '../rds-comp-ai-permission-grant/rds-comp-ai-permission-grant';
+export type {
+  RdsAiPermissionStatus,
+  RdsCompAiPermissionGrantLabels,
+  RdsCompAiPermissionGrantProps,
+} from '../rds-comp-ai-permission-grant/rds-comp-ai-permission-grant';

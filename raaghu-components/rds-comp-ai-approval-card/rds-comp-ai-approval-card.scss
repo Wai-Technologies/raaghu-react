@@ -2,34 +2,10 @@
 
 .rds-comp-ai-approval-card {
   @include ai.flat-card;
-
-  &__header {
-    display: flex;
-    gap: var(--rds-spacing-sm);
-    min-width: 0;
-  }
-
-  &__icon {
-    display: inline-flex;
-    color: var(--rds-color-primary);
-  }
+  @include ai.decision-card;
 
   &--destructive &__icon {
     color: var(--rds-color-error);
-  }
-
-  & &__title,
-  & &__muted,
-  & &__text {
-    @include ai.text;
-  }
-
-  & &__title {
-    font-weight: var(--rds-font-weight-medium);
-  }
-
-  & &__muted {
-    color: var(--rds-color-on-surface-variant);
   }
 
   &__command {
@@ -49,35 +25,11 @@
     gap: 0 var(--rds-spacing-sm);
   }
 
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--rds-spacing-xs);
+  & &__status--done {
+    color: var(--rds-color-success);
   }
 
-  &__status {
-    @include ai.text;
-    display: flex;
-    align-items: center;
-    gap: var(--rds-spacing-xs);
-    color: var(--rds-color-on-surface-variant);
-
-    &:empty {
-      position: absolute;
-    }
-
-    &:focus-visible {
-      outline: var(--rds-focus-ring);
-      outline-offset: var(--rds-focus-ring-offset);
-    }
-
-    &--done {
-      color: var(--rds-color-success);
-    }
-
-    &--denied {
-      color: var(--rds-color-error);
-    }
+  & &__status--denied {
+    color: var(--rds-color-error);
   }
 }

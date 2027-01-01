@@ -61,6 +61,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiElicitationForm` | Elicitation form |
 | `RdsCompAiMcpServerPanel` | MCP server panel |
 | `RdsCompAiToolFailure` | Tool failure |
+| `RdsCompAiPermissionGrant` | Permission grant |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -821,6 +822,22 @@ export interface RdsCompAiToolFailureProps {
 
 - Retrying and skipping stay with the app; Retry is disabled once `attempt` reaches `maxAttempts`.
 - `RdsCompAiToolCall` shows it for a failed call through its `failure` prop.
+
+### Permission grant
+
+```ts
+export interface RdsCompAiPermissionGrantProps {
+  title: string;
+  requester?: string;
+  grants?: string[];
+  status?: 'request' | 'processing' | 'session' | 'always' | 'denied';
+  onDeny: () => void | Promise<void>;
+  onAllowSession: () => void | Promise<void>;
+  onAllowAlways?: () => void | Promise<void>;
+}
+```
+
+- Unlike the approval card it grants a capability, not one action. Both share their card styles and decision handling.
 
 ### Dictation
 

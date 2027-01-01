@@ -1,0 +1,31 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-permission-grant {
+  @include ai.flat-card;
+  @include ai.decision-card;
+
+  & &__caption {
+    @include ai.text;
+    color: var(--rds-color-on-surface-variant);
+    font-family: var(--rds-ai-font-family-code);
+    font-size: var(--rds-font-size-xs);
+  }
+
+  & &__list {
+    margin: 0;
+    padding-inline-start: var(--rds-spacing-lg);
+  }
+
+  & &__list li {
+    display: list-item;
+  }
+
+  & &__status--session,
+  & &__status--always {
+    @include ai.tinted-text(success);
+  }
+
+  & &__status--denied {
+    @include ai.tinted-text(error);
+  }
+}
