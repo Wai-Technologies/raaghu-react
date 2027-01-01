@@ -99,3 +99,54 @@
     animation: none;
   }
 }
+
+@mixin decision-card {
+  & &__header {
+    display: flex;
+    gap: var(--rds-spacing-sm);
+    min-width: 0;
+  }
+
+  &__icon {
+    display: inline-flex;
+    color: var(--rds-color-primary);
+  }
+
+  & &__title,
+  & &__muted,
+  & &__text {
+    @include text;
+  }
+
+  & &__title {
+    font-weight: var(--rds-font-weight-medium);
+  }
+
+  & &__muted {
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  & &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--rds-spacing-xs);
+  }
+
+  & &__status {
+    @include text;
+    display: flex;
+    align-items: center;
+    gap: var(--rds-spacing-xs);
+    color: var(--rds-color-on-surface-variant);
+
+    &:empty {
+      position: absolute;
+    }
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
+  }
+}
