@@ -1,0 +1,91 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-code-diff {
+  overflow: hidden;
+  min-width: 0;
+  border: var(--rds-border-width-thin) solid var(--rds-color-outline-variant);
+  border-radius: var(--rds-radius-md);
+  background: var(--rds-color-surface);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: var(--rds-spacing-xs);
+    padding: var(--rds-spacing-sm);
+  }
+
+  & &__file {
+    @include ai.text;
+    flex: 1;
+    font-family: var(--rds-ai-font-family-code);
+  }
+
+  &__count {
+    font-family: var(--rds-ai-font-family-code);
+    font-size: var(--rds-font-size-sm);
+  }
+
+  &__hidden {
+    @include ai.visually-hidden;
+    user-select: none;
+  }
+
+  & &__empty {
+    @include ai.text;
+    padding: 0 var(--rds-spacing-sm) var(--rds-spacing-sm);
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  &__body {
+    overflow-x: auto;
+    padding-bottom: var(--rds-spacing-xs);
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: calc(-1 * var(--rds-focus-ring-offset));
+    }
+  }
+
+  &__lines {
+    width: max-content;
+    min-width: 100%;
+    color: var(--rds-color-on-surface-variant);
+    font-family: var(--rds-ai-font-family-code);
+    font-size: var(--rds-font-size-sm);
+    line-height: var(--rds-line-height-relaxed);
+    white-space: pre;
+  }
+
+  &__line {
+    display: flex;
+    gap: var(--rds-spacing-sm);
+    padding: 0 var(--rds-spacing-sm);
+  }
+
+  @each $type, $token in (added: success, removed: error) {
+    &__count--#{$type},
+    &__line--#{$type} {
+      color: color-mix(in srgb, var(--rds-color-#{$token}) 70%, var(--rds-color-on-surface));
+    }
+
+    &__line--#{$type} {
+      background: color-mix(in srgb, var(--rds-color-#{$token}) 12%, transparent);
+    }
+  }
+
+  &__number {
+    min-width: 3ch;
+    color: var(--rds-color-on-surface-variant);
+    text-align: end;
+    user-select: none;
+  }
+
+  &__sign {
+    min-width: 1ch;
+    user-select: none;
+  }
+
+  &__code {
+    font-family: inherit;
+  }
+}

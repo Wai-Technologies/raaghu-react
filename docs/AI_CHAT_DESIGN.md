@@ -55,6 +55,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiRunActivity` | Run activity |
 | `RdsCompAiToolTimeline` | Tool timeline |
 | `RdsCompAiTerminalBlock` | Terminal block |
+| `RdsCompAiCodeDiff` | Code diff |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -728,6 +729,19 @@ export interface RdsCompAiTerminalBlockProps {
 
 - Basic ANSI colours and bold are shown; other control codes are removed.
 - Output longer than `maxLines` shows its last lines, except while running.
+
+### Code diff
+
+```ts
+export interface RdsCompAiCodeDiffProps {
+  fileName: string;
+  lines: { type: 'added' | 'removed' | 'unchanged'; content: string }[];
+  showLineNumbers?: boolean;
+  startLine?: number;
+}
+```
+
+- Read-only. A diff without added or removed lines shows "No changes".
 
 ### Dictation
 
