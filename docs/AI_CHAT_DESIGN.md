@@ -59,6 +59,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiReviewableDiff` | Reviewable diff |
 | `RdsCompAiFileTree` | File tree |
 | `RdsCompAiElicitationForm` | Elicitation form |
+| `RdsCompAiMcpServerPanel` | MCP server panel |
 | `RdsCompAiToolFailure` | Tool failure |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
@@ -790,6 +791,18 @@ export interface RdsCompAiElicitationFormProps {
 ```
 
 - Send is disabled until every field is valid; after an answer the buttons are replaced by Sent or Declined.
+
+### MCP server panel
+
+```ts
+export interface RdsCompAiMcpServerPanelProps {
+  servers: { id: string; name: string; status: 'connected' | 'connecting' | 'needs-auth' | 'failed'; transport?: string; tools?: string[]; error?: string }[];
+  defaultOpen?: string[];
+  onAuthorize?: (id: string) => void;
+}
+```
+
+- The panel only shows what it is given; connecting and signing in stay with the app.
 
 ### Tool failure
 
