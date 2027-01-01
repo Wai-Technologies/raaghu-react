@@ -57,6 +57,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiTerminalBlock` | Terminal block |
 | `RdsCompAiCodeDiff` | Code diff |
 | `RdsCompAiReviewableDiff` | Reviewable diff |
+| `RdsCompAiFileTree` | File tree |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -760,6 +761,17 @@ export interface RdsCompAiReviewableDiffProps {
 ```
 
 - Each block is a `RdsCompAiCodeDiff`; Apply is enabled once every block has a decision.
+
+### File tree
+
+```ts
+export interface RdsCompAiFileTreeProps {
+  files: { path: string; added?: number; removed?: number }[];
+  onFileClick?: (path: string) => void;
+}
+```
+
+- Folders come from the file paths; a folder that only holds one folder is joined with it.
 
 ### Dictation
 

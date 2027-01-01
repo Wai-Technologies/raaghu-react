@@ -236,3 +236,10 @@ export type {
   RdsCompAiReviewableDiffLabels,
   RdsCompAiReviewableDiffProps,
 } from '../rds-comp-ai-reviewable-diff/rds-comp-ai-reviewable-diff';
+
+export { default as RdsCompAiFileTree } from '../rds-comp-ai-file-tree/rds-comp-ai-file-tree';
+export type {
+  RdsAiChangedFile,
+  RdsCompAiFileTreeLabels,
+  RdsCompAiFileTreeProps,
+} from '../rds-comp-ai-file-tree/rds-comp-ai-file-tree';

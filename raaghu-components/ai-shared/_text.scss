@@ -14,8 +14,14 @@
   font-family: var(--rds-ai-font-family-code);
 }
 
+@mixin tinted-text($token) {
+  color: color-mix(in srgb, var(--rds-color-#{$token}) 70%, var(--rds-color-on-surface));
+}
+
 @mixin visually-hidden {
   position: absolute;
+  width: var(--rds-border-width-thin);
+  height: var(--rds-border-width-thin);
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
