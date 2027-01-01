@@ -60,6 +60,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiFileTree` | File tree |
 | `RdsCompAiElicitationForm` | Elicitation form |
 | `RdsCompAiMcpServerPanel` | MCP server panel |
+| `RdsCompAiToolFailure` | Tool failure |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -802,6 +803,24 @@ export interface RdsCompAiMcpServerPanelProps {
 ```
 
 - The panel only shows what it is given; connecting and signing in stay with the app.
+
+### Tool failure
+
+```ts
+export interface RdsCompAiToolFailureProps {
+  name: string;
+  target?: string;
+  error: string;
+  attempt?: number;
+  maxAttempts?: number;
+  retrying?: boolean;
+  onRetry: () => void;
+  onSkip?: () => void;
+}
+```
+
+- Retrying and skipping stay with the app; Retry is disabled once `attempt` reaches `maxAttempts`.
+- `RdsCompAiToolCall` shows it for a failed call through its `failure` prop.
 
 ### Dictation
 

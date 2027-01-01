@@ -260,3 +260,9 @@ export type {
   RdsCompAiMcpServerPanelLabels,
   RdsCompAiMcpServerPanelProps,
 } from '../rds-comp-ai-mcp-server-panel/rds-comp-ai-mcp-server-panel';
+
+export { default as RdsCompAiToolFailure } from '../rds-comp-ai-tool-failure/rds-comp-ai-tool-failure';
+export type {
+  RdsCompAiToolFailureLabels,
+  RdsCompAiToolFailureProps,
+} from '../rds-comp-ai-tool-failure/rds-comp-ai-tool-failure';

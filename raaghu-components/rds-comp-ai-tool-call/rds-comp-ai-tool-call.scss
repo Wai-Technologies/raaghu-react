@@ -71,6 +71,10 @@
     color: var(--rds-color-error);
   }
 
+  > .rds-comp-ai-tool-failure {
+    margin: 0 var(--rds-spacing-sm) var(--rds-spacing-sm);
+  }
+
   &__section {
     padding: 0 var(--rds-spacing-sm) var(--rds-spacing-sm);
   }
