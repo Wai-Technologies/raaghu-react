@@ -229,3 +229,10 @@ export type {
   RdsCompAiCodeDiffProps,
 } from '../rds-comp-ai-code-diff/rds-comp-ai-code-diff';
 
+export { default as RdsCompAiReviewableDiff } from '../rds-comp-ai-reviewable-diff/rds-comp-ai-reviewable-diff';
+export type {
+  RdsAiDiffBlock,
+  RdsAiDiffDecision,
+  RdsCompAiReviewableDiffLabels,
+  RdsCompAiReviewableDiffProps,
+} from '../rds-comp-ai-reviewable-diff/rds-comp-ai-reviewable-diff';

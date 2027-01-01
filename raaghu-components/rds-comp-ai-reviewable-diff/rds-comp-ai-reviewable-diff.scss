@@ -1,0 +1,76 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-reviewable-diff {
+  overflow: hidden;
+  min-width: 0;
+  border: var(--rds-border-width-thin) solid var(--rds-color-outline-variant);
+  border-radius: var(--rds-radius-md);
+  background: var(--rds-color-surface);
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rds-spacing-xs);
+    padding: var(--rds-spacing-sm);
+  }
+
+  &__footer {
+    border-top: var(--rds-border-width-thin) solid var(--rds-color-outline-variant);
+  }
+
+  & &__file,
+  & &__note,
+  & &__name {
+    @include ai.text;
+    font-family: var(--rds-ai-font-family-code);
+  }
+
+  & &__note,
+  & &__name {
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  & &__name {
+    flex: 1;
+  }
+
+  & &__block {
+    border: 0;
+    border-top: var(--rds-border-width-thin) solid var(--rds-color-outline-variant);
+    border-radius: 0;
+
+    .rds-comp-ai-code-diff__header {
+      flex-wrap: wrap;
+    }
+  }
+
+  & &__block--discarded .rds-comp-ai-code-diff__body {
+    opacity: var(--rds-opacity-disabled);
+  }
+
+  & &__discard {
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  & &__keep {
+    border-color: color-mix(in srgb, var(--rds-color-success) 70%, var(--rds-color-on-surface));
+    color: color-mix(in srgb, var(--rds-color-success) 70%, var(--rds-color-on-surface));
+  }
+
+  &__decision {
+    font-family: var(--rds-font-family);
+    font-size: var(--rds-font-size-sm);
+    font-weight: var(--rds-font-weight-medium);
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
+  }
+
+  &__hidden {
+    @include ai.visually-hidden;
+  }
+}
