@@ -56,6 +56,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiToolTimeline` | Tool timeline |
 | `RdsCompAiTerminalBlock` | Terminal block |
 | `RdsCompAiCodeDiff` | Code diff |
+| `RdsCompAiReviewableDiff` | Reviewable diff |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -742,6 +743,23 @@ export interface RdsCompAiCodeDiffProps {
 ```
 
 - Read-only. A diff without added or removed lines shows "No changes".
+
+### Reviewable diff
+
+```ts
+export interface RdsCompAiReviewableDiffProps {
+  fileName: string;
+  blocks: { id: string; lines: RdsAiDiffLine[] }[];
+  value?: Record<string, 'kept' | 'discarded'>;
+  defaultValue?: Record<string, 'kept' | 'discarded'>;
+  onKeep?: (id: string) => void;
+  onDiscard?: (id: string) => void;
+  onApply?: (keptIds: string[]) => void;
+  readOnly?: boolean;
+}
+```
+
+- Each block is a `RdsCompAiCodeDiff`; Apply is enabled once every block has a decision.
 
 ### Dictation
 

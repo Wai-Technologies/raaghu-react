@@ -1,4 +1,4 @@
-import type { HTMLAttributes, Ref } from 'react';
+import type { HTMLAttributes, ReactNode, Ref } from 'react';
 import type { SxProps, Theme } from '@mui/material/styles';
 import clsx from 'clsx';
 import RdsBox from '../../raaghu-elements/rds-box/rds-box';
@@ -22,6 +22,7 @@ export interface RdsCompAiCodeDiffProps extends Omit<HTMLAttributes<HTMLDivEleme
   lines: RdsAiDiffLine[];
   showLineNumbers?: boolean;
   startLine?: number;
+  header?: ReactNode;
   labels?: Partial<RdsCompAiCodeDiffLabels>;
   sx?: SxProps<Theme>;
   ref?: Ref<HTMLDivElement>;
@@ -52,6 +53,7 @@ const RdsCompAiCodeDiff = ({
   lines,
   showLineNumbers = false,
   startLine = 1,
+  header,
   labels: labelsProp,
   className,
   sx,
@@ -64,16 +66,20 @@ const RdsCompAiCodeDiff = ({
   return (
     <RdsBox {...rest} ref={ref} className={clsx('rds-comp-ai-code-diff', className)} sx={sx}>
       <RdsBox className="rds-comp-ai-code-diff__header">
-        <RdsTypography component="span" className="rds-comp-ai-code-diff__file">
-          {fileName}
-        </RdsTypography>
-        {counts.map(({ type, total }) => (
-          <RdsBox key={type} component="span" className={`rds-comp-ai-code-diff__count rds-comp-ai-code-diff__count--${type}`}>
-            {SIGNS[type]}
-            {total}
-            <span className="rds-comp-ai-code-diff__hidden"> {labels[type]}</span>
-          </RdsBox>
-        ))}
+        {header ?? (
+          <>
+            <RdsTypography component="span" className="rds-comp-ai-code-diff__file">
+              {fileName}
+            </RdsTypography>
+            {counts.map(({ type, total }) => (
+              <RdsBox key={type} component="span" className={`rds-comp-ai-code-diff__count rds-comp-ai-code-diff__count--${type}`}>
+                {SIGNS[type]}
+                {total}
+                <span className="rds-comp-ai-code-diff__hidden"> {labels[type]}</span>
+              </RdsBox>
+            ))}
+          </>
+        )}
       </RdsBox>
       {counts.every(({ total }) => total === 0) ? (
         <RdsTypography component="div" className="rds-comp-ai-code-diff__empty">
