@@ -3,12 +3,11 @@ import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
 import MenuIcon from '@mui/icons-material/Menu';
 import { useMediaQuery } from '@mui/material';
-import type { SxProps, Theme } from '@mui/material/styles';
+import { useTheme, type SxProps, type Theme } from '@mui/material/styles';
 import clsx from 'clsx';
 import RdsBox from '../../raaghu-elements/rds-box/rds-box';
 import RdsDrawer from '../../raaghu-elements/rds-drawer/rds-drawer';
 import RdsIconButton from '../../raaghu-elements/rds-icon-button/rds-icon-button';
-import { extendedBreakpointTokens } from '../../raaghu-react-themes/tokens/design-tokens';
 import RdsCompAiThreadList, { type RdsCompAiThreadListProps } from '../rds-comp-ai-thread-list/rds-comp-ai-thread-list';
 import './rds-comp-ai-thread-list-sidebar.scss';
 
@@ -41,7 +40,6 @@ const DEFAULT_LABELS: RdsCompAiThreadListSidebarLabels = {
   close: 'Close sidebar',
 };
 
-const SMALL_SCREEN_QUERY = `(max-width:${extendedBreakpointTokens['tablet-sm']})`;
 const B = 'rds-comp-ai-thread-list-sidebar';
 
 const RdsCompAiThreadListSidebar = ({
@@ -59,7 +57,8 @@ const RdsCompAiThreadListSidebar = ({
   ...rest
 }: RdsCompAiThreadListSidebarProps) => {
   const labels = { ...DEFAULT_LABELS, ...labelsProp };
-  const small = useMediaQuery(SMALL_SCREEN_QUERY);
+  const theme = useTheme();
+  const small = useMediaQuery(theme.breakpoints.down('md'), { noSsr: true });
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const panelId = useId();
