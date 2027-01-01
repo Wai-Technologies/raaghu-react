@@ -56,7 +56,7 @@
 
   & &__keep {
     border-color: color-mix(in srgb, var(--rds-color-success) 70%, var(--rds-color-on-surface));
-    color: color-mix(in srgb, var(--rds-color-success) 70%, var(--rds-color-on-surface));
+    @include ai.tinted-text(success);
   }
 
   &__decision {

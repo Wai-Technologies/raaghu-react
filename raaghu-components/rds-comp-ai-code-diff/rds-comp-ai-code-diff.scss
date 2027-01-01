@@ -65,7 +65,7 @@
   @each $type, $token in (added: success, removed: error) {
     &__count--#{$type},
     &__line--#{$type} {
-      color: color-mix(in srgb, var(--rds-color-#{$token}) 70%, var(--rds-color-on-surface));
+      @include ai.tinted-text($token);
     }
 
     &__line--#{$type} {
