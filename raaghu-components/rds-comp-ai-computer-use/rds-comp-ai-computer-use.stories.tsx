@@ -65,7 +65,7 @@ export const PlayingThroughSteps: Story = {
 
 export const SmallScreen: Story = {
   name: 'Small screen',
-  parameters: {
-    viewport: { defaultViewport: 'mobile1' },
+  globals: {
+    viewport: { value: 'mobile1' },
   },
 };
