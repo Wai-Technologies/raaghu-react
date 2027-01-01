@@ -1,0 +1,102 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-terminal-block {
+  --rds-comp-ai-terminal-fg: var(--rds-color-on-surface);
+  --rds-comp-ai-terminal-muted: var(--rds-color-on-surface-variant);
+  min-width: 0;
+  border: var(--rds-border-width-thin) solid var(--rds-color-outline-variant);
+  border-radius: var(--rds-radius-md);
+  background: var(--rds-color-surface);
+  color: var(--rds-comp-ai-terminal-fg);
+
+  &--dark {
+    --rds-comp-ai-terminal-fg: var(--rds-code-color);
+    --rds-comp-ai-terminal-muted: color-mix(in srgb, var(--rds-code-color) 70%, transparent);
+    background: var(--rds-code-bg);
+  }
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--rds-spacing-xs);
+    padding: var(--rds-spacing-sm);
+  }
+
+  &__title {
+    flex: 1;
+    min-width: 0;
+  }
+
+  & &__path,
+  & &__command {
+    @include ai.text;
+    display: block;
+    color: inherit;
+    font-family: var(--rds-ai-font-family-code);
+  }
+
+  & &__path {
+    color: var(--rds-comp-ai-terminal-muted);
+  }
+
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--rds-spacing-xs);
+    color: var(--rds-comp-ai-terminal-muted);
+    font-family: var(--rds-font-family);
+    font-size: var(--rds-font-size-sm);
+  }
+
+  &--complete &__status svg {
+    color: var(--rds-color-success);
+  }
+
+  &--error &__status {
+    color: color-mix(in srgb, var(--rds-color-error) 70%, var(--rds-comp-ai-terminal-fg));
+  }
+
+  & &__copy {
+    color: var(--rds-comp-ai-terminal-muted);
+  }
+
+  &__hidden {
+    @include ai.visually-hidden;
+  }
+
+  & &__output {
+    @include ai.code-block;
+    margin: 0;
+    padding-top: 0;
+    background: transparent;
+    color: var(--rds-comp-ai-terminal-muted);
+  }
+
+  &__line--error {
+    color: color-mix(in srgb, var(--rds-color-error) 70%, var(--rds-comp-ai-terminal-fg));
+  }
+
+  &__text--black {
+    color: var(--rds-comp-ai-terminal-muted);
+  }
+
+  &__text--white {
+    color: var(--rds-comp-ai-terminal-fg);
+  }
+
+  @each $name, $token in (red: error, green: success, yellow: warning, blue: info, magenta: secondary, cyan: primary) {
+    &__text--#{$name} {
+      color: color-mix(in srgb, var(--rds-color-#{$token}) 70%, var(--rds-comp-ai-terminal-fg));
+    }
+  }
+
+  &__text--bold {
+    font-weight: var(--rds-font-weight-bold);
+  }
+
+  & &__toggle {
+    margin: 0 var(--rds-spacing-xs) var(--rds-spacing-xs);
+    color: var(--rds-comp-ai-terminal-fg);
+  }
+}

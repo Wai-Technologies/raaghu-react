@@ -215,3 +215,9 @@ export type {
   RdsCompAiRecommendationCardLabels,
   RdsCompAiRecommendationCardProps,
 } from '../rds-comp-ai-recommendation-card/rds-comp-ai-recommendation-card';
+
+export { default as RdsCompAiTerminalBlock } from '../rds-comp-ai-terminal-block/rds-comp-ai-terminal-block';
+export type {
+  RdsCompAiTerminalBlockLabels,
+  RdsCompAiTerminalBlockProps,
+} from '../rds-comp-ai-terminal-block/rds-comp-ai-terminal-block';
