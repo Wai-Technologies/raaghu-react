@@ -252,3 +252,11 @@ export type {
   RdsCompAiElicitationFormLabels,
   RdsCompAiElicitationFormProps,
 } from '../rds-comp-ai-elicitation-form/rds-comp-ai-elicitation-form';
+
+export { default as RdsCompAiMcpServerPanel } from '../rds-comp-ai-mcp-server-panel/rds-comp-ai-mcp-server-panel';
+export type {
+  RdsAiMcpServer,
+  RdsAiMcpServerStatus,
+  RdsCompAiMcpServerPanelLabels,
+  RdsCompAiMcpServerPanelProps,
+} from '../rds-comp-ai-mcp-server-panel/rds-comp-ai-mcp-server-panel';
