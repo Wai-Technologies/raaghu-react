@@ -1,0 +1,80 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-elicitation-form {
+  @include ai.flat-card;
+
+  &__header,
+  &__toggle,
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--rds-spacing-xs);
+    min-width: 0;
+  }
+
+  & &__title,
+  & &__muted {
+    @include ai.text;
+  }
+
+  & &__title {
+    flex: 1;
+    font-weight: var(--rds-font-weight-medium);
+  }
+
+  & &__muted {
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  &__form,
+  &__field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__form {
+    gap: var(--rds-spacing-sm);
+  }
+
+  &__field {
+    align-items: flex-start;
+    gap: var(--rds-spacing-xs);
+  }
+
+  &__label {
+    color: var(--rds-text-secondary);
+    font-family: var(--rds-font-family);
+    font-size: var(--rds-input-font-size-label);
+    font-weight: var(--rds-font-weight-medium);
+  }
+
+  &__asterisk,
+  &__error {
+    color: var(--rds-color-error);
+  }
+
+  &__error {
+    font-family: var(--rds-font-family);
+    font-size: var(--rds-font-size-xs);
+  }
+
+  &__actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  &__status {
+    @include ai.text;
+    color: var(--rds-color-on-surface-variant);
+
+    &:empty {
+      position: absolute;
+    }
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
+  }
+}

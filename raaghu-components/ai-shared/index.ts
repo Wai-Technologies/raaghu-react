@@ -243,3 +243,12 @@ export type {
   RdsCompAiFileTreeLabels,
   RdsCompAiFileTreeProps,
 } from '../rds-comp-ai-file-tree/rds-comp-ai-file-tree';
+
+export { default as RdsCompAiElicitationForm } from '../rds-comp-ai-elicitation-form/rds-comp-ai-elicitation-form';
+export type {
+  RdsAiElicitationField,
+  RdsAiElicitationStatus,
+  RdsAiElicitationValues,
+  RdsCompAiElicitationFormLabels,
+  RdsCompAiElicitationFormProps,
+} from '../rds-comp-ai-elicitation-form/rds-comp-ai-elicitation-form';
