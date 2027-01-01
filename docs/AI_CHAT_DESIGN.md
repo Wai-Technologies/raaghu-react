@@ -59,6 +59,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiReviewableDiff` | Reviewable diff |
 | `RdsCompAiFileTree` | File tree |
 | `RdsCompAiElicitationForm` | Elicitation form |
+| `RdsCompAiToolFailure` | Tool failure |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -789,6 +790,24 @@ export interface RdsCompAiElicitationFormProps {
 ```
 
 - Send is disabled until every field is valid; after an answer the buttons are replaced by Sent or Declined.
+
+### Tool failure
+
+```ts
+export interface RdsCompAiToolFailureProps {
+  name: string;
+  target?: string;
+  error: string;
+  attempt?: number;
+  maxAttempts?: number;
+  retrying?: boolean;
+  onRetry: () => void;
+  onSkip?: () => void;
+}
+```
+
+- Retrying and skipping stay with the app; Retry is disabled once `attempt` reaches `maxAttempts`.
+- `RdsCompAiToolCall` shows it for a failed call through its `failure` prop.
 
 ### Dictation
 

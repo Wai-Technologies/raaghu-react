@@ -1,4 +1,4 @@
-import { useId, useState, type HTMLAttributes, type Ref } from 'react';
+import { useId, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -25,6 +25,7 @@ export interface RdsCompAiToolCallProps extends Omit<HTMLAttributes<HTMLDivEleme
   input?: unknown;
   output?: unknown;
   errorText?: string;
+  failure?: ReactNode;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -69,6 +70,7 @@ const RdsCompAiToolCall = ({
   input,
   output,
   errorText,
+  failure,
   open: openProp,
   defaultOpen = false,
   onOpenChange,
@@ -119,11 +121,13 @@ const RdsCompAiToolCall = ({
         <span className="rds-comp-ai-tool-call__hidden">{labels[status]}</span>
         <ExpandMoreIcon className="rds-comp-ai-tool-call__arrow" fontSize="inherit" aria-hidden="true" />
       </ButtonBase>
-      {status === 'error' && errorText && (
-        <RdsTypography component="div" className="rds-comp-ai-tool-call__error">
-          {errorText}
-        </RdsTypography>
-      )}
+      {status === 'error' &&
+        (failure ??
+          (errorText && (
+            <RdsTypography component="div" className="rds-comp-ai-tool-call__error">
+              {errorText}
+            </RdsTypography>
+          )))}
       <RdsCollapse hideToggle in={open} id={contentId}>
         {sections.map((section) => (
           <div key={section.label} className="rds-comp-ai-tool-call__section">

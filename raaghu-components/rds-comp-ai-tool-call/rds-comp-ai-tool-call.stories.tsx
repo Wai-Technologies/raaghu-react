@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { fn } from 'storybook/test';
+import RdsCompAiToolFailure from '../rds-comp-ai-tool-failure/rds-comp-ai-tool-failure';
 import RdsCompAiToolCall from './rds-comp-ai-tool-call';
 
 const INPUT = { query: 'Q3 sales report', limit: 3 };
@@ -23,6 +25,16 @@ export const Completed: Story = {};
 
 export const Failed: Story = {
   args: { status: 'error', output: undefined, errorText: 'The search service did not respond.' },
+};
+
+export const FailedWithRetry: Story = {
+  args: {
+    status: 'error',
+    output: undefined,
+    failure: (
+      <RdsCompAiToolFailure name="search" error="The search service did not respond." attempt={1} maxAttempts={3} onRetry={fn()} onSkip={fn()} />
+    ),
+  },
 };
 
 export const OpenWithRequestAndResult: Story = {

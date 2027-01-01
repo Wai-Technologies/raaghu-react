@@ -252,3 +252,9 @@ export type {
   RdsCompAiElicitationFormLabels,
   RdsCompAiElicitationFormProps,
 } from '../rds-comp-ai-elicitation-form/rds-comp-ai-elicitation-form';
+
+export { default as RdsCompAiToolFailure } from '../rds-comp-ai-tool-failure/rds-comp-ai-tool-failure';
+export type {
+  RdsCompAiToolFailureLabels,
+  RdsCompAiToolFailureProps,
+} from '../rds-comp-ai-tool-failure/rds-comp-ai-tool-failure';
