@@ -54,6 +54,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiConfidenceMarker` | Confidence marker |
 | `RdsCompAiRunActivity` | Run activity |
 | `RdsCompAiToolTimeline` | Tool timeline |
+| `RdsCompAiCodeDiff` | Code diff |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -709,6 +710,19 @@ export interface RdsCompAiToolTimelineProps {
 ```
 
 - While `streaming`, the closed line shows the last step with a shimmer.
+
+### Code diff
+
+```ts
+export interface RdsCompAiCodeDiffProps {
+  fileName: string;
+  lines: { type: 'added' | 'removed' | 'unchanged'; content: string }[];
+  showLineNumbers?: boolean;
+  startLine?: number;
+}
+```
+
+- Read-only. A diff without added or removed lines shows "No changes".
 
 ### Dictation
 

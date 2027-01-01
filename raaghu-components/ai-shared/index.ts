@@ -215,3 +215,10 @@ export type {
   RdsCompAiRecommendationCardLabels,
   RdsCompAiRecommendationCardProps,
 } from '../rds-comp-ai-recommendation-card/rds-comp-ai-recommendation-card';
+
+export { default as RdsCompAiCodeDiff } from '../rds-comp-ai-code-diff/rds-comp-ai-code-diff';
+export type {
+  RdsAiDiffLine,
+  RdsCompAiCodeDiffLabels,
+  RdsCompAiCodeDiffProps,
+} from '../rds-comp-ai-code-diff/rds-comp-ai-code-diff';
