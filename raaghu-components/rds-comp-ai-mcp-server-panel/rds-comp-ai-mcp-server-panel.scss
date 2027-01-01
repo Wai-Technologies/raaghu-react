@@ -1,0 +1,130 @@
+@use '../ai-shared/text' as ai;
+
+.rds-comp-ai-mcp-server-panel {
+  @include ai.flat-card;
+
+  &__header,
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: var(--rds-spacing-xs);
+    min-width: 0;
+  }
+
+  &__row {
+    flex-wrap: wrap;
+  }
+
+  &__header {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  & &__title,
+  & &__muted,
+  & &__error {
+    @include ai.text;
+  }
+
+  & &__title {
+    font-weight: var(--rds-font-weight-medium);
+  }
+
+  & &__muted {
+    color: var(--rds-color-on-surface-variant);
+    font-family: var(--rds-ai-font-family-code);
+    font-size: var(--rds-font-size-xs);
+  }
+
+  & &__error {
+    @include ai.tinted-text(error);
+  }
+
+  &__list,
+  &__tools {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-xs);
+  }
+
+  & &__toggle {
+    @include ai.text;
+    flex: 1 1 var(--rds-spacing-160);
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: var(--rds-spacing-xs);
+    min-height: 0;
+    padding: var(--rds-spacing-xxs) var(--rds-spacing-xs);
+    font-weight: var(--rds-font-weight-regular);
+    letter-spacing: var(--rds-letter-spacing-normal);
+    text-align: start;
+    white-space: normal;
+  }
+
+  &__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--rds-spacing-xs);
+    margin-inline-start: auto;
+  }
+
+  &__dot {
+    flex-shrink: 0;
+    width: var(--rds-spacing-xs);
+    height: var(--rds-spacing-xs);
+    border-radius: var(--rds-border-radius-pill);
+    background: currentColor;
+
+    @each $status, $token in (connected: success, connecting: primary, needs-auth: warning, failed: error) {
+      &--#{$status} {
+        color: var(--rds-color-#{$token});
+      }
+    }
+  }
+
+  &__detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-xs);
+    padding: var(--rds-spacing-xxs) var(--rds-spacing-lg);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  &__tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rds-spacing-xs);
+
+    li {
+      min-width: 0;
+      max-width: 100%;
+    }
+  }
+
+  & &__tool {
+    max-width: 100%;
+    background: var(--rds-color-surface-hover);
+    color: var(--rds-color-on-surface-variant);
+    font-family: var(--rds-ai-font-family-code);
+    font-size: var(--rds-font-size-xs);
+
+    .MuiChip-label {
+      font-family: var(--rds-ai-font-family-code);
+    }
+  }
+}
