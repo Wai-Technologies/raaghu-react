@@ -54,6 +54,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiConfidenceMarker` | Confidence marker |
 | `RdsCompAiRunActivity` | Run activity |
 | `RdsCompAiToolTimeline` | Tool timeline |
+| `RdsCompAiTerminalBlock` | Terminal block |
 | `RdsCompAiCodeDiff` | Code diff |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
@@ -710,6 +711,24 @@ export interface RdsCompAiToolTimelineProps {
 ```
 
 - While `streaming`, the closed line shows the last step with a shimmer.
+
+### Terminal block
+
+```ts
+export interface RdsCompAiTerminalBlockProps {
+  command: string;
+  path?: string;
+  status: RdsAiToolStatus;
+  output?: string;
+  errorOutput?: string;
+  duration?: string;
+  maxLines?: number;
+  variant?: 'light' | 'dark';
+}
+```
+
+- Basic ANSI colours and bold are shown; other control codes are removed.
+- Output longer than `maxLines` shows its last lines, except while running.
 
 ### Code diff
 

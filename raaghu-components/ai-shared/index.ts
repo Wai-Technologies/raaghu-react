@@ -216,9 +216,16 @@ export type {
   RdsCompAiRecommendationCardProps,
 } from '../rds-comp-ai-recommendation-card/rds-comp-ai-recommendation-card';
 
+export { default as RdsCompAiTerminalBlock } from '../rds-comp-ai-terminal-block/rds-comp-ai-terminal-block';
+export type {
+  RdsCompAiTerminalBlockLabels,
+  RdsCompAiTerminalBlockProps,
+} from '../rds-comp-ai-terminal-block/rds-comp-ai-terminal-block';
+
 export { default as RdsCompAiCodeDiff } from '../rds-comp-ai-code-diff/rds-comp-ai-code-diff';
 export type {
   RdsAiDiffLine,
   RdsCompAiCodeDiffLabels,
   RdsCompAiCodeDiffProps,
 } from '../rds-comp-ai-code-diff/rds-comp-ai-code-diff';
+
