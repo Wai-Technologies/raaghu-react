@@ -58,6 +58,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiCodeDiff` | Code diff |
 | `RdsCompAiReviewableDiff` | Reviewable diff |
 | `RdsCompAiFileTree` | File tree |
+| `RdsCompAiElicitationForm` | Elicitation form |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -772,6 +773,22 @@ export interface RdsCompAiFileTreeProps {
 ```
 
 - Folders come from the file paths; a folder that only holds one folder is joined with it.
+
+### Elicitation form
+
+```ts
+export interface RdsCompAiElicitationFormProps {
+  title: string;
+  message?: ReactNode;
+  fields: { name: string; label: string; type: 'text' | 'choice' | 'toggle'; required?: boolean }[];
+  defaultValue?: Record<string, string | boolean>;
+  status?: 'request' | 'sending' | 'sent' | 'declined';
+  onSend: (values: Record<string, string | boolean>) => void;
+  onDecline: () => void;
+}
+```
+
+- Send is disabled until every field is valid; after an answer the buttons are replaced by Sent or Declined.
 
 ### Dictation
 
