@@ -63,6 +63,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiToolFailure` | Tool failure |
 | `RdsCompAiPermissionGrant` | Permission grant |
 | `RdsCompAiComputerUse` | Computer use |
+| `RdsCompAiThreadListSidebar` | Thread list sidebar |
 | `RdsCompAiMessageBranches` | Message branches |
 | `RdsCompAiReasoningEffort` | Reasoning effort |
 | `RdsCompAiReasoning` | Reasoning |
@@ -853,6 +854,24 @@ export interface RdsCompAiComputerUseProps {
 ```
 
 - View only, built on the web preview. `x` and `y` are percent of the screen content.
+
+### Thread list sidebar
+
+```ts
+export interface RdsCompAiThreadListSidebarProps {
+  threadList: RdsCompAiThreadListProps;
+  header?: ReactNode | ((compact: boolean) => ReactNode);
+  footer?: ReactNode | ((compact: boolean) => ReactNode);
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  collapsible?: 'icons' | 'hidden';
+  placement?: 'left' | 'right';
+  variant?: 'sidebar' | 'floating' | 'inset';
+}
+```
+
+- Reuses the thread list. On small screens it opens in a drawer.
 
 ### Dictation
 

@@ -280,3 +280,9 @@ export type {
   RdsCompAiComputerUseLabels,
   RdsCompAiComputerUseProps,
 } from '../rds-comp-ai-computer-use/rds-comp-ai-computer-use';
+
+export { default as RdsCompAiThreadListSidebar } from '../rds-comp-ai-thread-list-sidebar/rds-comp-ai-thread-list-sidebar';
+export type {
+  RdsCompAiThreadListSidebarLabels,
+  RdsCompAiThreadListSidebarProps,
+} from '../rds-comp-ai-thread-list-sidebar/rds-comp-ai-thread-list-sidebar';
