@@ -43,6 +43,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiWebPreview` | Web preview |
 | `RdsCompAiArtifactCard` | Artifact card |
 | `RdsCompAiNumberTicker` | Number ticker |
+| `RdsCompAiFlowGraph` | Flow graph |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
@@ -370,6 +371,21 @@ export interface RdsCompAiNumberTickerProps {
 
 - Each digit rolls on its own to the new value; columns are matched from the right and use tabular figures, so the width stays steady. Unlike `RdsCounter`, the user does not change the value.
 - Screen readers read the full formatted number, not single digits. `animation={false}` or the reduced-motion setting changes the number without rolling.
+
+### Flow graph
+
+```ts
+export interface RdsCompAiFlowGraphProps {
+  nodes: { id: string; label: string; status?: 'waiting' | 'running' | 'done' | 'failed'; detail?: string }[];
+  connections?: { from: string; to: string }[];
+  title?: string;
+  onNodeClick?: (node: RdsAiFlowNode) => void;
+  labels?: Partial<RdsCompAiFlowGraphLabels>;
+}
+```
+
+- Each node goes in the column after the furthest step that leads to it, so branches split and join again; lines are curved and take the colour of the step they lead to. Unknown ids and loops are ignored. Unlike Org Chart, a step can have several parents.
+- The nodes are an ordered list: each item gives the step, its state as text and the steps that come next, so screen readers get the same information. Large graphs scroll inside a focusable region; with `onNodeClick`, each node is a button.
 
 ### Approval card
 
