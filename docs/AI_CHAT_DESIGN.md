@@ -43,6 +43,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiWebPreview` | Web preview |
 | `RdsCompAiArtifactCard` | Artifact card |
 | `RdsCompAiNumberTicker` | Number ticker |
+| `RdsCompAiDiagram` | Diagram frame |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
@@ -370,6 +371,27 @@ export interface RdsCompAiNumberTickerProps {
 
 - Each digit rolls on its own to the new value; columns are matched from the right and use tabular figures, so the width stays steady. Unlike `RdsCounter`, the user does not change the value.
 - Screen readers read the full formatted number, not single digits. `animation={false}` or the reduced-motion setting changes the number without rolling.
+
+### Diagram
+
+```ts
+export interface RdsCompAiDiagramProps {
+  children?: ReactNode;
+  title?: string;
+  description?: string;
+  defaultZoom?: number;
+  minZoom?: number;
+  maxZoom?: number;
+  zoomStep?: number;
+  controls?: boolean;
+  defaultFullScreen?: boolean;
+  onZoomChange?: (zoom: number) => void;
+  labels?: Partial<RdsCompAiDiagramLabels>;
+}
+```
+
+- A frame for any diagram passed as `children` (an SVG, an image, or a Mermaid diagram once that element exists). Zoom stays between `minZoom` and `maxZoom`; a large diagram is moved by dragging, scrolling or the arrow keys, and `+`, `-` and `0` zoom when the diagram has focus.
+- The diagram area is a region named by `title` and described by `description`. Full screen uses `RdsModal`, so focus stays inside and Escape closes it.
 
 ### Approval card
 

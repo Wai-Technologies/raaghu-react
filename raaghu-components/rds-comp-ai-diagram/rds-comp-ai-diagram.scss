@@ -1,0 +1,133 @@
+@use '../ai-shared/text' as ai;
+
+@mixin bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rds-spacing-xs);
+  min-width: 0;
+  padding: var(--rds-spacing-xs) var(--rds-spacing-sm);
+  border-bottom: var(--rds-border-width-thin) solid var(--rds-color-outline-variant);
+  background: var(--rds-color-surface-container);
+}
+
+@mixin viewport {
+  overflow: auto;
+  background: var(--rds-color-surface);
+  cursor: grab;
+  touch-action: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: var(--rds-focus-ring);
+    outline-offset: calc(var(--rds-focus-ring-offset) * -1);
+  }
+}
+
+.rds-comp-ai-diagram {
+  min-width: 0;
+  max-width: 100%;
+
+  & &__card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+    box-shadow: none;
+    cursor: auto;
+
+    .rds-card__content-wrapper,
+    .rds-card__additional-content {
+      margin: 0;
+      padding: 0;
+    }
+  }
+
+  & &__bar {
+    @include bar;
+  }
+
+  & &__title {
+    @include ai.text;
+    overflow: hidden;
+    font-weight: var(--rds-font-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & &__controls {
+    display: flex;
+    align-items: center;
+    gap: var(--rds-spacing-xxs);
+    margin-inline-start: auto;
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  & &__level {
+    @include ai.text;
+    min-width: var(--rds-size-44);
+    color: var(--rds-color-on-surface-variant);
+    font-size: var(--rds-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  & &__viewport {
+    @include viewport;
+    height: var(--rds-spacing-250);
+  }
+
+  & &__content {
+    width: max-content;
+    min-width: 100%;
+    padding: var(--rds-spacing-md);
+  }
+
+  &__hidden {
+    @include ai.visually-hidden;
+    width: var(--rds-spacing-hairline);
+    height: var(--rds-spacing-hairline);
+  }
+}
+
+.rds-comp-ai-diagram__modal {
+  .MuiDialogContent-root {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    text-align: start;
+  }
+
+  .rds-comp-ai-diagram__bar {
+    @include bar;
+  }
+
+  .rds-comp-ai-diagram__controls {
+    display: flex;
+    align-items: center;
+    gap: var(--rds-spacing-xxs);
+    margin-inline-start: auto;
+  }
+
+  .rds-comp-ai-diagram__level {
+    @include ai.text;
+    min-width: var(--rds-size-44);
+    font-size: var(--rds-font-size-xs);
+    text-align: center;
+  }
+
+  .rds-comp-ai-diagram__viewport {
+    @include viewport;
+    flex: 1;
+  }
+
+  .rds-comp-ai-diagram__content {
+    width: max-content;
+    min-width: 100%;
+    padding: var(--rds-spacing-md);
+  }
+}

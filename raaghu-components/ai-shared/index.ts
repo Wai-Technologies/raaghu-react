@@ -280,3 +280,5 @@ export type {
   RdsCompAiComputerUseLabels,
   RdsCompAiComputerUseProps,
 } from '../rds-comp-ai-computer-use/rds-comp-ai-computer-use';
+export { default as RdsCompAiDiagram } from '../rds-comp-ai-diagram/rds-comp-ai-diagram';
+export type { RdsCompAiDiagramLabels, RdsCompAiDiagramProps } from '../rds-comp-ai-diagram/rds-comp-ai-diagram';
