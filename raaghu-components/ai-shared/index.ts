@@ -280,3 +280,5 @@ export type {
   RdsCompAiComputerUseLabels,
   RdsCompAiComputerUseProps,
 } from '../rds-comp-ai-computer-use/rds-comp-ai-computer-use';
+export { default as RdsCompAiMathBlock } from '../rds-comp-ai-math-block/rds-comp-ai-math-block';
+export type { RdsAiMathStep, RdsCompAiMathBlockLabels, RdsCompAiMathBlockProps } from '../rds-comp-ai-math-block/rds-comp-ai-math-block';

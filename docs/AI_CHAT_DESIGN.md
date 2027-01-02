@@ -43,6 +43,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiWebPreview` | Web preview |
 | `RdsCompAiArtifactCard` | Artifact card |
 | `RdsCompAiNumberTicker` | Number ticker |
+| `RdsCompAiMathBlock` | Math block |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
@@ -370,6 +371,20 @@ export interface RdsCompAiNumberTickerProps {
 
 - Each digit rolls on its own to the new value; columns are matched from the right and use tabular figures, so the width stays steady. Unlike `RdsCounter`, the user does not change the value.
 - Screen readers read the full formatted number, not single digits. `animation={false}` or the reduced-motion setting changes the number without rolling.
+
+### Math block
+
+```ts
+export interface RdsCompAiMathBlockProps {
+  steps: { id: string; formula: string; note?: string; spoken?: string }[];
+  visibleSteps?: number;
+  caption?: string;
+  labels?: Partial<RdsCompAiMathBlockLabels>;
+}
+```
+
+- Formulas use a small built-in LaTeX-style syntax, with no formula library: `\frac{a}{b}`, `x^2` / `x^{n+1}`, `a_1` / `a_{ij}`, `\sqrt{x}` and symbols such as `\times`, `\pm`, `\le` and `\pi`. A full library (KaTeX, MathJax) needs team agreement and its own subpath.
+- Steps are an ordered list; each formula has a spoken version for screen readers (override with `spoken`). `visibleSteps` shows steps one at a time. Long formulas scroll inside the block and become focusable while they overflow.
 
 ### Approval card
 
