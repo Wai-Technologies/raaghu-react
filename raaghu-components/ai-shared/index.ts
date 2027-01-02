@@ -280,3 +280,12 @@ export type {
   RdsCompAiComputerUseLabels,
   RdsCompAiComputerUseProps,
 } from '../rds-comp-ai-computer-use/rds-comp-ai-computer-use';
+
+export { default as RdsCompAiFlowGraph } from '../rds-comp-ai-flow-graph/rds-comp-ai-flow-graph';
+export type {
+  RdsAiFlowConnection,
+  RdsAiFlowNode,
+  RdsAiFlowNodeStatus,
+  RdsCompAiFlowGraphLabels,
+  RdsCompAiFlowGraphProps,
+} from '../rds-comp-ai-flow-graph/rds-comp-ai-flow-graph';
