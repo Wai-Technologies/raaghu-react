@@ -1,0 +1,109 @@
+@use '../ai-shared/text' as ai;
+
+@keyframes rds-comp-ai-math-block-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rds-spacing-xs));
+  }
+}
+
+.rds-comp-ai-math-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rds-spacing-xs);
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+
+  & &__card {
+    padding: var(--rds-spacing-sm) var(--rds-spacing-md);
+    box-shadow: none;
+    cursor: auto;
+
+    .rds-card__content-wrapper,
+    .rds-card__additional-content {
+      margin: 0;
+      padding: 0;
+    }
+  }
+
+  & &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rds-spacing-sm);
+    margin: 0;
+    padding-inline-start: var(--rds-spacing-lg);
+    color: var(--rds-color-on-surface-variant);
+    font-family: var(--rds-font-family);
+    font-size: var(--rds-font-size-sm);
+  }
+
+  & &__step {
+    min-width: 0;
+    padding-inline-start: var(--rds-spacing-xs);
+    animation: rds-comp-ai-math-block-enter var(--rds-motion-duration-moderate) var(--rds-motion-easing-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  & &__formula {
+    display: block;
+    overflow: auto hidden;
+    max-width: 100%;
+    padding-block: var(--rds-spacing-xxs);
+    border-radius: var(--rds-border-radius-sm);
+    color: var(--rds-color-on-surface);
+    font-family: var(--rds-font-family);
+    font-size: var(--rds-font-size-md);
+    line-height: var(--rds-line-height-loose);
+    white-space: nowrap;
+
+    &:focus-visible {
+      outline: var(--rds-focus-ring);
+      outline-offset: var(--rds-focus-ring-offset);
+    }
+  }
+
+  &__hidden {
+    @include ai.visually-hidden;
+    width: var(--rds-spacing-hairline);
+    height: var(--rds-spacing-hairline);
+  }
+
+  &__frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    margin-inline: var(--rds-spacing-xxs);
+    font-size: var(--rds-font-size-sm);
+    line-height: var(--rds-line-height-compact);
+    vertical-align: middle;
+  }
+
+  &__num {
+    padding-inline: var(--rds-spacing-xxs);
+    border-bottom: var(--rds-border-width-thin) solid currentcolor;
+  }
+
+  &__den {
+    padding-inline: var(--rds-spacing-xxs);
+  }
+
+  &__radicand {
+    border-top: var(--rds-border-width-thin) solid currentcolor;
+  }
+
+  & &__note {
+    @include ai.text;
+    display: block;
+    color: var(--rds-color-on-surface-variant);
+  }
+
+  & &__caption {
+    @include ai.text;
+    color: var(--rds-color-on-surface-variant);
+    font-size: var(--rds-font-size-xs);
+  }
+}
