@@ -280,3 +280,10 @@ export type {
   RdsCompAiComputerUseLabels,
   RdsCompAiComputerUseProps,
 } from '../rds-comp-ai-computer-use/rds-comp-ai-computer-use';
+
+export { default as RdsCompAiSpecSheet } from '../rds-comp-ai-spec-sheet/rds-comp-ai-spec-sheet';
+export type {
+  RdsAiSpecRow,
+  RdsCompAiSpecSheetLabels,
+  RdsCompAiSpecSheetProps,
+} from '../rds-comp-ai-spec-sheet/rds-comp-ai-spec-sheet';

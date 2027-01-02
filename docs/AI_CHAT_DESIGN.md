@@ -43,6 +43,7 @@ Defined in `raaghu-components/ai-shared/types.ts`.
 | `RdsCompAiWebPreview` | Web preview |
 | `RdsCompAiArtifactCard` | Artifact card |
 | `RdsCompAiNumberTicker` | Number ticker |
+| `RdsCompAiSpecSheet` | Spec sheet |
 | `RdsCompAiApprovalCard` | Approval card |
 | `RdsCompAiFollowUpSuggestions` | Follow-up suggestions |
 | `RdsCompAiGuardrailNotice` | Guardrail notice |
@@ -370,6 +371,22 @@ export interface RdsCompAiNumberTickerProps {
 
 - Each digit rolls on its own to the new value; columns are matched from the right and use tabular figures, so the width stays steady. Unlike `RdsCounter`, the user does not change the value.
 - Screen readers read the full formatted number, not single digits. `animation={false}` or the reduced-motion setting changes the number without rolling.
+
+### Spec sheet
+
+```ts
+export interface RdsCompAiSpecSheetProps {
+  title: string;
+  subtitle?: string;
+  rows?: { id?: string; label: string; value: ReactNode; emphasis?: boolean }[];
+  loading?: boolean;
+  skeletonCount?: number;
+  labels?: Partial<RdsCompAiSpecSheetLabels>;
+}
+```
+
+- Rows are a real description list (`dl`, `dt`, `dd`) named by the title; `emphasis` makes a value larger and bold. Long values wrap.
+- With `loading` and no rows, `skeletonCount` placeholder rows show; with rows, one placeholder follows them while more arrive. The root gets `aria-busy` and a status line reads "Loading details".
 
 ### Approval card
 
